@@ -4336,11 +4336,14 @@ function cosModLos(pid) {
   if (m.offen.length) { cosFlugMerken(pid); cosModStart(p, m.id, m.offen[0].id, ''); return; }
   cosTodoErst = pid; haptik(); heuteNeu();   // S2: leeres Modul, erst fragen
 }
-/* 29.11. Los, während ein älterer gestarteter Block ohne Fertig offen ist (läuft noch oder über sein Ende, z. B. vor dem Vornehmen gestartet):
+/* 29.11. Los, während ein älterer gestarteter Block ohne Fertig offen ist (über sein Ende, aber nicht mehr laufend, z. B. vor dem Vornehmen gestartet):
    erst fragen, wie lange daran gearbeitet wurde. Die Antwort beendet ihn wie Pause, minutengenau ab seinem Start (cosSitzungFertig mit minuten),
    Gar nicht löscht ihn (cosKaestchenLoeschen, Rückgängig oben). Danach läuft der Los weiter und fragt nach dem nächsten offenen Block */
 let cosAltFrage = null;   // { key, dann }
-function cosAltOffen(ohne) { return bloeckeVon(heute()).find(b => b.key !== ohne && b.gestartet && !b.beendet && !b.status && !b.nach && !b.lokal) || null; }
+function cosAltOffen(ohne) {   // läuft er noch sichtbar (Jetzt mit Pause), gilt R12: erst Pause
+  const jm = jetztMin();
+  return bloeckeVon(heute()).find(b => b.key !== ohne && b.gestartet && !b.beendet && !b.status && !b.nach && !b.lokal && jm >= minVon(b.ende) && !cosDrueber(b)) || null;
+}
 function cosAltFragen(ohne, dann) {
   const b = cosAltOffen(ohne);
   if (!b) return false;
@@ -13883,7 +13886,7 @@ var ZentraleUI = function(exports) {
     });
     const momente = moment ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-mom", role: "status", children: moment }) : null;
     if (k2.art === "leer" && !d.geplant.length && !d.todo.length) return /* @__PURE__ */ jsxRuntimeExports.jsx(FokusLeer, {});
-    const busy = F.cosLaeuftEtwas() && !F.cosAltOffen(), lauf = d.geplant.find((r2) => r2.art === "block" && r2.status === "laeuft");
+    const busy = F.cosLaeuftEtwas(), lauf = d.geplant.find((r2) => r2.art === "block" && r2.status === "laeuft");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg tg-ac", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "tg-karte", "aria-label": "Fokus", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(FokusKopf, { d, k: k2 }),
@@ -39437,7 +39440,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611291851';
+const PWA_VERSION = '202611291900';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -42036,7 +42039,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 18:51</div>
+<div id="testband">TEST 19:00</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
