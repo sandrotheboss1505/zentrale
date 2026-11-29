@@ -44,7 +44,7 @@
     --knopf-blau-dunkel: #2F5AA8; --koe-checkin: #7CC9A9; --meldung-grund: #2b2b29; --rot-loeschen: #B3261E; --schalter-leer: #A8A69F;
     --schatten-blatt: rgba(0,0,0,.3); --schatten-leiste: rgba(0,0,0,.12); --schatten-schalter: rgba(0,0,0,.25);
     --schatten-segment: rgba(0,0,0,.1); --schatten-tab: rgba(0,0,0,.08); --schatten-ziehen: rgba(0,0,0,.18); --sport-lange: #E07B1F;
-    --stat-gelb: #F6BF26; --stat-gelb-text: #3A2F00; --stat-grau: #616161; --vornehmen-lila: #A391D9; --warnung: #C77700; --weiss: #FFFFFF; --tiefe: #121211; --auf-tief: #F4F1EC;
+    --dringend: #962D4B; --stat-gelb: #F6BF26; --stat-gelb-text: #3A2F00; --stat-grau: #616161; --vornehmen-lila: #A391D9; --warnung: #C77700; --weiss: #FFFFFF; --tiefe: #121211; --auf-tief: #F4F1EC;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
@@ -424,6 +424,19 @@
   .tw-titel { text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #planen .tw-zeile input[type=text] { width: 100%; margin-top: 0; padding: var(--abstand-2) var(--abstand-4); }
   .tw-knopf { width: 30px; height: 30px; border-radius: var(--radius-rund); background: var(--chip); display: grid; place-items: center; color: var(--leise); }
+  /* Dringend und eingeklappte Listen (seit 29.11.2026) */
+  .tw-wahl { display: flex; align-items: center; gap: var(--abstand-3); }
+  .tw-wahl .hz-row2 { flex: 1; min-width: 0; }
+  .tw-knopf-leer { flex: none; width: 30px; }
+  .tw-flamme { background: none; color: var(--schalter-leer); }
+  .tw-flamme .flamme { color: inherit; }
+  .tw-flamme.an { color: var(--dringend); }
+  .tw-dringend .bereich { display: inline-flex; align-items: center; gap: var(--abstand-2); color: var(--dringend); }
+  .tw-zahl { font-size: var(--schrift-klein); color: var(--leise); font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .tw-liste-k { display: flex; align-items: center; gap: var(--abstand-4); width: 100%; text-align: left; padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
+  .tw-liste-k:first-of-type { border-top: 0; }
+  .tw-liste-k > span:first-child { flex: 1; }
+  .tw-pfeil { color: var(--leise); font-size: var(--schrift-text); }
   .tw-frage { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); padding: 0 0 var(--abstand-4) var(--abstand-10); font-size: var(--schrift-klein); color: var(--leise); }
   .tw-frage button { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-gross); background: var(--rot-loeschen); color: var(--weiss); font-weight: 600; }
   .tw-temp { opacity: .55; }
@@ -907,6 +920,14 @@
   .cos-task-p { flex: none; height: 34px; padding: 0 var(--abstand-1); display: grid; place-items: center; }
   .cos-task-p .er-pkt { display: inline-block; min-width: 34px; padding: var(--abstand-2) var(--abstand-4); font-size: var(--schrift-klein); }
   .cos-task-p.auf .er-pkt { box-shadow: 0 0 0 2px var(--gold); }
+  /* Dringend (seit 29.11.2026): Karte über den Tasks für heute, Flamme an Tasks */
+  .flamme { flex: none; color: var(--dringend); vertical-align: -2px; }
+  .cos-ab.dringend { color: var(--dringend); display: inline-flex; align-items: center; gap: var(--abstand-2); }
+  .cos-task .t .flamme { margin-left: var(--abstand-2); }
+  .cos-task .t small { color: var(--leise); font-size: var(--schrift-klein); }
+  .cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px var(--dringend); }
+  .cos-dringend .er-pkt { margin-right: var(--abstand-4); }
+  .cos-dringend.leer .cos-tipp { margin: 0 0 var(--abstand-2); }
   .cos-tasks .stufen { padding-left: 46px; }
   .cos-tasks .stufen-frage { padding-left: 46px; }
 
@@ -13369,6 +13390,15 @@ var ZentraleUI = function(exports) {
     stufe: (t2) => twStufe(t2),
     stufeSetzen: (i2, n2) => twStufeSetzen(i2, n2),
     offenPunkte: (t2) => offenPunkte(t2),
+    get DRINGEND_MAX() {
+      return typeof DRINGEND_MAX === "undefined" ? 5 : DRINGEND_MAX;
+    },
+    dringend: () => twDringend(),
+    // Refs in Reihenfolge (seit 29.11.2026)
+    dringendUmschalten: (i2) => twDringendUmschalten(i2),
+    dringendHoch: (i2) => twDringendHoch(i2),
+    listenAuf: () => twListenAuf(),
+    listeAuf: (name) => twListeAuf(name),
     stufeVorher: () => stufeVorher(),
     liste: () => twListe(),
     listeWechseln: () => twListeWechseln(),
@@ -14261,7 +14291,7 @@ var ZentraleUI = function(exports) {
         const zeile = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-haken", children: "✓" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-tt", children: t2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-alt", children: t2.bonus ? "alt" : "" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-alt", children: t2.bonus ? t2.dringend ? "muss bald" : "alt" : "" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1) + (neu ? " neu" : ""), children: "+" + A$2.taskPunkte(t2) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-tz", children: t2.zeit })
         ] });
@@ -14269,7 +14299,7 @@ var ZentraleUI = function(exports) {
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "er-task mit", onClick: () => F.stufeAuf(iso, j), children: zeile }),
           Z$1.stufeOffen === t2.ref ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh war das?" + (t2.bonus ? " Lag lange rum, gibt +1 dazu." : "") }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh war das?" + (t2.bonus ? t2.dringend ? " Musste bald, gibt +1 dazu." : " Lag lange rum, gibt +1 dazu." : "") }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen", children: K.STUFEN.map(([st, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: (t2.stufe || 1) === st ? "an" : "", onClick: () => F.stufeSetzen(iso, j, st), children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + st })
@@ -36842,9 +36872,15 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp })
     ] });
   }
+  function Flamme({ an = true }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "flamme" + (an ? " an" : ""), width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M12 3c.6 3.2 4.5 5.2 4.5 9.6A4.5 4.5 0 0 1 12 17.1a4.5 4.5 0 0 1-4.5-4.5c0-1.9 1-3.2 2-4.1.2 1.6 1 2.6 2 2.9C11.2 8.6 11 6 12 3z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M12 21a6 6 0 0 1-6-6" })
+    ] });
+  }
   function Vortag({ iso }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks · unter 30 Minuten" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks" }) }),
       erledigt(iso, []) || /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Keine Tasks erledigt." })
     ] });
   }
@@ -36852,7 +36888,7 @@ img.ProseMirror-separator {
     if (A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vortag, { iso: A$2.tagIso });
     const h2 = A$2.heute(), ht = Z$1.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
     const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks · unter 30 Minuten" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: ht.length ? ht.length + " von " + K.HEUTE_MAX + " · wählen" : "Wählen" })
     ] });
     const erl = erledigt(h2, []);
@@ -36868,7 +36904,10 @@ img.ProseMirror-separator {
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.heuteAbhaken(x2.i), "aria-label": "Abhaken: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "t", children: x2.t.titel }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+            x2.t.titel,
+            x2.t.d ? /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, {}) : null
+          ] }),
           pkt,
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-z" + (x2.z ? " an" : ""), onClick: () => F.cosTaskWann(x2.i), children: x2.z || "Wann?" })
         ] }),
@@ -36887,11 +36926,37 @@ img.ProseMirror-separator {
       erl
     ] });
   }
+  function Dringend$1() {
+    const l2 = da("dringendSichtbar") ? F.dringendSichtbar() : null;
+    if (!l2) return null;
+    const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", children: "Muss bald" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: l2.length ? "ändern" : "markieren" })
+    ] });
+    if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend leer", children: [
+      kopf2,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Nichts offen, was bald muss." })
+    ] });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend", children: [
+      kopf2,
+      l2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+          t2.titel,
+          t2.alt >= K.ALT_TAGE ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1), children: "+" + F.offenPunkte(t2) })
+      ] }, t2.ref))
+    ] });
+  }
   function TasksKarte() {
     const stand2 = useTeil("tasks");
     const vortag = A$2.tagIso < A$2.heute() && da("cosVortagStand") && !!F.cosVortagStand(A$2.tagIso);
     if (!F.cosTagAn() && !vortag) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-tasks", id: "cosTasksBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, stand2 + "|" + zug()) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + stand2 + "|" + zug()),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-tasks", id: "cosTasksBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, stand2 + "|" + zug()) })
+    ] });
   }
   function zahlen() {
     const h2 = A$2.tagIso, tag = (k2) => A$2.tagPlus(h2, -k2), bis = (n2) => Array.from({ length: n2 }, (_, k2) => tag(k2));
@@ -39181,36 +39246,74 @@ img.ProseMirror-separator {
     /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M6 7l1 13h10l1-13" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M9 7V4h6v3" })
   ] });
+  function Waehlen({ t: t2, i: i2, an, dr, hoch }) {
+    const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "", z2 = [];
+    const ic2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-ic " + (ja2 ? "gruen" : "leer"), children: ja2 ? "✓" : "" });
+    const st = PL.stufe(t2), mitStufe = ja2 && PL.stufeVorher();
+    const p2 = PL.offenPunkte(Object.assign({}, t2, { stufe: st }, dr ? { d: 1 } : { d: 0 }));
+    const rechts = mitStufe ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st, children: "+" + p2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: t2 });
+    z2.push(
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-wahl", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "hz-row2" + temp + (mitStufe || hatAltPill(t2) ? " mit-alt" : ""), onClick: () => PL.wahlTippen(i2), children: [
+          ic2,
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.titel }),
+          rechts
+        ] }),
+        hoch ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf", onClick: () => PL.dringendHoch(i2), "aria-label": "Nach oben", children: "↑" }) : hoch === false ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-knopf-leer" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf tw-flamme" + (dr ? " an" : ""), onClick: () => PL.dringendUmschalten(i2), "aria-label": dr ? "Raus aus Muss bald" : "Muss bald", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, { an: dr }) })
+      ] }, "t" + i2)
+    );
+    if (mitStufe) z2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen tw-stufen", children: PL.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => PL.stufeSetzen(i2, n2), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
+    ] }, n2)) }, "s" + i2));
+    return z2;
+  }
+  function Dringend() {
+    const w2 = PL.hwahl, an = w2.an[w2.tag];
+    if (w2.tasks === null || !an || w2.bearbeiten) return null;
+    const dr = PL.dringend(), z2 = [];
+    dr.forEach((ref, k2) => {
+      const i2 = w2.tasks.findIndex((t2) => t2.ref === ref);
+      if (i2 >= 0) z2.push(...Waehlen({ t: w2.tasks[i2], i: i2, an, dr: true, hoch: k2 > 0 }));
+    });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte tw-dringend", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-kopf", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "bereich", children: "Muss bald" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: dr.length + " von " + PL.DRINGEND_MAX })
+      ] }),
+      z2.length ? z2 : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Tipp die Flamme an einem Task. Dann steht er immer über deinen Tasks für heute, bis er erledigt ist." })
+    ] });
+  }
   function Liste() {
     const w2 = PL.hwahl, bearb = w2.bearbeiten, an = w2.an[w2.tag];
     if (w2.tasks === null || !an) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Lädt deine Tasks …" });
     if (!w2.tasks.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine offenen Tasks." });
+    const dr = new Set(bearb ? [] : PL.dringend()), auf2 = PL.listenAuf();
+    const zahl = {}, gewaehlt = {};
+    w2.tasks.forEach((t2) => {
+      if (dr.has(t2.ref)) return;
+      zahl[t2.liste] = (zahl[t2.liste] || 0) + 1;
+      if (an.has(t2.ref)) gewaehlt[t2.liste] = (gewaehlt[t2.liste] || 0) + 1;
+    });
     let letzte2 = null;
     const z2 = [];
     w2.tasks.forEach((t2, i2) => {
-      if (t2.liste !== letzte2) z2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "unterkopf", children: t2.liste }, "k" + i2));
+      if (dr.has(t2.ref)) return;
+      if (t2.liste !== letzte2) {
+        const offen2 = auf2.has(t2.liste);
+        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste), "aria-expanded": offen2, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.liste }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: zahl[t2.liste] + (gewaehlt[t2.liste] ? " · " + gewaehlt[t2.liste] + " gewählt" : "") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-pfeil", children: offen2 ? "⌃" : "⌄" })
+        ] }, "k" + i2));
+      }
       letzte2 = t2.liste;
+      if (!auf2.has(t2.liste) && (bearb || !an.has(t2.ref))) return;
       const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "";
       const ic2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-ic " + (ja2 ? "gruen" : "leer"), children: ja2 ? "✓" : "" });
-      if (!bearb && ja2 && PL.stufeVorher()) {
-        const st = PL.stufe(t2), p2 = PL.offenPunkte(Object.assign({}, t2, { stufe: st }));
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "hz-row2 mit-alt" + temp, onClick: () => PL.wahlTippen(i2), children: [
-          ic2,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st, children: "+" + p2 })
-        ] }, "t" + i2));
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen tw-stufen", children: PL.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => PL.stufeSetzen(i2, n2), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
-        ] }, n2)) }, "s" + i2));
-        return;
-      }
       if (!bearb) {
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "hz-row2" + temp + (hatAltPill(t2) ? " mit-alt" : ""), onClick: () => PL.wahlTippen(i2), children: [
-          ic2,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: t2 })
-        ] }, "t" + i2));
+        z2.push(...Waehlen({ t: t2, i: i2, an, dr: false, hoch: null }));
         return;
       }
       const unter = t2.unter ? " unter" : "";
@@ -39262,6 +39365,7 @@ img.ProseMirror-separator {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "slotinfo", children: (an ? an.size : 0) + " von " + PL.HEUTE_MAX + " für " + (w2.tag === m2 ? "morgen" : "heute") + " gewählt" })
       ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-kopf", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "bereich", children: "Deine Tasks" }),
@@ -39489,8 +39593,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611292113';
-const PWA_NAME = "V155 Standort nur einmal am Tag";
+const PWA_VERSION = '202611292214';
+const PWA_NAME = "V156 Tasks Muss bald";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -39704,6 +39808,7 @@ function abfragen(erzwingen) {
       if (tempoOffen != null) { tempoMerken('oeffnen', jetzt - tempoOffen); tempoOffen = null; }
       tempoMerken(d.gleich && (!c || c.gleich) ? 'abfrage' : 'neu', jetzt - t0);
       if (r && r.t && typeof heuteVonAbfrage === 'function') heuteVonAbfrage(r.t);
+      if (r && r.d && typeof dringendVonAbfrage === 'function') dringendVonAbfrage(r.d);   // seit 29.11.2026: Dringend
       if (c && typeof cosVonAbfrage === 'function') cosVonAbfrage(c, ab);   // der Chief hat eigene Riegel (Änderung unterwegs)
       if (vorher !== geschrieben) { nochmal = nochmal || 'stand'; return; }   // inzwischen gespeichert: Ergebnis ist alt, mit dem neuen Stand nachfragen
       if (!d.gleich && offen === 0) uebernehmen(d);
@@ -40113,7 +40218,7 @@ const ALT_TAGE = 7;
 function taskPunkte(t) { return (t.stufe || 1) + (t.bonus || 0); }
 /* V72: Stufe schon beim Vormerken. Der neue Server schickt an jedem offenen Task "stufe" mit, der alte nicht (dann wie bisher nach dem Haken) */
 function stufeVorher() { return [heuteTasks, tasksVorrat && tasksVorrat.tasks].some(l => (l || []).some(t => t && t.stufe != null)); }
-function offenPunkte(t) { return (t.stufe || 1) + (t.alt >= ALT_TAGE ? 1 : 0); }
+function offenPunkte(t) { return (t.stufe || 1) + (t.alt >= ALT_TAGE || t.d ? 1 : 0); }   // seit 29.11.2026: dringend (d) gibt auch +1, nicht doppelt
 function tagText(x) { return x.toFixed(1).replace('.', ','); }
 
 /* ── Tageswert in der App nachgebaut, gleiche Rechnung wie die Formel in Tage!C. Damit steigt er live mit der Fokuszeit.
@@ -40640,7 +40745,7 @@ function heuteAbhaken(i) {
   const tf = P.felder.find(x => x.typ === 'tasks'), w = P.werte[heute()];
   if (tf && w) {
     const x = w[tf.spalte] || (w[tf.spalte] = { wert: 0, anzeige: '' });
-    x.tasks = (x.tasks || []).concat([{ zeit: jetztZeit(), titel: t.titel, liste: t.liste, ref: t.ref, stufe: st, bonus: t.alt >= ALT_TAGE ? 1 : 0 }]);
+    x.tasks = (x.tasks || []).concat([Object.assign({ zeit: jetztZeit(), titel: t.titel, liste: t.liste, ref: t.ref, stufe: st, bonus: t.alt >= ALT_TAGE || t.d ? 1 : 0 }, t.d ? { dringend: 1 } : {})]);
     tasksWertLokal(heute());
     if (vorher) stufeNeu = { ref: t.ref, t: Date.now() };   // V72: Stufe steht schon, die Punkte springen
     else stufeOffen = t.ref;                               // alter Server: wie zäh war das?
@@ -40655,7 +40760,93 @@ function heuteAbhaken(i) {
     if (st === 4) { setTimeout(haptik, 140); setTimeout(haptik, 280); }
     melden((st === 4 ? 'Zäh erledigt. +' : 'Erledigt. +') + p + (tagVor != null && tagNach != null && tagNach > tagVor ? ' · Tag\u00a0' + tagText(tagVor) + '\u00a0→\u00a0' + tagText(tagNach) : ''));
   } else melden('Erledigt: ' + t.titel);
+  if (t.d) dringendWeg(t.ref);
   nacheinander('appHeuteAbhaken', t.ref);
+}
+/* ── Dringend (seit 29.11.2026): bis zu 5 Tasks, tagesunabhängig, immer über den Tasks für heute. Rang in t.d ── */
+const DRINGEND_MAX = 5, TASK_LISTEN_AUF = 'zentrale_task_listen_auf';
+let dringendTasks = null;   // offene dringende nach Rang (appAlles d), null: noch nicht da oder alter Server
+function dringendVonAbfrage(l) { dringendTasks = l || []; heuteNeu(); }
+/* In der Karte nur, was nicht schon für heute vorgemerkt ist (das steht unten mit Flamme) */
+function dringendSichtbar() {
+  if (!dringendTasks) return null;
+  const h = new Set((heuteTasks || []).map(t => t.ref));
+  return dringendTasks.filter(t => !h.has(t.ref));
+}
+function dringendWeg(ref) {
+  if (dringendTasks) dringendTasks = dringendTasks.filter(x => x.ref !== ref);
+  if (tasksVorrat && tasksVorrat.tasks) tasksVorratSetzen({ tasks: tasksVorrat.tasks.filter(x => x.ref !== ref), listen: tasksVorrat.listen });
+}
+function dringendAbhaken(ref) {
+  const i = (dringendTasks || []).findIndex(x => x.ref === ref);
+  if (i < 0) return;
+  const t = dringendTasks[i], st = STUFEN.some(x => x[0] === t.stufe) ? t.stufe : 1, tagVor = tagLive(heute());
+  merken({ art: 'dringendab', tag: tagIso, t: t, i: i, name: 'Abgehakt: ' + t.titel });
+  dringendWeg(ref);
+  const tf = P.felder.find(x => x.typ === 'tasks'), w = P.werte[heute()];
+  if (tf && w) {
+    const x = w[tf.spalte] || (w[tf.spalte] = { wert: 0, anzeige: '' });
+    x.tasks = (x.tasks || []).concat([{ zeit: jetztZeit(), titel: t.titel, liste: t.liste, ref: t.ref, stufe: st, bonus: 1, dringend: 1 }]);
+    tasksWertLokal(heute());
+    stufeNeu = { ref: t.ref, t: Date.now() };
+  }
+  heuteNeu();
+  const tagNach = tagLive(heute()), p = offenPunkte(Object.assign({}, t, { stufe: st }));
+  haptik(); setTimeout(haptik, 140);
+  melden('Muss bald, erledigt. +' + p + (tagVor != null && tagNach != null && tagNach > tagVor ? ' · Tag\u00a0' + tagText(tagVor) + '\u00a0→\u00a0' + tagText(tagNach) : ''));
+  nacheinander('appHeuteAbhaken', t.ref);
+}
+/* Rang lokal setzen (Vorrat, Für heute, Karte) nach der Reihenfolge refs */
+function dringendLokal(refs) {
+  const rang = {};
+  refs.forEach((r, i) => { rang[r] = i + 1; });
+  const setz = x => { if (rang[x.ref]) x.d = rang[x.ref]; else delete x.d; };
+  const quelle = (tasksVorrat && tasksVorrat.tasks) || [];
+  quelle.forEach(setz); (heuteTasks || []).forEach(setz);
+  if (tasksVorrat) tasksVorratSetzen(tasksVorrat);
+  const alt = dringendTasks || [];
+  dringendTasks = refs.map(r => quelle.find(x => x.ref === r) || alt.find(x => x.ref === r)).filter(Boolean)
+    .map(x => ({ ref: x.ref, titel: x.titel, liste: x.liste, alt: x.alt || 0, stufe: x.stufe || 1, d: rang[x.ref] }));
+}
+/* Im Fenster: Reihenfolge in hwahl.dr, gilt mit Übernehmen. Ohne eigene Änderung folgt sie frisch geladenen Tasks */
+function twDringend() {
+  if (!hwahl || !hwahl.tasks) return [];
+  if (!hwahl.dr) {
+    hwahl.dr = hwahl.tasks.filter(t => t.d).sort((a, b) => a.d - b.d).map(t => t.ref);
+    if (!hwahl.drVorher) hwahl.drVorher = hwahl.dr.slice();
+  }
+  return hwahl.dr;
+}
+function twDringendFrisch() { if (hwahl && !hwahl.drAnders) { hwahl.dr = null; hwahl.drVorher = null; } }
+function twDringendUmschalten(i) {
+  const t = hwahl && hwahl.tasks && hwahl.tasks[i];
+  if (!t) return;
+  const dr = twDringend(), k = dr.indexOf(t.ref);
+  if (k >= 0) dr.splice(k, 1);
+  else if (dr.length >= DRINGEND_MAX) { melden('Höchstens ' + DRINGEND_MAX + ' bei Muss bald'); return; }
+  else dr.push(t.ref);
+  hwahl.drAnders = true;
+  haptik();
+  heuteWahlZeichnen();
+}
+function twDringendHoch(i) {
+  const t = hwahl && hwahl.tasks && hwahl.tasks[i], dr = twDringend(), k = t ? dr.indexOf(t.ref) : -1;
+  if (k <= 0) return;
+  dr.splice(k, 1); dr.splice(k - 1, 0, t.ref);
+  hwahl.drAnders = true;
+  heuteWahlZeichnen();
+}
+/* Listen im Fenster eingeklappt, offene merkt sich das Gerät */
+function twListenAuf() {
+  if (!hwahl) return new Set();
+  if (!hwahl.listenAuf) { let a = []; try { a = JSON.parse(localStorage.getItem(TASK_LISTEN_AUF) || '[]'); } catch (e) { a = []; } hwahl.listenAuf = new Set(a); }
+  return hwahl.listenAuf;
+}
+function twListeAuf(name, an) {
+  const s = twListenAuf();
+  if (an === true) s.add(name); else if (s.has(name)) s.delete(name); else s.add(name);
+  try { localStorage.setItem(TASK_LISTEN_AUF, JSON.stringify([...s])); } catch (e) { /* egal */ }
+  heuteWahlZeichnen();
 }
 /* Plus öffnet direkt Block planen. Oben wechselst du zwischen Block, Nachtragen und Tasks, ohne zweites Fenster */
 function plusOeffnen() { haptik(); if (typeof cosTagAn === 'function' && cosTagAn()) cosEinplanenOeffnen(); else planOeffnen(false); }
@@ -40684,7 +40875,7 @@ function heuteWahlOeffnen() {
     if (!hwahl) return;
     if (!d) { if (hwahl.tasks === null) { hwahl.tasks = []; heuteWahlZeichnen(); } return; }
     if (hwahl.laeuft || hwahl.edit) return;   // nicht dazwischenfunken, während du änderst
-    hwahl.tasks = d.tasks.slice(); hwahl.listen = (d.listen || []).slice(); heuteWahlZeichnen();
+    hwahl.tasks = d.tasks.slice(); hwahl.listen = (d.listen || []).slice(); twDringendFrisch(); heuteWahlZeichnen();
   });
 }
 /* Heute oder Morgen: für morgen holt der Server, was dort schon fällig ist */
@@ -40757,15 +40948,22 @@ function heuteWahlFertig() {
     stufen.push({ ref: ref, alt: t.stufe || 1, neu: neu });
     t.stufe = neu;
   });
-  if (hwahl.an[h]) heuteTasks = hwahl.tasks.filter(t => hwahl.an[h].has(t.ref)).map(t => Object.assign({ ref: t.ref, titel: t.titel, liste: t.liste, alt: t.alt || 0 }, t.stufe != null ? { stufe: t.stufe } : {}));
+  // Dringend (seit 29.11.2026): neue Reihenfolge an den Tasks setzen, Server bekommt sie nach den Fälligkeiten
+  const drVorher = hwahl.drVorher || [], drNeu = hwahl.dr ? hwahl.dr.filter(r => hwahl.tasks.some(t => t.ref === r)) : drVorher;
+  const drAnders = drNeu.join('|') !== drVorher.join('|');
+  if (drAnders) hwahl.tasks.forEach(t => { const k = drNeu.indexOf(t.ref); if (k >= 0) t.d = k + 1; else delete t.d; });
+  if (hwahl.an[h]) heuteTasks = hwahl.tasks.filter(t => hwahl.an[h].has(t.ref)).map(t => Object.assign({ ref: t.ref, titel: t.titel, liste: t.liste, alt: t.alt || 0 }, t.stufe != null ? { stufe: t.stufe } : {}, t.d ? { d: t.d } : {}));
   tasksVorratSetzen({ tasks: hwahl.tasks, listen: hwahl.listen });
+  if (drAnders) dringendLokal(drNeu);
   hwahl = null;
   planSchliessen();
   heuteNeu();
   stufen.forEach(x => taskReihe('appTaskStufe', [x.ref, x.neu, true]).catch(e => melden(e.message || String(e))));
   if (stufen.some(x => x.neu === 4)) { haptik(); setTimeout(haptik, 140); setTimeout(haptik, 280); }
-  if (!aend.length && !stufen.length) return;
-  merken({ art: 'heutewahl', tag: tagIso, aend: aend, vorher: vorher, stufen: stufen, name: 'Tasks vorgemerkt' });
+  if (drAnders) taskReihe('appTaskDringend', [drNeu]).catch(e => melden(e.message || String(e)));
+  if (!aend.length && !stufen.length && !drAnders) return;
+  merken({ art: 'heutewahl', tag: tagIso, aend: aend, vorher: vorher, stufen: stufen, dr: drAnders ? drVorher : null, name: drAnders && !aend.length ? 'Muss bald geändert' : 'Tasks vorgemerkt' });
+  if (drAnders && !aend.length && !stufen.length) melden(drNeu.length > drVorher.length ? 'Muss bald: steht jetzt immer oben' : 'Muss bald geändert');
   if (aend.some(x => x.t !== h)) melden('Für morgen vorgemerkt');
   aend.forEach(x => taskReihe('appHeuteSetzen', [x.dazu, x.weg, x.t])
     .then(l => { if (x.t === h) { heuteTasks = l || heuteTasks; heuteNeu(); } })
@@ -40790,6 +40988,7 @@ function twNeu() {
   if (!titel || !l || !hwahl || !hwahl.tasks) return;
   ein.value = '';
   twListeMerken(l.id);
+  twListenAuf().add(l.titel);   // die Liste des neuen Tasks klappt auf
   const temp = 'neu' + Date.now();
   const bereich = TASK_BEREICHE.find(b => b.toLowerCase() === l.titel.toLowerCase()) || 'Sonstiges';
   const j = hwahl.tasks.findIndex(x => x.liste === l.titel);
@@ -40888,7 +41087,7 @@ function twWeg(i) {
 function twFrisch() {
   heuteLaden(true);
   tasksVorladen(true).then(d => {
-    if (hwahl && d && !hwahl.laeuft && !hwahl.edit) { hwahl.tasks = d.tasks.slice(); hwahl.listen = (d.listen || []).slice(); heuteWahlZeichnen(); }
+    if (hwahl && d && !hwahl.laeuft && !hwahl.edit) { hwahl.tasks = d.tasks.slice(); hwahl.listen = (d.listen || []).slice(); twDringendFrisch(); heuteWahlZeichnen(); }
   });
 }
 
@@ -41239,8 +41438,18 @@ function rueckgaengig() {
     fokusLokal(heute());
     zeichnen();
     nacheinander('appHeuteZurueck', a.t.ref);
+  } else if (a.art === 'dringendab') {   // seit 29.11.2026
+    dringendTasks = dringendTasks || [];
+    dringendTasks.splice(Math.min(a.i, dringendTasks.length), 0, a.t);
+    const tf = P.felder.find(x => x.typ === 'tasks'), w = P.werte[heute()];
+    const x = tf && w && w[tf.spalte];
+    if (x && x.tasks) { const j = x.tasks.map(y => y.ref).lastIndexOf(a.t.ref); if (j >= 0) x.tasks.splice(j, 1); }
+    tasksWertLokal(heute());
+    zeichnen();
+    nacheinander('appHeuteZurueck', a.t.ref);
   } else if (a.art === 'heutewahl') {
     heuteTasks = a.vorher;
+    if (a.dr) { dringendLokal(a.dr); taskReihe('appTaskDringend', [a.dr]).catch(() => {}); }
     (a.stufen || []).forEach(x => { taskStufeLokal(x.ref, x.alt); taskReihe('appTaskStufe', [x.ref, x.alt, true]).catch(() => {}); });
     zeichnen();
     const h = heute();
