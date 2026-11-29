@@ -1736,7 +1736,7 @@ const COS_WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 let C = null;                 // Chief Paket vom Server
 let cosGeladen = 0, cosLaedt = false, cosFehlt = false;
-let cosStandAb = 0, cosNochmal = false;   // seit 29.11.2026: Start der letzten Chief Abfrage, die angekommen ist; Abfrage nachholen
+let cosStandAb = 0;   // seit 29.11.2026: Start der letzten Chief Abfrage, die angekommen ist
 let cosProjekt = null;        // offenes Projekt (ID)
 let cosWahl = null;           // per Tauschen gewählter Schritt
 let cosStartet = null;        // Schlüssel des Blocks, der gerade beim Server angelegt wird
@@ -1811,9 +1811,19 @@ function cosServerAlt() { return !!(C && C.projekte.some(p => !p.id)); }
 function cosNachName(name) { return (C && C.projekte.find(p => p.name === name)) || null; }
 
 /* ── Laden ── */
+/* Seit V153 (B1): der Chief kommt mit der Abfrage der App (appAlles), sobald sein Stand anders ist. cosLaden(false) stößt nur die
+   Abfrage an, cosLaden(true) holt ihn direkt (nach Fehlern, Aktualisieren) */
+function cosStandBekannt() { return (C && C.stand) || null; }
+function cosVonAbfrage(d, ab) {
+  if (!d || d.fehler) return;
+  cosGeladen = Date.now(); cosFehlt = false; cosStandAb = ab;
+  if (d.gleich || !d.projekte) return;
+  if (cosAusstehend > 0 || ab < cosAenderung) return;   // eine Änderung ist unterwegs, deren Antwort bringt den neuen Stand
+  cosUebernehmen(d);
+}
 function cosLaden(erzwingen) {
   if (cosLaedt || typeof server !== 'function') return;
-  if (!erzwingen && (cosFehlt ? Date.now() - cosGeladen < 300000 : C && Date.now() - cosGeladen < 60000)) return;
+  if (!erzwingen) { if (typeof abfragen === 'function') abfragen(); return; }
   cosLaedt = true;
   const ab = Date.now(), t0 = performance.now();
   server('appChief').then(d => {
@@ -1825,16 +1835,7 @@ function cosLaden(erzwingen) {
   }).catch(e => {
     cosGeladen = Date.now();
     if (/Unbekannte Funktion/.test(String(e && e.message))) { cosFehlt = true; if (ansicht === 'chief') zeichnen(); }
-  }).finally(() => {
-    cosLaedt = false;
-    if (cosNochmal) { cosNochmal = false; cosLaden(true); }
-  });
-}
-/* Das Tagespaket hat einen neuen Stand (anderes Gerät, Takt, Tabelle): Chief nachholen, wenn er älter ist als diese Abfrage (seit 29.11.2026) */
-function cosNachStand(ab) {
-  if (typeof server !== 'function' || cosStandAb >= ab) return;
-  if (cosLaedt) { cosNochmal = true; return; }
-  cosLaden(true);
+  }).finally(() => { cosLaedt = false; });
 }
 function cosUebernehmen(d) {
   C = d;
@@ -5121,15 +5122,12 @@ function cosRundeFertig() {
 /* Leiste unten: Chief (React ruft das, ui/src/basis/gerust.jsx) */
 function chiefOeffnen() { ansicht = 'chief'; cosProjekt = null; zeichnen(); cosLaden(false); window.scrollTo(0, 0); }
 (function () {
-  window.addEventListener('load', () => cosLaden(true));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cosLaden(false); });
+  // Seit V153 (B1): kein eigener Aufruf mehr beim Laden und Wiederkommen, der Chief kommt mit der Abfrage der App (app/basis/start.js)
   document.addEventListener('keydown', e => {
     if (!cosBlatt || e.key !== 'Escape') return;
     e.preventDefault();
     if (cosBlatt.art === 'zerlegen') cosBlattZu(); else cosBlattFertig();
   });
-  /* Seit 29.11.2026: alle 5 Minuten frisch, auch ohne neuen Stand (Kalender von Hand geändert), egal welche Ansicht */
-  setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - cosGeladen > 300000) cosLaden(false); }, 30000);
   /* Chief Seite: laufende Kästchen alle 30 Sekunden nachziehen, nicht während getippt oder gezogen wird */
   setInterval(() => {
     if (document.visibilityState !== 'visible' || typeof ansicht === 'undefined' || ansicht !== 'chief' || !P || cosZieh) return;
@@ -39483,8 +39481,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611292000';
-const PWA_NAME = "V152 Aktuell auf allen Geräten";
+const PWA_VERSION = '202611292039';
+const PWA_NAME = "V153 Ein Aufruf, Chief aus dem Cache";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -39523,7 +39521,7 @@ const ABFRAGE_SEKUNDEN = 30;   // so oft wird geschaut, ob sich in der Tabelle e
 const SPEICHER = 'zentrale_paket_6';
 const START = null;
 // Aufrufe, die nur lesen (wie APP.NUR_LESEN am Server): ohne keepalive
-const NUR_LESEN = new Set(['appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren']);
+const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren']);
 
 let P = null;                  // Datenpaket vom Server
 let tagIso = null;             // angezeigter Tag
@@ -39676,18 +39674,22 @@ function abfragen(erzwingen) {
   // Seit 29.11.2026 immer mit dem bekannten Stand: der Server rechnet ihn aus Datum und Marke, nicht mehr aus der Uhrzeit (BERICHT_AKTUELL.md)
   const alt = P && !erzwingen ? P.stand : null;
   const ab = Date.now(), t0 = performance.now();
-  return server('appLaden', alt)
-    .then(d => {
+  // Seit V153 (B1): ein Aufruf für Paket, Chief und beim Öffnen die Tasks von heute. Jeder Teil kommt nur, wenn sein Stand anders ist
+  const will = { p: alt, c: typeof cosStandBekannt === 'function' ? cosStandBekannt() : null };
+  const mitTasks = typeof heuteWill === 'function' && heuteWill();
+  if (mitTasks) will.t = true;
+  return server('appAlles', will)
+    .then(r => {
+      const d = (r && r.p) || { gleich: true }, c = r && r.c;
       const jetzt = performance.now();
       if (tempoOffen != null) { tempoMerken('oeffnen', jetzt - tempoOffen); tempoOffen = null; }
-      tempoMerken(d && d.gleich ? 'abfrage' : 'neu', jetzt - t0);
+      tempoMerken(d.gleich && (!c || c.gleich) ? 'abfrage' : 'neu', jetzt - t0);
+      if (r && r.t && typeof heuteVonAbfrage === 'function') heuteVonAbfrage(r.t);
+      if (c && typeof cosVonAbfrage === 'function') cosVonAbfrage(c, ab);   // der Chief hat eigene Riegel (Änderung unterwegs)
       if (vorher !== geschrieben) { nochmal = nochmal || 'stand'; return; }   // inzwischen gespeichert: Ergebnis ist alt, mit dem neuen Stand nachfragen
-      if (!d.gleich && offen === 0) {
-        uebernehmen(d);
-        if (typeof cosNachStand === 'function') cosNachStand(ab);   // neuer Stand: auch der Chief kann anders sein (anderes Gerät, Takt)
-      }
+      if (!d.gleich && offen === 0) uebernehmen(d);
     })
-    .catch(e => { if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
+    .catch(e => { if (mitTasks && typeof heuteNochmal === 'function') heuteNochmal(); if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
     .finally(() => {
       abfrageLaeuft = false; kopfSetzen({ neuSync: false });
       if (nochmal) { const ganz = nochmal === 'ganz'; nochmal = false; abfragen(ganz); }
@@ -40598,6 +40600,12 @@ function tasksVorladen(erzwingen) {
   tasksVorratZeit = Date.now();
   return taskKette.then(() => server('appTasksWahl', !!erzwingen)).then(d => { tasksVorratSetzen(d); return tasksVorrat; }).catch(() => tasksVorrat);
 }
+/* Seit V153 (B1): beim Öffnen und Wiederkommen holt die Abfrage (appAlles) die Tasks von heute mit, kein eigener Aufruf */
+let heuteFlagge = true;
+function heuteWill() { if (!heuteFlagge) return false; heuteFlagge = false; heuteGeladen = Date.now(); return true; }
+function heuteNochmal() { heuteFlagge = true; heuteGeladen = 0; }
+function heuteBeimWiederkommen() { if (Date.now() - heuteGeladen >= 120000) heuteFlagge = true; }
+function heuteVonAbfrage(l) { heuteTasks = l || []; heuteNeu(); }
 function heuteLaden(erzwingen) {
   if (!erzwingen && Date.now() - heuteGeladen < 120000) return;
   heuteGeladen = Date.now();
@@ -41386,10 +41394,10 @@ document.addEventListener('visibilitychange', () => {
   ausgangNachsenden();   // was beim letzten Mal liegen blieb (Netz weg), jetzt noch einmal
   // Nach längerer Pause wieder beim passenden Tag starten
   if (Date.now() - zuletztSichtbar > 30 * 60000) { tagIso = starttag(); ansicht = 'tag'; zeichnen(); }
+  heuteBeimWiederkommen();   // Tasks von heute kommen mit der Abfrage
   abfragen();
   ortMelden();
   heuteNeu();
-  heuteLaden(false);
   tasksVorladen(false);
 });
 setInterval(() => { if (document.visibilityState === 'visible') abfragen(); }, ABFRAGE_SEKUNDEN * 1000);
@@ -41398,8 +41406,7 @@ let fokusZuletzt = 0;
 function zurueckGekommen() {
   if (Date.now() - fokusZuletzt < 5000) return;
   fokusZuletzt = Date.now();
-  abfragen();
-  if (typeof cosLaden === 'function') cosLaden(false);
+  abfragen();   // bringt auch den Chief, wenn er sich geändert hat
 }
 window.addEventListener('focus', zurueckGekommen);
 window.addEventListener('pageshow', e => { if (e.persisted) zurueckGekommen(); });
@@ -41456,9 +41463,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
     if (P) zeichnen();
     ausgangNachsenden();   // Eingaben, die beim letzten Schließen noch unterwegs waren
     abfragen();   // mit dem gespeicherten Stand: ist er noch aktuell, kommt nur "gleich" zurück
+    if (offen > 0) kette = kette.then(() => { abfragen(); });   // wurde nachgesendet, wartet die Abfrage darauf: danach holen (Chief, Tasks)
   }
   ortMelden();
-  heuteLaden(true);
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
