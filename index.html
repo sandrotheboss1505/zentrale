@@ -1675,6 +1675,11 @@
   .pj-kreis.an { background: var(--kf); box-shadow: none; }
   .pj-kreis svg { width: 12px; height: 12px; }
   .pj-sz-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  /* Bearbeiten: Name über die ganze Breite, Modul und Pfeile darunter rechts */
+  .pj-sz.bearb { flex-wrap: wrap; row-gap: var(--abstand-3); padding: var(--abstand-3) 0; }
+  .pj-sz.bearb .pj-sz-name { flex: 1 1 70%; }
+  .pj-sz.bearb .pj-sz-name + * { margin-left: auto; }
+  .pj-sz-name { text-align: left; font: inherit; padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-mittel); border: 0; background: var(--chip); color: var(--text); }
   .pj-sz-t small { display: block; font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-1); }
   .pj-sz-pf { flex: none; display: flex; gap: var(--abstand-2); }
   .pj-sz-pf button { width: 36px; height: 36px; border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; }
@@ -3536,6 +3541,14 @@ function cosModulName(mid, v) {
   if (!md || !t || t === md.name) return;
   if (cosModulRoh(cosPid(md.pid)).some(m => m !== md && m.name === t)) { melden('Ein Modul "' + t + '" gibt es in dem Projekt schon.'); zeichnen(); return; }
   cosModulFeld(md, { name: t }, 'Modul umbenannt');
+}
+/* Schritt umbenennen (nur im Chief, Modul in Bearbeiten), ein Rückgängig */
+function cosSchrittName(sid, v) {
+  const s = C && C.schritte.find(x => x.id === sid), p = s && cosNachName(s.projekt), t = cosTextRein(v);
+  if (!p || !t || t === s.titel) return;
+  haptik();
+  cosSchritteAendern(p, cosListe(p).map(x => (x.id === sid ? Object.assign({}, x, { titel: t }) : x)), 'Schritt umbenannt');
+  melden('Umbenannt: ' + t);
 }
 function cosModulZu(mid) {
   const md = cosModulId(mid), lb = cosLaufBlock(), hier = lb && (cosLaufModul(lb) || {}).id === mid;
@@ -37236,9 +37249,28 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-kreis an", children: HAKEN }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.s.titel }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModHakenZurueck(), children: "Rückgängig" })
-        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), children: [
+        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (sort ? " bearb" : "") + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(x2.id), "aria-label": "abhaken: " + x2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.titel }),
+          sort ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "text",
+              className: "pj-sz-t pj-sz-name",
+              defaultValue: x2.titel,
+              "aria-label": "Name von " + x2.titel,
+              autoComplete: "off",
+              enterKeyHint: "done",
+              onBlur: (e) => F.cosSchrittName(x2.id, e.target.value),
+              onKeyDown: (e) => {
+                if (e.key === "Enter") e.target.blur();
+                else if (e.key === "Escape") {
+                  e.target.value = x2.titel;
+                  e.target.blur();
+                }
+              }
+            },
+            "n" + x2.id + x2.titel
+          ) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.titel }),
           sort && modell && alle2.length > 1 ? (
             /* Modell: Schritt in ein anderes Modul */
             /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "pj-sz-wohin", value: m2.id, onChange: (e) => F.cosSchrittModul(x2.id, e.target.value), "aria-label": "Modul für " + x2.titel, children: alle2.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: o.id, children: o.name }, o.id)) })
@@ -39346,8 +39378,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611291814';
-const PWA_NAME = "V149 Für heute gemerkt im To Do";
+const PWA_VERSION = '202611291833';
+const PWA_NAME = "V150 Schritte im Chief umbenennen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
