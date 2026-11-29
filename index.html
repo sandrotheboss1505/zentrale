@@ -1736,6 +1736,7 @@ const COS_WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 let C = null;                 // Chief Paket vom Server
 let cosGeladen = 0, cosLaedt = false, cosFehlt = false;
+let cosStandAb = 0, cosNochmal = false;   // seit 29.11.2026: Start der letzten Chief Abfrage, die angekommen ist; Abfrage nachholen
 let cosProjekt = null;        // offenes Projekt (ID)
 let cosWahl = null;           // per Tauschen gewählter Schritt
 let cosStartet = null;        // Schlüssel des Blocks, der gerade beim Server angelegt wird
@@ -1814,16 +1815,26 @@ function cosLaden(erzwingen) {
   if (cosLaedt || typeof server !== 'function') return;
   if (!erzwingen && (cosFehlt ? Date.now() - cosGeladen < 300000 : C && Date.now() - cosGeladen < 60000)) return;
   cosLaedt = true;
-  const ab = Date.now();
+  const ab = Date.now(), t0 = performance.now();
   server('appChief').then(d => {
-    cosGeladen = Date.now(); cosFehlt = false;
+    cosGeladen = Date.now(); cosFehlt = false; cosStandAb = ab;
+    if (typeof tempoMerken === 'function') tempoMerken('chief', performance.now() - t0);
     if (!d || !d.projekte) return;
     if (cosAusstehend > 0 || ab < cosAenderung) return;   // eine Änderung ist unterwegs, deren Antwort bringt den neuen Stand
     cosUebernehmen(d);
   }).catch(e => {
     cosGeladen = Date.now();
     if (/Unbekannte Funktion/.test(String(e && e.message))) { cosFehlt = true; if (ansicht === 'chief') zeichnen(); }
-  }).finally(() => { cosLaedt = false; });
+  }).finally(() => {
+    cosLaedt = false;
+    if (cosNochmal) { cosNochmal = false; cosLaden(true); }
+  });
+}
+/* Das Tagespaket hat einen neuen Stand (anderes Gerät, Takt, Tabelle): Chief nachholen, wenn er älter ist als diese Abfrage (seit 29.11.2026) */
+function cosNachStand(ab) {
+  if (typeof server !== 'function' || cosStandAb >= ab) return;
+  if (cosLaedt) { cosNochmal = true; return; }
+  cosLaden(true);
 }
 function cosUebernehmen(d) {
   C = d;
@@ -5117,6 +5128,8 @@ function chiefOeffnen() { ansicht = 'chief'; cosProjekt = null; zeichnen(); cosL
     e.preventDefault();
     if (cosBlatt.art === 'zerlegen') cosBlattZu(); else cosBlattFertig();
   });
+  /* Seit 29.11.2026: alle 5 Minuten frisch, auch ohne neuen Stand (Kalender von Hand geändert), egal welche Ansicht */
+  setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - cosGeladen > 300000) cosLaden(false); }, 30000);
   /* Chief Seite: laufende Kästchen alle 30 Sekunden nachziehen, nicht während getippt oder gezogen wird */
   setInterval(() => {
     if (document.visibilityState !== 'visible' || typeof ansicht === 'undefined' || ansicht !== 'chief' || !P || cosZieh) return;
@@ -5800,6 +5813,7 @@ var ZentraleUI = function(exports) {
     nachTag: () => nachTag(),
     macSpalten: () => macSpalten(),
     aktualisieren: () => aktualisieren(),
+    tempoZeigen: () => tempoZeigen(),
     blaettern: (r2) => blaettern(r2),
     rueckgaengig: () => rueckgaengig(),
     tagOeffnen: () => tagOeffnen(),
@@ -38815,8 +38829,37 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M20 4v5h-5" })
     ] })
   };
+  function useLangDruck(kurz, lang) {
+    const t2 = reactExports.useRef(null), lange = reactExports.useRef(false);
+    const weg = () => {
+      clearTimeout(t2.current);
+      t2.current = null;
+    };
+    return {
+      onPointerDown: () => {
+        lange.current = false;
+        weg();
+        t2.current = setTimeout(() => {
+          lange.current = true;
+          lang();
+        }, 600);
+      },
+      onPointerUp: weg,
+      onPointerLeave: weg,
+      onPointerCancel: weg,
+      onContextMenu: (e) => e.preventDefault(),
+      onClick: () => {
+        if (lange.current) {
+          lange.current = false;
+          return;
+        }
+        kurz();
+      }
+    };
+  }
   function Kopf() {
     const neu = reactExports.useRef(null);
+    const neuDruck = useLangDruck(() => A$2.aktualisieren(), () => A$2.tempoZeigen());
     useKlasse(neu, "sync", G.neuSync);
     useKlasse(neu, "dreht", G.neuDreht);
     const sicht = G.blaettern == null ? void 0 : { visibility: G.blaettern ? "visible" : "hidden" };
@@ -38830,7 +38873,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf-rechts", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "vor", "aria-label": "Tag vor", disabled: G.vorAus, style: sicht, onClick: () => A$2.blaettern(1), children: "›" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "undo", "aria-label": "Rückgängig", disabled: G.undoAus, onClick: () => A$2.rueckgaengig(), children: Pfeil.undo }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref: neu, className: "rund", id: "neu", "aria-label": "Aktualisieren", disabled: G.neuAus, onClick: () => A$2.aktualisieren(), children: Pfeil.neu })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref: neu, className: "rund", id: "neu", "aria-label": "Aktualisieren", disabled: G.neuAus, ...neuDruck, children: Pfeil.neu })
       ] })
     ] });
   }
@@ -39440,8 +39483,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611291901';
-const PWA_NAME = "V151 Fokusbalken und offener Block beim Los";
+const PWA_VERSION = '202611292000';
+const PWA_NAME = "V152 Aktuell auf allen Geräten";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -39479,6 +39522,8 @@ const HEUTE_AB = 5;            // vor 5 Uhr öffnet die App noch den Vortag
 const ABFRAGE_SEKUNDEN = 30;   // so oft wird geschaut, ob sich in der Tabelle etwas geändert hat
 const SPEICHER = 'zentrale_paket_6';
 const START = null;
+// Aufrufe, die nur lesen (wie APP.NUR_LESEN am Server): ohne keepalive
+const NUR_LESEN = new Set(['appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren']);
 
 let P = null;                  // Datenpaket vom Server
 let tagIso = null;             // angezeigter Tag
@@ -39524,8 +39569,10 @@ function server(fn, ...args) {
     });
   }
   // text/plain, damit der Browser keine Vorabfrage schickt (Apps Script kann darauf nicht antworten)
+  // keepalive (seit 29.11.2026, A3): eine Eingabe kommt auch an, wenn die App direkt danach zugeht. Nur für kleine Aufrufe, die schreiben
+  const body = JSON.stringify({ k: schluessel(), fn: fn, args: args });
   return fetch(ZENTRALE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ k: schluessel(), fn: fn, args: args }) })
+    body: body, keepalive: !NUR_LESEN.has(fn) && body.length < 15000 })
     .then(r => { if (!r.ok) throw new Error('Server antwortet nicht (' + r.status + ')'); return r.json(); })
     .then(d => {
       if (d && d.fehler) { if (/Schlüssel/.test(d.fehler)) schluesselFragen(true); throw new Error(d.fehler); }
@@ -39536,44 +39583,114 @@ function server(fn, ...args) {
 /* Schreibt der Server nicht (Sperre belegt, Netz weg), fragt die App noch zweimal nach, aber nur bei Aufrufen,
    die doppelt nichts doppelt machen: appSpeichern setzt einen Wert, appKoerperPlus erkennt seine Uhrzeit (Schlüssel). */
 const NOCHMAL_FN = new Set(['appSpeichern', 'appKoerperPlus']), NOCHMAL_MS = [1500, 4000];
-function serverSicher(fn, ...args) {
+function serverSicher(fn, ...args) { return ausgangSenden(ausgangRein(fn, args), fn, args); }
+
+/* ── Ausgang (seit 29.11.2026, A3): Eingaben, die doppelt nichts doppelt machen (NOCHMAL_FN), stehen im Handyspeicher, bis der Server
+   geantwortet hat. Bleibt eine liegen (App zu, Netz weg), geht sie beim nächsten Öffnen oder wenn das Netz wieder da ist noch einmal raus.
+   Nach 12 Stunden verfällt sie, damit keine alte Eingabe eine neuere vom anderen Gerät überschreibt ── */
+const AUSGANG = 'zentrale_ausgang_1' + (typeof location !== 'undefined' ? location.pathname : ''), AUSGANG_MAX_MS = 12 * 3600000;
+const ausgangLaeuft = new Set();
+let ausgangNr = 0;
+function ausgangLesen() { try { const l = JSON.parse(localStorage.getItem(AUSGANG) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function ausgangSchreiben(l) { try { localStorage.setItem(AUSGANG, JSON.stringify(l.slice(-50))); } catch (e) { /* kein Speicher, egal */ } }
+function ausgangRein(fn, args) {
+  if (!NOCHMAL_FN.has(fn) || typeof ZENTRALE_API !== 'string') return null;
+  const id = Date.now().toString(36) + '.' + (ausgangNr++);
+  ausgangSchreiben(ausgangLesen().concat([{ id: id, fn: fn, args: args, t: Date.now() }]));
+  return id;
+}
+function ausgangFertig(id, raus) {
+  if (!id) return;
+  ausgangLaeuft.delete(id);
+  if (raus) ausgangSchreiben(ausgangLesen().filter(x => x.id !== id));
+}
+function netzFehler(e) { return navigator.onLine === false || e instanceof TypeError || /Kein Netz/.test(String(e && e.message)); }
+function ausgangSenden(id, fn, args) {
+  if (id) ausgangLaeuft.add(id);
   const versuch = n => server(fn, ...args).catch(e => {
     if (!NOCHMAL_FN.has(fn) || n >= NOCHMAL_MS.length || /Schlüssel|Unbekannte|gibt es/.test(String(e && e.message))) throw e;
     return new Promise(ok => setTimeout(ok, NOCHMAL_MS[n])).then(() => versuch(n + 1));
   });
-  return versuch(0);
+  // Ohne Netz bleibt die Eingabe im Ausgang, bei einer Absage vom Server (Fehlertext) nicht
+  return versuch(0).then(d => { ausgangFertig(id, true); return d; }, e => { const bleibt = !!id && netzFehler(e); ausgangFertig(id, !bleibt); if (bleibt) e.bleibt = true; throw e; });
 }
+function ausgangNachsenden() {
+  const jetzt = Date.now(), alle = ausgangLesen();
+  const frisch = alle.filter(x => x && x.id && NOCHMAL_FN.has(x.fn) && Array.isArray(x.args) && jetzt - x.t <= AUSGANG_MAX_MS);
+  if (frisch.length !== alle.length) ausgangSchreiben(frisch);
+  const dran = frisch.filter(x => !ausgangLaeuft.has(x.id));
+  if (!dran.length) return;
+  dran.forEach(x => { offen++; kette = kette.then(() => ausgangSenden(x.id, x.fn, x.args).then(nachAntwort).catch(nachFehler)); });
+  melden(dran.length === 1 ? 'Eine Eingabe von vorhin wird nachgesendet' : dran.length + ' Eingaben von vorhin werden nachgesendet');
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => ausgangNachsenden());
+
 /* Ging trotzdem nicht: Meldung bleibt stehen bis zum nächsten Tippen, statt nach drei Sekunden still zu verschwinden */
-function nichtGespeichert(e) { melden('Nicht gespeichert: ' + (e && e.message ? e.message : String(e)), true); }
+function nichtGespeichert(e) {
+  if (e && e.bleibt) melden('Kein Netz. Die Eingabe wird nachgesendet, sobald es wieder da ist.', true);
+  else melden('Nicht gespeichert: ' + (e && e.message ? e.message : String(e)), true);
+}
+
+/* ── Antwort auf Eingaben (seit 29.11.2026, A1): der Server schickt nur die geänderten Tage (d.teil, d.zeilen) mit Stand davor (vor)
+   und danach. Passt der Stand davor zu dem, was die App hat, setzt sie die Zeilen ein und muss das Paket nicht neu holen.
+   Mehrere Eingaben hintereinander sammeln sich im Puffer, eingesetzt wird erst, wenn keine mehr unterwegs ist ── */
+let teilPuffer = null;
+function teilMerken(d) {
+  if (!d || !d.teil || !d.zeilen) { teilPuffer = { kaputt: true }; return; }
+  if (!teilPuffer) teilPuffer = { vor: d.vor, stand: d.vor, zeilen: {}, tage: null };
+  if (teilPuffer.kaputt || teilPuffer.stand !== d.vor) { teilPuffer = { kaputt: true }; return; }
+  Object.assign(teilPuffer.zeilen, d.zeilen);
+  if (d.tage) teilPuffer.tage = d.tage;
+  teilPuffer.stand = d.stand;
+}
+function teilNehmen() {
+  const t = teilPuffer;
+  teilPuffer = null;
+  if (!t || t.kaputt || !P || P.stand !== t.vor) return false;
+  Object.keys(t.zeilen).forEach(iso => { P.werte[iso] = t.zeilen[iso]; });
+  if (t.tage) P.tage = t.tage;
+  P.stand = t.stand; P.erstellt = Date.now();
+  uebernehmen(P);
+  return true;
+}
+function nachAntwort(d) {
+  offen--; geschrieben++;
+  if (d && d.werte) { teilPuffer = null; if (offen === 0) uebernehmen(d); return; }   // alter Weg: ganzes Paket
+  teilMerken(d);
+  if (offen === 0 && !teilNehmen()) abfragen(true);   // Server bestätigt nur (alter Server, anderes Gerät war dazwischen): einmal frisch holen
+}
+function nachFehler(e) { offen--; teilPuffer = { kaputt: true }; nichtGespeichert(e); if (offen === 0) { teilPuffer = null; abfragen(true); } }
 function nacheinander(fn, ...args) {
   offen++;
-  kette = kette.then(() => serverSicher(fn, ...args)
-    .then(d => {
-      offen--; geschrieben++;
-      // Der Server bestätigt nur noch. Ist die Warteschlange leer, einmal frisch holen.
-      if (offen === 0) { if (d && d.werte) uebernehmen(d); else abfragen(true); }
-    })
-    .catch(e => { offen--; nichtGespeichert(e); if (offen === 0) abfragen(true); }));
+  kette = kette.then(() => serverSicher(fn, ...args).then(nachAntwort).catch(nachFehler));
   return kette;
 }
 
 /** Fragt, ob sich etwas geändert hat. Nur dann kommt das ganze Paket. */
 function abfragen(erzwingen) {
   if (offen > 0) return Promise.resolve();
-  if (abfrageLaeuft) { if (erzwingen) nochmal = true; return Promise.resolve(); }
+  if (abfrageLaeuft) { if (erzwingen) nochmal = 'ganz'; return Promise.resolve(); }
   abfrageLaeuft = true;
   kopfSetzen({ neuSync: true });
   const vorher = geschrieben;
-  const alt = P && !erzwingen && (Date.now() - P.erstellt < 300000) ? P.stand : null;
+  // Seit 29.11.2026 immer mit dem bekannten Stand: der Server rechnet ihn aus Datum und Marke, nicht mehr aus der Uhrzeit (BERICHT_AKTUELL.md)
+  const alt = P && !erzwingen ? P.stand : null;
+  const ab = Date.now(), t0 = performance.now();
   return server('appLaden', alt)
     .then(d => {
-      if (vorher !== geschrieben) { nochmal = true; return; }   // inzwischen gespeichert: Ergebnis ist alt
-      if (!d.gleich && offen === 0) uebernehmen(d);
+      const jetzt = performance.now();
+      if (tempoOffen != null) { tempoMerken('oeffnen', jetzt - tempoOffen); tempoOffen = null; }
+      tempoMerken(d && d.gleich ? 'abfrage' : 'neu', jetzt - t0);
+      if (vorher !== geschrieben) { nochmal = nochmal || 'stand'; return; }   // inzwischen gespeichert: Ergebnis ist alt, mit dem neuen Stand nachfragen
+      if (!d.gleich && offen === 0) {
+        uebernehmen(d);
+        if (typeof cosNachStand === 'function') cosNachStand(ab);   // neuer Stand: auch der Chief kann anders sein (anderes Gerät, Takt)
+      }
     })
     .catch(e => { if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
     .finally(() => {
       abfrageLaeuft = false; kopfSetzen({ neuSync: false });
-      if (nochmal) { nochmal = false; abfragen(true); }
+      if (nochmal) { const ganz = nochmal === 'ganz'; nochmal = false; abfragen(ganz); }
     });
 }
 
@@ -39708,6 +39825,29 @@ if (!NOTIZ_CSS) {
   new MutationObserver(() => document.querySelectorAll('textarea.notizfeld').forEach(neu)).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('resize', () => document.querySelectorAll('textarea.notizfeld').forEach(notizHoehe));
 }
+
+/* ── Tempo in der App (seit 29.11.2026, BERICHT_AKTUELL.md): wie lange es dauert, bis die Daten frisch sind. Je Gerät im
+   Handyspeicher, geht nirgends hin. Lange auf Aktualisieren drücken zeigt die Mitte der letzten Messungen ── */
+const TEMPO_SPEICHER = 'zentrale_tempo_1' + (typeof location !== 'undefined' ? location.pathname : ''), TEMPO_MAX = 30;   // Pfad: Testseite (…/test/) mischt sich nicht mit live
+const TEMPO_NAMEN = { oeffnen: 'Öffnen', abfrage: 'Nachfragen', neu: 'Neues Paket', chief: 'Chief', aktualisieren: 'Aktualisieren' };
+let tempoOffen = performance.now();   // Seite geladen oder wieder sichtbar: bis zur ersten Antwort vom Server zählt es als Öffnen
+function tempoLesen() { try { return JSON.parse(localStorage.getItem(TEMPO_SPEICHER) || '{}') || {}; } catch (e) { return {}; } }
+function tempoMerken(art, ms) {
+  try {
+    const t = tempoLesen();
+    t[art] = [Math.round(ms)].concat(t[art] || []).slice(0, TEMPO_MAX);
+    localStorage.setItem(TEMPO_SPEICHER, JSON.stringify(t));
+  } catch (e) { /* kein Speicher, egal */ }
+}
+function tempoText() {
+  const t = tempoLesen(), sek = ms => komma((ms / 1000).toFixed(1)) + ' s';
+  const teile = Object.keys(TEMPO_NAMEN).filter(a => t[a] && t[a].length).map(a => {
+    const l = t[a].slice().sort((x, y) => x - y);
+    return TEMPO_NAMEN[a] + ' ' + sek(l[Math.floor(l.length / 2)]);
+  });
+  return teile.length ? teile.join(' · ') + ' (Mitte, dieses Gerät)' : 'Noch keine Messungen auf diesem Gerät.';
+}
+function tempoZeigen() { melden(tempoText(), true); }
 /* V75 Reiter Köö: die Bereiche Schlaf und Körper aus der Tabelle stehen dort statt im Tag. Daten und Tageswert bleiben gleich */
 /* V77: Zuordnung nach dem Namen der Spalte (Anfang reicht), egal in welchem Bereich sie in der Tabelle steht.
    Was sonst noch in den Bereichen Schlaf, Körper oder Bewegung steht, kommt in die Karte seines Bereichs */
@@ -41178,7 +41318,10 @@ function aktualisieren() {
   kopfSetzen({ neuDreht: true, neuAus: true });
   melden('Hole Schlaf, Geld und Termine …');
   if (typeof cosLaden === 'function') cosLaden(true);
+  abfragen();   // was schon da ist, sofort holen; die Bausteine dauern länger
+  const t0 = performance.now();
   server('appAktualisieren').then(d => {
+    tempoMerken('aktualisieren', performance.now() - t0);
     uebernehmen(d);
     melden(d.fehler && d.fehler.length ? 'Fehler: ' + d.fehler.join(' · ') : 'Aktualisiert');
   }).catch(e => melden(e.message || String(e)))
@@ -41239,6 +41382,8 @@ function starttag() {
 let zuletztSichtbar = Date.now();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { zuletztSichtbar = Date.now(); return; }
+  if (tempoOffen == null) tempoOffen = performance.now();   // Messen: wieder geöffnet
+  ausgangNachsenden();   // was beim letzten Mal liegen blieb (Netz weg), jetzt noch einmal
   // Nach längerer Pause wieder beim passenden Tag starten
   if (Date.now() - zuletztSichtbar > 30 * 60000) { tagIso = starttag(); ansicht = 'tag'; zeichnen(); }
   abfragen();
@@ -41248,6 +41393,16 @@ document.addEventListener('visibilitychange', () => {
   tasksVorladen(false);
 });
 setInterval(() => { if (document.visibilityState === 'visible') abfragen(); }, ABFRAGE_SEKUNDEN * 1000);
+/* Mac: zurück ins Fenster (ohne Tabwechsel kommt kein visibilitychange) und iOS: Seite aus dem Speicher zurück. Gleich nachfragen */
+let fokusZuletzt = 0;
+function zurueckGekommen() {
+  if (Date.now() - fokusZuletzt < 5000) return;
+  fokusZuletzt = Date.now();
+  abfragen();
+  if (typeof cosLaden === 'function') cosLaden(false);
+}
+window.addEventListener('focus', zurueckGekommen);
+window.addEventListener('pageshow', e => { if (e.persisted) zurueckGekommen(); });
 /* Zähler im Jetzt Feld: alle 30 Sekunden nur die Heute Karte neu, nicht während du tippst */
 setInterval(() => {
   if (document.visibilityState !== 'visible' || ansicht !== 'tag' || !P || tagIso !== heute() || plan) return;
@@ -41299,7 +41454,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   } else {
     try { const s = localStorage.getItem(SPEICHER); if (s) P = JSON.parse(s); } catch (e) { P = null; }
     if (P) zeichnen();
-    abfragen(true);
+    ausgangNachsenden();   // Eingaben, die beim letzten Schließen noch unterwegs waren
+    abfragen();   // mit dem gespeicherten Stand: ist er noch aktuell, kommt nur "gleich" zurück
   }
   ortMelden();
   heuteLaden(true);
