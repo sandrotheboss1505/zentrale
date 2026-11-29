@@ -39481,7 +39481,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611292034';
+const PWA_VERSION = '202611292058';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -40012,7 +40012,8 @@ exports.welt = function (H, tagPlus, quelle, sensiQuelle, sensiOpt, opt) {
   const flach = () => vorrat.map(t => ({ ref: t.ref, titel: t.titel, liste: t.liste, bereich: t.liste === 'Admin' ? 'Admin' : 'Sonstiges', unter: false, alt: t.alt, stufe: t.stufe }));
   // V72: der alte Server kennt keine Stufe an offenen Tasks
   const ohneStufe = l => l.map(t => { const x = Object.assign({}, t); delete x.stufe; return x; });
-  let letzterStand = null;   // Stand des zuletzt ausgelieferten Pakets
+  let letztes = null, chiefNr = 0;   // das zuletzt ausgelieferte Paket (für die Teilantwort), Zähler für den Stand des Chiefs
+  const TEIL_FN = /^(appSpeichern|appEintrag|appBlockSetzen|appBlockStarten|appBlockBeenden|appBlockLoeschen|appTaskOeffnen|appTaskErledigt|appHeuteZurueck|appHeuteAbhaken|appTaskStufe)$/;
   async function antwort(q, extra) {
     extra = extra || {};
     try {
@@ -40104,13 +40105,24 @@ exports.welt = function (H, tagPlus, quelle, sensiQuelle, sensiOpt, opt) {
       }
       else if (q.fn === 'appTasksWahl') d = { tasks: (extra.alt || extra.altTasks) ? ohneStufe(flach()) : flach(), listen };
       else if (/^appTasks|^appPlanDaten/.test(q.fn)) d = q.fn === 'appPlanDaten' ? { tasks: [], bereiche: [], dauern: [] } : [];
-      // Seit 29.11.2026 (A1): Eingaben in Tage antworten wie der Server mit den geänderten Tagen und dem Stand davor und danach
-      if ((q.fn === 'appSpeichern' || q.fn === 'appEintrag') && letzterStand && !extra.alt) {
-        const p = paket(m, H, tagPlus, aenderungen, vorBloecke), tag = q.args[0];
-        d = { ok: true, teil: true, vor: letzterStand, stand: p.stand, zeilen: p.werte[tag] ? { [tag]: p.werte[tag] } : {} };
-        letzterStand = p.stand;
+      // Seit 29.11.2026 (A1, seit V154 auch Blöcke und Tasks): Eingaben antworten wie der Server nur mit dem, was sich geändert hat
+      // (Tage, Blöcke pro Tag, vorgemerkte Tasks), dazu Stand davor und danach. Blöcke geben dem Chief einen neuen Stand (c)
+      const nurOk = d && d.ok === true && Object.keys(d).length === 1;
+      if (TEIL_FN.test(q.fn) && nurOk && letztes && !extra.alt && !(q.fn === 'appTaskStufe' && q.args[2] === true)) {
+        const p = paket(m, H, tagPlus, aenderungen, vorBloecke), anders = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+        const zeilen = {}, bloecke = {};
+        Object.keys(p.werte).forEach(iso => { if (anders(p.werte[iso], letztes.werte[iso])) zeilen[iso] = p.werte[iso]; });
+        Object.keys(p.bloecke).forEach(iso => { if (anders(p.bloecke[iso], letztes.bloecke[iso])) bloecke[iso] = p.bloecke[iso]; });
+        Object.keys(letztes.bloecke).forEach(iso => { if (!p.bloecke[iso]) bloecke[iso] = null; });
+        const fokNeu = anders(p.fokTasks, letztes.fokTasks), mehr = Object.keys(bloecke).length > 0 || fokNeu;
+        d = { ok: true, vor: letztes.stand, stand: p.stand, zeilen };
+        d[mehr ? 'teil2' : 'teil'] = true;
+        if (Object.keys(bloecke).length) d.bloecke = bloecke;
+        if (fokNeu) d.fokTasks = p.fokTasks;
+        if (/^appBlock|^appTask(Oeffnen|Erledigt)/.test(q.fn)) d.c = 'spiel' + (++chiefNr);
+        letztes = p;
       }
-      if (q.fn === 'appLaden' && d && d.stand) letzterStand = d.stand;
+      if (q.fn === 'appLaden' && d && d.stand) letztes = JSON.parse(JSON.stringify(d));
       return { daten: d };
     } catch (e) { return { fehler: e.message }; }
   }
@@ -40376,16 +40388,20 @@ function nichtGespeichert(e) {
   else melden('Nicht gespeichert: ' + (e && e.message ? e.message : String(e)), true);
 }
 
-/* ── Antwort auf Eingaben (seit 29.11.2026, A1): der Server schickt nur die geänderten Tage (d.teil, d.zeilen) mit Stand davor (vor)
-   und danach. Passt der Stand davor zu dem, was die App hat, setzt sie die Zeilen ein und muss das Paket nicht neu holen.
-   Mehrere Eingaben hintereinander sammeln sich im Puffer, eingesetzt wird erst, wenn keine mehr unterwegs ist ── */
+/* ── Antwort auf Eingaben (seit 29.11.2026, A1): der Server schickt nur, was sich geändert hat, mit Stand davor (vor) und danach.
+   teil: nur Tage (zeilen). teil2 (seit V154, Blöcke und Tasks): dazu Blöcke pro Tag (bloecke, null = keine mehr), vorgemerkte Tasks
+   (fokTasks) und der neue Stand des Chiefs (c). Passt der Stand davor zu dem, was die App hat, setzt sie alles ein und muss das Paket
+   nicht neu holen. Mehrere Eingaben hintereinander sammeln sich im Puffer, eingesetzt wird erst, wenn keine mehr unterwegs ist ── */
 let teilPuffer = null;
 function teilMerken(d) {
-  if (!d || !d.teil || !d.zeilen) { teilPuffer = { kaputt: true }; return; }
-  if (!teilPuffer) teilPuffer = { vor: d.vor, stand: d.vor, zeilen: {}, tage: null };
+  if (!d || !(d.teil || d.teil2) || !d.zeilen) { teilPuffer = { kaputt: true }; return; }
+  if (!teilPuffer) teilPuffer = { vor: d.vor, stand: d.vor, zeilen: {}, bloecke: {}, tage: null };
   if (teilPuffer.kaputt || teilPuffer.stand !== d.vor) { teilPuffer = { kaputt: true }; return; }
   Object.assign(teilPuffer.zeilen, d.zeilen);
+  if (d.bloecke) Object.assign(teilPuffer.bloecke, d.bloecke);
+  if (d.fokTasks) teilPuffer.fokTasks = d.fokTasks;
   if (d.tage) teilPuffer.tage = d.tage;
+  if (d.c) teilPuffer.c = d.c;
   teilPuffer.stand = d.stand;
 }
 function teilNehmen() {
@@ -40393,9 +40409,16 @@ function teilNehmen() {
   teilPuffer = null;
   if (!t || t.kaputt || !P || P.stand !== t.vor) return false;
   Object.keys(t.zeilen).forEach(iso => { P.werte[iso] = t.zeilen[iso]; });
+  if (Object.keys(t.bloecke).length) {
+    P.bloecke = P.bloecke || {};
+    Object.keys(t.bloecke).forEach(iso => { if (t.bloecke[iso]) P.bloecke[iso] = t.bloecke[iso]; else delete P.bloecke[iso]; });
+  }
+  if (t.fokTasks) P.fokTasks = t.fokTasks;
   if (t.tage) P.tage = t.tage;
   P.stand = t.stand; P.erstellt = Date.now();
   uebernehmen(P);
+  // Der Chief hat einen neuen Stand (Blöcke): im Hintergrund nachholen, der Tag steht schon
+  if (t.c && typeof cosStandBekannt === 'function' && cosStandBekannt() !== t.c) abfragen();
   return true;
 }
 function nachAntwort(d) {
@@ -42216,7 +42239,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 20:34</div>
+<div id="testband">TEST 20:58</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
