@@ -1344,6 +1344,7 @@
   .jz-dran { background: var(--pf); }
   .jz-dran.puls { animation: jzpuls 1.4s ease-in-out infinite; }
   @keyframes jzpuls { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold-funken) 0%, transparent); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold-funken) 40%, transparent); } }
+  .jz-alt-w { flex-wrap: wrap; }
   .jz-pause { display: flex; align-items: center; gap: var(--abstand-3); background: var(--karte); font-weight: 600 !important; }
   .jz-erl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--abstand-2); font-size: var(--schrift-klein); color: var(--leise); }
   .jz-erl li { display: flex; align-items: center; gap: var(--abstand-3); min-width: 0; }
@@ -2615,6 +2616,8 @@ function cosLaeuftEtwas() { const jm = jetztMin(); return bloeckeVon(heute()).so
 function cosDrueber(b) {
   if (!b || !b.gestartet || b.beendet || b.status || b.nach || tagIso !== heute() || !cosTagNeuAn()) return 0;
   if (bloeckeVon(heute()).indexOf(b) < 0 || dranVon(b.key).fertig) return 0;
+  // 29.11. (kaputt): eine später gestartete Sitzung beendet die ältere an ihrem Blockende, sonst läuft z. B. ein Block von vor dem Vornehmen rückwirkend Stunden weiter
+  if (bloeckeVon(heute()).some(y => y !== b && y.gestartet && minVon(y.gestartet) > minVon(b.gestartet))) return 0;
   const d = jetztMin() - minVon(b.ende);
   return d >= 0 ? Math.max(1, d) : 0;
 }
@@ -4163,6 +4166,7 @@ function cosLosBlock(key) {
   const h = heute(), jm = jetztMin(), b = bloeckeVon(h).find(x => x.key === key);
   if (!b) return;
   if (b.lokal) { melden('Einen Moment, der Block wird noch angelegt.'); return; }
+  if (cosAltFragen(key, () => cosLosBlock(key))) return;
   if (cosLaeuftEtwas()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }
   if (minVon(b.start) - COS_DRAN_VOR <= jm) { cosAnfangen(key); return; }
   cosVerschieben(key, jm, Math.max(1, Math.round((b.min || COS_MIN) / COS_MIN)), false, neu => { const i = bloeckeVon(h).findIndex(x => x.key === neu); if (i >= 0) blockStarten(h, i); });
@@ -4228,6 +4232,7 @@ function cosTodoLos(pid) {
   if (cosModellAn()) { cosModLos(pid); return; }   // Modell: Los am Modul, das dran ist
   const p = cosPid(pid);
   if (!p) return;
+  if (cosAltFragen(null, () => cosTodoLos(pid))) return;
   if (cosLaeuftEtwas()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }
   const z = cosTodoZeilen(cosTagDaten()).find(x => x.p.id === pid), k = Math.max(1, Math.min(COS_SITZUNG, z ? z.uebrig : 1));
   const m = cosModulDran(p);
@@ -4261,16 +4266,18 @@ function cosDranJetzt(key) {
   cosLaufFx = { key: b.key, art: 'dran', t: Date.now(), text: vorher ? '+' + vorher + ' Min' : '' };
   zeichnen();
 }
-function cosSitzungFertig(key) {
+function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Minuten nach dem Start statt jetzt (cosAltFrage), vorne: Text der Meldung
   const h = heute(), i = bloeckeVon(h).findIndex(x => x.key === key), b = bloeckeVon(h)[i];
   if (!b) return;
   if (b.lokal) { melden('Einen Moment, das Kästchen wird noch angelegt.'); return; }
-  const s = cosSchrittVon(b), st = minVon(b.gestartet || b.start), jm = jetztMin(), min = Math.max(0, jm - st), drueber = cosDrueber(b);
+  const s = cosSchrittVon(b), st = minVon(b.gestartet || b.start), drueber = cosDrueber(b), genau = minuten != null;
+  const min = genau ? Math.max(0, Math.min(jetztMin() - st, Math.round(minuten))) : Math.max(0, jetztMin() - st), jm = st + min;
   if (cosModellAn()) {   // Modell R11: Ende genau, gemacht wie bisher (Punkte gleich), Termin auf volle Kästchen ohne Deckel (appChiefSitzungEnde)
     const k = Math.max(1, cosKq(h, min)), alt = { min: b.min, ende: b.ende };
     cosDavorAuf = false;
     cosGruppe('Pause', () => {
       blockFertig(i);
+      if (genau) { b.beendet = cosUhr(jm); fokusLokal(h); }
       const j = bloeckeVon(h).findIndex(x => x.key === key);
       if (j >= 0) blockSetzen(h, j, 'gemacht');
       merken({ art: 'cosSitzEnde', tag: tagIso, key: key, min: alt.min, ende: alt.ende, name: 'Pause' });
@@ -4278,18 +4285,20 @@ function cosSitzungFertig(key) {
     b.min = k * COS_MIN; b.ende = cosUhr(minVon(b.start) + k * COS_MIN);
     cosLaufFx = null;
     const kq = cosBlockKq(h, b);
-    melden('Pause · ' + dauerText(min) + (kq ? ', ' + kq + ' Kästchen' : ', zählt als Fokuszeit'));
-    cosNach('appChiefSitzungEnde', key, Date.now());
+    melden((vorne || 'Pause') + ' · ' + dauerText(min) + (kq ? ', ' + kq + ' Kästchen' : ', zählt als Fokuszeit'));
+    const t0 = new Date(); t0.setHours(0, jm, 0, 0);
+    cosNach('appChiefSitzungEnde', key, genau ? t0.getTime() : Date.now());
     zeichnen();
     return;
   }
   const kAlt = Math.max(1, Math.round((b.min || COS_MIN) / COS_MIN)), k = Math.max(1, Math.min(COS_SITZUNG, Math.round(min / COS_MIN))), kq = Math.round(min / COS_MIN);
   cosGruppe('Fertig', () => {
     if (s) cosFertig(i, true); else blockFertig(i);
-    if (k !== kAlt || drueber) cosVerschieben(b.key, st, k, false, null, jm);
+    if (genau) { b.beendet = cosUhr(jm); fokusLokal(h); }
+    if (k !== kAlt || drueber || genau) cosVerschieben(b.key, st, k, false, null, jm);
   });
   cosLaufFx = null;
-  melden('Fertig · ' + dauerText(min) + (kq ? ', ' + kq + (kq === 1 ? ' Kästchen' : ' Kästchen') : ', zählt als Fokuszeit'));
+  melden((vorne || 'Fertig') + ' · ' + dauerText(min) + (kq ? ', ' + kq + (kq === 1 ? ' Kästchen' : ' Kästchen') : ', zählt als Fokuszeit'));
   zeichnen();
 }
 /* ── Modell im Tag (entwuerfe/modell/MODELL.md): Los (R11 sofort, nie mit fester Länge), erster Schritt (S2), Schritt davor (S4),
@@ -4319,6 +4328,7 @@ function cosObenMerken(sid) { cosMerkListe('ob|' + heute(), sid); }
 function cosModLos(pid) {
   const p = cosPid(pid);
   if (!p) return;
+  if (cosAltFragen(null, () => cosModLos(pid))) return;
   if (cosLaeuftEtwas() || cosLaufBlock()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }   // R12
   const m = cosModulDran(p);
   if (!m) { cosLaden(true); return; }
@@ -4326,6 +4336,30 @@ function cosModLos(pid) {
   if (m.offen.length) { cosFlugMerken(pid); cosModStart(p, m.id, m.offen[0].id, ''); return; }
   cosTodoErst = pid; haptik(); heuteNeu();   // S2: leeres Modul, erst fragen
 }
+/* 29.11. Los, während ein älterer gestarteter Block ohne Fertig offen ist (läuft noch oder über sein Ende, z. B. vor dem Vornehmen gestartet):
+   erst fragen, wie lange daran gearbeitet wurde. Die Antwort beendet ihn wie Pause, minutengenau ab seinem Start (cosSitzungFertig mit minuten),
+   Gar nicht löscht ihn (cosKaestchenLoeschen, Rückgängig oben). Danach läuft der Los weiter und fragt nach dem nächsten offenen Block */
+let cosAltFrage = null;   // { key, dann }
+function cosAltOffen(ohne) { return bloeckeVon(heute()).find(b => b.key !== ohne && b.gestartet && !b.beendet && !b.status && !b.nach && !b.lokal) || null; }
+function cosAltFragen(ohne, dann) {
+  const b = cosAltOffen(ohne);
+  if (!b) return false;
+  cosAltFrage = { key: b.key, dann: dann };
+  cosTodoAuf = null; haptik(); heuteNeu();
+  return true;
+}
+function cosAltWahl(b) {   // Minuten zum Antippen, nur solche unter der Zeit seit dem Start
+  const m = cosLaufMin(b);
+  return { m: m, l: [15, 30, 60, 90, 120, 180].filter(x => x < m - 5) };
+}
+function cosAltAntwort(min) {
+  const a = cosAltFrage, b = a && bloeckeVon(heute()).find(x => x.key === a.key);
+  cosAltFrage = null;
+  if (!b) { heuteNeu(); return; }
+  if (min > 0) cosSitzungFertig(b.key, min, 'Block von ' + b.gestartet); else cosKaestchenLoeschen(b.key);
+  a.dann();
+}
+function cosAltZu() { cosAltFrage = null; heuteNeu(); }
 function cosTodoErster(text) {
   const p = cosPid(cosTodoErst), t = cosTextRein(text), m = p && cosModulDran(p);
   if (!m || !t) return;
@@ -13123,6 +13157,10 @@ var ZentraleUI = function(exports) {
       return typeof cosTodoErst === "undefined" ? null : cosTodoErst;
     },
     // Modell: leeres Modul fragt nach dem ersten Schritt
+    get altFrage() {
+      return typeof cosAltFrage === "undefined" ? null : cosAltFrage;
+    },
+    // Los fragt nach einem offenen älteren Block
     get todoAuf() {
       return typeof cosTodoAuf === "undefined" ? null : cosTodoAuf;
     },
@@ -13685,6 +13723,27 @@ var ZentraleUI = function(exports) {
       ] }) : null
     ] });
   }
+  function AltFrage() {
+    const a = Z$1.altFrage, b = a && F.bloeckeVon(A$2.heute()).find((x2) => x2.key === a.key);
+    if (!b) return null;
+    const w2 = F.cosAltWahl(b), p2 = F.cosLaufInfo(b).p, farbe = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz jz-alt", style: { "--pf": farbe }, role: "group", "aria-label": "Der Block von " + b.gestartet + " läuft noch", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz-o", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-p", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "jz-punkt", "aria-hidden": "true" }),
+          p2 ? p2.name : b.bereich
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-weg", onClick: () => F.cosAltZu(), "aria-label": "Nicht jetzt", children: "×" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-s", children: "Der Block von " + b.gestartet + " läuft noch." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-nv", children: "Wie lange hast du daran gearbeitet?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-kn jz-alt-w", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-zeit", onClick: () => F.cosAltAntwort(0), children: "Gar nicht" }),
+        w2.l.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-zeit", onClick: () => F.cosAltAntwort(m2), children: F.dauerText(m2) }, m2)),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-dran", onClick: () => F.cosAltAntwort(w2.m), children: "bis jetzt · " + F.dauerText(w2.m) })
+      ] })
+    ] });
+  }
   function AlsNaechstes({ d }) {
     const n2 = F.cosAlsNaechstes(d);
     if (!n2) return F.cosKopfZahl(d).voll ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "jz-fertig", children: "Alles für heute geschafft." }) : null;
@@ -13824,13 +13883,13 @@ var ZentraleUI = function(exports) {
     });
     const momente = moment ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-mom", role: "status", children: moment }) : null;
     if (k2.art === "leer" && !d.geplant.length && !d.todo.length) return /* @__PURE__ */ jsxRuntimeExports.jsx(FokusLeer, {});
-    const busy = F.cosLaeuftEtwas(), lauf = d.geplant.find((r2) => r2.art === "block" && r2.status === "laeuft");
+    const busy = F.cosLaeuftEtwas() && !F.cosAltOffen(), lauf = d.geplant.find((r2) => r2.art === "block" && r2.status === "laeuft");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg tg-ac", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "tg-karte", "aria-label": "Fokus", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(FokusKopf, { d, k: k2 }),
         momente,
         /* @__PURE__ */ jsxRuntimeExports.jsx(JetztKopf, {}),
-        lauf ? /* @__PURE__ */ jsxRuntimeExports.jsx(LaufKasten, { x: lauf.x, d }, "lk" + lauf.x.b.key.split("|")[0]) : /* @__PURE__ */ jsxRuntimeExports.jsx(AlsNaechstes, { d }),
+        Z$1.altFrage ? /* @__PURE__ */ jsxRuntimeExports.jsx(AltFrage, {}) : lauf ? /* @__PURE__ */ jsxRuntimeExports.jsx(LaufKasten, { x: lauf.x, d }, "lk" + lauf.x.b.key.split("|")[0]) : /* @__PURE__ */ jsxRuntimeExports.jsx(AlsNaechstes, { d }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(ToDo, { d, busy })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(HeuteKarte, { d, k: k2 })
@@ -39378,7 +39437,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611291831';
+const PWA_VERSION = '202611291851';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -41977,7 +42036,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 18:31</div>
+<div id="testband">TEST 18:51</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
