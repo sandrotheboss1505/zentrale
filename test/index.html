@@ -14291,7 +14291,7 @@ var ZentraleUI = function(exports) {
         const zeile = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-haken", children: "✓" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-tt", children: t2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-alt", children: t2.bonus ? t2.dringend ? "dringend" : "alt" : "" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-alt", children: t2.bonus ? t2.dringend ? "muss bald" : "alt" : "" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1) + (neu ? " neu" : ""), children: "+" + A$2.taskPunkte(t2) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-tz", children: t2.zeit })
         ] });
@@ -14299,7 +14299,7 @@ var ZentraleUI = function(exports) {
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "er-task mit", onClick: () => F.stufeAuf(iso, j), children: zeile }),
           Z$1.stufeOffen === t2.ref ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh war das?" + (t2.bonus ? t2.dringend ? " War dringend, gibt +1 dazu." : " Lag lange rum, gibt +1 dazu." : "") }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh war das?" + (t2.bonus ? t2.dringend ? " Musste bald, gibt +1 dazu." : " Lag lange rum, gibt +1 dazu." : "") }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen", children: K.STUFEN.map(([st, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: (t2.stufe || 1) === st ? "an" : "", onClick: () => F.stufeSetzen(iso, j, st), children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + st })
@@ -36930,12 +36930,12 @@ img.ProseMirror-separator {
     const l2 = da("dringendSichtbar") ? F.dringendSichtbar() : null;
     if (!l2) return null;
     const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", children: "Dringend" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", children: "Muss bald" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: l2.length ? "ändern" : "markieren" })
     ] });
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend leer", children: [
       kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Nichts Dringendes offen." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Nichts offen, was bald muss." })
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend", children: [
       kopf2,
@@ -39260,7 +39260,7 @@ img.ProseMirror-separator {
           rechts
         ] }),
         hoch ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf", onClick: () => PL.dringendHoch(i2), "aria-label": "Nach oben", children: "↑" }) : hoch === false ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-knopf-leer" }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf tw-flamme" + (dr ? " an" : ""), onClick: () => PL.dringendUmschalten(i2), "aria-label": dr ? "Nicht mehr dringend" : "Dringend", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, { an: dr }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf tw-flamme" + (dr ? " an" : ""), onClick: () => PL.dringendUmschalten(i2), "aria-label": dr ? "Raus aus Muss bald" : "Muss bald", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, { an: dr }) })
       ] }, "t" + i2)
     );
     if (mitStufe) z2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen tw-stufen", children: PL.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => PL.stufeSetzen(i2, n2), children: [
@@ -39279,7 +39279,7 @@ img.ProseMirror-separator {
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte tw-dringend", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-kopf", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "bereich", children: "Dringend" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "bereich", children: "Muss bald" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: dr.length + " von " + PL.DRINGEND_MAX })
       ] }),
       z2.length ? z2 : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Tipp die Flamme an einem Task. Dann steht er immer über deinen Tasks für heute, bis er erledigt ist." })
@@ -39593,7 +39593,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611292211';
+const PWA_VERSION = '202611292212';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -41561,7 +41561,7 @@ function dringendAbhaken(ref) {
   heuteNeu();
   const tagNach = tagLive(heute()), p = offenPunkte(Object.assign({}, t, { stufe: st }));
   haptik(); setTimeout(haptik, 140);
-  melden('Dringendes erledigt. +' + p + (tagVor != null && tagNach != null && tagNach > tagVor ? ' · Tag\u00a0' + tagText(tagVor) + '\u00a0→\u00a0' + tagText(tagNach) : ''));
+  melden('Muss bald, erledigt. +' + p + (tagVor != null && tagNach != null && tagNach > tagVor ? ' · Tag\u00a0' + tagText(tagVor) + '\u00a0→\u00a0' + tagText(tagNach) : ''));
   nacheinander('appHeuteAbhaken', t.ref);
 }
 /* Rang lokal setzen (Vorrat, Für heute, Karte) nach der Reihenfolge refs */
@@ -41591,7 +41591,7 @@ function twDringendUmschalten(i) {
   if (!t) return;
   const dr = twDringend(), k = dr.indexOf(t.ref);
   if (k >= 0) dr.splice(k, 1);
-  else if (dr.length >= DRINGEND_MAX) { melden('Höchstens ' + DRINGEND_MAX + ' dringend'); return; }
+  else if (dr.length >= DRINGEND_MAX) { melden('Höchstens ' + DRINGEND_MAX + ' bei Muss bald'); return; }
   else dr.push(t.ref);
   hwahl.drAnders = true;
   haptik();
@@ -41730,8 +41730,8 @@ function heuteWahlFertig() {
   if (stufen.some(x => x.neu === 4)) { haptik(); setTimeout(haptik, 140); setTimeout(haptik, 280); }
   if (drAnders) taskReihe('appTaskDringend', [drNeu]).catch(e => melden(e.message || String(e)));
   if (!aend.length && !stufen.length && !drAnders) return;
-  merken({ art: 'heutewahl', tag: tagIso, aend: aend, vorher: vorher, stufen: stufen, dr: drAnders ? drVorher : null, name: drAnders && !aend.length ? 'Dringend geändert' : 'Tasks vorgemerkt' });
-  if (drAnders && !aend.length && !stufen.length) melden(drNeu.length > drVorher.length ? 'Dringend: steht jetzt immer oben' : 'Dringend geändert');
+  merken({ art: 'heutewahl', tag: tagIso, aend: aend, vorher: vorher, stufen: stufen, dr: drAnders ? drVorher : null, name: drAnders && !aend.length ? 'Muss bald geändert' : 'Tasks vorgemerkt' });
+  if (drAnders && !aend.length && !stufen.length) melden(drNeu.length > drVorher.length ? 'Muss bald: steht jetzt immer oben' : 'Muss bald geändert');
   if (aend.some(x => x.t !== h)) melden('Für morgen vorgemerkt');
   aend.forEach(x => taskReihe('appHeuteSetzen', [x.dazu, x.weg, x.t])
     .then(l => { if (x.t === h) { heuteTasks = l || heuteTasks; heuteNeu(); } })
@@ -42477,7 +42477,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 22:11</div>
+<div id="testband">TEST 22:12</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
