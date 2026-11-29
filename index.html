@@ -2828,7 +2828,9 @@ function cosTodoZeilen(d) {
   d.chips.forEach(c => {
     // Ein angefangenes Kästchen zählt gerundet schon als geschafft (20 Min = 1), der Balken aber nicht: bis er voll ist, bleibt es zum Weitermachen
     const menge = Math.max(0, c.m - c.j), n = c.d, angefangen = c.bMin > 0 && c.bMin < menge * COS_MIN ? 1 : 0;
-    const uebrig = Math.max(angefangen, menge - n), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
+    // 29.11.: Für heute gemerkt (Wann = heute, ohne Uhrzeit) steht im To Do, auch ohne Menge. Nur Anzeige, zählt nicht für gehalten
+    const fest = d.tp && d.tp.ohneZeit ? d.tp.ohneZeit.filter(o => o.p.id === c.p.id).length : 0;
+    const uebrig = Math.max(angefangen, menge - n, fest), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
     if (!uebrig && !laeuft) return;
     const m = typeof cosModulDran === 'function' ? cosModulDran(c.p) : null;
     out.push({ p: c.p, menge: menge, n: n, uebrig: uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: m ? m.offen : [], laeuft: laeuft });
@@ -14432,7 +14434,8 @@ var ZentraleUI = function(exports) {
     const h2 = A$2.heute(), iso = A$2.tagIso, l2 = F.bloeckeVon(iso).map((b, i2) => ({ b, i: i2 }));
     if (iso === h2 && da("cosTagNeuAn") && F.cosTagNeuAn()) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
     if (iso === h2 && da("cosTagNeuAn") && F.cosTagAn()) {
-      if (F.cosTagDaten().geplant.some((r2) => r2.art === "block")) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
+      const td2 = F.cosTagDaten();
+      if (td2.geplant.some((r2) => r2.art === "block")) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
       F.cosBelegtLaden(false);
       return /* @__PURE__ */ jsxRuntimeExports.jsx(FokusLeer, {});
     }
@@ -39343,8 +39346,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611291802';
-const PWA_NAME = "V148 Tag ohne Raster zeigt Kästchen";
+const PWA_VERSION = '202611291814';
+const PWA_NAME = "V149 Für heute gemerkt im To Do";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
