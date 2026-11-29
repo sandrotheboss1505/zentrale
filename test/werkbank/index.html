@@ -562,9 +562,6 @@
     text-overflow: ellipsis !important;
     white-space: nowrap !important
 }
-.tw-whitespace-normal {
-    white-space: normal !important
-}
 .tw-rounded-gross {
     border-radius: var(--radius-gross) !important
 }
@@ -36675,15 +36672,11 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { style: stil(A$2.ton(o, A$2.stufe(o, A$2.wertVon(o.spalte)))), children: A$2.anzeigeVon(o.spalte) || "–" })
     ] });
   }
-  function Neben({ n: n2 }) {
-    if (!n2 || !n2.folge) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-whitespace-normal", children: n2.folge });
-  }
   function Tageszahl({ f: f2, oben, koe }) {
     const live = A$2.tagLive(A$2.tagIso), w2 = live != null ? live : A$2.wertVon(f2.spalte), s = A$2.stufe(f2, w2);
     const ringe = A$2.ringeRechnen(A$2.tagIso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tageszahl", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben links", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Neben, { n: A$2.pktNeben(A$2.tagIso) }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben links" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ringe-kreis", id: "tagRinge", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(RingeSvg, { stand: ringe }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { css: A$2.ton(f2, s) || "background:var(--chip)", text: live != null ? live.toFixed(1).replace(".", ",") : A$2.anzeigeVon(f2.spalte) || "–" })
@@ -39610,7 +39603,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611292213';
+const PWA_VERSION = '202611292223';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -42494,7 +42487,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 22:13</div>
+<div id="testband">TEST 22:23</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <style id="wbStil">
