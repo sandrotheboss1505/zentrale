@@ -14432,6 +14432,7 @@ var ZentraleUI = function(exports) {
     const h2 = A$2.heute(), iso = A$2.tagIso, l2 = F.bloeckeVon(iso).map((b, i2) => ({ b, i: i2 }));
     if (iso === h2 && da("cosTagNeuAn") && F.cosTagNeuAn()) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
     if (iso === h2 && da("cosTagNeuAn") && F.cosTagAn()) {
+      if (F.cosTagDaten().geplant.some((r2) => r2.art === "block")) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
       F.cosBelegtLaden(false);
       return /* @__PURE__ */ jsxRuntimeExports.jsx(FokusLeer, {});
     }
@@ -39342,8 +39343,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611272053';
-const PWA_NAME = "V147 Weiter nach Pause";
+const PWA_VERSION = '202611291802';
+const PWA_NAME = "V148 Tag ohne Raster zeigt Kästchen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
