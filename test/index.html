@@ -1675,6 +1675,11 @@
   .pj-kreis.an { background: var(--kf); box-shadow: none; }
   .pj-kreis svg { width: 12px; height: 12px; }
   .pj-sz-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  /* Bearbeiten: Name über die ganze Breite, Modul und Pfeile darunter rechts */
+  .pj-sz.bearb { flex-wrap: wrap; row-gap: var(--abstand-3); padding: var(--abstand-3) 0; }
+  .pj-sz.bearb .pj-sz-name { flex: 1 1 70%; }
+  .pj-sz.bearb .pj-sz-name + * { margin-left: auto; }
+  .pj-sz-name { text-align: left; font: inherit; padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-mittel); border: 0; background: var(--chip); color: var(--text); }
   .pj-sz-t small { display: block; font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-1); }
   .pj-sz-pf { flex: none; display: flex; gap: var(--abstand-2); }
   .pj-sz-pf button { width: 36px; height: 36px; border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; }
@@ -2826,7 +2831,11 @@ function cosGehalten(iso) {
 function cosTodoZeilen(d) {
   const lauf = cosLaufendX(), out = [];
   d.chips.forEach(c => {
-    const menge = Math.max(0, c.m - c.j), n = c.d, uebrig = Math.max(0, menge - n), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
+    // Ein angefangenes Kästchen zählt gerundet schon als geschafft (20 Min = 1), der Balken aber nicht: bis er voll ist, bleibt es zum Weitermachen
+    const menge = Math.max(0, c.m - c.j), n = c.d, angefangen = c.bMin > 0 && c.bMin < menge * COS_MIN ? 1 : 0;
+    // 29.11.: Für heute gemerkt (Wann = heute, ohne Uhrzeit) steht im To Do, auch ohne Menge. Nur Anzeige, zählt nicht für gehalten
+    const fest = d.tp && d.tp.ohneZeit ? d.tp.ohneZeit.filter(o => o.p.id === c.p.id).length : 0;
+    const uebrig = Math.max(angefangen, menge - n, fest), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
     if (!uebrig && !laeuft) return;
     const m = typeof cosModulDran === 'function' ? cosModulDran(c.p) : null;
     out.push({ p: c.p, menge: menge, n: n, uebrig: uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: m ? m.offen : [], laeuft: laeuft });
@@ -3532,6 +3541,14 @@ function cosModulName(mid, v) {
   if (!md || !t || t === md.name) return;
   if (cosModulRoh(cosPid(md.pid)).some(m => m !== md && m.name === t)) { melden('Ein Modul "' + t + '" gibt es in dem Projekt schon.'); zeichnen(); return; }
   cosModulFeld(md, { name: t }, 'Modul umbenannt');
+}
+/* Schritt umbenennen (nur im Chief, Modul in Bearbeiten), ein Rückgängig */
+function cosSchrittName(sid, v) {
+  const s = C && C.schritte.find(x => x.id === sid), p = s && cosNachName(s.projekt), t = cosTextRein(v);
+  if (!p || !t || t === s.titel) return;
+  haptik();
+  cosSchritteAendern(p, cosListe(p).map(x => (x.id === sid ? Object.assign({}, x, { titel: t }) : x)), 'Schritt umbenannt');
+  melden('Umbenannt: ' + t);
 }
 function cosModulZu(mid) {
   const md = cosModulId(mid), lb = cosLaufBlock(), hier = lb && (cosLaufModul(lb) || {}).id === mid;
@@ -14430,6 +14447,8 @@ var ZentraleUI = function(exports) {
     const h2 = A$2.heute(), iso = A$2.tagIso, l2 = F.bloeckeVon(iso).map((b, i2) => ({ b, i: i2 }));
     if (iso === h2 && da("cosTagNeuAn") && F.cosTagNeuAn()) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
     if (iso === h2 && da("cosTagNeuAn") && F.cosTagAn()) {
+      const td2 = F.cosTagDaten();
+      if (td2.geplant.some((r2) => r2.art === "block")) return /* @__PURE__ */ jsxRuntimeExports.jsx(TagNeu, {});
       F.cosBelegtLaden(false);
       return /* @__PURE__ */ jsxRuntimeExports.jsx(FokusLeer, {});
     }
@@ -37230,9 +37249,28 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-kreis an", children: HAKEN }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.s.titel }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModHakenZurueck(), children: "Rückgängig" })
-        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), children: [
+        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (sort ? " bearb" : "") + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(x2.id), "aria-label": "abhaken: " + x2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.titel }),
+          sort ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "text",
+              className: "pj-sz-t pj-sz-name",
+              defaultValue: x2.titel,
+              "aria-label": "Name von " + x2.titel,
+              autoComplete: "off",
+              enterKeyHint: "done",
+              onBlur: (e) => F.cosSchrittName(x2.id, e.target.value),
+              onKeyDown: (e) => {
+                if (e.key === "Enter") e.target.blur();
+                else if (e.key === "Escape") {
+                  e.target.value = x2.titel;
+                  e.target.blur();
+                }
+              }
+            },
+            "n" + x2.id + x2.titel
+          ) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.titel }),
           sort && modell && alle2.length > 1 ? (
             /* Modell: Schritt in ein anderes Modul */
             /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "pj-sz-wohin", value: m2.id, onChange: (e) => F.cosSchrittModul(x2.id, e.target.value), "aria-label": "Modul für " + x2.titel, children: alle2.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: o.id, children: o.name }, o.id)) })
@@ -39340,7 +39378,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611270012';
+const PWA_VERSION = '202611291831';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -41939,7 +41977,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 00:12</div>
+<div id="testband">TEST 18:31</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
