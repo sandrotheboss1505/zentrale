@@ -1818,8 +1818,16 @@ function cosVonAbfrage(d, ab) {
   if (!d || d.fehler) return;
   cosGeladen = Date.now(); cosFehlt = false; cosStandAb = ab;
   if (d.gleich || !d.projekte) return;
-  if (cosAusstehend > 0 || ab < cosAenderung) return;   // eine Änderung ist unterwegs, deren Antwort bringt den neuen Stand
+  // Eine Änderung ist unterwegs (auch die Merkwerte, die die App beim Start von selbst schreibt): diesen Chief nicht nehmen,
+  // aber gleich noch einmal fragen. Sonst steht bis zur nächsten Abfrage (30 s) der alte aus dem Handyspeicher da
+  if (cosAusstehend > 0 || ab < cosAenderung) { cosNachholen(); return; }
   cosUebernehmen(d);
+}
+let cosNachholT = null;
+function cosNachholen() {
+  if (typeof setTimeout !== 'function') return;
+  clearTimeout(cosNachholT);
+  cosNachholT = setTimeout(() => { if (typeof abfragen === 'function') abfragen(); }, 2500);
 }
 function cosLaden(erzwingen) {
   if (cosLaedt || typeof server !== 'function') return;
@@ -39481,8 +39489,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611292039';
-const PWA_NAME = "V153 Ein Aufruf, Chief aus dem Cache";
+const PWA_VERSION = '202611292106';
+const PWA_NAME = "V154 Blöcke und Tasks ohne Nachladen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -39629,16 +39637,20 @@ function nichtGespeichert(e) {
   else melden('Nicht gespeichert: ' + (e && e.message ? e.message : String(e)), true);
 }
 
-/* ── Antwort auf Eingaben (seit 29.11.2026, A1): der Server schickt nur die geänderten Tage (d.teil, d.zeilen) mit Stand davor (vor)
-   und danach. Passt der Stand davor zu dem, was die App hat, setzt sie die Zeilen ein und muss das Paket nicht neu holen.
-   Mehrere Eingaben hintereinander sammeln sich im Puffer, eingesetzt wird erst, wenn keine mehr unterwegs ist ── */
+/* ── Antwort auf Eingaben (seit 29.11.2026, A1): der Server schickt nur, was sich geändert hat, mit Stand davor (vor) und danach.
+   teil: nur Tage (zeilen). teil2 (seit V154, Blöcke und Tasks): dazu Blöcke pro Tag (bloecke, null = keine mehr), vorgemerkte Tasks
+   (fokTasks) und der neue Stand des Chiefs (c). Passt der Stand davor zu dem, was die App hat, setzt sie alles ein und muss das Paket
+   nicht neu holen. Mehrere Eingaben hintereinander sammeln sich im Puffer, eingesetzt wird erst, wenn keine mehr unterwegs ist ── */
 let teilPuffer = null;
 function teilMerken(d) {
-  if (!d || !d.teil || !d.zeilen) { teilPuffer = { kaputt: true }; return; }
-  if (!teilPuffer) teilPuffer = { vor: d.vor, stand: d.vor, zeilen: {}, tage: null };
+  if (!d || !(d.teil || d.teil2) || !d.zeilen) { teilPuffer = { kaputt: true }; return; }
+  if (!teilPuffer) teilPuffer = { vor: d.vor, stand: d.vor, zeilen: {}, bloecke: {}, tage: null };
   if (teilPuffer.kaputt || teilPuffer.stand !== d.vor) { teilPuffer = { kaputt: true }; return; }
   Object.assign(teilPuffer.zeilen, d.zeilen);
+  if (d.bloecke) Object.assign(teilPuffer.bloecke, d.bloecke);
+  if (d.fokTasks) teilPuffer.fokTasks = d.fokTasks;
   if (d.tage) teilPuffer.tage = d.tage;
+  if (d.c) teilPuffer.c = d.c;
   teilPuffer.stand = d.stand;
 }
 function teilNehmen() {
@@ -39646,9 +39658,16 @@ function teilNehmen() {
   teilPuffer = null;
   if (!t || t.kaputt || !P || P.stand !== t.vor) return false;
   Object.keys(t.zeilen).forEach(iso => { P.werte[iso] = t.zeilen[iso]; });
+  if (Object.keys(t.bloecke).length) {
+    P.bloecke = P.bloecke || {};
+    Object.keys(t.bloecke).forEach(iso => { if (t.bloecke[iso]) P.bloecke[iso] = t.bloecke[iso]; else delete P.bloecke[iso]; });
+  }
+  if (t.fokTasks) P.fokTasks = t.fokTasks;
   if (t.tage) P.tage = t.tage;
   P.stand = t.stand; P.erstellt = Date.now();
   uebernehmen(P);
+  // Der Chief hat einen neuen Stand (Blöcke): im Hintergrund nachholen, der Tag steht schon
+  if (t.c && typeof cosStandBekannt === 'function' && cosStandBekannt() !== t.c) abfragen();
   return true;
 }
 function nachAntwort(d) {
