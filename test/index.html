@@ -1729,6 +1729,11 @@
   .pj-mod.fertig .pj-mod-o b { color: var(--leise); font-weight: 600; }
   .pj-mod.fertig .pj-kreis { width: 18px; height: 18px; margin-right: var(--abstand-3); }
   .pj-mod-e { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-5); padding: var(--abstand-4) 0; }
+  .pj-link.rot { color: var(--rosa); }
+  .pj-mod-e .pj-mod-name { flex: 1 1 100%; }
+  .pj-mod-e .pj-link.rot { margin-left: auto; }
+  .pj-mod-weg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--abstand-3) var(--abstand-5); padding: var(--abstand-3) 0 var(--abstand-4); font-size: var(--schrift-klein); }
+  .pj-mod-weg-k { display: flex; gap: var(--abstand-5); margin-left: auto; }
   .pj-mod-name { flex: 1; min-width: 0; font: inherit; font-weight: 700; padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-mittel); border: 0; background: var(--chip); color: var(--text); }
   .pj-sz-wohin { flex: none; max-width: 40%; font: inherit; font-size: var(--schrift-klein); padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-mittel); border: 0; background: var(--chip); color: var(--text); }
 </style>
@@ -3441,7 +3446,7 @@ function cosModAufZu(pid, mid) {
   cosModAuf[pid] = cosModOffen(p) === mid ? null : mid;
   cosModSort = null; haptik(); zeichnen();
 }
-function cosModSortZu(mid) { cosModSort = cosModSort === mid ? null : mid; haptik(); zeichnen(); }
+function cosModSortZu(mid) { cosModSort = cosModSort === mid ? null : mid; cosModWeg = null; haptik(); zeichnen(); }
 function cosModZahl(pid, mid, d) {
   const p = cosPid(pid);
   if (!p || mid === COS_ALLG) return;
@@ -3601,6 +3606,29 @@ function cosModulZu(mid) {
   zeichnen();
 }
 function cosModulAuf(mid) { const md = cosModulId(mid); if (md && md.status === 'fertig') cosModulFeld(md, { status: 'offen' }, 'Modul wieder offen'); }
+/* Modul löschen (30.11.): erst fragen (cosModWeg), dann offene Schritte mit weg. Erledigte und geparkte bleiben und lesen sich als Allgemein,
+   die Kästchen gehen am Server an Allgemein (cosOpModule_). Fehlt Allgemein, legt die App es mit eigener ID an, damit Rückgängig
+   das Modul und seine Schritte zurückholt und die Kästchen bei Allgemein bleiben. Ein Rückgängig für alles */
+let cosModWeg = null;            // Modul ID, deren Löschen gerade gefragt wird
+function cosModulWegFrage(mid) { cosModWeg = cosModWeg === mid ? null : mid; haptik(); zeichnen(); }
+function cosModulWeg(mid) {
+  const md = cosModulId(mid), p = md && cosPid(md.pid), lb = cosLaufBlock();
+  cosModWeg = null;
+  if (!md || !p) { zeichnen(); return; }
+  if (lb && (cosLaufModul(lb) || {}).id === mid) { melden('Das Modul läuft gerade. Erst den Block beenden.'); zeichnen(); return; }
+  const roh = cosModulRoh(p), alt = roh.map(m => ({ id: m.id, name: m.name, zahl: m.zahl || '', status: m.status === 'fertig' ? 'fertig' : 'offen' }));
+  const liste = alt.filter(m => m.id !== mid), schritte = cosListe(p), raus = schritte.filter(s => s.modul === mid && cosOffen(s));
+  const bleibt = schritte.some(s => s.modul === mid && !cosOffen(s));
+  if (!liste.some(m => m.name === 'Allgemein') && (!liste.length || bleibt || (md.keys || []).length)) liste.push({ id: cosId('m'), name: 'Allgemein', zahl: '', status: 'offen' });
+  const allg = liste.find(m => m.name === 'Allgemein'), extra = (md.keys || []).length ? liste.filter(m => !alt.some(a => a.id === m.id)) : [];   // ohne Kästchen geht ein neues Allgemein beim Rückgängig wieder
+  const neu = schritte.filter(s => raus.indexOf(s) < 0).map(s => Object.assign(cosPaket(s), s.modul === mid && allg ? { modul: allg.id } : {}));   // Erledigte gleich nach Allgemein, sonst steht es kurz doppelt
+  cosAendern([{ op: 'schritte', pid: p.id, liste: neu }, { op: 'module', pid: p.id, liste: liste }],
+    [{ op: 'module', pid: p.id, liste: alt.concat(extra) }, { op: 'schritte', pid: p.id, liste: schritte.map(cosPaket) }], 'Modul gelöscht');
+  if (cosModSort === mid) cosModSort = null;
+  haptik();
+  melden(md.name + ' gelöscht' + (raus.length ? ', mit ' + raus.length + (raus.length === 1 ? ' Schritt' : ' Schritten') : '') + '. Oben geht Rückgängig.');
+  zeichnen();
+}
 function cosSchrittModul(sid, mid) {
   const s = C && C.schritte.find(x => x.id === sid), md = cosModulId(mid), p = s && cosNachName(s.projekt);
   if (!s || !md || !p || md.pid !== p.id || s.modul === mid) return;
@@ -37284,6 +37312,8 @@ img.ProseMirror-separator {
     return cosHakKurz;
   }, get zeitAlle() {
     return cosZeitAlle;
+  }, get weg() {
+    return cosModWeg;
   } };
   function Frist({ p: p2 }) {
     const h2 = A$2.heute(), n2 = p2.deadline < h2 ? 0 : F.cosArbeitstageBis(h2, p2.deadline) + (F.cosArbeitstag(h2) ? 1 : 0);
@@ -37442,7 +37472,21 @@ img.ProseMirror-separator {
                 }
               }
             ),
-            m2.fertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulAuf(m2.id), children: "Wieder öffnen" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulZu(m2.id), children: "Modul abschließen" })
+            m2.fertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulAuf(m2.id), children: "Wieder öffnen" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulZu(m2.id), children: "Modul abschließen" }),
+            pjm.weg !== m2.id ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link rot", onClick: () => F.cosModulWegFrage(m2.id), children: "Löschen" }) : null
+          ] })
+        ) : null,
+        sort && modell && !m2.allg && pjm.weg === m2.id ? (
+          /* Modul löschen: offene Schritte mit, Kästchen bleiben bei Allgemein */
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-weg", role: "alertdialog", "aria-label": "Modul löschen", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+              m2.offen.length ? m2.name + " mit " + m2.offen.length + (m2.offen.length === 1 ? " Schritt" : " Schritten") + " löschen?" : m2.name + " löschen?",
+              m2.kq ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-leise", children: " " + m2.kq + (m2.kq === 1 ? " Kästchen bleibt" : " Kästchen bleiben") + " bei Allgemein." }) : null
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "pj-mod-weg-k", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulWegFrage(m2.id), children: "Doch nicht" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link rot", onClick: () => F.cosModulWeg(m2.id), children: "Löschen" })
+            ] })
           ] })
         ) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-f", children: [
@@ -39586,7 +39630,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202611292223';
+const PWA_VERSION = '202611301907';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -42470,7 +42514,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 22:23</div>
+<div id="testband">TEST 19:07</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
