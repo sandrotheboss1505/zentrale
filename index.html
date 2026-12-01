@@ -29,11 +29,11 @@
     --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 18px; --radius-rund: 999px;
     --abstand-1: 2px; --abstand-2: 4px; --abstand-3: 6px; --abstand-4: 8px; --abstand-5: 10px; --abstand-6: 12px; --abstand-7: 16px; --abstand-8: 20px; --abstand-9: 24px; --abstand-10: 32px;
     /* Bereiche (COS_FARBEN, MAC_FARBEN lesen daraus) und Ringe (RINGE) */
-    --bereich-fw: #C2507F; --bereich-projekte: #A391D9; --bereich-hfbk: #75A5AF; --bereich-admin: #EF9E26; --bereich-sport: #6AA77A; --bereich-system: #8C8C8C; --bereich-claude: #D97757; --bereich-ablenkung: #B3261E; --bereich-sonstiges: #CFCBC2; --bereich-ohne: #9A968C;
+    --bereich-fw: #B76185; --bereich-projekte: #A394CF; --bereich-hfbk: #7EA2AA; --bereich-admin: #DA9C41; --bereich-sport: #75A381; --bereich-system: #8C8C8C; --bereich-claude: #D97757; --bereich-ablenkung: #B3261E; --bereich-sonstiges: #CFCBC2; --bereich-ohne: #9A968C;
     /* Projektfarben (Projekte Spalte J, COS_PFARBEN) */
-    --projekt-rosa: #C2507F; --projekt-rot: #D25A54; --projekt-terrakotta: #D97757; --projekt-orange: #EF9E26; --projekt-gelb: #D4B03C;
-    --projekt-oliv: #9AA24A; --projekt-gruen: #6AA77A; --projekt-tuerkis: #3FA597; --projekt-petrol: #75A5AF; --projekt-blau: #5B8DD9;
-    --projekt-indigo: #7474D6; --projekt-lila: #A391D9; --projekt-violett: #B467C4; --projekt-braun: #A47A58; --projekt-grau: #8C8C8C;
+    --projekt-rosa: #B76185; --projekt-rot: #C56964; --projekt-terrakotta: #CB7F67; --projekt-orange: #DA9C41; --projekt-gelb: #C5AA52;
+    --projekt-oliv: #9AA058; --projekt-gruen: #75A381; --projekt-tuerkis: #4FA397; --projekt-petrol: #7EA2AA; --projekt-blau: #6A91CB;
+    --projekt-indigo: #7D7DCB; --projekt-lila: #A394CF; --projekt-violett: #AE73BB; --projekt-braun: #A08066; --projekt-grau: #8F8F8F;
     --logo: #CB3394;   /* Logo oben: <333 */
     --ring-fokus: #6F5CE6; --ring-koerper: #0C9A6C; --ring-kopf: #E0447A;
     /* Feste Farben nach Rolle */
@@ -1549,9 +1549,24 @@
   .ras-pzk.wahl b { animation: cosfeder .45s cubic-bezier(.3, 1.6, .5, 1); }
   .ras-gross .ras-fuss { align-items: center; }
   .ras-sw-knopf { min-height: 36px; padding: 0; font-size: var(--schrift-klein); font-weight: 700; color: var(--akzent); }
+  /* Runde 2: der gewählte Tag im Kalender mit Plus und Minus, darunter seine Leiste (KalenderTag.jsx) */
+  .ras-step { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-2); height: 40px; padding: 0 var(--abstand-2);
+    border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; font-size: var(--schrift-klein); font-variant-numeric: tabular-nums; min-width: 0; }
+  .ras-step.null { background: var(--karte); color: var(--leise); box-shadow: inset 0 0 0 1px var(--linie); }
+  .ras-step button, .ras-pzk-st button { width: 30px; height: 30px; flex: none; padding: 0; border-radius: var(--radius-rund); background: var(--karte); color: var(--titel);
+    font-size: var(--schrift-text); font-weight: 600; line-height: 1; }
+  .ras-step button:disabled, .ras-pzk-st button:disabled { opacity: .35; }
+  .ras-pzk.offen { cursor: default; }
+  .ras-pzk-st { display: flex; align-items: center; justify-content: space-between; align-self: stretch; padding: 0 var(--abstand-3); }
+  .ras-leiste { display: flex; flex-direction: column; gap: var(--abstand-4); margin-top: var(--abstand-6); padding-top: var(--abstand-6); border-top: 1px solid var(--linie); font-size: var(--schrift-klein); }
+  .ras-leiste-k b { color: var(--titel); }
+  .ras-leiste-warn { color: var(--ras-warn); }
+  .ras-leiste .ras-not { margin: 0; }
+  .ras-nt .tag-notiz, .ras-nt { min-width: 0; }
+  .ras-pzk-st button, .ras-step.null button { background: var(--chip); }
   /* ── V98 Projektseite, Projektliste, Mac Reiter. Maße aus entwuerfe/kaestchen/Projekt.dc.html, Mac.dc.html, Chief.dc.html (Karte 3) ── */
-  :root { --pj-notiz: #FBF8EE; --pj-strich: #C9C5BB; }
-  @media (prefers-color-scheme: dark) { :root { --pj-notiz: #29271F; --pj-strich: #4A4843; } }
+  :root { --pj-notiz: var(--bg); --pj-strich: #C9C5BB; }
+  @media (prefers-color-scheme: dark) { :root { --pj-strich: #4A4843; } }
 
   .kq.hell { border-color: color-mix(in srgb, var(--kf) 40%, transparent); }
   .pj .karte { padding: var(--abstand-7); }
@@ -1619,7 +1634,7 @@
   .pj-frei > .pj-link { margin-top: var(--abstand-4); min-height: 36px; }
   .pj-frei-in { display: flex; gap: var(--abstand-4); margin-top: var(--abstand-4); }
   .pj-frei-in input { flex: 1; min-width: 0; font: inherit; font-size: var(--schrift-text); padding: var(--abstand-4) var(--abstand-5); border-radius: var(--radius-gross); border: 0; background: var(--karte); color: var(--text); }
-  .pj-frei-in button { padding: 0 var(--abstand-7); border-radius: var(--radius-gross); background: var(--kf); color: var(--weiss); font-weight: 700; }
+  .pj-frei-in button { padding: 0 var(--abstand-7); border-radius: var(--radius-gross); background: var(--chip); color: var(--titel); font-weight: 700; }
   .pj-grob { padding: var(--abstand-6); border-radius: var(--radius-gross); border: 1.5px dashed var(--pj-strich); }
   .pj-grob-l { font-size: var(--schrift-klein); font-weight: 700; color: var(--leise); }
   .pj-grob b { display: block; font-weight: 600; color: var(--leise); margin-top: var(--abstand-1); }
@@ -1703,15 +1718,15 @@
   /* Zwei Farben (Haupt, Zweit aus cosZweitFarbe), jede in Stufen aus --kf gemischt, nichts gespeichert. Jedes Element mit eigener --kf rechnet seine Stufen selbst:
      tief = Kopf des Moduls, das dran ist · voll = geschaffte Kästchen · mittel = offene Kästchen, Rand · blass = Abzeichen · Schleier = Fläche */
   .pj, .pj-mod, .pj-reit, .pj .kq { --kf-tief: color-mix(in srgb, var(--kf) 55%, var(--tiefe)); --kf-mittel: color-mix(in srgb, var(--kf) 60%, var(--auf-tief));
-    --kf-blass: color-mix(in srgb, var(--kf) 35%, var(--auf-tief)); --kf-schleier: color-mix(in srgb, var(--kf) 12%, var(--karte)); }
+    --kf-blass: color-mix(in srgb, var(--kf) 35%, var(--auf-tief)); --kf-schleier: color-mix(in srgb, var(--kf) 5%, var(--karte)); }
   .pj .kq:not(.an) { border-color: var(--kf-mittel); }
   .pj-kopf { background: var(--kf-schleier); }
   .pj-reit.an { background: var(--kf-schleier); }
   .pj-reit .punkt { flex: none; background: var(--kf); }
   .pj-mod:not(.fertig) { border-color: var(--linie); }
-  .pj-mod.dran { border-color: var(--kf-mittel); background: color-mix(in srgb, var(--kf) 6%, var(--bg)); }
+  .pj-mod.dran { border-color: color-mix(in srgb, var(--kf) 30%, var(--linie)); background: none; }
   .pj-mod.dran .pj-sz-neu input { background: var(--karte); }
-  .pj-mod.dran .pj-dran { background: var(--kf-blass); color: var(--kf-tief); }
+  .pj-mod.dran .pj-dran { background: var(--chip); color: var(--leise); }
   .pj-mod-punkt { flex: none; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--kf); }
   .pj-mod.fertig .pj-mod-punkt { display: none; }
   .pj-mod-o b { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1729,7 +1744,7 @@
   .pj-sz { display: flex; align-items: center; gap: var(--abstand-5); min-height: 44px; border-top: 1px solid var(--linie); }
   .pj-sz.frisch { animation: cosrein .5s cubic-bezier(.2,.8,.2,1) both; }
   .pj-sz.kurz .pj-sz-t { color: var(--leise); text-decoration: line-through; }
-  .pj-kreis { flex: none; width: 22px; height: 22px; border-radius: var(--radius-rund); box-shadow: inset 0 0 0 2px var(--kf); display: grid; place-items: center; position: relative; }
+  .pj-kreis { flex: none; width: 22px; height: 22px; border-radius: var(--radius-rund); box-shadow: inset 0 0 0 2px var(--kf-mittel); display: grid; place-items: center; position: relative; }
   .pj-kreis::after { content: ""; position: absolute; inset: -11px; }
   .pj-kreis.an { background: var(--kf); box-shadow: none; }
   .pj-kreis svg { width: 12px; height: 12px; }
@@ -1745,7 +1760,7 @@
   .pj-sz-pf button:disabled { opacity: .3; }
   .pj-sz-neu { display: flex; gap: var(--abstand-4); padding-top: var(--abstand-4); border-top: 1px solid var(--linie); }
   .pj-sz-neu input, .pj-mod-form input { flex: 1; min-width: 0; text-align: left; font: inherit; font-size: var(--schrift-text); padding: var(--abstand-4) var(--abstand-5); border-radius: var(--radius-gross); border: 0; background: var(--bg); color: var(--text); }
-  .pj-sz-neu button { flex: none; width: 44px; height: 40px; border-radius: var(--radius-gross); background: var(--kf); color: var(--weiss); font-size: var(--schrift-gross); font-weight: 700; }
+  .pj-sz-neu button { flex: none; width: 44px; height: 40px; border-radius: var(--radius-gross); background: var(--chip); color: var(--titel); font-size: var(--schrift-gross); font-weight: 700; }
   .pj-mod-f { display: flex; justify-content: space-between; align-items: center; margin-top: var(--abstand-4); }
   .pj-zahlw { display: inline-flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-klein); color: var(--leise); }
   .pj-zahlw button { width: 32px; height: 32px; border-radius: var(--radius-rund); background: var(--chip); color: var(--text); font-size: var(--schrift-gross); line-height: 1; }
@@ -1914,6 +1929,7 @@ function cosUebernehmen(d) {
   if (cosProjekt && !cosPid(cosProjekt)) cosProjekt = null;
   cosSpeichern();
   if (typeof cosListeBeginn === 'function') cosListeBeginn();   // Teil 2 (01.12.): Liste des Tages, läuft sonst von gestern weiter
+  if (typeof cosNotizBeginn === 'function') cosNotizBeginn();   // Teil 3: vorgeschriebene Notiz kommt am Tag in die Notiz
   cosNeuZeichnen();
 }
 function cosSpeichern() { try { localStorage.setItem(COS_SPEICHER, JSON.stringify(C)); } catch (e) { /* kein Speicher, egal */ } }
@@ -3540,6 +3556,39 @@ function cosUeberStreichen(sid) {
   haptik();
   cosSchrittStatus(sid, 'park');
   melden('Gestrichen: ' + s.titel + '. Liegt geparkt, oben geht Rückgängig.');
+}
+/* ── Teil 3 Runde 2 (01.12.2026): Notiz für einen künftigen Tag vorschreiben (Mac, Wochenkalender). nt|Datum = Markdown wie die Buch Notiz,
+   in cos_merk (Server unverändert, eine Zeile in Tage gibt es erst am Tag). Sobald die Zeile des Tages da ist, steht der Text oben in seiner
+   Notiz (Spalte Notiz, im Tag "Buch") und der Merkwert geht weg. Schon Gleiches in der Notiz wird nicht doppelt geschrieben ── */
+const COS_NT_MAX = 600;
+function cosNotizVorher(iso) { const v = cosMerk('nt|' + iso); return typeof v === 'string' ? v : ''; }
+function cosNotizVorSetzen(iso, md) {
+  if (!(iso > heute())) return;
+  let t = String(md == null ? '' : md).trim();
+  if (t.length > COS_NT_MAX) { t = t.slice(0, COS_NT_MAX); melden('Vorgeschrieben geht kurz: höchstens ' + COS_NT_MAX + ' Zeichen.'); }
+  if (t === cosNotizVorher(iso)) return;
+  haptik();
+  cosMerkSetzen('nt|' + iso, t || null);
+  melden(t ? 'Steht am ' + cosWt(iso) + ' ' + cosDatum(iso) + ' in der Notiz.' : 'Vorgeschriebene Notiz weg.');
+  zeichnen();
+}
+function cosNotizBeginn() {
+  const h = heute();
+  if (!C || !C.merk || typeof C.merk !== 'object' || !P || !P.werte || !Array.isArray(P.felder) || !Array.isArray(P.tage)) return;
+  const f = P.felder.find(x => x.spalte === 'Notiz');
+  if (!f) return;
+  let neu = 0;
+  Object.keys(C.merk).filter(k => k.indexOf('nt|') === 0 && k.slice(3) <= h && P.tage.indexOf(k.slice(3)) >= 0 && P.werte[k.slice(3)]).sort().forEach(k => {
+    const iso = k.slice(3), vor = typeof C.merk[k] === 'string' ? C.merk[k].trim() : '', z = P.werte[iso].Notiz, alt = z && z.wert != null ? String(z.wert) : '';
+    if (vor && alt.indexOf(vor) < 0) {
+      const t = vor + (alt ? '\n' + alt : ''), w = P.werte[iso];
+      w.Notiz = Object.assign({ anzeige: '' }, w.Notiz || {}, { wert: t });
+      nacheinander('appSpeichern', iso, 'Notiz', t, f.typ);
+      neu++;
+    }
+    cosMerkSetzen(k, null, true);
+  });
+  if (neu) { melden('In der Notiz steht, was du dir vorgeschrieben hast.'); zeichnen(); }
 }
 /* ── V98 Projektseite (Entwurf entwuerfe/kaestchen/Projekt.dc.html und Mac.dc.html): Kopf mit Balken, Notiz mit Archiv,
    Offen chronologisch, frei und grob, Erledigt aus den Blöcken. Bearbeiten hinter einem Tipp (Blatt Schritt, Blatt Projekt) ── */
@@ -37454,9 +37503,8 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-klein", onClick: () => F.cosNotversion(iso), children: "Notversion" })
     ] });
   }
-  function Morgen({ pop, tag }) {
-    const h2 = A$2.heute(), iso = tag || F.cosVornehmenIso(), proj = F.cosRasProjekte(), st = F.cosStartVon(iso), nacht = iso === h2 && F.cosNachtFrei(iso);
-    const vorbei = iso < h2, heute2 = iso === h2 && !nacht, morgen = iso === F.cosVornehmenIso(), wt = F.cosWt(iso) + " " + F.cosDatum(iso);
+  function Morgen({ pop }) {
+    const iso = F.cosVornehmenIso(), proj = F.cosRasProjekte(), st = F.cosStartVon(iso), nacht = iso === A$2.heute();
     const summe = proj.reduce((a, p2) => a + F.cosRasMenge(iso, p2.id), 0), pz2 = F.cosPlanzahl(iso);
     const zeilen = proj.map((p2) => {
       const s = Z$1.C.schritte.find((x2) => x2.projekt === p2.name && F.cosOffen(x2)), k2 = F.cosRasMenge(iso, p2.id);
@@ -37467,7 +37515,7 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: p2.name }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter })
         ] }),
-        vorbei ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ras-st", children: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2 }) }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosVnMenge(iso, p2.id, -1), "aria-label": "Weniger " + p2.name, disabled: !k2, children: "−" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosVnMenge(iso, p2.id, 1), "aria-label": "Mehr " + p2.name, disabled: k2 >= 8, children: "+" })
@@ -37476,13 +37524,13 @@ img.ProseMirror-separator {
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vn-k", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ras-h2", children: tag ? wt + (vorbei ? "" : " vornehmen") : "Morgen vornehmen · " + wt }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ras-h2", children: "Morgen vornehmen · " + F.cosWt(iso) + " " + F.cosDatum(iso) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: pop ? "pop" : void 0, children: pz2 != null ? pz2 : summe })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-start", children: [
         GLOCKE,
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: st ? "Start " + F.cosUhr(st) : "Ohne Startzeit" }) }),
-        vorbei || heute2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosStartAendern(iso, -1), "aria-label": "Start früher", disabled: !st, children: "−" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosStartAendern(iso, 1), "aria-label": "Start später", disabled: st >= 13 * 60, children: "+" })
         ] })
@@ -37493,15 +37541,14 @@ img.ProseMirror-separator {
           " ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: summe + " verteilt" + (F.cosVerteilHinweis(pz2, summe) ? ", " + F.cosVerteilHinweis(pz2, summe) : "") + (F.cosPlanzahlEigen(iso) ? "" : ", Standard") })
         ] }),
-        vorbei || heute2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, -1), "aria-label": "Weniger Kästchen", disabled: !pz2, children: "−" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, 1), "aria-label": "Mehr Kästchen", disabled: pz2 >= K.PZ_MAX, children: "+" })
         ] })
       ] }) : null,
-      pz2 != null && !vorbei && !heute2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
+      pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
       zeilen.length ? zeilen : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Kein aktives Projekt." }),
-      heute2 && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: vorbei ? "Vorbei, nur zum Ansehen." : heute2 ? "Heute stehen Kästchen und Start. Mehr geht, weniger nur über den Joker." : nacht ? "Noch bis 4 Uhr änderbar, dann gilt er." : morgen ? "Änderbar bis heute Nacht 4 Uhr." : "Änderbar bis zur Nacht davor, 4 Uhr." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: nacht ? "Noch bis 4 Uhr änderbar, dann gilt er." : "Änderbar bis heute Nacht 4 Uhr." })
     ] });
   }
   const morgenAn = () => F.cosRasterAn() && (!!F.cosPlanLesen(A$2.heute()) || F.cosNachtFrei(A$2.heute()));
@@ -37541,15 +37588,66 @@ img.ProseMirror-separator {
       da2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-passt", onClick: () => F.cosPlanPasst(), children: "Passt" })
     ] });
   }
-  function TagFeld() {
-    if (!F.cosVornehmenAn() || !F.cosRasterAn()) return null;
-    const pp = Z$1.planPop, pop = pp && Date.now() - pp.t < 700 ? pp : null;
-    if (!pop) Z$1.planPop = null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-vn-karte ras-karte cos-tagfeld", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Morgen, { pop, tag: Z$1.tagWahl }) });
-  }
   function Vornehmen() {
     if (morgenAn() ? !F.cosVornehmenAn() : !F.cosTagAn()) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-vn-karte" + (morgenAn() ? " ras-karte" : ""), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen, {}) });
+  }
+  function tagArt(iso) {
+    const h2 = A$2.heute();
+    return iso < h2 ? "vorbei" : iso === h2 ? "heute" : "frei";
+  }
+  function StepZelle({ wert: wert2, minus: minus2, plus: plus2, minusAus, plusAus, name, kl: kl2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-step" + (kl2 ? " " + kl2 : ""), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: minus2, disabled: minusAus, "aria-label": "Weniger " + name, children: "−" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: wert2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: plus2, disabled: plusAus, "aria-label": "Mehr " + name, children: "+" })
+    ] });
+  }
+  function PzOffen({ iso }) {
+    const pz2 = F.cosPlanzahl(iso), eigen = F.cosPlanzahlEigen(iso), std = F.cosPlanzahlStandard(iso), pp = Z$1.planPop;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-pzk wahl offen" + (eigen ? " eigen" : ""), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-pzk-st", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, -1), disabled: !pz2, "aria-label": "Weniger Kästchen", children: "−" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: pp && pp.pid === "pz" && Date.now() - pp.t < 700 ? "pop" : void 0, children: pz2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, 1), disabled: pz2 >= K.PZ_MAX, "aria-label": "Mehr Kästchen", children: "+" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: eigen ? "statt " + std : "Standard" })
+    ] });
+  }
+  const BIS$1 = (iso) => iso === F.cosVornehmenIso() ? "Änderbar bis heute Nacht 4 Uhr." : "Änderbar bis zur Nacht davor, 4 Uhr.";
+  function TagLeiste({ iso }) {
+    const art = tagArt(iso), pz2 = F.cosPlanzahl(iso), summe = F.cosRasSumme(iso), hin = pz2 == null ? "" : F.cosVerteilHinweis(pz2, summe);
+    const wt = F.cosWt(iso) + " " + F.cosDatum(iso), getippt = reactExports.useRef(null);
+    const info = art === "vorbei" ? "Vorbei, nur zum Ansehen." : art === "heute" ? "Heute stehen Kästchen und Start. Mehr geht, weniger nur über den Joker." : (pz2 == null ? "" : summe + " verteilt" + (hin ? ", " : ", passt. ")) + (hin ? "" : BIS$1(iso));
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-leiste", "aria-label": "Tag " + wt, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-leiste-k", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: wt }),
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: hin && art !== "vorbei" ? "ras-leiste-warn" : "leise", children: hin && art !== "vorbei" ? summe + " verteilt, " + hin + ". Die Verteilung soll genau die Planzahl ergeben." : info })
+      ] }),
+      art === "heute" && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
+      art === "frei" && pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
+      art === "frei" ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-nt", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Notiz$2,
+        {
+          id: "cosNotizVor",
+          wert: F.cosNotizVorher(iso),
+          liste: true,
+          label: "Notiz für " + wt,
+          platzhalter: "Was soll am " + wt + " in deiner Notiz stehen?",
+          kopf: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: "Notiz für " + wt }),
+          tippen: (t2) => {
+            getippt.current = t2;
+          },
+          raus: () => {
+            const t2 = getippt.current;
+            getippt.current = null;
+            if (t2 !== null) F.cosNotizVorSetzen(iso, t2);
+          }
+        },
+        "nt" + iso
+      ) }) : null
+    ] });
   }
   function uhr(m2) {
     const u2 = F.cosUhr(m2);
@@ -37586,7 +37684,8 @@ img.ProseMirror-separator {
     Z$1.C;
     const w2 = Z$1.rasWoche, diese = w2 === "jetzt", tage = F.cosRasTage(w2), h2 = A$2.heute(), kap = F.cosKap();
     const proj = F.cosRasZeilen(), rw = Z$1.rasWahl, sel = rw && rw.w === w2 ? rw : null;
-    const istWahl = (z2, iso) => sel && sel.z === z2 && sel.iso === iso, tw = gross ? Z$1.tagWahl : null;
+    const istWahl = (z2, iso) => sel && sel.z === z2 && sel.iso === iso, tw = gross ? Z$1.tagWahl : null, twArt = tw ? tagArt(tw) : "";
+    const offen2 = (iso) => iso === tw && twArt !== "vorbei" && tage.indexOf(iso) >= 0;
     const zelle2 = (z2, iso, i2, text, extra, groesse, label2) => {
       const we2 = i2 > 4;
       let css = extra || (we2 ? "background:var(--ras-we);color:var(--ras-we-text)" : "background:var(--chip);color:var(--text)");
@@ -37608,7 +37707,7 @@ img.ProseMirror-separator {
     };
     const pzDa = gross && F.cosKapAbgeleitet() && tage.some((iso) => F.cosPlanzahl(iso) != null);
     if (pzDa) {
-      zeile("plan", "Kästchen", "var(--titel)", tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(PzKachel, { iso, i: i2, h: h2, gewaehlt: tw === iso }, "pz" + iso)));
+      zeile("plan", "Kästchen", "var(--titel)", tage.map((iso, i2) => offen2(iso) && twArt === "frei" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PzOffen, { iso }, "pz" + iso) : /* @__PURE__ */ jsxRuntimeExports.jsx(PzKachel, { iso, i: i2, h: h2, gewaehlt: tw === iso }, "pz" + iso)));
       if (Z$1.auf.sw) {
         const sw = F.cosStandardWocheVon(F.cosStandardAb()).w;
         zeile("sw", "Standard", "var(--leise)", tage.map((iso, i2) => zelle2("sw", iso, i2, String(sw[i2]), sw[i2] ? "background:var(--chip);color:var(--text)" : "background:var(--karte);color:var(--ras-we-text);box-shadow:inset 0 0 0 1px var(--linie)", "var(--schrift-klein)", "Standardwoche")));
@@ -37616,11 +37715,37 @@ img.ProseMirror-separator {
     }
     zeile("start", "Start", "var(--akzent)", tage.map((iso, i2) => {
       const m2 = F.cosStartVon(iso), gesperrt = iso === h2;
+      if (offen2(iso) && twArt === "frei") return /* @__PURE__ */ jsxRuntimeExports.jsx(
+        StepZelle,
+        {
+          kl: "spalte start",
+          name: "Start",
+          wert: m2 ? F.cosUhr(m2) : "frei",
+          minus: () => F.cosStartAendern(iso, -1),
+          plus: () => F.cosStartAendern(iso, 1),
+          minusAus: !m2,
+          plusAus: m2 >= 13 * 60
+        },
+        "start" + iso
+      );
       return zelle2("start", iso, i2, m2 ? uhr(m2) : "", gesperrt && diese ? "background:var(--ras-blau);color:var(--akzent)" : null, "var(--schrift-mini)", "Start");
     }));
     proj.forEach((p2) => {
       zeile(p2.id, F.cosRasKurzName(p2), F.cosProjektFarbe(p2), tage.map((iso, i2) => {
         const n2 = F.cosRasMenge(iso, p2.id), we2 = i2 > 4, sys = p2.bereich === "System";
+        if (offen2(iso)) return /* @__PURE__ */ jsxRuntimeExports.jsx(
+          StepZelle,
+          {
+            kl: "spalte" + (n2 ? "" : " null"),
+            name: p2.name,
+            wert: n2,
+            minus: () => F.cosVnMenge(iso, p2.id, -1),
+            plus: () => F.cosVnMenge(iso, p2.id, 1),
+            minusAus: !n2,
+            plusAus: n2 >= 8
+          },
+          p2.id + iso
+        );
         return zelle2(p2.id, iso, i2, n2 ? String(n2) : we2 || sys ? "" : "0", sys && n2 ? "background:var(--chip);color:var(--leise)" : n2 || we2 || sys ? null : "background:var(--karte);color:var(--ras-we-text);box-shadow:inset 0 0 0 1px var(--linie)", "var(--schrift-klein)", p2.name);
       }), p2.name);
     });
@@ -37680,7 +37805,8 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: diese ? "" : "an", onClick: () => F.cosRasZeig("naechste"), "aria-pressed": String(!diese), children: "KW " + F.cosKwVon(F.cosRasTage("naechste")[0]) + " planen" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", children: zeilen }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", style: gross ? { gridTemplateColumns: "96px " + tage.map((iso) => offen2(iso) ? "minmax(0, 2.6fr)" : "minmax(0, 1fr)").join(" ") } : void 0, children: zeilen }),
+      tw && pzDa ? /* @__PURE__ */ jsxRuntimeExports.jsx(TagLeiste, { iso: tw }) : null,
       auswahl,
       auswahl && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
       fuss
@@ -38134,10 +38260,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenKnopf, {})
       ] }),
       an === "woche" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-zwei cos-mac", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, { gross: true }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(TagFeld, {}) })
-        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, { gross: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Pruef, {})
       ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-zwei cos-mac", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
@@ -40079,8 +40202,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612010216';
-const PWA_NAME = "V161 Chief am Mac: Wochenkalender, Morgen vornehmen, Prüftermin";
+const PWA_VERSION = '202612010247';
+const PWA_NAME = "V162 Chief Farben ruhiger und Kalender mit Vornehmen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -40303,6 +40426,7 @@ function abfragen(erzwingen) {
       if (vorher !== geschrieben) { nochmal = nochmal || 'stand'; return; }   // inzwischen gespeichert: Ergebnis ist alt, mit dem neuen Stand nachfragen
       if (!d.gleich && offen === 0) uebernehmen(d);
       if (typeof cosListeBeginn === 'function') cosListeBeginn();   // Kästchensystem Teil 2: Liste des Tages, sobald Paket und Chief da sind
+      if (typeof cosNotizBeginn === 'function') cosNotizBeginn();   // Teil 3: vorgeschriebene Notiz kommt am Tag in die Notiz
     })
     .catch(e => { if (mitTasks && typeof heuteNochmal === 'function') heuteNochmal(); if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
     .finally(() => {
