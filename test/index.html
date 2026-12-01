@@ -1595,8 +1595,14 @@
   .ras-kal-uhr i:last-child { transform: translateY(-100%); }
   .ras-kal-start { border-top: 1px dashed var(--leise); opacity: .5; }
   .ras-kal-jetzt { height: 1px; background: var(--titel); opacity: .45; }
-  .ras-kal-t { position: absolute; left: var(--abstand-1); right: var(--abstand-1); min-height: 16px; padding: var(--abstand-1) var(--abstand-2); border-radius: var(--radius-klein);
-    background: var(--chip); color: var(--leise); font-size: var(--schrift-mini); line-height: 1.25; overflow: hidden; }
+  /* Termine: helle Fläche, links ein Streifen in der Farbe des Google Kalenders (kal), überlappende gestaffelt (--stufe, KalenderTag.jsx) mit Rand, damit beide sichtbar sind */
+  .ras-kal-t { --kf: var(--leise); position: absolute; left: calc(var(--abstand-1) + var(--stufe, 0) * var(--abstand-5)); right: var(--abstand-1); min-height: 16px;
+    padding: var(--abstand-1) var(--abstand-2) var(--abstand-1) var(--abstand-3); border-radius: var(--radius-klein);
+    background: color-mix(in srgb, var(--kf) 12%, var(--karte)); box-shadow: inset 3px 0 0 var(--kf), 0 0 0 1px var(--karte);
+    color: color-mix(in srgb, var(--kf) 55%, var(--titel)); font-size: var(--schrift-mini); line-height: 1.25; overflow: hidden; }
+  .ras-kal-t[data-kal="Privat"] { --kf: var(--projekt-rot); }
+  .ras-kal-t[data-kal="Arbeit"] { --kf: var(--projekt-blau); }
+  .ras-kal-t[data-kal="HFBK"] { --kf: var(--projekt-indigo); }
   .ras-kal-t b { font-weight: 600; }
   .ras-gross .ras-kal.spalte { box-shadow: inset 0 0 0 1px var(--leise); }
   /* Kästchen: offen ruhig gestrichelt in heller Projektfarbe (ziehbar an kommenden Tagen), geschafft voll in Projektfarbe */
@@ -1614,6 +1620,9 @@
   .ras-kp b { color: var(--titel); }
   .ras-unten { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--abstand-7); align-items: start; }
   .ras-unten > .karte { margin: 0; }
+  .ras-rechts { display: flex; flex-direction: column; gap: var(--abstand-7); min-width: 0; }
+  .ras-rechts > .karte { margin: 0; }
+  .ras-nv .ras-not { margin: 0; }
   .ras-nt .tag-notiz, .ras-nt { min-width: 0; }
   /* Morgen vornehmen am Mac (Wochenplan ruhig, 01.12.2026, MorgenMac.jsx): oben die gewählten Kästchen nummeriert, pro Projekt die offenen zum Antippen */
   .vn-platz { margin: 0 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); }
@@ -38064,7 +38073,6 @@ img.ProseMirror-separator {
         ] })
       ] }) : null,
       plan2.termineDa && plan2.passt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "vn-platz", children: "Kein Platz für " + (plan2.passt === 1 ? "1 Kästchen" : plan2.passt + " Kästchen") + " zwischen Start, Terminen und 19 Uhr." }) : null,
-      pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "vn-liste", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "vn-titel", children: "Für " + F.cosWt(iso) }),
         gewaehlt.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("ol", { children: gewaehlt.map((s, i2) => {
@@ -38227,6 +38235,16 @@ img.ProseMirror-separator {
     el2.addEventListener("pointerup", los);
     el2.addEventListener("pointercancel", abbruch);
   }
+  function staffeln(liste) {
+    const out = liste.map((t2) => {
+      const a = F.minVon(t2.a);
+      return Object.assign({}, t2, { a0: a, e0: Math.max(F.minVon(t2.e) || a + 30, a + 15) });
+    }).sort((x2, y2) => x2.a0 - y2.a0);
+    out.forEach((t2, k2) => {
+      t2.stufe = Math.min(3, out.slice(0, k2).filter((o) => o.e0 > t2.a0).length);
+    });
+    return out;
+  }
   function KalTag({ iso, i: i2, h: h2, wahl }) {
     const liste = F.cosWoTermineVon(iso) || [], we2 = i2 > 4 && !(F.cosPlanzahl(iso) > 0), st = we2 ? 0 : F.cosStartVon(iso);
     const plan2 = F.cosTagplan(iso), frei = iso > h2, pa2 = paare(plan2.slots), jetzt = iso === h2 ? F.jetztMin() : null;
@@ -38249,12 +38267,22 @@ img.ProseMirror-separator {
           STUNDEN.slice(1, -1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
           plan2.mittag && !we2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-mittag", style: pos(plan2.mittag[0], plan2.mittag[1]) }) : null,
           st ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-start", style: { top: lage(st) + "%" } }) : null,
-          liste.map((t2, k2) => {
-            const a = F.minVon(t2.a), e = Math.max(F.minVon(t2.e) || a + 30, a + 15), raus = e <= VON$1 || a >= BIS$1;
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-kal-t" + (raus ? " raus" : ""), style: a >= BIS$1 ? { bottom: 0 } : pos(a, e), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
-              " " + t2.titel
-            ] }, "t" + k2);
+          staffeln(liste).map((t2, k2) => {
+            const raus = t2.e0 <= VON$1 || t2.a0 >= BIS$1;
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "span",
+              {
+                className: "ras-kal-t" + (raus ? " raus" : ""),
+                "data-kal": t2.kal || void 0,
+                title: t2.a + " bis " + t2.e + " " + t2.titel + (t2.kal ? " · " + t2.kal : ""),
+                style: Object.assign(t2.a0 >= BIS$1 ? { bottom: 0 } : pos(t2.a0, t2.e0), { "--stufe": raus ? 0 : t2.stufe, zIndex: t2.stufe + 1 }),
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
+                  " " + t2.titel
+                ]
+              },
+              "t" + k2
+            );
           }),
           plan2.echte.map((b, k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
             "span",
@@ -38942,9 +38970,13 @@ img.ProseMirror-separator {
   }
   function MacUnten() {
     const tw = Z$1.tagWahl, iso = tw && tagArt(tw) === "frei" ? tw : F.cosVornehmenIso();
+    const not = morgenAn() && F.cosVornehmenAn() && F.cosPlanzahl(iso) != null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-unten", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Vornehmen, { tag: iso, mac: true }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NotizTag, { iso })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-rechts", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(NotizTag, { iso }),
+        not ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte ras-karte ras-nv", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) }) : null
+      ] })
     ] });
   }
   const Woche = ({ gross }) => F.cosRasterAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Raster, { gross }) : /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte, {});
@@ -41076,7 +41108,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612011217';
+const PWA_VERSION = '202612011328';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -41677,9 +41709,10 @@ exports.welt = function (H, tagPlus, quelle, sensiQuelle, sensiOpt, opt) {
       } else if (q.fn === 'appWochenTermine') {   // 01.12.2026 Wochenkalender am Mac: Termine auch künftiger Tage, ohne die Blöcke
         if (extra.alt) throw new Error('Unbekannte Funktion: ' + q.fn);
         const [ab, n] = q.args, plus = (iso, k) => { const t = iso.split('-').map(Number); return isoVon(new Date(t[0], t[1] - 1, t[2] + k)); };
-        const muster = [[['10:00', '11:00', 'Call Produktion']], [['09:00', '11:00', 'Dreh Hafen']], [], [['14:00', '15:30', 'Schnitt Abnahme'], ['19:00', '21:00', 'Kino']], [['11:00', '11:30', 'Arzt']], [['12:00', '14:00', 'Brunch']], []];
+        const muster = [[['10:00', '11:00', 'Call Produktion', 'Arbeit']], [['09:00', '11:00', 'Dreh Hafen', 'Arbeit']], [],
+          [['14:00', '16:00', 'Gruppenkorrektur', 'HFBK'], ['15:00', '16:30', 'Neil Geburtstag', 'Privat'], ['19:00', '21:00', 'Kino', 'Privat']], [['11:00', '11:30', 'Arzt', 'Privat']], [['12:00', '14:00', 'Brunch', 'Privat']], []];   // Do: zwei überlappen (gestaffelt)
         d = {};
-        for (let k = 0; k < (n || 7); k++) { const iso = plus(ab, k), w = (new Date(iso + 'T12:00:00').getDay() + 6) % 7; if (muster[w].length) d[iso] = muster[w].map(x => ({ a: x[0], e: x[1], titel: x[2] })); }
+        for (let k = 0; k < (n || 7); k++) { const iso = plus(ab, k), w = (new Date(iso + 'T12:00:00').getDay() + 6) % 7; if (muster[w].length) d[iso] = muster[w].map(x => ({ a: x[0], e: x[1], titel: x[2], kal: x[3] })); }
       } else if (q.fn === 'appFreierSlot') {
         const belegt = [{ a: '11:00', e: '11:30', art: 'termin' }, { a: '12:00', e: '13:30', art: 'termin' }, { a: '15:00', e: '16:00', art: 'termin' }, { a: '18:30', e: '20:00', art: 'termin' }].concat(m.kal.events.filter(e => isoVon(new Date(e.s)) === H)
           .map(e => ({ a: uhrVon(e.s), e: uhrVon(e.s + e.min * 60000), art: 'block', titel: e.titel })));
@@ -44025,7 +44058,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:17</div>
+<div id="testband">TEST 13:28</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
