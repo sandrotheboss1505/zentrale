@@ -13835,7 +13835,7 @@ var ZentraleUI = function(exports) {
   function bonusNehmen(p2) {
     if (p2 && p2.arten && p2.arten.widerstanden) A$2.pktWiderstandenSetzen(p2.datum, p2.arten.widerstanden.n);
   }
-  const neuZeichnen = (iso) => {
+  const neuZeichnen$1 = (iso) => {
     if (A$2.ansicht === "koe" && (iso == null || A$2.tagIso === iso)) A$2.zeichnen();
   };
   function laden(iso, erzwingen) {
@@ -13850,12 +13850,12 @@ var ZentraleUI = function(exports) {
       if (!d || ausstehend > 0 || ab2 < letzte) return;
       KO[iso] = d.fehlt ? Object.assign(leer(iso), { leer: false, fehlt: true }) : d;
       if (!d.fehlt) bonusNehmen(d);
-      neuZeichnen(iso);
+      neuZeichnen$1(iso);
     }).catch((e) => {
       geladen$1[iso] = Date.now();
       if (/Unbekannte Funktion/.test(String(e && e.message))) {
         K$1.fehlt = true;
-        neuZeichnen();
+        neuZeichnen$1();
       }
     }).then(() => {
       laedt[iso] = false;
@@ -13869,13 +13869,13 @@ var ZentraleUI = function(exports) {
       K$1.sportGeladen = Date.now();
       K$1.sportFehlt = false;
       K$1.sport = d || { letzte: null };
-      neuZeichnen();
+      neuZeichnen$1();
     }).catch((e) => {
       K$1.sportGeladen = Date.now();
       if (/Unbekannte Funktion/.test(String(e && e.message))) {
         K$1.sportFehlt = true;
         K$1.sport = null;
-        neuZeichnen();
+        neuZeichnen$1();
       }
     }).then(() => {
       K$1.sportLaedt = false;
@@ -13898,7 +13898,7 @@ var ZentraleUI = function(exports) {
       if (erg && erg.paket && ausstehend === 0) {
         KO[erg.paket.datum] = erg.paket;
         bonusNehmen(erg.paket);
-        neuZeichnen(erg.paket.datum);
+        neuZeichnen$1(erg.paket.datum);
       } else if (!erg && ausstehend === 0) laden(A$2.tagIso, true);
       if (!erg && A$2.offen === 0) A$2.abfragen(true);
     });
@@ -38177,10 +38177,48 @@ img.ProseMirror-separator {
     const h2 = A$2.heute();
     return iso < h2 ? "vorbei" : iso === h2 ? "heute" : "frei";
   }
-  const VON$1 = 8 * 60, BIS$1 = 19 * 60;
-  const STUNDEN = [];
-  for (let m2 = VON$1; m2 <= BIS$1; m2 += 60) STUNDEN.push(m2);
+  const STD_VON = 8 * 60, STD_BIS = 19 * 60;
+  let VON$1 = STD_VON, BIS$1 = STD_BIS;
+  const stunden = () => {
+    const l2 = [];
+    for (let m2 = Math.ceil(VON$1 / 60) * 60; m2 <= BIS$1; m2 += 60) l2.push(m2);
+    return l2;
+  };
   const lage = (m2) => (Math.min(BIS$1, Math.max(VON$1, m2)) - VON$1) / (BIS$1 - VON$1) * 100;
+  let wartet = false;
+  const neuZeichnen = () => {
+    if (wartet) return;
+    wartet = true;
+    requestAnimationFrame(() => {
+      wartet = false;
+      A$2.zeichnen();
+    });
+  };
+  const setzeFenster = (v2, len) => {
+    len = Math.min(1440, Math.max(180, len));
+    v2 = Math.min(1440 - len, Math.max(0, v2));
+    VON$1 = v2;
+    BIS$1 = v2 + len;
+    neuZeichnen();
+  };
+  document.addEventListener("wheel", (e) => {
+    const spalte = e.target.closest && e.target.closest(".ras-kal, .ras-kal-uhr");
+    if (!spalte) return;
+    const r2 = spalte.getBoundingClientRect(), len = BIS$1 - VON$1;
+    if (e.ctrlKey) {
+      e.preventDefault();
+      const f2 = (e.clientY - r2.top) / r2.height, neu = len * Math.exp(e.deltaY * 0.01);
+      setzeFenster(VON$1 + f2 * len - f2 * Math.min(1440, Math.max(180, neu)), neu);
+    } else if (VON$1 !== STD_VON || BIS$1 !== STD_BIS) {
+      const v2 = Math.min(1440 - len, Math.max(0, VON$1 + e.deltaY * len / r2.height));
+      if (v2 === VON$1) return;
+      e.preventDefault();
+      setzeFenster(v2, len);
+    }
+  }, { passive: false });
+  document.addEventListener("dblclick", (e) => {
+    if (e.target.closest && e.target.closest(".ras-kal-uhr")) setzeFenster(STD_VON, STD_BIS - STD_VON);
+  });
   const pos = (a, e) => ({ top: lage(a) + "%", height: Math.max(0, lage(e) - lage(a)) + "%" });
   function paare(slots) {
     const out = {};
@@ -38260,7 +38298,7 @@ img.ProseMirror-separator {
         },
         "aria-label": label2,
         children: [
-          STUNDEN.slice(1, -1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
+          stunden().filter((m2) => m2 > VON$1 && m2 < BIS$1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
           plan2.mittag && !we2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-mittag", style: pos(plan2.mittag[0], plan2.mittag[1]) }) : null,
           st ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-start", style: { top: lage(st) + "%" } }) : null,
           staffeln(liste).map((t2, k2) => {
@@ -38324,7 +38362,7 @@ img.ProseMirror-separator {
   }
   function KalenderZeile({ tage, h: h2, tw }) {
     return [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ras-kal-uhr", "aria-hidden": "true", children: STUNDEN.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { top: lage(m2) + "%" }, children: m2 / 60 + ":00" }, m2)) }, "kal-n"),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ras-kal-uhr", "aria-hidden": "true", children: stunden().map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { top: lage(m2) + "%", transform: m2 === VON$1 ? "none" : m2 === BIS$1 ? "translateY(-100%)" : "translateY(-50%)" }, children: m2 / 60 + ":00" }, m2)) }, "kal-n"),
       ...tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(KalTag, { iso, i: i2, h: h2, wahl: tw === iso }, "kal" + iso))
     ];
   }
@@ -41103,8 +41141,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612011333';
-const PWA_NAME = "V168 Chief Tabs zentriert, Letzte 7 Tage zu";
+const PWA_VERSION = '202612011343';
+const PWA_NAME = "V169 Mac Woche: Kalender 8 bis 19 mit Zoom bei Bedarf";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
