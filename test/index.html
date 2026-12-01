@@ -1592,8 +1592,8 @@
   .ras-summe { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-7); margin-top: var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
   .ras-summe b { color: var(--titel); font-weight: 800; }
   .ras-gross .ras-z.menge { height: 28px; }
-  .ras-kal, .ras-kal-uhr { position: relative; height: 352px; min-width: 0; }
-  .ras-kal { display: block; padding: 0; border-radius: var(--radius-mittel); background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); overflow: hidden; text-align: left; }
+  .ras-kal, .ras-kal-uhr { position: relative; height: 462px; min-width: 0; }
+  .ras-kal { display: block; padding: 0; cursor: pointer; border-radius: var(--radius-mittel); background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); overflow: hidden; text-align: left; }
   .ras-kal.we { background: var(--ras-we); }
   .ras-kal.vorbei { opacity: .7; }
   .ras-kal i { position: absolute; left: 0; right: 0; display: block; font-style: normal; }
@@ -1609,6 +1609,21 @@
   .ras-kal-t b { font-weight: 700; }
   .ras-kal-t.raus { color: var(--leise); }
   .ras-gross .ras-kal.spalte { box-shadow: inset 0 0 0 1px var(--leise); }
+  /* Runde 2: Tagesplan als Vorschlag. Kästchen in Projektfarbe, Pausen und Mittag leise, echte Blöcke voll, geschafft mit Haken */
+  .ras-kal-k { position: absolute; left: var(--abstand-2); right: var(--abstand-2); padding: 0 var(--abstand-2); border-radius: var(--radius-klein);
+    background: color-mix(in srgb, var(--pf) 26%, var(--karte)); box-shadow: inset 0 0 0 1px var(--karte); color: var(--titel);
+    font-size: var(--schrift-mini); font-weight: 700; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; touch-action: none; }
+  .ras-kal-k.zieh { cursor: grab; }
+  .ras-kal-k.zieh.zieht { cursor: grabbing; z-index: 2; box-shadow: 0 2px 8px var(--schatten-ziehen); }
+  .ras-kal-k.fest { box-shadow: inset 0 0 0 1px var(--karte), inset 2px 0 0 var(--pf); }
+  .ras-kal-k.echt { background: transparent; box-shadow: inset 0 0 0 1.5px var(--pf); color: var(--pf); text-align: center; }
+  .ras-kal-k.echt.fertig { background: var(--pf); color: var(--weiss); box-shadow: none; }
+  .ras-kal-pause { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--linie) 3px 4px); }
+  .ras-kal-mittag { background: var(--chip); }
+  .ras-kal-mittag small { position: absolute; left: var(--abstand-2); top: var(--abstand-1); font-size: var(--schrift-mini); color: var(--leise); }
+  .ras-kal-passt { position: absolute; left: var(--abstand-2); right: var(--abstand-2); bottom: var(--abstand-1); font-size: var(--schrift-mini); font-weight: 700; color: var(--ras-warn); text-align: center; }
+  .ras-kp { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-5); min-height: 36px; margin-top: var(--abstand-4); font-size: var(--schrift-klein); }
+  .ras-kp b { color: var(--titel); }
   .ras-unten { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--abstand-7); align-items: start; }
   .ras-unten > .karte { margin: 0; }
   .ras-nt .tag-notiz, .ras-nt { min-width: 0; }
@@ -3386,6 +3401,88 @@ function cosKommt(d) {
   const out = l.map(t => ({ key: t.key, s: t.s, zeit: cosUhr(t.s), t: t.t, rechts: t.s <= jm ? 'läuft' : t === nt ? 'in ' + cosKalDauer(t.s - jm) : '' }));
   cosFenster(d.h).filter(f => f.e > jm).forEach(f => out.push({ key: 'fe' + f.s, s: f.s, zeit: cosUhr(f.s), t: f.ort, rechts: f.k + (f.k === 1 ? ' Kästchen' : ' Kästchen') + ' Platz', fenster: true }));
   return out.sort((a, b) => a.s - b.s);
+}
+
+/* ── Wochenplan am Mac (01.12.2026): Tagesplan als Vorschlag, nur Anzeige (kein Google Kalender, keine Punkte).
+   Die vorgenommenen Kästchen (Verteilung, Reihenfolge der Liste) liegen ab der Startzeit in freien Lücken, 30 Minuten je Kästchen.
+   Nach 2 Kästchen 15 Minuten Pause, nach 4 eine lange (45). Vor und nach jedem Termin 15 Minuten frei. Mittag 13 bis 14 Uhr,
+   liegt dort ein Termin, rutscht er dahinter. Eine Lücke von 45 Minuten und mehr (Mittag, Termin) zählt als lange Pause.
+   Verschoben (kp|Datum = { 'ProjektID#n': Minute }) liegt fest, der Rest ordnet sich darum. Gezeichnet in ui/src/chief/KalenderTag.jsx ── */
+const COS_TP = { von: 8 * 60, bis: 19 * 60, k: 30, kurz: 15, lang: 45, abstand: 15, mittag: [13 * 60, 14 * 60], start: 9 * 60 + 30, raster: 15 };
+/* Frühester Beginn ab a, an dem d Minuten frei sind und bis spätestens bis enden, sonst null */
+function cosTpSuche(belegt, a, d, bis) {
+  let t = a;
+  for (let n = 0; n < 400; n++) {
+    if (t + d > bis) return null;
+    const im = belegt.filter(b => b[1] > t && b[0] < t + d);
+    if (!im.length) return t;
+    t = Math.max.apply(null, im.map(b => b[1]));
+  }
+  return null;
+}
+function cosTpFrei(belegt, a, e) { return belegt.every(b => b[1] <= a || b[0] >= e); }
+/* o = { start, ab, termine: [[a, e]], bloecke: [[a, e]], liste: ['p01#1', …], fest: { id: Minute } }.
+   Ergebnis { slots: [{ id, a, e, fest }], pausen: [{ a, e, lang }], mittag: [a, e] | null, passt: Zahl, die nicht mehr passen } */
+function cosTagplanRechnen(o) {
+  const T = COS_TP, start = Math.max(T.von, o.start || T.start, o.ab || 0), belegt = [];
+  (o.termine || []).forEach(t => belegt.push([t[0] - T.abstand, t[1] + T.abstand]));
+  (o.bloecke || []).forEach(b => belegt.push([b[0], b[1]]));
+  const md = T.mittag[1] - T.mittag[0], ma = cosTpSuche(belegt, T.mittag[0], md, T.bis);
+  const mittag = ma === null ? null : [ma, ma + md];
+  if (mittag) belegt.push(mittag);
+  const slots = [], pausen = [], fest = o.fest || {}, frei = [];
+  let passt = 0;
+  (o.liste || []).forEach(id => {
+    const f = Number(fest[id]);
+    if (!(id in fest) || !isFinite(f)) { frei.push(id); return; }
+    const a = cosTpSuche(belegt, Math.max(T.von, Math.round(f / T.raster) * T.raster), T.k, T.bis);
+    if (a === null) { frei.push(id); return; }
+    slots.push({ id: id, a: a, e: a + T.k, fest: true }); belegt.push([a, a + T.k]);
+  });
+  let ende = null, n = 0;   // n: Kästchen seit der letzten langen Pause
+  frei.forEach(id => {
+    const pause = ende !== null && n > 0 && n % 2 === 0 ? (n % 4 === 0 ? T.lang : T.kurz) : 0;
+    const a = cosTpSuche(belegt, ende === null ? start : Math.max(start, ende + pause), T.k, T.bis);
+    if (a === null) { passt++; return; }
+    if (ende !== null) {
+      const luecke = a - ende;
+      if (pause && cosTpFrei(belegt, ende, ende + pause)) pausen.push({ a: ende, e: ende + pause, lang: pause === T.lang });
+      if (luecke >= T.lang) n = 0;                    // Mittag oder Termin dazwischen: zählt als lange Pause
+      else if (luecke >= T.kurz && n % 2) n++;        // kurze Lücke schließt ein angefangenes Paar
+    }
+    slots.push({ id: id, a: a, e: a + T.k }); belegt.push([a, a + T.k]);
+    ende = a + T.k; n++;
+  });
+  slots.sort((x, y) => x.a - y.a);
+  return { slots: slots, pausen: pausen, mittag: mittag, passt: passt };
+}
+/* Verschobene Kästchen eines Tages */
+function cosKpLesen(iso) { const v = cosMerk('kp|' + iso); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+/* Tagesplan eines Tages aus Verteilung, Terminen (cosWoTermineVon, mac.js) und Blöcken. Vergangene Tage: nur die echten Blöcke.
+   Heute: geschaffte und eingeplante Blöcke zählen ab, der Rest liegt ab jetzt. echte: [{ a, e, p, fertig }] */
+function cosTagplan(iso) {
+  const h = heute(), vorbei = iso < h, roh = typeof cosWoTermineVon === 'function' ? cosWoTermineVon(iso) : null;
+  const termine = (roh || []).map(t => { const a = minVon(t.a); return [a, Math.max(minVon(t.e) || a + 30, a + 15)]; });
+  const echte = [], ab = {};
+  bloeckeVon(iso).forEach(b => {
+    if (!zaehlt(b)) return;
+    const a = minVon(b.gestartet || b.start), e = Math.max(a + 5, b.beendet ? minVon(b.beendet) : minVon(b.ende) || a + (b.min || 30));
+    const s = cosSchrittVon(b), p = s ? cosNachName(s.projekt) : null, fertig = b.status === 'gemacht' || !!b.beendet;
+    echte.push({ a: a, e: e, p: p, fertig: fertig });
+    if (p) ab[p.id] = (ab[p.id] || 0) + Math.max(1, Math.round((e - a) / COS_MIN));
+  });
+  const liste = [];
+  if (!vorbei) cosRasZeilen().forEach(p => {
+    const n = Math.max(0, cosRasMenge(iso, p.id) - (ab[p.id] || 0));
+    for (let k = 1; k <= n; k++) liste.push(p.id + '#' + k);
+  });
+  const fest = vorbei ? {} : cosKpLesen(iso);
+  const r = cosTagplanRechnen({ start: cosStartVon(iso) || COS_TP.start, ab: iso === h ? Math.ceil(jetztMin() / COS_TP.raster) * COS_TP.raster : 0,
+    termine: termine, bloecke: echte.map(x => [x.a, x.e]), liste: liste, fest: fest });
+  r.slots.forEach(s => { s.p = cosPid(s.id.split('#')[0]); });
+  r.echte = echte; r.vorbei = vorbei; r.verschoben = Object.keys(fest).length; r.termineDa = roh !== null;
+  if (vorbei) { r.mittag = null; r.pausen = []; }
+  return r;
 }
 /* ── Seite Chief: Woche jetzt, Status, Projekt öffnen, Wochenplan, fester Tag. Gezeichnet in React (ui/src/chief/Chief.jsx) ── */
 function cosWocheJetzt() {
@@ -5501,6 +5598,25 @@ function cosWochenStand(tage) {
   if (tage[0] <= h) { geschafft = 0; tage.forEach(iso => { if (iso <= h) { const g = cosGehalten(iso); if (g.pz != null) geschafft += g.ist; } }); }
   return { ziel: ziel, std: std, verteilt: tage.reduce((a, iso) => a + cosRasSumme(iso), 0), geschafft: geschafft,
     joker: Math.max(0, COS_JOKER_MAX - (Number(cosMerk(cosJokerKey(tage[0]))) || 0)) };
+}
+/* Tagesplan verschieben (01.12.2026): ein Kästchen oder ein Paar per Ziehen auf eine andere Uhrzeit. kp|Datum im Merkspeicher, Rückgängig über
+   cosMerkSetzen. Nur kommende Tage, nur Vorschlag (kein Kalender, keine Punkte) */
+function cosKpSetzen(iso, ids, minute) {
+  if (!(iso > heute()) || !Array.isArray(ids) || !ids.length) return;
+  const m = Math.max(COS_TP.von, Math.min(COS_TP.bis - COS_TP.k * ids.length, Math.round(minute / COS_TP.raster) * COS_TP.raster));
+  const kp = Object.assign({}, cosKpLesen(iso));
+  ids.forEach((id, i) => { kp[id] = m + i * COS_TP.k; });
+  haptik();
+  cosMerkSetzen('kp|' + iso, kp);
+  melden((ids.length > 1 ? 'Paar' : 'Kästchen') + ' auf ' + cosUhr(m) + '. Der Rest ordnet sich darum.');
+  zeichnen();
+}
+function cosKpWeg(iso) {
+  if (!Object.keys(cosKpLesen(iso)).length) return;
+  haptik();
+  cosMerkSetzen('kp|' + iso, null);
+  melden('Zurück auf den Vorschlag.');
+  zeichnen();
 }
 /* ── Wochenrunde Sonntag, Mittwochsrunde Mittwoch: Starttext für Claude kopieren und das Projekt öffnen ── */
 function cosRundeFaellig() {
@@ -15385,31 +15501,31 @@ var ZentraleUI = function(exports) {
     if (value) for (var prop in value) content.push(prop, value[prop]);
     return new OrderedMap(content);
   };
-  function findDiffStart(a, b, pos) {
+  function findDiffStart(a, b, pos2) {
     for (let i2 = 0; ; i2++) {
       if (i2 == a.childCount || i2 == b.childCount)
-        return a.childCount == b.childCount ? null : pos;
+        return a.childCount == b.childCount ? null : pos2;
       let childA = a.child(i2), childB = b.child(i2);
       if (childA == childB) {
-        pos += childA.nodeSize;
+        pos2 += childA.nodeSize;
         continue;
       }
       if (!childA.sameMarkup(childB))
-        return pos;
+        return pos2;
       if (childA.isText && childA.text != childB.text) {
         let tA = childA.text, tB = childB.text, j = 0;
         for (; tA[j] == tB[j]; j++)
-          pos++;
+          pos2++;
         if (j && j < tA.length && j < tB.length && surrogateHigh(tA.charCodeAt(j - 1)) && surrogateLow(tA.charCodeAt(j)))
-          pos--;
-        return pos;
+          pos2--;
+        return pos2;
       }
       if (childA.content.size || childB.content.size) {
-        let inner = findDiffStart(childA.content, childB.content, pos + 1);
+        let inner = findDiffStart(childA.content, childB.content, pos2 + 1);
         if (inner != null)
           return inner;
       }
-      pos += childA.nodeSize;
+      pos2 += childA.nodeSize;
     }
   }
   function findDiffEnd(a, b, posA, posB) {
@@ -15470,13 +15586,13 @@ var ZentraleUI = function(exports) {
     into a node when the callback returns `false`.
     */
     nodesBetween(from, to, f2, nodeStart = 0, parent) {
-      for (let i2 = 0, pos = 0; pos < to; i2++) {
-        let child = this.content[i2], end = pos + child.nodeSize;
-        if (end > from && f2(child, nodeStart + pos, parent || null, i2) !== false && child.content.size) {
-          let start = pos + 1;
+      for (let i2 = 0, pos2 = 0; pos2 < to; i2++) {
+        let child = this.content[i2], end = pos2 + child.nodeSize;
+        if (end > from && f2(child, nodeStart + pos2, parent || null, i2) !== false && child.content.size) {
+          let start = pos2 + 1;
           child.nodesBetween(Math.max(0, from - start), Math.min(child.content.size, to - start), f2, nodeStart + start);
         }
-        pos = end;
+        pos2 = end;
       }
     }
     /**
@@ -15493,8 +15609,8 @@ var ZentraleUI = function(exports) {
     */
     textBetween(from, to, blockSeparator, leafText) {
       let text = "", first2 = true;
-      this.nodesBetween(from, to, (node, pos) => {
-        let nodeText = node.isText ? node.text.slice(Math.max(from, pos) - pos, to - pos) : !node.isLeaf ? "" : leafText ? typeof leafText === "function" ? leafText(node) : leafText : node.type.spec.leafText ? node.type.spec.leafText(node) : "";
+      this.nodesBetween(from, to, (node, pos2) => {
+        let nodeText = node.isText ? node.text.slice(Math.max(from, pos2) - pos2, to - pos2) : !node.isLeaf ? "" : leafText ? typeof leafText === "function" ? leafText(node) : leafText : node.type.spec.leafText ? node.type.spec.leafText(node) : "";
         if (node.isBlock && (node.isLeaf && nodeText || node.isTextblock) && blockSeparator) {
           if (first2)
             first2 = false;
@@ -15531,19 +15647,19 @@ var ZentraleUI = function(exports) {
         return this;
       let result = [], size = 0;
       if (to > from)
-        for (let i2 = 0, pos = 0; pos < to; i2++) {
-          let child = this.content[i2], end = pos + child.nodeSize;
+        for (let i2 = 0, pos2 = 0; pos2 < to; i2++) {
+          let child = this.content[i2], end = pos2 + child.nodeSize;
           if (end > from) {
-            if (pos < from || end > to) {
+            if (pos2 < from || end > to) {
               if (child.isText)
-                child = child.cut(Math.max(0, from - pos), Math.min(child.text.length, to - pos));
+                child = child.cut(Math.max(0, from - pos2), Math.min(child.text.length, to - pos2));
               else
-                child = child.cut(Math.max(0, from - pos - 1), Math.min(child.content.size, to - pos - 1));
+                child = child.cut(Math.max(0, from - pos2 - 1), Math.min(child.content.size, to - pos2 - 1));
             }
             result.push(child);
             size += child.nodeSize;
           }
-          pos = end;
+          pos2 = end;
         }
       return new Fragment(result, size);
     }
@@ -15644,8 +15760,8 @@ var ZentraleUI = function(exports) {
     Find the first position at which this fragment and another
     fragment differ, or `null` if they are the same.
     */
-    findDiffStart(other, pos = 0) {
-      return findDiffStart(this, other, pos);
+    findDiffStart(other, pos2 = 0) {
+      return findDiffStart(this, other, pos2);
     }
     /**
     Find the first position, searching from the end, at which this
@@ -15653,25 +15769,25 @@ var ZentraleUI = function(exports) {
     the same. Since this position will not be the same in both
     nodes, an object with two separate positions is returned.
     */
-    findDiffEnd(other, pos = this.size, otherPos = other.size) {
-      return findDiffEnd(this, other, pos, otherPos);
+    findDiffEnd(other, pos2 = this.size, otherPos = other.size) {
+      return findDiffEnd(this, other, pos2, otherPos);
     }
     /**
     Find the index and inner offset corresponding to a given relative
     position in this fragment. The result object will be reused
     (overwritten) the next time the function is called. @internal
     */
-    findIndex(pos) {
-      if (pos == 0)
-        return retIndex(0, pos);
-      if (pos == this.size)
-        return retIndex(this.content.length, pos);
-      if (pos > this.size || pos < 0)
-        throw new RangeError(`Position ${pos} outside of fragment (${this})`);
+    findIndex(pos2) {
+      if (pos2 == 0)
+        return retIndex(0, pos2);
+      if (pos2 == this.size)
+        return retIndex(this.content.length, pos2);
+      if (pos2 > this.size || pos2 < 0)
+        throw new RangeError(`Position ${pos2} outside of fragment (${this})`);
       for (let i2 = 0, curPos = 0; ; i2++) {
         let cur = this.child(i2), end = curPos + cur.nodeSize;
-        if (end >= pos) {
-          if (end == pos)
+        if (end >= pos2) {
+          if (end == pos2)
             return retIndex(i2 + 1, end);
           return retIndex(i2, curPos);
         }
@@ -15925,8 +16041,8 @@ var ZentraleUI = function(exports) {
     /**
     @internal
     */
-    insertAt(pos, fragment) {
-      let content = insertInto(this.content, pos + this.openStart, fragment, this.openStart + 1, this.openEnd + 1);
+    insertAt(pos2, fragment) {
+      let content = insertInto(this.content, pos2 + this.openStart, fragment, this.openStart + 1, this.openEnd + 1);
       return content && new Slice(content, this.openStart, this.openEnd);
     }
     /**
@@ -16109,8 +16225,8 @@ var ZentraleUI = function(exports) {
     /**
     @internal
     */
-    constructor(pos, path, parentOffset) {
-      this.pos = pos;
+    constructor(pos2, path, parentOffset) {
+      this.pos = pos2;
       this.path = path;
       this.parentOffset = parentOffset;
       this.depth = path.length / 3 - 1;
@@ -16237,10 +16353,10 @@ var ZentraleUI = function(exports) {
     */
     posAtIndex(index, depth) {
       depth = this.resolveDepth(depth);
-      let node = this.path[depth * 3], pos = depth == 0 ? 0 : this.path[depth * 3 - 1] + 1;
+      let node = this.path[depth * 3], pos2 = depth == 0 ? 0 : this.path[depth * 3 - 1] + 1;
       for (let i2 = 0; i2 < index; i2++)
-        pos += node.child(i2).nodeSize;
-      return pos;
+        pos2 += node.child(i2).nodeSize;
+      return pos2;
     }
     /**
     Get the marks at this position, factoring in the surrounding
@@ -16288,9 +16404,9 @@ var ZentraleUI = function(exports) {
     The depth up to which this position and the given (non-resolved)
     position share the same parent nodes.
     */
-    sharedDepth(pos) {
+    sharedDepth(pos2) {
       for (let depth = this.depth; depth > 0; depth--)
-        if (this.start(depth) <= pos && this.end(depth) >= pos)
+        if (this.start(depth) <= pos2 && this.end(depth) >= pos2)
           return depth;
       return 0;
     }
@@ -16341,11 +16457,11 @@ var ZentraleUI = function(exports) {
     /**
     @internal
     */
-    static resolve(doc2, pos) {
-      if (!(pos >= 0 && pos <= doc2.content.size))
-        throw new RangeError("Position " + pos + " out of range");
+    static resolve(doc2, pos2) {
+      if (!(pos2 >= 0 && pos2 <= doc2.content.size))
+        throw new RangeError("Position " + pos2 + " out of range");
       let path = [];
-      let start = 0, parentOffset = pos;
+      let start = 0, parentOffset = pos2;
       for (let node = doc2; ; ) {
         let { index, offset } = node.content.findIndex(parentOffset);
         let rem = parentOffset - offset;
@@ -16358,23 +16474,23 @@ var ZentraleUI = function(exports) {
         parentOffset = rem - 1;
         start += offset + 1;
       }
-      return new ResolvedPos(pos, path, parentOffset);
+      return new ResolvedPos(pos2, path, parentOffset);
     }
     /**
     @internal
     */
-    static resolveCached(doc2, pos) {
+    static resolveCached(doc2, pos2) {
       let cache = resolveCache.get(doc2);
       if (cache) {
         for (let i2 = 0; i2 < cache.elts.length; i2++) {
           let elt = cache.elts[i2];
-          if (elt.pos == pos)
+          if (elt.pos == pos2)
             return elt;
         }
       } else {
         resolveCache.set(doc2, cache = new ResolveCache());
       }
-      let result = cache.elts[cache.i] = ResolvedPos.resolve(doc2, pos);
+      let result = cache.elts[cache.i] = ResolvedPos.resolve(doc2, pos2);
       cache.i = (cache.i + 1) % resolveCacheSize;
       return result;
     }
@@ -16606,15 +16722,15 @@ var ZentraleUI = function(exports) {
     /**
     Find the node directly after the given position.
     */
-    nodeAt(pos) {
+    nodeAt(pos2) {
       for (let node = this; ; ) {
-        let { index, offset } = node.content.findIndex(pos);
+        let { index, offset } = node.content.findIndex(pos2);
         node = node.maybeChild(index);
         if (!node)
           return null;
-        if (offset == pos || node.isText)
+        if (offset == pos2 || node.isText)
           return node;
-        pos -= offset + 1;
+        pos2 -= offset + 1;
       }
     }
     /**
@@ -16622,8 +16738,8 @@ var ZentraleUI = function(exports) {
     and return it along with its index and offset relative to this
     node.
     */
-    childAfter(pos) {
-      let { index, offset } = this.content.findIndex(pos);
+    childAfter(pos2) {
+      let { index, offset } = this.content.findIndex(pos2);
       return { node: this.content.maybeChild(index), index, offset };
     }
     /**
@@ -16631,11 +16747,11 @@ var ZentraleUI = function(exports) {
     and return it along with its index and offset relative to this
     node.
     */
-    childBefore(pos) {
-      if (pos == 0)
+    childBefore(pos2) {
+      if (pos2 == 0)
         return { node: null, index: 0, offset: 0 };
-      let { index, offset } = this.content.findIndex(pos);
-      if (offset < pos)
+      let { index, offset } = this.content.findIndex(pos2);
+      if (offset < pos2)
         return { node: this.content.child(index), index, offset };
       let node = this.content.child(index - 1);
       return { node, index: index - 1, offset: offset - node.nodeSize };
@@ -16644,14 +16760,14 @@ var ZentraleUI = function(exports) {
     Resolve the given position in the document, returning an
     [object](https://prosemirror.net/docs/ref/#model.ResolvedPos) with information about its context.
     */
-    resolve(pos) {
-      return ResolvedPos.resolveCached(this, pos);
+    resolve(pos2) {
+      return ResolvedPos.resolveCached(this, pos2);
     }
     /**
     @internal
     */
-    resolveNoCache(pos) {
-      return ResolvedPos.resolve(this, pos);
+    resolveNoCache(pos2) {
+      return ResolvedPos.resolve(this, pos2);
     }
     /**
     Test whether a given mark or mark type occurs in this document
@@ -18259,15 +18375,15 @@ var ZentraleUI = function(exports) {
     }
     get currentPos() {
       this.closeExtra();
-      let pos = 0;
+      let pos2 = 0;
       for (let i2 = this.open; i2 >= 0; i2--) {
         let content = this.nodes[i2].content;
         for (let j = content.length - 1; j >= 0; j--)
-          pos += content[j].nodeSize;
+          pos2 += content[j].nodeSize;
         if (i2)
-          pos++;
+          pos2++;
       }
-      return pos;
+      return pos2;
     }
     findAtPoint(parent, offset) {
       if (this.find)
@@ -18287,8 +18403,8 @@ var ZentraleUI = function(exports) {
       if (parent != content && this.find)
         for (let i2 = 0; i2 < this.find.length; i2++) {
           if (this.find[i2].pos == null && parent.nodeType == 1 && parent.contains(this.find[i2].node)) {
-            let pos = content.compareDocumentPosition(this.find[i2].node);
-            if (pos & (before ? 2 : 4))
+            let pos2 = content.compareDocumentPosition(this.find[i2].node);
+            if (pos2 & (before ? 2 : 4))
               this.find[i2].pos = this.currentPos;
           }
         }
@@ -18616,8 +18732,8 @@ var ZentraleUI = function(exports) {
     /**
     @internal
     */
-    constructor(pos, delInfo, recover) {
-      this.pos = pos;
+    constructor(pos2, delInfo, recover) {
+      this.pos = pos2;
       this.delInfo = delInfo;
       this.recover = recover;
     }
@@ -18672,52 +18788,52 @@ var ZentraleUI = function(exports) {
           diff += this.ranges[i2 * 3 + 2] - this.ranges[i2 * 3 + 1];
       return this.ranges[index * 3] + diff + recoverOffset(value);
     }
-    mapResult(pos, assoc = 1) {
-      return this._map(pos, assoc, false);
+    mapResult(pos2, assoc = 1) {
+      return this._map(pos2, assoc, false);
     }
-    map(pos, assoc = 1) {
-      return this._map(pos, assoc, true);
+    map(pos2, assoc = 1) {
+      return this._map(pos2, assoc, true);
     }
     /**
     @internal
     */
-    _map(pos, assoc, simple) {
+    _map(pos2, assoc, simple) {
       let diff = 0, oldIndex = this.inverted ? 2 : 1, newIndex = this.inverted ? 1 : 2;
       for (let i2 = 0; i2 < this.ranges.length; i2 += 3) {
         let start = this.ranges[i2] - (this.inverted ? diff : 0);
-        if (start > pos)
+        if (start > pos2)
           break;
         let oldSize = this.ranges[i2 + oldIndex], newSize = this.ranges[i2 + newIndex], end = start + oldSize;
-        if (pos <= end) {
-          let side = !oldSize ? assoc : pos == start ? -1 : pos == end ? 1 : assoc;
+        if (pos2 <= end) {
+          let side = !oldSize ? assoc : pos2 == start ? -1 : pos2 == end ? 1 : assoc;
           let result = start + diff + (side < 0 ? 0 : newSize);
           if (simple)
             return result;
-          let recover = pos == (assoc < 0 ? start : end) ? null : makeRecover(i2 / 3, pos - start);
+          let recover = pos2 == (assoc < 0 ? start : end) ? null : makeRecover(i2 / 3, pos2 - start);
           let del = 0;
           if (oldSize) {
-            del |= pos == start ? DEL_AFTER : pos == end ? DEL_BEFORE : DEL_ACROSS;
-            if (assoc < 0 ? pos != start : pos != end)
+            del |= pos2 == start ? DEL_AFTER : pos2 == end ? DEL_BEFORE : DEL_ACROSS;
+            if (assoc < 0 ? pos2 != start : pos2 != end)
               del |= DEL_SIDE;
           }
           return new MapResult(result, del, recover);
         }
         diff += newSize - oldSize;
       }
-      return simple ? pos + diff : new MapResult(pos + diff, 0, null);
+      return simple ? pos2 + diff : new MapResult(pos2 + diff, 0, null);
     }
     /**
     @internal
     */
-    touches(pos, recover) {
+    touches(pos2, recover) {
       let diff = 0, index = recoverIndex(recover);
       let oldIndex = this.inverted ? 2 : 1, newIndex = this.inverted ? 1 : 2;
       for (let i2 = 0; i2 < this.ranges.length; i2 += 3) {
         let start = this.ranges[i2] - (this.inverted ? diff : 0);
-        if (start > pos)
+        if (start > pos2)
           break;
         let oldSize = this.ranges[i2 + oldIndex], end = start + oldSize;
-        if (pos <= end && i2 == index * 3)
+        if (pos2 <= end && i2 == index * 3)
           return true;
         diff += this.ranges[i2 + newIndex] - oldSize;
       }
@@ -18851,39 +18967,39 @@ var ZentraleUI = function(exports) {
     /**
     Map a position through this mapping.
     */
-    map(pos, assoc = 1) {
+    map(pos2, assoc = 1) {
       if (this.mirror)
-        return this._map(pos, assoc, true);
+        return this._map(pos2, assoc, true);
       for (let i2 = this.from; i2 < this.to; i2++)
-        pos = this._maps[i2].map(pos, assoc);
-      return pos;
+        pos2 = this._maps[i2].map(pos2, assoc);
+      return pos2;
     }
     /**
     Map a position through this mapping, returning a mapping
     result.
     */
-    mapResult(pos, assoc = 1) {
-      return this._map(pos, assoc, false);
+    mapResult(pos2, assoc = 1) {
+      return this._map(pos2, assoc, false);
     }
     /**
     @internal
     */
-    _map(pos, assoc, simple) {
+    _map(pos2, assoc, simple) {
       let delInfo = 0;
       for (let i2 = this.from; i2 < this.to; i2++) {
-        let map = this._maps[i2], result = map.mapResult(pos, assoc);
+        let map = this._maps[i2], result = map.mapResult(pos2, assoc);
         if (result.recover != null) {
           let corr = this.getMirror(i2);
           if (corr != null && corr > i2 && corr < this.to) {
             i2 = corr;
-            pos = this._maps[corr].recover(result.recover);
+            pos2 = this._maps[corr].recover(result.recover);
             continue;
           }
         }
         delInfo |= result.delInfo;
-        pos = result.pos;
+        pos2 = result.pos;
       }
-      return simple ? pos : new MapResult(pos, delInfo, null);
+      return simple ? pos2 : new MapResult(pos2, delInfo, null);
     }
   }
   const stepsByID = /* @__PURE__ */ Object.create(null);
@@ -18999,11 +19115,11 @@ var ZentraleUI = function(exports) {
     }
     invert(doc2) {
       let steps = [];
-      doc2.nodesBetween(this.from, this.to, (node, pos) => {
+      doc2.nodesBetween(this.from, this.to, (node, pos2) => {
         if (node.isInline && node.isAtom) {
           let added = this.mark.addToSet(node.marks);
           if (!Mark$1.sameSet(added, node.marks)) {
-            let from = Math.max(this.from, pos), to = Math.min(this.to, pos + node.nodeSize);
+            let from = Math.max(this.from, pos2), to = Math.min(this.to, pos2 + node.nodeSize);
             pushMarkStep(RemoveMarkStep, from, to, this.mark, steps);
             for (let mark of node.marks)
               if (!mark.isInSet(added))
@@ -19061,9 +19177,9 @@ var ZentraleUI = function(exports) {
     }
     invert(doc2) {
       let steps = [];
-      doc2.nodesBetween(this.from, this.to, (node, pos) => {
+      doc2.nodesBetween(this.from, this.to, (node, pos2) => {
         if (node.isInline && node.isAtom && this.mark.isInSet(node.marks))
-          pushMarkStep(AddMarkStep, Math.max(this.from, pos), Math.min(this.to, pos + node.nodeSize), this.mark, steps);
+          pushMarkStep(AddMarkStep, Math.max(this.from, pos2), Math.min(this.to, pos2 + node.nodeSize), this.mark, steps);
       });
       return steps.length == 1 ? steps[0] : new MarkSetStep(steps);
     }
@@ -19144,9 +19260,9 @@ var ZentraleUI = function(exports) {
     /**
     Create a node mark step.
     */
-    constructor(pos, mark) {
+    constructor(pos2, mark) {
       super();
-      this.pos = pos;
+      this.pos = pos2;
       this.mark = mark;
     }
     apply(doc2) {
@@ -19170,8 +19286,8 @@ var ZentraleUI = function(exports) {
       return new RemoveNodeMarkStep(this.pos, this.mark);
     }
     map(mapping) {
-      let pos = mapping.mapResult(this.pos, 1);
-      return pos.deletedAfter ? null : new AddNodeMarkStep(pos.pos, this.mark);
+      let pos2 = mapping.mapResult(this.pos, 1);
+      return pos2.deletedAfter ? null : new AddNodeMarkStep(pos2.pos, this.mark);
     }
     toJSON() {
       return { stepType: "addNodeMark", pos: this.pos, mark: this.mark.toJSON() };
@@ -19190,9 +19306,9 @@ var ZentraleUI = function(exports) {
     /**
     Create a mark-removing step.
     */
-    constructor(pos, mark) {
+    constructor(pos2, mark) {
       super();
-      this.pos = pos;
+      this.pos = pos2;
       this.mark = mark;
     }
     apply(doc2) {
@@ -19209,8 +19325,8 @@ var ZentraleUI = function(exports) {
       return new AddNodeMarkStep(this.pos, this.mark);
     }
     map(mapping) {
-      let pos = mapping.mapResult(this.pos, 1);
-      return pos.deletedAfter ? null : new RemoveNodeMarkStep(pos.pos, this.mark);
+      let pos2 = mapping.mapResult(this.pos, 1);
+      return pos2.deletedAfter ? null : new RemoveNodeMarkStep(pos2.pos, this.mark);
     }
     toJSON() {
       return { stepType: "removeNodeMark", pos: this.pos, mark: this.mark.toJSON() };
@@ -19386,12 +19502,12 @@ var ZentraleUI = function(exports) {
   }
   function addMark(tr, from, to, mark) {
     let added = [];
-    tr.doc.nodesBetween(from, to, (node, pos, parent) => {
+    tr.doc.nodesBetween(from, to, (node, pos2, parent) => {
       if (!node.isInline)
         return;
       let marks = node.marks;
       if (!mark.isInSet(marks) && parent.type.allowsMarkType(mark.type)) {
-        let start = Math.max(pos, from), end = Math.min(pos + node.nodeSize, to);
+        let start = Math.max(pos2, from), end = Math.min(pos2 + node.nodeSize, to);
         pushMarkStep(AddMarkStep, start, end, mark, added);
       }
     });
@@ -19399,7 +19515,7 @@ var ZentraleUI = function(exports) {
   }
   function removeMark(tr, from, to, mark) {
     let matched = [], step = 0;
-    tr.doc.nodesBetween(from, to, (node, pos) => {
+    tr.doc.nodesBetween(from, to, (node, pos2) => {
       if (!node.isInline || !node.isAtom)
         return;
       step++;
@@ -19417,7 +19533,7 @@ var ZentraleUI = function(exports) {
         toRemove = node.marks;
       }
       if (toRemove && toRemove.length) {
-        let end = Math.min(pos + node.nodeSize, to);
+        let end = Math.min(pos2 + node.nodeSize, to);
         for (let i2 = 0; i2 < toRemove.length; i2++) {
           let style2 = toRemove[i2], found2;
           for (let j = 0; j < matched.length; j++) {
@@ -19429,16 +19545,16 @@ var ZentraleUI = function(exports) {
             found2.to = end;
             found2.step = step;
           } else {
-            matched.push({ style: style2, from: Math.max(pos, from), to: end, step });
+            matched.push({ style: style2, from: Math.max(pos2, from), to: end, step });
           }
         }
       }
     });
     matched.forEach((m2) => tr.step(new RemoveMarkStep(m2.from, m2.to, m2.style)));
   }
-  function clearIncompatible(tr, pos, parentType, match = parentType.contentMatch, clearNewlines = true) {
-    let node = tr.doc.nodeAt(pos);
-    let replSteps = [], cur = pos + 1;
+  function clearIncompatible(tr, pos2, parentType, match = parentType.contentMatch, clearNewlines = true) {
+    let node = tr.doc.nodeAt(pos2);
+    let replSteps = [], cur = pos2 + 1;
     for (let i2 = 0; i2 < node.childCount; i2++) {
       let child = node.child(i2), end = cur + child.nodeSize;
       let allowed = match.matchType(child.type);
@@ -19560,9 +19676,9 @@ var ZentraleUI = function(exports) {
     if (!type.isTextblock)
       throw new RangeError("Type given to setBlockType should be a textblock");
     let mapFrom = tr.steps.length;
-    tr.doc.nodesBetween(from, to, (node, pos) => {
+    tr.doc.nodesBetween(from, to, (node, pos2) => {
       let attrsHere = typeof attrs == "function" ? attrs(node) : attrs;
-      if (node.isTextblock && !node.hasMarkup(type, attrsHere) && canChangeType(tr.doc, tr.mapping.slice(mapFrom).map(pos), type)) {
+      if (node.isTextblock && !node.hasMarkup(type, attrsHere) && canChangeType(tr.doc, tr.mapping.slice(mapFrom).map(pos2), type)) {
         let convertNewlines = null;
         if (type.schema.linebreakReplacement) {
           let pre = type.whitespace == "pre", supportLinebreak = !!type.contentMatch.matchType(type.schema.linebreakReplacement);
@@ -19572,55 +19688,55 @@ var ZentraleUI = function(exports) {
             convertNewlines = true;
         }
         if (convertNewlines === false)
-          replaceLinebreaks(tr, node, pos, mapFrom);
-        clearIncompatible(tr, tr.mapping.slice(mapFrom).map(pos, 1), type, void 0, convertNewlines === null);
+          replaceLinebreaks(tr, node, pos2, mapFrom);
+        clearIncompatible(tr, tr.mapping.slice(mapFrom).map(pos2, 1), type, void 0, convertNewlines === null);
         let mapping = tr.mapping.slice(mapFrom);
-        let startM = mapping.map(pos, 1), endM = mapping.map(pos + node.nodeSize, 1);
+        let startM = mapping.map(pos2, 1), endM = mapping.map(pos2 + node.nodeSize, 1);
         tr.step(new ReplaceAroundStep(startM, endM, startM + 1, endM - 1, new Slice(Fragment.from(type.create(attrsHere, null, node.marks)), 0, 0), 1, true));
         if (convertNewlines === true)
-          replaceNewlines(tr, node, pos, mapFrom);
+          replaceNewlines(tr, node, pos2, mapFrom);
         return false;
       }
     });
   }
-  function replaceNewlines(tr, node, pos, mapFrom) {
+  function replaceNewlines(tr, node, pos2, mapFrom) {
     node.forEach((child, offset) => {
       if (child.isText) {
         let m2, newline = /\r?\n|\r/g;
         while (m2 = newline.exec(child.text)) {
-          let start = tr.mapping.slice(mapFrom).map(pos + 1 + offset + m2.index);
+          let start = tr.mapping.slice(mapFrom).map(pos2 + 1 + offset + m2.index);
           tr.replaceWith(start, start + 1, node.type.schema.linebreakReplacement.create());
         }
       }
     });
   }
-  function replaceLinebreaks(tr, node, pos, mapFrom) {
+  function replaceLinebreaks(tr, node, pos2, mapFrom) {
     node.forEach((child, offset) => {
       if (child.type == child.type.schema.linebreakReplacement) {
-        let start = tr.mapping.slice(mapFrom).map(pos + 1 + offset);
+        let start = tr.mapping.slice(mapFrom).map(pos2 + 1 + offset);
         tr.replaceWith(start, start + 1, node.type.schema.text("\n"));
       }
     });
   }
-  function canChangeType(doc2, pos, type) {
-    let $pos = doc2.resolve(pos), index = $pos.index();
+  function canChangeType(doc2, pos2, type) {
+    let $pos = doc2.resolve(pos2), index = $pos.index();
     return $pos.parent.canReplaceWith(index, index + 1, type);
   }
-  function setNodeMarkup(tr, pos, type, attrs, marks) {
-    let node = tr.doc.nodeAt(pos);
+  function setNodeMarkup(tr, pos2, type, attrs, marks) {
+    let node = tr.doc.nodeAt(pos2);
     if (!node)
       throw new RangeError("No node at given position");
     if (!type)
       type = node.type;
     let newNode = type.create(attrs, null, marks || node.marks);
     if (node.isLeaf)
-      return tr.replaceWith(pos, pos + node.nodeSize, newNode);
+      return tr.replaceWith(pos2, pos2 + node.nodeSize, newNode);
     if (!type.validContent(node.content))
       throw new RangeError("Invalid content for node type " + type.name);
-    tr.step(new ReplaceAroundStep(pos, pos + node.nodeSize, pos + 1, pos + node.nodeSize - 1, new Slice(Fragment.from(newNode), 0, 0), 1, true));
+    tr.step(new ReplaceAroundStep(pos2, pos2 + node.nodeSize, pos2 + 1, pos2 + node.nodeSize - 1, new Slice(Fragment.from(newNode), 0, 0), 1, true));
   }
-  function canSplit(doc2, pos, depth = 1, typesAfter) {
-    let $pos = doc2.resolve(pos), base2 = $pos.depth - depth;
+  function canSplit(doc2, pos2, depth = 1, typesAfter) {
+    let $pos = doc2.resolve(pos2), base2 = $pos.depth - depth;
     let innerType = typesAfter && typesAfter[typesAfter.length - 1] || $pos.parent;
     if (base2 < 0 || $pos.parent.type.spec.isolating || !$pos.parent.canReplace($pos.index(), $pos.parent.childCount) || !innerType.type.validContent($pos.parent.content.cutByIndex($pos.index(), $pos.parent.childCount)))
       return false;
@@ -19640,17 +19756,17 @@ var ZentraleUI = function(exports) {
     let baseType = typesAfter && typesAfter[0];
     return $pos.node(base2).canReplaceWith(index, index, baseType ? baseType.type : $pos.node(base2 + 1).type);
   }
-  function split(tr, pos, depth = 1, typesAfter) {
-    let $pos = tr.doc.resolve(pos), before = Fragment.empty, after = Fragment.empty;
+  function split(tr, pos2, depth = 1, typesAfter) {
+    let $pos = tr.doc.resolve(pos2), before = Fragment.empty, after = Fragment.empty;
     for (let d = $pos.depth, e = $pos.depth - depth, i2 = depth - 1; d > e; d--, i2--) {
       before = Fragment.from($pos.node(d).copy(before));
       let typeAfter = typesAfter && typesAfter[i2];
       after = Fragment.from(typeAfter ? typeAfter.type.create(typeAfter.attrs, after) : $pos.node(d).copy(after));
     }
-    tr.step(new ReplaceStep(pos, pos, new Slice(before.append(after), depth, depth), true));
+    tr.step(new ReplaceStep(pos2, pos2, new Slice(before.append(after), depth, depth), true));
   }
-  function canJoin(doc2, pos) {
-    let $pos = doc2.resolve(pos), index = $pos.index();
+  function canJoin(doc2, pos2) {
+    let $pos = doc2.resolve(pos2), index = $pos.index();
     return joinable($pos.nodeBefore, $pos.nodeAfter) && $pos.parent.canReplace(index, index + 1);
   }
   function canAppendWithSubstitutedLinebreaks(a, b) {
@@ -19672,8 +19788,8 @@ var ZentraleUI = function(exports) {
   function joinable(a, b) {
     return !!(a && b && !a.isLeaf && canAppendWithSubstitutedLinebreaks(a, b));
   }
-  function joinPoint(doc2, pos, dir = -1) {
-    let $pos = doc2.resolve(pos);
+  function joinPoint(doc2, pos2, dir = -1) {
+    let $pos = doc2.resolve(pos2);
     for (let d = $pos.depth; ; d--) {
       let before, after, index = $pos.index(d);
       if (d == $pos.depth) {
@@ -19688,16 +19804,16 @@ var ZentraleUI = function(exports) {
         after = $pos.node(d + 1);
       }
       if (before && !before.isTextblock && joinable(before, after) && $pos.node(d).canReplace(index, index + 1))
-        return pos;
+        return pos2;
       if (d == 0)
         break;
-      pos = dir < 0 ? $pos.before(d) : $pos.after(d);
+      pos2 = dir < 0 ? $pos.before(d) : $pos.after(d);
     }
   }
-  function join(tr, pos, depth) {
+  function join(tr, pos2, depth) {
     let convertNewlines = null;
     let { linebreakReplacement } = tr.doc.type.schema;
-    let $before = tr.doc.resolve(pos - depth), beforeType = $before.node().type;
+    let $before = tr.doc.resolve(pos2 - depth), beforeType = $before.node().type;
     if (linebreakReplacement && beforeType.inlineContent) {
       let pre = beforeType.whitespace == "pre";
       let supportLinebreak = !!beforeType.contentMatch.matchType(linebreakReplacement);
@@ -19708,23 +19824,23 @@ var ZentraleUI = function(exports) {
     }
     let mapFrom = tr.steps.length;
     if (convertNewlines === false) {
-      let $after = tr.doc.resolve(pos + depth);
+      let $after = tr.doc.resolve(pos2 + depth);
       replaceLinebreaks(tr, $after.node(), $after.before(), mapFrom);
     }
     if (beforeType.inlineContent)
-      clearIncompatible(tr, pos + depth - 1, beforeType, $before.node().contentMatchAt($before.index()), convertNewlines == null);
-    let mapping = tr.mapping.slice(mapFrom), start = mapping.map(pos - depth);
-    tr.step(new ReplaceStep(start, mapping.map(pos + depth, -1), Slice.empty, true));
+      clearIncompatible(tr, pos2 + depth - 1, beforeType, $before.node().contentMatchAt($before.index()), convertNewlines == null);
+    let mapping = tr.mapping.slice(mapFrom), start = mapping.map(pos2 - depth);
+    tr.step(new ReplaceStep(start, mapping.map(pos2 + depth, -1), Slice.empty, true));
     if (convertNewlines === true) {
       let $full = tr.doc.resolve(start);
       replaceNewlines(tr, $full.node(), $full.before(), tr.steps.length);
     }
     return tr;
   }
-  function insertPoint(doc2, pos, nodeType) {
-    let $pos = doc2.resolve(pos);
+  function insertPoint(doc2, pos2, nodeType) {
+    let $pos = doc2.resolve(pos2);
     if ($pos.parent.canReplaceWith($pos.index(), $pos.index(), nodeType))
-      return pos;
+      return pos2;
     if ($pos.parentOffset == 0)
       for (let d = $pos.depth - 1; d >= 0; d--) {
         let index = $pos.index(d);
@@ -19743,10 +19859,10 @@ var ZentraleUI = function(exports) {
       }
     return null;
   }
-  function dropPoint(doc2, pos, slice) {
-    let $pos = doc2.resolve(pos);
+  function dropPoint(doc2, pos2, slice) {
+    let $pos = doc2.resolve(pos2);
     if (!slice.content.size)
-      return pos;
+      return pos2;
     let content = slice.content;
     for (let i2 = 0; i2 < slice.openStart; i2++)
       content = content.firstChild.content;
@@ -20046,13 +20162,13 @@ var ZentraleUI = function(exports) {
       targetDepths.pop();
     let preferredTarget = -($from.depth + 1);
     targetDepths.unshift(preferredTarget);
-    for (let d = $from.depth, pos = $from.pos - 1; d > 0; d--, pos--) {
+    for (let d = $from.depth, pos2 = $from.pos - 1; d > 0; d--, pos2--) {
       let spec = $from.node(d).type.spec;
       if (spec.defining || spec.definingAsContext || spec.isolating)
         break;
       if (targetDepths.indexOf(d) > -1)
         preferredTarget = d;
-      else if ($from.before(d) == pos)
+      else if ($from.before(d) == pos2)
         targetDepths.splice(1, 0, -d);
     }
     let preferredTargetIndex = targetDepths.indexOf(preferredTarget);
@@ -20167,9 +20283,9 @@ var ZentraleUI = function(exports) {
     /**
     Construct an attribute step.
     */
-    constructor(pos, attr, value) {
+    constructor(pos2, attr, value) {
       super();
-      this.pos = pos;
+      this.pos = pos2;
       this.attr = attr;
       this.value = value;
     }
@@ -20191,8 +20307,8 @@ var ZentraleUI = function(exports) {
       return new AttrStep(this.pos, this.attr, doc2.nodeAt(this.pos).attrs[this.attr]);
     }
     map(mapping) {
-      let pos = mapping.mapResult(this.pos, 1);
-      return pos.deletedAfter ? null : new AttrStep(pos.pos, this.attr, this.value);
+      let pos2 = mapping.mapResult(this.pos, 1);
+      return pos2.deletedAfter ? null : new AttrStep(pos2.pos, this.attr, this.value);
     }
     toJSON() {
       return { stepType: "attr", pos: this.pos, attr: this.attr, value: this.value };
@@ -20349,8 +20465,8 @@ var ZentraleUI = function(exports) {
     /**
     Insert the given content at the given position.
     */
-    insert(pos, content) {
-      return this.replaceWith(pos, pos, content);
+    insert(pos2, content) {
+      return this.replaceWith(pos2, pos2, content);
     }
     /**
     Replace a range of the document with a given slice, using
@@ -20411,8 +20527,8 @@ var ZentraleUI = function(exports) {
     Join the blocks around the given position. If depth is 2, their
     last and first siblings are also joined, and so on.
     */
-    join(pos, depth = 1) {
-      join(this, pos, depth);
+    join(pos2, depth = 1) {
+      join(this, pos2, depth);
       return this;
     }
     /**
@@ -20436,8 +20552,8 @@ var ZentraleUI = function(exports) {
     Change the type, attributes, and/or marks of the node at `pos`.
     When `type` isn't given, the existing node type is preserved,
     */
-    setNodeMarkup(pos, type, attrs = null, marks) {
-      setNodeMarkup(this, pos, type, attrs, marks);
+    setNodeMarkup(pos2, type, attrs = null, marks) {
+      setNodeMarkup(this, pos2, type, attrs, marks);
       return this;
     }
     /**
@@ -20445,8 +20561,8 @@ var ZentraleUI = function(exports) {
     The `pos` addresses the document content. Use `setDocAttribute`
     to set attributes on the document itself.
     */
-    setNodeAttribute(pos, attr, value) {
-      this.step(new AttrStep(pos, attr, value));
+    setNodeAttribute(pos2, attr, value) {
+      this.step(new AttrStep(pos2, attr, value));
       return this;
     }
     /**
@@ -20459,25 +20575,25 @@ var ZentraleUI = function(exports) {
     /**
     Add a mark to the node at position `pos`.
     */
-    addNodeMark(pos, mark) {
-      this.step(new AddNodeMarkStep(pos, mark));
+    addNodeMark(pos2, mark) {
+      this.step(new AddNodeMarkStep(pos2, mark));
       return this;
     }
     /**
     Remove a mark (or all marks of the given type) from the node at
     position `pos`.
     */
-    removeNodeMark(pos, mark) {
-      let node = this.doc.nodeAt(pos);
+    removeNodeMark(pos2, mark) {
+      let node = this.doc.nodeAt(pos2);
       if (!node)
-        throw new RangeError("No node at position " + pos);
+        throw new RangeError("No node at position " + pos2);
       if (mark instanceof Mark$1) {
         if (mark.isInSet(node.marks))
-          this.step(new RemoveNodeMarkStep(pos, mark));
+          this.step(new RemoveNodeMarkStep(pos2, mark));
       } else {
         let set = node.marks, found2, steps = [];
         while (found2 = mark.isInSet(set)) {
-          steps.push(new RemoveNodeMarkStep(pos, found2));
+          steps.push(new RemoveNodeMarkStep(pos2, found2));
           set = found2.removeFromSet(set);
         }
         for (let i2 = steps.length - 1; i2 >= 0; i2--)
@@ -20492,8 +20608,8 @@ var ZentraleUI = function(exports) {
     This can be changed by passing an array of types and attributes to
     use after the split (with the outermost nodes coming first).
     */
-    split(pos, depth = 1, typesAfter) {
-      split(this, pos, depth, typesAfter);
+    split(pos2, depth = 1, typesAfter) {
+      split(this, pos2, depth, typesAfter);
       return this;
     }
     /**
@@ -20519,8 +20635,8 @@ var ZentraleUI = function(exports) {
     an optional starting [content match](https://prosemirror.net/docs/ref/#model.ContentMatch) as
     third argument.
     */
-    clearIncompatible(pos, parentType, match) {
-      clearIncompatible(this, pos, parentType, match);
+    clearIncompatible(pos2, parentType, match) {
+      clearIncompatible(this, pos2, parentType, match);
       return this;
     }
   }
@@ -20831,8 +20947,8 @@ var ZentraleUI = function(exports) {
       this.node = node;
     }
     map(doc2, mapping) {
-      let { deleted, pos } = mapping.mapResult(this.anchor);
-      let $pos = doc2.resolve(pos);
+      let { deleted, pos: pos2 } = mapping.mapResult(this.anchor);
+      let $pos = doc2.resolve(pos2);
       if (deleted)
         return Selection.near($pos);
       return new NodeSelection($pos);
@@ -20878,8 +20994,8 @@ var ZentraleUI = function(exports) {
       this.anchor = anchor;
     }
     map(mapping) {
-      let { deleted, pos } = mapping.mapResult(this.anchor);
-      return deleted ? new TextBookmark(pos, pos) : new NodeBookmark(pos);
+      let { deleted, pos: pos2 } = mapping.mapResult(this.anchor);
+      return deleted ? new TextBookmark(pos2, pos2) : new NodeBookmark(pos2);
     }
     resolve(doc2) {
       let $pos = doc2.resolve(this.anchor), node = $pos.nodeAfter;
@@ -20933,19 +21049,19 @@ var ZentraleUI = function(exports) {
       return new AllSelection(doc2);
     }
   };
-  function findSelectionIn(doc2, node, pos, index, dir, text = false) {
+  function findSelectionIn(doc2, node, pos2, index, dir, text = false) {
     if (node.inlineContent)
-      return TextSelection.create(doc2, pos);
+      return TextSelection.create(doc2, pos2);
     for (let i2 = index - (dir > 0 ? 0 : 1); dir > 0 ? i2 < node.childCount : i2 >= 0; i2 += dir) {
       let child = node.child(i2);
       if (!child.isAtom) {
-        let inner = findSelectionIn(doc2, child, pos + dir, dir < 0 ? child.childCount : 0, dir, text);
+        let inner = findSelectionIn(doc2, child, pos2 + dir, dir < 0 ? child.childCount : 0, dir, text);
         if (inner)
           return inner;
       } else if (!text && NodeSelection.isSelectable(child)) {
-        return NodeSelection.create(doc2, pos - (dir < 0 ? child.nodeSize : 0));
+        return NodeSelection.create(doc2, pos2 - (dir < 0 ? child.nodeSize : 0));
       }
-      pos += child.nodeSize * dir;
+      pos2 += child.nodeSize * dir;
     }
     return null;
   }
@@ -21770,8 +21886,8 @@ var ZentraleUI = function(exports) {
     if (!type || !above.canReplaceWith(after, after, type))
       return false;
     if (dispatch) {
-      let pos = $head.after(), tr = state.tr.replaceWith(pos, pos, type.createAndFill());
-      tr.setSelection(Selection.near(tr.doc.resolve(pos), 1));
+      let pos2 = $head.after(), tr = state.tr.replaceWith(pos2, pos2, type.createAndFill());
+      tr.setSelection(Selection.near(tr.doc.resolve(pos2), 1));
       dispatch(tr.scrollIntoView());
     }
     return true;
@@ -21865,13 +21981,13 @@ var ZentraleUI = function(exports) {
   }
   const splitBlock$1 = splitBlockAs();
   const selectParentNode = (state, dispatch) => {
-    let { $from, to } = state.selection, pos;
+    let { $from, to } = state.selection, pos2;
     let same = $from.sharedDepth(to);
     if (same == 0)
       return false;
-    pos = $from.before(same);
+    pos2 = $from.before(same);
     if (dispatch)
-      dispatch(state.tr.setSelection(NodeSelection.create(state.doc, pos)));
+      dispatch(state.tr.setSelection(NodeSelection.create(state.doc, pos2)));
     return true;
   };
   function joinMaybeClear(state, $pos, dispatch) {
@@ -21974,7 +22090,7 @@ var ZentraleUI = function(exports) {
       let applicable = false;
       for (let i2 = 0; i2 < state.selection.ranges.length && !applicable; i2++) {
         let { $from: { pos: from }, $to: { pos: to } } = state.selection.ranges[i2];
-        state.doc.nodesBetween(from, to, (node, pos) => {
+        state.doc.nodesBetween(from, to, (node, pos2) => {
           if (applicable)
             return false;
           if (!node.isTextblock || node.hasMarkup(nodeType, attrs))
@@ -21982,7 +22098,7 @@ var ZentraleUI = function(exports) {
           if (node.type == nodeType) {
             applicable = true;
           } else {
-            let $pos = state.doc.resolve(pos), index = $pos.index();
+            let $pos = state.doc.resolve(pos2), index = $pos.index();
             applicable = $pos.parent.canReplaceWith(index, index + 1, nodeType);
           }
         });
@@ -22102,9 +22218,9 @@ var ZentraleUI = function(exports) {
   }
   function liftOutOfList(state, dispatch, range) {
     let tr = state.tr, list = range.parent;
-    for (let pos = range.end, i2 = range.endIndex - 1, e = range.startIndex; i2 > e; i2--) {
-      pos -= list.child(i2).nodeSize;
-      tr.delete(pos - 1, pos + 1);
+    for (let pos2 = range.end, i2 = range.endIndex - 1, e = range.startIndex; i2 > e; i2--) {
+      pos2 -= list.child(i2).nodeSize;
+      tr.delete(pos2 - 1, pos2 + 1);
     }
     let $start = tr.doc.resolve(range.start), item = $start.nodeAfter;
     if (tr.mapping.map(range.end) != range.start + $start.nodeAfter.nodeSize)
@@ -22283,9 +22399,9 @@ var ZentraleUI = function(exports) {
   function caretFromPoint(doc2, x2, y2) {
     if (doc2.caretPositionFromPoint) {
       try {
-        let pos = doc2.caretPositionFromPoint(x2, y2);
-        if (pos)
-          return { node: pos.offsetNode, offset: Math.min(nodeSize(pos.offsetNode), pos.offset) };
+        let pos2 = doc2.caretPositionFromPoint(x2, y2);
+        if (pos2)
+          return { node: pos2.offsetNode, offset: Math.min(nodeSize(pos2.offsetNode), pos2.offset) };
       } catch (_) {
       }
     }
@@ -22376,10 +22492,10 @@ var ZentraleUI = function(exports) {
           rect = { left: rect.left - dX, top: rect.top - dY, right: rect.right - dX, bottom: rect.bottom - dY };
         }
       }
-      let pos = atTop ? "fixed" : getComputedStyle(parent).position;
-      if (/^(fixed|sticky)$/.test(pos))
+      let pos2 = atTop ? "fixed" : getComputedStyle(parent).position;
+      if (/^(fixed|sticky)$/.test(pos2))
         break;
-      parent = pos == "absolute" ? parent.offsetParent : parentNode(parent);
+      parent = pos2 == "absolute" ? parent.offsetParent : parentNode(parent);
     }
   }
   function storeScrollPos(view) {
@@ -22572,7 +22688,7 @@ var ZentraleUI = function(exports) {
     if (caret)
       ({ node, offset } = caret);
     let elt = (view.root.elementFromPoint ? view.root : doc2).elementFromPoint(coords.left, coords.top);
-    let pos;
+    let pos2;
     if (!elt || !view.dom.contains(elt)) {
       let box = view.dom.getBoundingClientRect();
       if (!inRect(coords, box))
@@ -22600,14 +22716,14 @@ var ZentraleUI = function(exports) {
       if (webkit && offset && isElt(node) && isElt(prev = node.childNodes[offset - 1]) && prev.contentEditable == "false" && prev.getBoundingClientRect().top >= coords.top)
         offset--;
       if (node == view.dom && offset == node.childNodes.length - 1 && isElt(node.lastChild) && coords.top > node.lastChild.getBoundingClientRect().bottom)
-        pos = view.state.doc.content.size;
+        pos2 = view.state.doc.content.size;
       else if (offset == 0 || !isElt(node) || node.childNodes[offset - 1].nodeName != "BR")
-        pos = posFromCaret(view, node, offset, coords);
+        pos2 = posFromCaret(view, node, offset, coords);
     }
-    if (pos == null)
-      pos = posFromElement(view, elt, coords);
+    if (pos2 == null)
+      pos2 = posFromElement(view, elt, coords);
     let desc = view.docView.nearestDesc(elt, true);
-    return { pos, inside: desc ? desc.posAtStart - desc.border : -1 };
+    return { pos: pos2, inside: desc ? desc.posAtStart - desc.border : -1 };
   }
   function nonZero(rect) {
     return rect.top < rect.bottom || rect.left < rect.right;
@@ -22622,8 +22738,8 @@ var ZentraleUI = function(exports) {
     return Array.prototype.find.call(rects, nonZero) || target.getBoundingClientRect();
   }
   const BIDI = /[\u0590-\u05f4\u0600-\u06ff\u0700-\u08ac]/;
-  function coordsAtPos(view, pos, side) {
-    let { node, offset, atom } = view.docView.domFromPos(pos, side < 0 ? -1 : 1);
+  function coordsAtPos(view, pos2, side) {
+    let { node, offset, atom } = view.docView.domFromPos(pos2, side < 0 ? -1 : 1);
     let supportEmptyRange = webkit || gecko;
     if (isText(node)) {
       if (supportEmptyRange && (BIDI.test(node.nodeValue) || (side < 0 ? !offset : offset == node.nodeValue.length))) {
@@ -22653,7 +22769,7 @@ var ZentraleUI = function(exports) {
         return flattenV(singleRect(textRange(node, from, to), takeSide), takeSide < 0);
       }
     }
-    let $dom = view.state.doc.resolve(pos - (atom || 0));
+    let $dom = view.state.doc.resolve(pos2 - (atom || 0));
     if (!$dom.parent.inlineContent) {
       if (atom == null && offset && (side < 0 || offset == nodeSize(node))) {
         let before = node.childNodes[offset - 1];
@@ -22831,11 +22947,11 @@ var ZentraleUI = function(exports) {
         this.children[i2].destroy();
     }
     posBeforeChild(child) {
-      for (let i2 = 0, pos = this.posAtStart; ; i2++) {
+      for (let i2 = 0, pos2 = this.posAtStart; ; i2++) {
         let cur = this.children[i2];
         if (cur == child)
-          return pos;
-        pos += cur.size;
+          return pos2;
+        pos2 += cur.size;
       }
     }
     get posBefore() {
@@ -22937,10 +23053,10 @@ var ZentraleUI = function(exports) {
     }
     // Find the desc for the node after the given pos, if any. (When a
     // parent node overrode rendering, there might not be one.)
-    descAt(pos) {
+    descAt(pos2) {
       for (let i2 = 0, offset = 0; i2 < this.children.length; i2++) {
         let child = this.children[i2], end = offset + child.size;
-        if (offset == pos && end != offset) {
+        if (offset == pos2 && end != offset) {
           while (!child.border && child.children.length) {
             for (let i3 = 0; i3 < child.children.length; i3++) {
               let inner = child.children[i3];
@@ -22952,19 +23068,19 @@ var ZentraleUI = function(exports) {
           }
           return child;
         }
-        if (pos < end)
-          return child.descAt(pos - offset - child.border);
+        if (pos2 < end)
+          return child.descAt(pos2 - offset - child.border);
         offset = end;
       }
     }
-    domFromPos(pos, side) {
+    domFromPos(pos2, side) {
       if (!this.contentDOM)
-        return { node: this.dom, offset: 0, atom: pos + 1 };
+        return { node: this.dom, offset: 0, atom: pos2 + 1 };
       let i2 = 0, offset = 0;
       for (let curPos = 0; i2 < this.children.length; i2++) {
         let child = this.children[i2], end = curPos + child.size;
-        if (end > pos) {
-          offset = pos - curPos;
+        if (end > pos2) {
+          offset = pos2 - curPos;
           break;
         }
         curPos = end;
@@ -23046,10 +23162,10 @@ var ZentraleUI = function(exports) {
       let child = this.children[side < 0 ? 0 : this.children.length - 1];
       return child.size == 0 || child.emptyChildAt(side);
     }
-    domAfterPos(pos) {
-      let { node, offset } = this.domFromPos(pos, 0);
+    domAfterPos(pos2) {
+      let { node, offset } = this.domFromPos(pos2, 0);
       if (!isElt(node) || offset == node.childNodes.length)
-        throw new RangeError("No node after pos " + pos);
+        throw new RangeError("No node after pos " + pos2);
       return node.childNodes[offset];
     }
     ignoreMutation(mutation) {
@@ -23087,12 +23203,12 @@ var ZentraleUI = function(exports) {
     }
   }
   class WidgetViewDesc extends ViewDesc {
-    constructor(parent, widget, view, pos) {
+    constructor(parent, widget, view, pos2) {
       let self, dom = widget.type.toDOM;
       if (typeof dom == "function")
         dom = dom(view, () => {
           if (!self)
-            return pos;
+            return pos2;
           if (self.parent)
             return self.parent.posBeforeChild(self);
         });
@@ -23152,8 +23268,8 @@ var ZentraleUI = function(exports) {
         return this.posAtStart + (offset ? this.size : 0);
       return this.posAtStart + offset;
     }
-    domFromPos(pos) {
-      return { node: this.textDOM, offset: pos };
+    domFromPos(pos2) {
+      return { node: this.textDOM, offset: pos2 };
     }
     ignoreMutation(mut) {
       return mut.type === "characterData" && mut.target.nodeValue == mut.oldValue;
@@ -23226,11 +23342,11 @@ var ZentraleUI = function(exports) {
     // since it'd require exposing a whole slew of finicky
     // implementation details to the user code that they probably will
     // never need.)
-    static create(parent, node, outerDeco, innerDeco, view, pos) {
+    static create(parent, node, outerDeco, innerDeco, view, pos2) {
       let custom = view.nodeViews[node.type.name], descObj;
       let spec = custom && custom(node, view, () => {
         if (!descObj)
-          return pos;
+          return pos2;
         if (descObj.parent)
           return descObj.parent.posBeforeChild(descObj);
       }, outerDeco, innerDeco);
@@ -23300,9 +23416,9 @@ var ZentraleUI = function(exports) {
     // decorations, possibly introducing nesting for marks. Then, in a
     // separate step, syncs the DOM inside `this.contentDOM` to
     // `this.children`.
-    updateChildren(view, pos) {
-      let inline = this.node.inlineContent, off = pos;
-      let composition = view.composing ? this.localCompositionInfo(view, pos) : null;
+    updateChildren(view, pos2) {
+      let inline = this.node.inlineContent, off = pos2;
+      let composition = view.composing ? this.localCompositionInfo(view, pos2) : null;
       let localComposition = composition && composition.pos > -1 ? composition : null;
       let compositionInChild = composition && composition.pos < 0;
       let updater = new ViewTreeUpdater(this, localComposition && localComposition.node, view);
@@ -23340,22 +23456,22 @@ var ZentraleUI = function(exports) {
           iosHacks(this.dom);
       }
     }
-    localCompositionInfo(view, pos) {
+    localCompositionInfo(view, pos2) {
       let { from, to } = view.state.selection;
-      if (!(view.state.selection instanceof TextSelection) || from < pos || to > pos + this.node.content.size)
+      if (!(view.state.selection instanceof TextSelection) || from < pos2 || to > pos2 + this.node.content.size)
         return null;
       let textNode = view.input.compositionNode;
       if (!textNode || !this.dom.contains(textNode.parentNode))
         return null;
       if (this.node.inlineContent) {
         let text = textNode.nodeValue;
-        let textPos = findTextInFragment(this.node.content, text, from - pos, to - pos);
+        let textPos = findTextInFragment(this.node.content, text, from - pos2, to - pos2);
         return textPos < 0 ? null : { node: textNode, pos: textPos, text };
       } else {
         return { node: textNode, pos: -1, text: "" };
       }
     }
-    protectLocalComposition(view, { node, pos, text }) {
+    protectLocalComposition(view, { node, pos: pos2, text }) {
       if (this.getDesc(node))
         return;
       let topNode = node;
@@ -23371,23 +23487,23 @@ var ZentraleUI = function(exports) {
       }
       let desc = new CompositionViewDesc(this, topNode, node, text);
       view.input.compositionNodes.push(desc);
-      this.children = replaceNodes(this.children, pos, pos + text.length, view, desc);
+      this.children = replaceNodes(this.children, pos2, pos2 + text.length, view, desc);
     }
     // If this desc must be updated to match the given node decoration,
     // do so and return true. pos is the position before the node, or -1
     // for the document.
-    update(node, outerDeco, innerDeco, view, pos) {
+    update(node, outerDeco, innerDeco, view, pos2) {
       if (this.damage & 4 || !node.sameMarkup(this.node))
         return false;
-      this.updateInner(node, outerDeco, innerDeco, view, pos);
+      this.updateInner(node, outerDeco, innerDeco, view, pos2);
       return true;
     }
-    updateInner(node, outerDeco, innerDeco, view, pos) {
+    updateInner(node, outerDeco, innerDeco, view, pos2) {
       this.updateOuterDeco(outerDeco);
       this.node = node;
       this.innerDeco = innerDeco;
       if (this.contentDOM)
-        this.updateChildren(view, pos + 1);
+        this.updateChildren(view, pos2 + 1);
       this.damage = 0;
     }
     updateOuterDeco(outerDeco) {
@@ -23462,8 +23578,8 @@ var ZentraleUI = function(exports) {
           return true;
       return false;
     }
-    domFromPos(pos) {
-      return { node: this.nodeDOM, offset: pos };
+    domFromPos(pos2) {
+      return { node: this.nodeDOM, offset: pos2 };
     }
     localPosFromDOM(dom, offset, bias) {
       if (dom == this.nodeDOM)
@@ -23506,18 +23622,18 @@ var ZentraleUI = function(exports) {
     // A custom `update` method gets to decide whether the update goes
     // through. If it does, and there's a `contentDOM` node, our logic
     // updates the children.
-    update(node, outerDeco, innerDeco, view, pos) {
+    update(node, outerDeco, innerDeco, view, pos2) {
       if (this.damage & 4)
         return false;
       if (this.spec.update && (this.node.type == node.type || this.spec.multiType)) {
         let result = this.spec.update(node, outerDeco, innerDeco);
         if (result)
-          this.updateInner(node, outerDeco, innerDeco, view, pos);
+          this.updateInner(node, outerDeco, innerDeco, view, pos2);
         return result;
       } else if (!this.contentDOM && !node.isLeaf) {
         return false;
       } else {
-        return super.update(node, outerDeco, innerDeco, view, pos);
+        return super.update(node, outerDeco, innerDeco, view, pos2);
       }
     }
     selectNode() {
@@ -23553,9 +23669,9 @@ var ZentraleUI = function(exports) {
         parentDOM.insertBefore(childDOM, dom);
       }
       if (desc instanceof MarkViewDesc) {
-        let pos = dom ? dom.previousSibling : parentDOM.lastChild;
+        let pos2 = dom ? dom.previousSibling : parentDOM.lastChild;
         renderDescs(desc.contentDOM, desc.children, view);
-        dom = pos ? pos.nextSibling : parentDOM.firstChild;
+        dom = pos2 ? pos2.nextSibling : parentDOM.firstChild;
       }
     }
     while (dom) {
@@ -23759,11 +23875,11 @@ var ZentraleUI = function(exports) {
       this.index++;
       return true;
     }
-    updateNodeAt(node, outerDeco, innerDeco, index, view, pos) {
+    updateNodeAt(node, outerDeco, innerDeco, index, view, pos2) {
       let child = this.top.children[index];
       if (child.damage & 4 && child.dom == child.contentDOM)
         child.damage = 2;
-      if (!child.update(node, outerDeco, innerDeco, view, pos))
+      if (!child.update(node, outerDeco, innerDeco, view, pos2))
         return false;
       this.destroyBetween(this.index, index);
       this.index++;
@@ -23788,7 +23904,7 @@ var ZentraleUI = function(exports) {
     }
     // Try to update the next node, if any, to the given data. Checks
     // pre-matches to avoid overwriting nodes that could still be used.
-    updateNextNode(node, outerDeco, innerDeco, view, index, pos) {
+    updateNextNode(node, outerDeco, innerDeco, view, index, pos2) {
       for (let i2 = this.index; i2 < this.top.children.length; i2++) {
         let next = this.top.children[i2];
         if (next instanceof NodeViewDesc) {
@@ -23797,18 +23913,18 @@ var ZentraleUI = function(exports) {
             return false;
           let nextDOM = next.dom, updated;
           let locked = this.isLocked(nextDOM) && !(node.isText && next.node && next.node.isText && next.nodeDOM.nodeValue == node.text && !(next.damage & 4) && sameOuterDeco(outerDeco, next.outerDeco));
-          if (!locked && next.update(node, outerDeco, innerDeco, view, pos)) {
+          if (!locked && next.update(node, outerDeco, innerDeco, view, pos2)) {
             this.destroyBetween(this.index, i2);
             if (next.dom != nextDOM)
               this.changed = true;
             this.index++;
             return true;
-          } else if (!locked && (updated = this.recreateWrapper(next, node, outerDeco, innerDeco, view, pos))) {
+          } else if (!locked && (updated = this.recreateWrapper(next, node, outerDeco, innerDeco, view, pos2))) {
             this.destroyBetween(this.index, i2);
             this.top.children[this.index] = updated;
             if (updated.contentDOM) {
               updated.damage |= 2;
-              updated.updateChildren(view, pos + 1);
+              updated.updateChildren(view, pos2 + 1);
               updated.damage = 0;
             }
             this.changed = true;
@@ -23822,10 +23938,10 @@ var ZentraleUI = function(exports) {
     }
     // When a node with content is replaced by a different node with
     // identical content, move over its children.
-    recreateWrapper(next, node, outerDeco, innerDeco, view, pos) {
+    recreateWrapper(next, node, outerDeco, innerDeco, view, pos2) {
       if (next.damage & (2 | 1) || node.isAtom || !next.children.length || !next.node.content.eq(node.content) || !sameOuterDeco(outerDeco, next.outerDeco) || !innerDeco.eq(next.innerDeco))
         return null;
-      let wrapper = NodeViewDesc.create(this.top, node, outerDeco, innerDeco, view, pos);
+      let wrapper = NodeViewDesc.create(this.top, node, outerDeco, innerDeco, view, pos2);
       if (wrapper.contentDOM) {
         wrapper.children = next.children;
         next.children = [];
@@ -23836,19 +23952,19 @@ var ZentraleUI = function(exports) {
       return wrapper;
     }
     // Insert the node as a newly created node desc.
-    addNode(node, outerDeco, innerDeco, view, pos) {
-      let desc = NodeViewDesc.create(this.top, node, outerDeco, innerDeco, view, pos);
+    addNode(node, outerDeco, innerDeco, view, pos2) {
+      let desc = NodeViewDesc.create(this.top, node, outerDeco, innerDeco, view, pos2);
       if (desc.contentDOM)
-        desc.updateChildren(view, pos + 1);
+        desc.updateChildren(view, pos2 + 1);
       this.top.children.splice(this.index++, 0, desc);
       this.changed = true;
     }
-    placeWidget(widget, view, pos) {
+    placeWidget(widget, view, pos2) {
       let next = this.index < this.top.children.length ? this.top.children[this.index] : null;
       if (next && next.matchesWidget(widget) && (widget == next.widget || !next.widget.type.toDOM.parentNode)) {
         this.index++;
       } else {
-        let desc = new WidgetViewDesc(this.top, widget, view, pos);
+        let desc = new WidgetViewDesc(this.top, widget, view, pos2);
         this.top.children.splice(this.index++, 0, desc);
         this.changed = true;
       }
@@ -24008,21 +24124,21 @@ var ZentraleUI = function(exports) {
     }
   }
   function findTextInFragment(frag, text, from, to) {
-    for (let i2 = 0, pos = 0; i2 < frag.childCount && pos <= to; ) {
-      let child = frag.child(i2++), childStart = pos;
-      pos += child.nodeSize;
+    for (let i2 = 0, pos2 = 0; i2 < frag.childCount && pos2 <= to; ) {
+      let child = frag.child(i2++), childStart = pos2;
+      pos2 += child.nodeSize;
       if (!child.isText)
         continue;
       let str = child.text;
       while (i2 < frag.childCount) {
         let next = frag.child(i2++);
-        pos += next.nodeSize;
+        pos2 += next.nodeSize;
         if (!next.isText)
           break;
         str += next.text;
       }
-      if (pos >= from) {
-        if (pos >= to && str.slice(to - text.length - childStart, to - childStart) == text)
+      if (pos2 >= from) {
+        if (pos2 >= to && str.slice(to - text.length - childStart, to - childStart) == text)
           return to - text.length;
         let found2 = childStart < to ? str.lastIndexOf(text, to - childStart - 1) : -1;
         if (found2 >= 0 && found2 + text.length + childStart >= from)
@@ -24231,18 +24347,18 @@ var ZentraleUI = function(exports) {
         view.domSel.sync();
     }, 50);
   }
-  function findDirection(view, pos) {
-    let $pos = view.state.doc.resolve(pos);
+  function findDirection(view, pos2) {
+    let $pos = view.state.doc.resolve(pos2);
     if (!(chrome || windows$1) && $pos.parent.inlineContent) {
-      let coords = view.coordsAtPos(pos);
-      if (pos > $pos.start()) {
-        let before = view.coordsAtPos(pos - 1);
+      let coords = view.coordsAtPos(pos2);
+      if (pos2 > $pos.start()) {
+        let before = view.coordsAtPos(pos2 - 1);
         let mid = (before.top + before.bottom) / 2;
         if (mid > coords.top && mid < coords.bottom && Math.abs(before.left - coords.left) > 1)
           return before.left < coords.left ? "ltr" : "rtl";
       }
-      if (pos < $pos.end()) {
-        let after = view.coordsAtPos(pos + 1);
+      if (pos2 < $pos.end()) {
+        let after = view.coordsAtPos(pos2 + 1);
         let mid = (after.top + after.bottom) / 2;
         if (mid > coords.top && mid < coords.bottom && Math.abs(after.left - coords.left) > 1)
           return after.left > coords.left ? "ltr" : "rtl";
@@ -24771,8 +24887,8 @@ var ZentraleUI = function(exports) {
       while (nearestDesc && !nearestDesc.node)
         nearestDesc = nearestDesc.parent;
       if (nearestDesc && nearestDesc.node.isAtom && NodeSelection.isSelectable(nearestDesc.node) && nearestDesc.parent && !(nearestDesc.node.isInline && isOnEdge(domSel.focusNode, domSel.focusOffset, nearestDesc.dom))) {
-        let pos = nearestDesc.posBefore;
-        selection = new NodeSelection(head == pos ? $head : doc2.resolve(pos));
+        let pos2 = nearestDesc.posBefore;
+        selection = new NodeSelection(head == pos2 ? $head : doc2.resolve(pos2));
       } else if (gecko && origin == "key" && head > view.state.selection.to && isElt(domSel.focusNode) && domSel.focusOffset == domSel.focusNode.childNodes.length && nearestDesc && nearestDesc.posAtStart > view.state.selection.to) {
         for (let scan = domSel.focusNode; ; scan = scan.parentNode) {
           if (getComputedStyle(scan).overflow != "visible") {
@@ -24878,8 +24994,8 @@ var ZentraleUI = function(exports) {
     });
   }
   const brokenSelectBetweenUneditable = safari || chrome && chrome_version < 63;
-  function temporarilyEditableNear(view, pos) {
-    let { node, offset } = view.docView.domFromPos(pos, 0);
+  function temporarilyEditableNear(view, pos2) {
+    let { node, offset } = view.docView.domFromPos(pos2, 0);
     let after = offset < node.childNodes.length ? node.childNodes[offset] : null;
     let before = offset ? node.childNodes[offset - 1] : null;
     if (safari && after && after.contentEditable == "false")
@@ -25123,12 +25239,12 @@ var ZentraleUI = function(exports) {
     let dx = click.x - event.clientX, dy = click.y - event.clientY;
     return dx * dx + dy * dy < 100;
   }
-  function runHandlerOnContext(view, propName, pos, inside, event) {
+  function runHandlerOnContext(view, propName, pos2, inside, event) {
     if (inside == -1)
       return false;
     let $pos = view.state.doc.resolve(inside);
     for (let i2 = $pos.depth + 1; i2 > 0; i2--) {
-      if (view.someProp(propName, (f2) => i2 > $pos.depth ? f2(view, pos, $pos.nodeAfter, $pos.before(i2), event, true) : f2(view, pos, $pos.node(i2), $pos.before(i2), event, false)))
+      if (view.someProp(propName, (f2) => i2 > $pos.depth ? f2(view, pos2, $pos.nodeAfter, $pos.before(i2), event, true) : f2(view, pos2, $pos.node(i2), $pos.before(i2), event, false)))
         return true;
     }
     return false;
@@ -25176,14 +25292,14 @@ var ZentraleUI = function(exports) {
       return false;
     }
   }
-  function handleSingleClick(view, pos, inside, event, selectNode) {
-    return runHandlerOnContext(view, "handleClickOn", pos, inside, event) || view.someProp("handleClick", (f2) => f2(view, pos, event)) || (selectNode ? selectClickedNode(view, inside) : selectClickedLeaf(view, inside));
+  function handleSingleClick(view, pos2, inside, event, selectNode) {
+    return runHandlerOnContext(view, "handleClickOn", pos2, inside, event) || view.someProp("handleClick", (f2) => f2(view, pos2, event)) || (selectNode ? selectClickedNode(view, inside) : selectClickedLeaf(view, inside));
   }
-  function handleDoubleClick(view, pos, inside, event) {
-    return runHandlerOnContext(view, "handleDoubleClickOn", pos, inside, event) || view.someProp("handleDoubleClick", (f2) => f2(view, pos, event));
+  function handleDoubleClick(view, pos2, inside, event) {
+    return runHandlerOnContext(view, "handleDoubleClickOn", pos2, inside, event) || view.someProp("handleDoubleClick", (f2) => f2(view, pos2, event));
   }
-  function handleTripleClick(view, pos, inside, event) {
-    return runHandlerOnContext(view, "handleTripleClickOn", pos, inside, event) || view.someProp("handleTripleClick", (f2) => f2(view, pos, event));
+  function handleTripleClick(view, pos2, inside, event) {
+    return runHandlerOnContext(view, "handleTripleClickOn", pos2, inside, event) || view.someProp("handleTripleClick", (f2) => f2(view, pos2, event));
   }
   function selectionForTripleClick(doc2, inside, selectNodes) {
     if (inside == -1)
@@ -25204,14 +25320,14 @@ var ZentraleUI = function(exports) {
     wordRE = new RegExp("[\\p{L}\\p{N}_]+", "gu");
   } catch (_a) {
   }
-  function getWordAt(doc2, pos) {
-    let $pos = doc2.resolve(pos), parent = $pos.node();
-    let context = "", from = pos, to = pos;
+  function getWordAt(doc2, pos2) {
+    let $pos = doc2.resolve(pos2), parent = $pos.node();
+    let context = "", from = pos2, to = pos2;
     for (let i2 = $pos.indexAfter(), sawNonWS = false; i2 > 0; i2--) {
       let prev = parent.child(i2 - 1);
       if (!prev.text)
         break;
-      let end = from == pos ? pos - $pos.posAtIndex(i2 - 1) : prev.text.length, start = end;
+      let end = from == pos2 ? pos2 - $pos.posAtIndex(i2 - 1) : prev.text.length, start = end;
       for (; start > 0; start--) {
         if (/\S/.test(prev.text[start - 1]))
           sawNonWS = true;
@@ -25220,14 +25336,14 @@ var ZentraleUI = function(exports) {
       }
       context = prev.text.slice(start, end) + context;
       from -= end - start;
-      if (start || from < pos - 50)
+      if (start || from < pos2 - 50)
         break;
     }
     for (let i2 = $pos.index(), sawNonWS = false; i2 < parent.childCount; i2++) {
       let next = parent.child(i2);
       if (!next.text)
         break;
-      let start = to == pos ? pos - $pos.posAtIndex(i2) : 0, end = start;
+      let start = to == pos2 ? pos2 - $pos.posAtIndex(i2) : 0, end = start;
       for (; end < next.text.length; end++) {
         if (/\S/.test(next.text[end]))
           sawNonWS = true;
@@ -25236,7 +25352,7 @@ var ZentraleUI = function(exports) {
       }
       context += next.text.slice(start, end);
       to += end - start;
-      if (end < next.text.length || to > pos + 50)
+      if (end < next.text.length || to > pos2 + 50)
         break;
     }
     let lastBefore = from, firstAfter = to;
@@ -25244,9 +25360,9 @@ var ZentraleUI = function(exports) {
       for (let segment of new Intl.Segmenter(void 0, { granularity: "word" }).segment(context)) {
         if (segment.isWordLike) {
           let start = segment.index + from, end = start + segment.segment.length;
-          if (end < pos)
+          if (end < pos2)
             lastBefore = end;
-          else if (start > pos) {
+          else if (start > pos2) {
             firstAfter = start;
             break;
           } else
@@ -25257,21 +25373,21 @@ var ZentraleUI = function(exports) {
       wordRE.lastIndex = 0;
       for (let m2; m2 = wordRE.exec(context); ) {
         let start = m2.index + from, end = start + m2[0].length;
-        if (end < pos)
+        if (end < pos2)
           lastBefore = end;
-        else if (start > pos) {
+        else if (start > pos2) {
           firstAfter = start;
           break;
         } else
           return TextSelection.create(doc2, start, end);
       }
     }
-    let before = context.slice(lastBefore - from, pos - from), after = context.slice(pos - from, firstAfter - from);
+    let before = context.slice(lastBefore - from, pos2 - from), after = context.slice(pos2 - from, firstAfter - from);
     let nonSpaceBefore = /\S*$/.exec(before)[0].length, nonSpaceAfter = /^\S*/.exec(after)[0].length;
     if (nonSpaceBefore || nonSpaceAfter)
-      return TextSelection.create(doc2, pos - nonSpaceBefore, pos + nonSpaceAfter);
+      return TextSelection.create(doc2, pos2 - nonSpaceBefore, pos2 + nonSpaceAfter);
     let spaceBefore = /\s*$/.exec(before)[0].length, spaceAfter = /^\s*/.exec(after)[0].length;
-    return TextSelection.create(doc2, pos - spaceBefore, pos + spaceAfter);
+    return TextSelection.create(doc2, pos2 - spaceBefore, pos2 + spaceAfter);
   }
   const selectNodeModifier = mac$2 ? "metaKey" : "ctrlKey";
   handlers.mousedown = (view, _event) => {
@@ -25290,8 +25406,8 @@ var ZentraleUI = function(exports) {
     view.input.lastClick = { time: now, x: event.clientX, y: event.clientY, type, button: event.button };
     if (view.input.mouseDown)
       view.input.mouseDown.done();
-    let pos = view.posAtCoords(eventCoords(event));
-    if (!pos)
+    let pos2 = view.posAtCoords(eventCoords(event));
+    if (!pos2)
       return;
     if (event.button == 0) {
       if (!view.hasFocus()) {
@@ -25300,7 +25416,7 @@ var ZentraleUI = function(exports) {
         if (active && !active.contains(view.dom))
           active.blur();
       }
-      let mouseDown = view.input.mouseDown = new MouseDown(view, pos, event, type);
+      let mouseDown = view.input.mouseDown = new MouseDown(view, pos2, event, type);
       if (!mouseDown.mightDrag)
         event.preventDefault();
     } else {
@@ -25380,21 +25496,21 @@ var ZentraleUI = function(exports) {
         this.view.domObserver.stopped(() => this.mightDrag.elt.removeAttribute("draggable"));
       }
     }
-    maybeRunHandler(pos, event) {
+    maybeRunHandler(pos2, event) {
       let handler = this.type == "singleClick" ? handleSingleClick : this.type == "doubleClick" ? handleDoubleClick : handleTripleClick;
-      return handler(this.view, pos.pos, pos.inside, event, this.selectNode);
+      return handler(this.view, pos2.pos, pos2.inside, event, this.selectNode);
     }
     up(event) {
       this.done();
       if (!this.view.dom.contains(event.target))
         return;
-      let pos = this.startPos;
+      let pos2 = this.startPos;
       if (this.view.state.doc != this.startDoc)
-        pos = this.view.posAtCoords(eventCoords(event));
-      if (!pos)
+        pos2 = this.view.posAtCoords(eventCoords(event));
+      if (!pos2)
         return;
       if (!this.didMove) {
-        this.maybeRunHandler(pos, event) || this.select(pos, true);
+        this.maybeRunHandler(pos2, event) || this.select(pos2, true);
       }
       event.preventDefault();
     }
@@ -25408,18 +25524,18 @@ var ZentraleUI = function(exports) {
         this.mightDrag = false;
       }
       if (!this.mightDrag) {
-        let pos = this.view.posAtCoords(eventCoords(event));
-        if (pos)
-          this.select(pos, false);
+        let pos2 = this.view.posAtCoords(eventCoords(event));
+        if (pos2)
+          this.select(pos2, false);
       }
       event.preventDefault();
     }
-    select(pos, first2) {
-      if (pos.pos == this.lastPos)
+    select(pos2, first2) {
+      if (pos2.pos == this.lastPos)
         return;
-      this.lastPos = pos.pos;
+      this.lastPos = pos2.pos;
       let { view } = this, { doc: doc2 } = view.state;
-      let selection = this.type == "singleClick" ? clickedRange(view, doc2, pos) : this.type == "doubleClick" ? getWordAt(doc2, pos.pos) : selectionForTripleClick(doc2, pos.inside, first2);
+      let selection = this.type == "singleClick" ? clickedRange(view, doc2, pos2) : this.type == "doubleClick" ? getWordAt(doc2, pos2.pos) : selectionForTripleClick(doc2, pos2.inside, first2);
       if (!selection)
         return;
       if (first2 && !this.extend) {
@@ -25437,12 +25553,12 @@ var ZentraleUI = function(exports) {
     }
     restoreAnchor() {
       let base2 = docBase(this.view);
-      let pos = this.view.posAtCoords({ left: this.anchorOffset.x + base2.x, top: this.anchorOffset.y + base2.y });
-      if (!pos) {
+      let pos2 = this.view.posAtCoords({ left: this.anchorOffset.x + base2.x, top: this.anchorOffset.y + base2.y });
+      if (!pos2) {
         this.anchorRange = null;
       } else {
         let { doc: doc2 } = this.view.state;
-        this.anchorRange = this.type == "singleClick" ? clickedRange(this.view, doc2, pos) : this.type == "doubleClick" ? getWordAt(doc2, pos.pos) : selectionForTripleClick(doc2, pos.inside, false);
+        this.anchorRange = this.type == "singleClick" ? clickedRange(this.view, doc2, pos2) : this.type == "doubleClick" ? getWordAt(doc2, pos2.pos) : selectionForTripleClick(doc2, pos2.inside, false);
         this.anchorDoc = this.view.state.doc;
       }
     }
@@ -25451,13 +25567,13 @@ var ZentraleUI = function(exports) {
     let rect = view.dom.getBoundingClientRect();
     return { x: rect.left - view.dom.scrollLeft, y: rect.top - view.dom.scrollTop };
   }
-  function clickedRange(view, doc2, pos) {
-    if (pos.inside > -1) {
-      let target = doc2.nodeAt(pos.inside);
+  function clickedRange(view, doc2, pos2) {
+    if (pos2.inside > -1) {
+      let target = doc2.nodeAt(pos2.inside);
       if (target.isAtom && NodeSelection.isSelectable(target))
-        return NodeSelection.create(doc2, pos.inside);
+        return NodeSelection.create(doc2, pos2.inside);
     }
-    let $pos = doc2.resolve(pos.pos);
+    let $pos = doc2.resolve(pos2.pos);
     return selectionBetween(view, $pos, $pos);
   }
   function isInSelection(view, event) {
@@ -25711,9 +25827,9 @@ var ZentraleUI = function(exports) {
     if (!event.dataTransfer)
       return;
     let sel = view.state.selection;
-    let pos = sel.empty ? null : view.posAtCoords(eventCoords(event));
+    let pos2 = sel.empty ? null : view.posAtCoords(eventCoords(event));
     let node;
-    if (pos && pos.pos >= sel.from && pos.pos <= (sel instanceof NodeSelection ? sel.to - 1 : sel.to)) ;
+    if (pos2 && pos2.pos >= sel.from && pos2.pos <= (sel instanceof NodeSelection ? sel.to - 1 : sel.to)) ;
     else if (mouseDown && typeof mouseDown.mightDrag == "object") {
       node = NodeSelection.create(view.state.doc, mouseDown.mightDrag.pos);
     } else if (event.target && isElt(event.target)) {
@@ -25780,16 +25896,16 @@ var ZentraleUI = function(exports) {
       else
         tr.deleteSelection();
     }
-    let pos = tr.mapping.map(insertPos);
+    let pos2 = tr.mapping.map(insertPos);
     let isNode = slice.openStart == 0 && slice.openEnd == 0 && slice.content.childCount == 1;
     let beforeInsert = tr.doc;
     if (isNode)
-      tr.replaceRangeWith(pos, pos, slice.content.firstChild);
+      tr.replaceRangeWith(pos2, pos2, slice.content.firstChild);
     else
-      tr.replaceRange(pos, pos, slice);
+      tr.replaceRange(pos2, pos2, slice);
     if (tr.doc.eq(beforeInsert))
       return;
-    let $pos = tr.doc.resolve(pos);
+    let $pos = tr.doc.resolve(pos2);
     if (isNode && NodeSelection.isSelectable(slice.content.firstChild) && $pos.nodeAfter && $pos.nodeAfter.sameMarkup(slice.content.firstChild)) {
       tr.setSelection(new NodeSelection($pos));
     } else {
@@ -25880,8 +25996,8 @@ var ZentraleUI = function(exports) {
       this.side = this.spec.side || 0;
     }
     map(mapping, span, offset, oldOffset) {
-      let { pos, deleted } = mapping.mapResult(span.from + oldOffset, this.side < 0 ? -1 : 1);
-      return deleted ? null : new Decoration(pos - offset, pos - offset, this);
+      let { pos: pos2, deleted } = mapping.mapResult(span.from + oldOffset, this.side < 0 ? -1 : 1);
+      return deleted ? null : new Decoration(pos2 - offset, pos2 - offset, this);
     }
     valid() {
       return true;
@@ -25975,8 +26091,8 @@ var ZentraleUI = function(exports) {
     also directly pass a DOM node. `getPos` can be used to find the
     widget's current document position.
     */
-    static widget(pos, toDOM, spec) {
-      return new Decoration(pos, pos, new WidgetType(toDOM, spec));
+    static widget(pos2, toDOM, spec) {
+      return new Decoration(pos2, pos2, new WidgetType(toDOM, spec));
     }
     /**
     Creates an inline decoration, which adds the given attributes to
@@ -26745,10 +26861,10 @@ var ZentraleUI = function(exports) {
   }
   function looksLikeEnter(content, from, to) {
     let newTextlines = 0, newLeaves = 0;
-    content.nodesBetween(from, to, (node, pos) => {
-      if (node.isTextblock && pos >= from && pos < to)
+    content.nodesBetween(from, to, (node, pos2) => {
+      if (node.isTextblock && pos2 >= from && pos2 < to)
         newTextlines++;
-      else if (node.isText ? /\S/.test(node.text.slice(Math.max(0, from - pos), Math.min(node.nodeSize, to - pos))) : node.isLeaf)
+      else if (node.isText ? /\S/.test(node.text.slice(Math.max(0, from - pos2), Math.min(node.nodeSize, to - pos2))) : node.isLeaf)
         newLeaves++;
     });
     return newLeaves == 0 && newTextlines == 1;
@@ -26769,8 +26885,8 @@ var ZentraleUI = function(exports) {
     }
     return end;
   }
-  function findDiff(a, b, pos, preferredPos, preferredSide) {
-    let start = a.findDiffStart(b, pos), lenA = pos + a.size, lenB = pos + b.size;
+  function findDiff(a, b, pos2, preferredPos, preferredSide) {
+    let start = a.findDiffStart(b, pos2), lenA = pos2 + a.size, lenB = pos2 + b.size;
     if (start == null)
       return null;
     let { a: endA, b: endB } = a.findDiffEnd(b, lenA, lenB);
@@ -27355,8 +27471,8 @@ var ZentraleUI = function(exports) {
     is used. When < 0, the element before the position is used,
     otherwise the element after.
     */
-    coordsAtPos(pos, side = 1) {
-      return coordsAtPos(this, pos, side);
+    coordsAtPos(pos2, side = 1) {
+      return coordsAtPos(this, pos2, side);
     }
     /**
     Find the DOM position that corresponds to the given document
@@ -27368,8 +27484,8 @@ var ZentraleUI = function(exports) {
     Note that you should **not** mutate the editor's internal DOM,
     only inspect it (and even that is usually not necessary).
     */
-    domAtPos(pos, side = 0) {
-      return this.docView.domFromPos(pos, side);
+    domAtPos(pos2, side = 0) {
+      return this.docView.domFromPos(pos2, side);
     }
     /**
     Find the DOM node that represents the document node after the
@@ -27381,8 +27497,8 @@ var ZentraleUI = function(exports) {
     editor DOM directly, or add styling this way, since that will be
     immediately overriden by the editor as it redraws the node.
     */
-    nodeDOM(pos) {
-      let desc = this.docView.descAt(pos);
+    nodeDOM(pos2) {
+      let desc = this.docView.descAt(pos2);
       return desc ? desc.nodeDOM : null;
     }
     /**
@@ -27396,10 +27512,10 @@ var ZentraleUI = function(exports) {
     node to use when the position is inside a leaf node.
     */
     posAtDOM(node, offset, bias = -1) {
-      let pos = this.docView.posFromDOM(node, offset, bias);
-      if (pos == null)
+      let pos2 = this.docView.posFromDOM(node, offset, bias);
+      if (pos2 == null)
         throw new RangeError("DOM position not inside the editor");
-      return pos;
+      return pos2;
     }
     /**
     Find out whether the selection is at the end of a textblock when
@@ -28025,14 +28141,14 @@ var ZentraleUI = function(exports) {
       }, start);
       let iRebased = rebasedCount;
       this.items.forEach((item) => {
-        let pos = mapping.getMirror(--iRebased);
-        if (pos == null)
+        let pos2 = mapping.getMirror(--iRebased);
+        if (pos2 == null)
           return;
-        newUntil = Math.min(newUntil, pos);
-        let map = mapping.maps[pos];
+        newUntil = Math.min(newUntil, pos2);
+        let map = mapping.maps[pos2];
         if (item.step) {
-          let step = rebasedTransform.steps[pos].invert(rebasedTransform.docs[pos]);
-          let selection = item.selection && item.selection.map(mapping.slice(iRebased + 1, pos));
+          let step = rebasedTransform.steps[pos2].invert(rebasedTransform.docs[pos2]);
+          let selection = item.selection && item.selection.map(mapping.slice(iRebased + 1, pos2));
           if (selection)
             eventCount++;
           rebasedItems.push(new Item(map, step, selection));
@@ -28186,15 +28302,15 @@ var ZentraleUI = function(exports) {
   }
   function selectionFromChanges(state, tr) {
     for (let i2 = 0; i2 < tr.steps.length; i2++) {
-      let map = tr.mapping.maps[i2], pos = -1;
-      map.forEach((_start, end) => pos = end);
-      if (pos < 0) {
+      let map = tr.mapping.maps[i2], pos2 = -1;
+      map.forEach((_start, end) => pos2 = end);
+      if (pos2 < 0) {
         let step = tr.steps[i2];
         if (step instanceof AddMarkStep || step instanceof RemoveMarkStep)
-          pos = step.to;
+          pos2 = step.to;
       }
-      if (pos > -1)
-        return Selection.near(state.doc.resolve(pos));
+      if (pos2 > -1)
+        return Selection.near(state.doc.resolve(pos2));
     }
     return state.selection;
   }
@@ -28450,8 +28566,8 @@ var ZentraleUI = function(exports) {
       const to = $to.pos;
       const depthMapping = tr.mapping.slice(startMapsLength);
       let maxSweeps = 1;
-      tr.doc.nodesBetween(depthMapping.map(from), depthMapping.map(to), (_node, pos) => {
-        maxSweeps = Math.max(maxSweeps, tr.doc.resolve(pos).depth + 1);
+      tr.doc.nodesBetween(depthMapping.map(from), depthMapping.map(to), (_node, pos2) => {
+        maxSweeps = Math.max(maxSweeps, tr.doc.resolve(pos2).depth + 1);
       });
       for (let sweep = 0; sweep < maxSweeps; sweep += 1) {
         const docBefore = tr.doc;
@@ -28461,14 +28577,14 @@ var ZentraleUI = function(exports) {
         let sweepMapping = tr.mapping.slice(sweepMapsLength);
         const mappedFrom = rangeMapping.map(from);
         const mappedTo = rangeMapping.map(to);
-        docBefore.nodesBetween(mappedFrom, mappedTo, (node, pos) => {
+        docBefore.nodesBetween(mappedFrom, mappedTo, (node, pos2) => {
           if (node.type.isText) return;
           if (tr.mapping.maps.length !== cachedMapsLength) {
             cachedMapsLength = tr.mapping.maps.length;
             sweepMapping = tr.mapping.slice(sweepMapsLength);
           }
-          const $mappedFrom = tr.doc.resolve(sweepMapping.map(pos));
-          const $mappedTo = tr.doc.resolve(sweepMapping.map(pos + node.nodeSize));
+          const $mappedFrom = tr.doc.resolve(sweepMapping.map(pos2));
+          const $mappedTo = tr.doc.resolve(sweepMapping.map(pos2 + node.nodeSize));
           const nodeRange = $mappedFrom.blockRange($mappedTo);
           if (!nodeRange) return;
           const targetLiftDepth = liftTarget(nodeRange);
@@ -28918,10 +29034,10 @@ var ZentraleUI = function(exports) {
     return null;
   }
   const insertDefaultBlock = (options = {}) => ({ tr, dispatch, editor }) => {
-    const { pos, attrs, content, updateSelection: updateSelection2 = true } = options;
+    const { pos: pos2, attrs, content, updateSelection: updateSelection2 = true } = options;
     let $pos;
-    if (typeof pos === "number") $pos = tr.doc.resolve(pos);
-    else if (pos) $pos = pos;
+    if (typeof pos2 === "number") $pos = tr.doc.resolve(pos2);
+    else if (pos2) $pos = pos2;
     else $pos = tr.selection.$from;
     const defaultType = defaultBlockAt($pos.parent.contentMatchAt($pos.index()));
     if (!defaultType) return false;
@@ -28951,8 +29067,8 @@ var ZentraleUI = function(exports) {
   const joinForward$1 = () => ({ state, dispatch }) => {
     return joinForward(state, dispatch);
   };
-  const canJoinItemsAt = (doc2, pos) => {
-    const $pos = doc2.resolve(pos);
+  const canJoinItemsAt = (doc2, pos2) => {
+    const $pos = doc2.resolve(pos2);
     const before = $pos.nodeBefore;
     const after = $pos.nodeAfter;
     if (!before || !after) return false;
@@ -29046,10 +29162,10 @@ var ZentraleUI = function(exports) {
     const { from, to, empty: empty2 } = state.selection;
     const type = typeOrName ? getNodeType(typeOrName, state.schema) : null;
     const nodeRanges = [];
-    state.doc.nodesBetween(from, to, (node, pos) => {
+    state.doc.nodesBetween(from, to, (node, pos2) => {
       if (node.isText) return;
-      const relativeFrom = Math.max(from, pos);
-      const relativeTo = Math.min(to, pos + node.nodeSize);
+      const relativeFrom = Math.max(from, pos2);
+      const relativeTo = Math.min(to, pos2 + node.nodeSize);
       nodeRanges.push({
         node,
         from: relativeFrom,
@@ -29099,15 +29215,15 @@ var ZentraleUI = function(exports) {
     if (schemaType === "mark") markType = getMarkType(typeOrName, state.schema);
     let canReset = false;
     tr.selection.ranges.forEach((range) => {
-      state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node, pos) => {
+      state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node, pos2) => {
         if (nodeType && nodeType === node.type) {
           canReset = true;
-          if (dispatch) tr.setNodeMarkup(pos, void 0, deleteProps(node.attrs, attributes));
+          if (dispatch) tr.setNodeMarkup(pos2, void 0, deleteProps(node.attrs, attributes));
         }
         if (markType && node.marks.length) node.marks.forEach((mark) => {
           if (markType === mark.type) {
             canReset = true;
-            if (dispatch) tr.addMark(pos, pos + node.nodeSize, markType.create(deleteProps(mark.attrs, attributes)));
+            if (dispatch) tr.addMark(pos2, pos2 + node.nodeSize, markType.create(deleteProps(mark.attrs, attributes)));
           }
         });
       });
@@ -29652,13 +29768,13 @@ var ZentraleUI = function(exports) {
     const { from, to } = range;
     const { blockSeparator = "\n\n", textSerializers = {} } = options || {};
     let text = "";
-    startNode.nodesBetween(from, to, (node, pos, parent, index) => {
-      if (node.isBlock && pos > from) text += blockSeparator;
+    startNode.nodesBetween(from, to, (node, pos2, parent, index) => {
+      if (node.isBlock && pos2 > from) text += blockSeparator;
       const textSerializer = textSerializers === null || textSerializers === void 0 ? void 0 : textSerializers[node.type.name];
       if (textSerializer) {
         if (parent) text += textSerializer({
           node,
-          pos,
+          pos: pos2,
           parent,
           index,
           range
@@ -29667,7 +29783,7 @@ var ZentraleUI = function(exports) {
       }
       if (node.isText) {
         var _node$text;
-        text += node === null || node === void 0 || (_node$text = node.text) === null || _node$text === void 0 ? void 0 : _node$text.slice(Math.max(from, pos) - pos, to - pos);
+        text += node === null || node === void 0 || (_node$text = node.text) === null || _node$text === void 0 ? void 0 : _node$text.slice(Math.max(from, pos2) - pos2, to - pos2);
       }
     });
     return text;
@@ -29762,18 +29878,18 @@ var ZentraleUI = function(exports) {
         ...range
       });
     });
-    else doc2.nodesBetween(from, to, (node, pos) => {
+    else doc2.nodesBetween(from, to, (node, pos2) => {
       if (!node || (node === null || node === void 0 ? void 0 : node.nodeSize) === void 0) return;
       marks.push(...node.marks.map((mark) => ({
-        from: pos,
-        to: pos + node.nodeSize,
+        from: pos2,
+        to: pos2 + node.nodeSize,
         mark
       })));
     });
     return marks;
   }
-  const getNodeAtPosition = (state, typeOrName, pos, maxDepth = 20) => {
-    const $pos = state.doc.resolve(pos);
+  const getNodeAtPosition = (state, typeOrName, pos2, maxDepth = 20) => {
+    const $pos = state.doc.resolve(pos2);
     let currentDepth = maxDepth;
     let node = null;
     while (currentDepth > 0 && node === null) {
@@ -29805,15 +29921,15 @@ var ZentraleUI = function(exports) {
   const getTextContentFromNodes = ($from, maxMatch = 500) => {
     let textBefore = "";
     const sliceEndPos = $from.parentOffset;
-    $from.parent.nodesBetween(Math.max(0, sliceEndPos - maxMatch), sliceEndPos, (node, pos, parent, index) => {
+    $from.parent.nodesBetween(Math.max(0, sliceEndPos - maxMatch), sliceEndPos, (node, pos2, parent, index) => {
       var _node$type$spec$toTex, _node$type$spec;
       const chunk = ((_node$type$spec$toTex = (_node$type$spec = node.type.spec).toText) === null || _node$type$spec$toTex === void 0 ? void 0 : _node$type$spec$toTex.call(_node$type$spec, {
         node,
-        pos,
+        pos: pos2,
         parent,
         index
       })) || node.textContent || "%leaf%";
-      textBefore += node.isAtom && !node.isText ? chunk : chunk.slice(0, Math.max(0, sliceEndPos - pos));
+      textBefore += node.isAtom && !node.isText ? chunk : chunk.slice(0, Math.max(0, sliceEndPos - pos2));
     });
     return textBefore;
   };
@@ -29829,11 +29945,11 @@ var ZentraleUI = function(exports) {
     ranges.forEach(({ $from, $to }) => {
       const from = $from.pos;
       const to = $to.pos;
-      state.doc.nodesBetween(from, to, (node, pos) => {
+      state.doc.nodesBetween(from, to, (node, pos2) => {
         if (type && node.inlineContent && !node.type.allowsMarkType(type)) return false;
         if (!node.isText && !node.marks.length) return;
-        const relativeFrom = Math.max(from, pos);
-        const relativeTo = Math.min(to, pos + node.nodeSize);
+        const relativeFrom = Math.max(from, pos2);
+        const relativeTo = Math.min(to, pos2 + node.nodeSize);
         const range = relativeTo - relativeFrom;
         selectionRange += range;
         markRanges.push(...node.marks.map((mark) => ({
@@ -30002,9 +30118,9 @@ var ZentraleUI = function(exports) {
       } else ranges.forEach((range) => {
         const from = range.$from.pos;
         const to = range.$to.pos;
-        state.doc.nodesBetween(from, to, (node, pos) => {
-          const trimmedFrom = Math.max(pos, from);
-          const trimmedTo = Math.min(pos + node.nodeSize, to);
+        state.doc.nodesBetween(from, to, (node, pos2) => {
+          const trimmedFrom = Math.max(pos2, from);
+          const trimmedTo = Math.min(pos2 + node.nodeSize, to);
           if (node.marks.find((mark) => mark.type === type)) node.marks.forEach((mark) => {
             if (type === mark.type) tr.addMark(trimmedFrom, trimmedTo, type.create({
               ...mark.attrs,
@@ -30065,9 +30181,9 @@ var ZentraleUI = function(exports) {
       from = selection.from;
       to = selection.to;
     }
-    if (dispatch) tr.doc.nodesBetween(from, to, (node, pos) => {
+    if (dispatch) tr.doc.nodesBetween(from, to, (node, pos2) => {
       if (node.isText) return;
-      tr.setNodeMarkup(pos, void 0, {
+      tr.setNodeMarkup(pos2, void 0, {
         ...node.attrs,
         dir: direction
       });
@@ -30176,9 +30292,9 @@ var ZentraleUI = function(exports) {
         const start = $from.before($from.depth - (depthBefore - 1));
         tr.replace(start, $from.after(-depthAfter), new Slice(wrap2, 4 - depthBefore, 0));
         let sel = -1;
-        tr.doc.nodesBetween(start, tr.doc.content.size, (n2, pos) => {
+        tr.doc.nodesBetween(start, tr.doc.content.size, (n2, pos2) => {
           if (sel > -1) return false;
-          if (n2.isTextblock && n2.content.size === 0) sel = pos + 1;
+          if (n2.isTextblock && n2.content.size === 0) sel = pos2 + 1;
         });
         if (sel > -1) tr.setSelection(TextSelection.near(tr.doc.resolve(sel)));
         tr.scrollIntoView();
@@ -30281,9 +30397,9 @@ var ZentraleUI = function(exports) {
   }
   function findNodePosition(root, target) {
     let targetPos = null;
-    root.descendants((node, pos) => {
+    root.descendants((node, pos2) => {
       if (node !== target) return true;
-      targetPos = pos;
+      targetPos = pos2;
       return false;
     });
     return targetPos;
@@ -30501,11 +30617,11 @@ var ZentraleUI = function(exports) {
       from = selection.from;
       to = selection.to;
     }
-    if (dispatch) tr.doc.nodesBetween(from, to, (node, pos) => {
+    if (dispatch) tr.doc.nodesBetween(from, to, (node, pos2) => {
       if (node.isText) return;
       const newAttrs = { ...node.attrs };
       delete newAttrs.dir;
-      tr.setNodeMarkup(pos, void 0, newAttrs);
+      tr.setNodeMarkup(pos2, void 0, newAttrs);
     });
     return true;
   };
@@ -30524,27 +30640,27 @@ var ZentraleUI = function(exports) {
       let lastNode;
       let trimmedFrom;
       let trimmedTo;
-      if (tr.selection.empty) state.doc.nodesBetween(from, to, (node, pos) => {
+      if (tr.selection.empty) state.doc.nodesBetween(from, to, (node, pos2) => {
         if (nodeType && nodeType === node.type) {
           canUpdate = true;
-          trimmedFrom = Math.max(pos, from);
-          trimmedTo = Math.min(pos + node.nodeSize, to);
-          lastPos = pos;
+          trimmedFrom = Math.max(pos2, from);
+          trimmedTo = Math.min(pos2 + node.nodeSize, to);
+          lastPos = pos2;
           lastNode = node;
         }
       });
-      else state.doc.nodesBetween(from, to, (node, pos) => {
-        if (pos < from && nodeType && nodeType === node.type) {
+      else state.doc.nodesBetween(from, to, (node, pos2) => {
+        if (pos2 < from && nodeType && nodeType === node.type) {
           canUpdate = true;
-          trimmedFrom = Math.max(pos, from);
-          trimmedTo = Math.min(pos + node.nodeSize, to);
-          lastPos = pos;
+          trimmedFrom = Math.max(pos2, from);
+          trimmedTo = Math.min(pos2 + node.nodeSize, to);
+          lastPos = pos2;
           lastNode = node;
         }
-        if (pos >= from && pos <= to) {
+        if (pos2 >= from && pos2 <= to) {
           if (nodeType && nodeType === node.type) {
             canUpdate = true;
-            if (dispatch) tr.setNodeMarkup(pos, void 0, {
+            if (dispatch) tr.setNodeMarkup(pos2, void 0, {
               ...node.attrs,
               ...attributes
             });
@@ -30553,8 +30669,8 @@ var ZentraleUI = function(exports) {
             if (markType === mark.type) {
               canUpdate = true;
               if (dispatch) {
-                const trimmedFrom2 = Math.max(pos, from);
-                const trimmedTo2 = Math.min(pos + node.nodeSize, to);
+                const trimmedFrom2 = Math.max(pos2, from);
+                const trimmedTo2 = Math.min(pos2 + node.nodeSize, to);
                 tr.addMark(trimmedFrom2, trimmedTo2, markType.create({
                   ...mark.attrs,
                   ...attributes
@@ -31269,9 +31385,9 @@ ${indentedChild}`;
     const { state } = editor;
     const { doc: doc2, tr } = state;
     const thisMark = checkMark;
-    doc2.descendants((node, pos) => {
-      const from = tr.mapping.map(pos);
-      const to = tr.mapping.map(pos) + node.nodeSize;
+    doc2.descendants((node, pos2) => {
+      const from = tr.mapping.map(pos2);
+      const to = tr.mapping.map(pos2) + node.nodeSize;
       let foundMark = null;
       node.marks.forEach((mark) => {
         if (mark !== thisMark) return false;
@@ -31598,14 +31714,14 @@ ${indentedChild}`;
       state
     });
     const handlers2 = [];
-    state.doc.nodesBetween(from, to, (node, pos) => {
+    state.doc.nodesBetween(from, to, (node, pos2) => {
       var _node$type, _ref, _node$content$size, _node$content;
       if (((_node$type = node.type) === null || _node$type === void 0 || (_node$type = _node$type.spec) === null || _node$type === void 0 ? void 0 : _node$type.code) || !(node.isText || node.isTextblock || node.isInline)) return;
       const contentSize = (_ref = (_node$content$size = (_node$content = node.content) === null || _node$content === void 0 ? void 0 : _node$content.size) !== null && _node$content$size !== void 0 ? _node$content$size : node.nodeSize) !== null && _ref !== void 0 ? _ref : 0;
-      const resolvedFrom = Math.max(from, pos);
-      const resolvedTo = Math.min(to, pos + contentSize);
+      const resolvedFrom = Math.max(from, pos2);
+      const resolvedTo = Math.min(to, pos2 + contentSize);
       if (resolvedFrom >= resolvedTo) return;
-      const textToMatch = node.isText ? node.text || "" : node.textBetween(resolvedFrom - pos, resolvedTo - pos, void 0, "￼");
+      const textToMatch = node.isText ? node.text || "" : node.textBetween(resolvedFrom - pos2, resolvedTo - pos2, void 0, "￼");
       pasteRuleMatcherHandler(textToMatch, rule.find, pasteEvent).forEach((match) => {
         if (match.index === void 0) return;
         const start = resolvedFrom + match.index + 1;
@@ -32255,11 +32371,11 @@ ${indentedChild}`;
         () => commands.command(({ tr }) => {
           const { selection, doc: doc2 } = tr;
           const { empty: empty2, $anchor } = selection;
-          const { pos, parent } = $anchor;
-          const $parentPos = $anchor.parent.isTextblock && pos > 0 ? tr.doc.resolve(pos - 1) : $anchor;
+          const { pos: pos2, parent } = $anchor;
+          const $parentPos = $anchor.parent.isTextblock && pos2 > 0 ? tr.doc.resolve(pos2 - 1) : $anchor;
           const parentIsIsolating = $parentPos.parent.type.spec.isolating;
           const parentPos = $anchor.pos - $anchor.parentOffset;
-          const isAtStart = parentIsIsolating && $parentPos.parent.childCount === 1 ? parentPos === $anchor.pos : Selection.atStart(doc2).from === pos;
+          const isAtStart = parentIsIsolating && $parentPos.parent.childCount === 1 ? parentPos === $anchor.pos : Selection.atStart(doc2).from === pos2;
           if (!empty2 || !parent.type.isTextblock || parent.textContent.length || !isAtStart || isAtStart && $anchor.parent.type.name === "paragraph") return false;
           return commands.clearNodes();
         }),
@@ -32418,11 +32534,11 @@ ${indentedChild}`;
     get name() {
       return this.node.type.name;
     }
-    constructor(pos, editor, isBlock = false, node = null) {
+    constructor(pos2, editor, isBlock = false, node = null) {
       this.currentNode = null;
       this.actualDepth = null;
       this.isBlock = isBlock;
-      this.resolvedPos = pos;
+      this.resolvedPos = pos2;
       this.editor = editor;
       this.currentNode = node;
     }
@@ -33148,9 +33264,9 @@ img.ProseMirror-separator {
       var _this$$doc2;
       return ((_this$$doc2 = this.$doc) === null || _this$$doc2 === void 0 ? void 0 : _this$$doc2.querySelectorAll(selector, attributes)) || null;
     }
-    $pos(pos) {
-      const $pos = this.state.doc.resolve(pos);
-      const node = pos > 0 && $pos.nodeAfter && !$pos.nodeAfter.isText && $pos.nodeAfter.isAtom ? $pos.nodeAfter : null;
+    $pos(pos2) {
+      const $pos = this.state.doc.resolve(pos2);
+      const node = pos2 > 0 && $pos.nodeAfter && !$pos.nodeAfter.isText && $pos.nodeAfter.isAtom ? $pos.nodeAfter : null;
       return new NodePos($pos, this, false, node);
     }
     get $doc() {
@@ -35087,10 +35203,10 @@ img.ProseMirror-separator {
       const { $anchor } = editor.state.selection;
       const $listPos = editor.state.doc.resolve($anchor.before() - 1);
       const listDescendants = [];
-      $listPos.node().descendants((node, pos) => {
+      $listPos.node().descendants((node, pos2) => {
         if (node.type.name === name) listDescendants.push({
           node,
-          pos
+          pos: pos2
         });
       });
       const lastItem = listDescendants.at(-1);
@@ -35963,11 +36079,11 @@ img.ProseMirror-separator {
         }
       }
     }
-    setCursor(pos) {
-      if (pos == this.cursorPos)
+    setCursor(pos2) {
+      if (pos2 == this.cursorPos)
         return;
-      this.cursorPos = pos;
-      if (pos == null) {
+      this.cursorPos = pos2;
+      if (pos2 == null) {
         this.element.parentNode.removeChild(this.element);
         this.element = null;
       } else {
@@ -36030,13 +36146,13 @@ img.ProseMirror-separator {
       this.timeout = setTimeout(() => this.setCursor(null), timeout);
     }
     computeTarget(event) {
-      let pos = this.editorView.posAtCoords({ left: event.clientX, top: event.clientY });
-      let node = pos && pos.inside >= 0 && this.editorView.state.doc.nodeAt(pos.inside);
+      let pos2 = this.editorView.posAtCoords({ left: event.clientX, top: event.clientY });
+      let node = pos2 && pos2.inside >= 0 && this.editorView.state.doc.nodeAt(pos2.inside);
       let disableDropCursor = node && node.type.spec.disableDropCursor;
-      let disabled = typeof disableDropCursor == "function" ? disableDropCursor(this.editorView, pos, event) : disableDropCursor;
-      if (!pos || disabled)
+      let disabled = typeof disableDropCursor == "function" ? disableDropCursor(this.editorView, pos2, event) : disableDropCursor;
+      if (!pos2 || disabled)
         return null;
-      let target = pos.pos;
+      let target = pos2.pos;
       if (this.editorView.dragging && this.editorView.dragging.slice) {
         let point = dropPoint(this.editorView.state.doc, target, this.editorView.dragging.slice);
         if (point != null)
@@ -36119,7 +36235,7 @@ img.ProseMirror-separator {
       search: for (; ; ) {
         if (!mustMove && GapCursor.valid($pos))
           return $pos;
-        let pos = $pos.pos, next = null;
+        let pos2 = $pos.pos, next = null;
         for (let d = $pos.depth; ; d--) {
           let parent = $pos.node(d);
           if (dir > 0 ? $pos.indexAfter(d) < parent.childCount : $pos.index(d) > 0) {
@@ -36128,8 +36244,8 @@ img.ProseMirror-separator {
           } else if (d == 0) {
             return null;
           }
-          pos += dir;
-          let $cur = $pos.doc.resolve(pos);
+          pos2 += dir;
+          let $cur = $pos.doc.resolve(pos2);
           if (GapCursor.valid($cur))
             return $cur;
         }
@@ -36137,15 +36253,15 @@ img.ProseMirror-separator {
           let inside = dir > 0 ? next.firstChild : next.lastChild;
           if (!inside) {
             if (next.isAtom && !next.isText && !NodeSelection.isSelectable(next)) {
-              $pos = $pos.doc.resolve(pos + next.nodeSize * dir);
+              $pos = $pos.doc.resolve(pos2 + next.nodeSize * dir);
               mustMove = false;
               continue search;
             }
             break;
           }
           next = inside;
-          pos += dir;
-          let $cur = $pos.doc.resolve(pos);
+          pos2 += dir;
+          let $cur = $pos.doc.resolve(pos2);
           if (GapCursor.valid($cur))
             return $cur;
         }
@@ -36157,8 +36273,8 @@ img.ProseMirror-separator {
   GapCursor.findFrom = GapCursor.findGapCursorFrom;
   Selection.jsonID("gapcursor", GapCursor);
   class GapBookmark {
-    constructor(pos) {
-      this.pos = pos;
+    constructor(pos2) {
+      this.pos = pos2;
     }
     map(mapping) {
       return new GapBookmark(mapping.map(this.pos));
@@ -36243,10 +36359,10 @@ img.ProseMirror-separator {
       return true;
     };
   }
-  function handleClick(view, pos, event) {
+  function handleClick(view, pos2, event) {
     if (!view || !view.editable)
       return false;
-    let $pos = view.state.doc.resolve(pos);
+    let $pos = view.state.doc.resolve(pos2);
     if (!GapCursor.valid($pos))
       return false;
     let clickPos = view.posAtCoords({ left: event.clientX, top: event.clientY });
@@ -36342,9 +36458,9 @@ img.ProseMirror-separator {
           if (oldSize > limit && newSize > limit && newSize <= oldSize) return true;
           if (oldSize > limit && newSize > limit && newSize > oldSize) return false;
           if (!transaction.getMeta("paste")) return false;
-          const pos = transaction.selection.$head.pos;
-          const from = pos - (newSize - limit);
-          const to = pos;
+          const pos2 = transaction.selection.$head.pos;
+          const from = pos2 - (newSize - limit);
+          const to = pos2;
           transaction.deleteRange(from, to);
           if (this.storage.characters({ node: transaction.doc }) > limit) return false;
           return true;
@@ -36382,18 +36498,18 @@ img.ProseMirror-separator {
           const decorations = [];
           if (!isEditable || !isFocused) return DecorationSet.create(doc2, []);
           let maxLevels = 0;
-          if (this.options.mode === "deepest") doc2.descendants((node, pos) => {
+          if (this.options.mode === "deepest") doc2.descendants((node, pos2) => {
             if (node.isText) return;
-            if (!(anchor >= pos && anchor <= pos + node.nodeSize - 1)) return false;
+            if (!(anchor >= pos2 && anchor <= pos2 + node.nodeSize - 1)) return false;
             maxLevels += 1;
           });
           let currentLevel = 0;
-          doc2.descendants((node, pos) => {
+          doc2.descendants((node, pos2) => {
             if (node.isText) return false;
-            if (!(anchor >= pos && anchor <= pos + node.nodeSize - 1)) return false;
+            if (!(anchor >= pos2 && anchor <= pos2 + node.nodeSize - 1)) return false;
             currentLevel += 1;
             if (this.options.mode === "deepest" && maxLevels - currentLevel > 0 || this.options.mode === "shallowest" && currentLevel > 1) return this.options.mode === "deepest";
-            decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: this.options.className }));
+            decorations.push(Decoration.node(pos2, pos2 + node.nodeSize, { class: this.options.className }));
           });
           return DecorationSet.create(doc2, decorations);
         } }
@@ -36418,15 +36534,15 @@ img.ProseMirror-separator {
   const DEFAULT_DATA_ATTRIBUTE = "placeholder";
   const PLUGIN_KEY = new PluginKey("tiptap__placeholder");
   function createPlaceholderDecoration(options) {
-    const { editor, placeholder, dataAttribute, pos, node, isEmptyDoc, hasAnchor, classes: { emptyNode, emptyEditor } } = options;
+    const { editor, placeholder, dataAttribute, pos: pos2, node, isEmptyDoc, hasAnchor, classes: { emptyNode, emptyEditor } } = options;
     const classes = [emptyNode];
     if (isEmptyDoc) classes.push(emptyEditor);
-    return Decoration.node(pos, pos + node.nodeSize, {
+    return Decoration.node(pos2, pos2 + node.nodeSize, {
       class: classes.join(" "),
       [dataAttribute]: typeof placeholder === "function" ? placeholder({
         editor,
         node,
-        pos,
+        pos: pos2,
         hasAnchor
       }) : placeholder
     });
@@ -36438,8 +36554,8 @@ img.ProseMirror-separator {
     const { anchor } = selection;
     const decorations = [];
     const isEmptyDoc = editor.isEmpty;
-    doc2.nodesBetween(from, to, (node, pos) => {
-      const hasAnchor = anchor >= pos && anchor <= pos + node.nodeSize;
+    doc2.nodesBetween(from, to, (node, pos2) => {
+      const hasAnchor = anchor >= pos2 && anchor <= pos2 + node.nodeSize;
       const isEmpty = !node.isLeaf && isNodeEmpty(node);
       if (!node.type.isTextblock) return options.includeChildren;
       if ((hasAnchor || !options.showOnlyCurrent) && isEmpty) decorations.push(createPlaceholderDecoration({
@@ -36453,12 +36569,12 @@ img.ProseMirror-separator {
           emptyNode: resolveEmptyNodeClass(options.emptyNodeClass, {
             editor,
             node,
-            pos,
+            pos: pos2,
             hasAnchor
           })
         },
         node,
-        pos
+        pos: pos2
       }));
       return options.includeChildren;
     });
@@ -36505,16 +36621,16 @@ img.ProseMirror-separator {
     }));
     return DecorationSet.create(doc2, decorations);
   }
-  function resolveTopLevelRange(doc2, pos) {
-    const resolved = doc2.resolve(pos);
+  function resolveTopLevelRange(doc2, pos2) {
+    const resolved = doc2.resolve(pos2);
     if (resolved.depth === 0) {
       var _resolved$nodeAfter;
       const node = (_resolved$nodeAfter = resolved.nodeAfter) !== null && _resolved$nodeAfter !== void 0 ? _resolved$nodeAfter : resolved.nodeBefore;
       if (!node) return {
-        from: pos,
-        to: pos
+        from: pos2,
+        to: pos2
       };
-      const nodePos = resolved.nodeAfter ? pos : pos - node.nodeSize;
+      const nodePos = resolved.nodeAfter ? pos2 : pos2 - node.nodeSize;
       return {
         from: nodePos,
         to: nodePos + node.nodeSize
@@ -37729,22 +37845,128 @@ img.ProseMirror-separator {
   const STUNDEN = [];
   for (let m2 = VON$1; m2 <= BIS$1; m2 += 60) STUNDEN.push(m2);
   const lage = (m2) => (Math.min(BIS$1, Math.max(VON$1, m2)) - VON$1) / (BIS$1 - VON$1) * 100;
+  const pos = (a, e) => ({ top: lage(a) + "%", height: Math.max(0, lage(e) - lage(a)) + "%" });
+  function paare(slots) {
+    const out = {};
+    let lauf = [];
+    const ab2 = () => {
+      lauf.forEach((s, k2) => {
+        const p2 = k2 % 2 ? [lauf[k2 - 1], s] : lauf[k2 + 1] ? [s, lauf[k2 + 1]] : [s];
+        out[s.id] = p2.map((x2) => x2.id);
+      });
+      lauf = [];
+    };
+    slots.forEach((s) => {
+      if (lauf.length && lauf[lauf.length - 1].e !== s.a) ab2();
+      lauf.push(s);
+    });
+    ab2();
+    return out;
+  }
+  function ziehen(ev, iso, s, ids) {
+    ev.stopPropagation();
+    const el2 = ev.currentTarget, spalte = el2.parentElement, y0 = ev.clientY, proMin = spalte.clientHeight / (BIS$1 - VON$1);
+    const teile = ids.map((id2) => spalte.querySelector('[data-k="' + id2 + '"]')).filter(Boolean);
+    let dy = 0;
+    el2.setPointerCapture(ev.pointerId);
+    const weg = () => {
+      el2.removeEventListener("pointermove", zug2);
+      el2.removeEventListener("pointerup", los);
+      el2.removeEventListener("pointercancel", abbruch);
+      teile.forEach((t2) => {
+        t2.style.transform = "";
+        t2.classList.remove("zieht");
+      });
+    };
+    const zug2 = (e) => {
+      dy = e.clientY - y0;
+      teile.forEach((t2) => {
+        t2.style.transform = "translateY(" + dy + "px)";
+        t2.classList.add("zieht");
+      });
+    };
+    const los = () => {
+      weg();
+      if (Math.abs(dy) < 4) F.cosTagWaehle(iso);
+      else F.cosKpSetzen(iso, ids, s.a + dy / proMin);
+    };
+    const abbruch = () => weg();
+    el2.addEventListener("pointermove", zug2);
+    el2.addEventListener("pointerup", los);
+    el2.addEventListener("pointercancel", abbruch);
+  }
   function KalTag({ iso, i: i2, h: h2, wahl }) {
     const liste = F.cosWoTermineVon(iso) || [], we2 = i2 > 4 && !(F.cosPlanzahl(iso) > 0), st = we2 ? 0 : F.cosStartVon(iso);
-    const jetzt = iso === h2 ? F.jetztMin() : null;
-    const label2 = F.cosWt(iso) + " " + F.cosDatum(iso) + (st ? ", Start " + F.cosUhr(st) : "") + ": " + (liste.length ? liste.map((t2) => t2.a + " bis " + t2.e + " " + t2.titel).join(", ") : "keine Termine");
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ras-kal" + (we2 ? " we" : "") + (wahl ? " spalte" : "") + (iso < h2 ? " vorbei" : ""), onClick: () => F.cosTagWaehle(iso), "aria-label": label2, title: label2, children: [
-      STUNDEN.slice(1, -1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
-      st ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-start", style: { top: lage(st) + "%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Start " + F.cosUhr(st) }) }) : null,
-      liste.map((t2, k2) => {
-        const a = F.minVon(t2.a), e = Math.max(F.minVon(t2.e) || a + 30, a + 15), oben = lage(a), unten = lage(e);
-        const raus = e <= VON$1 || a >= BIS$1;
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-kal-t" + (raus ? " raus" : ""), style: a >= BIS$1 ? { bottom: 0 } : { top: oben + "%", height: Math.max(0, unten - oben) + "%" }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
-          " " + t2.titel
-        ] }, k2);
-      }),
-      jetzt !== null && jetzt > VON$1 && jetzt < BIS$1 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-jetzt", style: { top: lage(jetzt) + "%" } }) : null
+    const plan2 = F.cosTagplan(iso), frei = iso > h2, pa2 = paare(plan2.slots), jetzt = iso === h2 ? F.jetztMin() : null;
+    const label2 = F.cosWt(iso) + " " + F.cosDatum(iso) + (st ? ", Start " + F.cosUhr(st) : "") + ": " + (liste.length ? liste.map((t2) => t2.a + " bis " + t2.e + " " + t2.titel).join(", ") : "keine Termine") + (plan2.slots.length ? ", " + plan2.slots.length + " Kästchen ab " + F.cosUhr(plan2.slots[0].a) : "") + (plan2.passt ? ", passt nicht: " + plan2.passt : "");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        role: "button",
+        tabIndex: 0,
+        className: "ras-kal" + (we2 ? " we" : "") + (wahl ? " spalte" : "") + (iso < h2 ? " vorbei" : ""),
+        onClick: () => F.cosTagWaehle(iso),
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            F.cosTagWaehle(iso);
+          }
+        },
+        "aria-label": label2,
+        children: [
+          STUNDEN.slice(1, -1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
+          plan2.mittag && !we2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-mittag", style: pos(plan2.mittag[0], plan2.mittag[1]), children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Mittag" }) }) : null,
+          plan2.pausen.map((p2, k2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-pause" + (p2.lang ? " lang" : ""), style: pos(p2.a, p2.e) }, "p" + k2)),
+          st ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-start", style: { top: lage(st) + "%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Start " + F.cosUhr(st) }) }) : null,
+          liste.map((t2, k2) => {
+            const a = F.minVon(t2.a), e = Math.max(F.minVon(t2.e) || a + 30, a + 15), raus = e <= VON$1 || a >= BIS$1;
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-kal-t" + (raus ? " raus" : ""), style: a >= BIS$1 ? { bottom: 0 } : pos(a, e), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
+              " " + t2.titel
+            ] }, "t" + k2);
+          }),
+          plan2.echte.map((b, k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "span",
+            {
+              className: "ras-kal-k echt" + (b.fertig ? " fertig" : ""),
+              style: Object.assign(pos(b.a, b.e), { "--pf": F.cosProjektFarbe(b.p) }),
+              title: (b.p ? b.p.name : "Block") + (b.fertig ? ", geschafft" : ", eingeplant"),
+              children: b.fertig ? "✓" : ""
+            },
+            "b" + k2
+          )),
+          plan2.slots.map((s, k2) => {
+            const vor = plan2.slots[k2 - 1], kopf2 = !vor || vor.e !== s.a || vor.id.split("#")[0] !== s.id.split("#")[0], name = s.p ? F.cosRasKurzName(s.p) : "";
+            return /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "span",
+              {
+                "data-k": s.id,
+                className: "ras-kal-k" + (s.fest ? " fest" : "") + (frei ? " zieh" : ""),
+                style: Object.assign(pos(s.a, s.e), { "--pf": F.cosProjektFarbe(s.p) }),
+                onPointerDown: frei ? (e) => ziehen(e, iso, s, pa2[s.id] || [s.id]) : void 0,
+                onClick: frei ? (e) => e.stopPropagation() : void 0,
+                title: name + " " + F.cosUhr(s.a) + (frei ? ", ziehen zum Verschieben" : ""),
+                children: kopf2 ? name : ""
+              },
+              s.id
+            );
+          }),
+          plan2.passt ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ras-kal-passt", children: "passt nicht: " + plan2.passt }) : null,
+          jetzt !== null && jetzt > VON$1 && jetzt < BIS$1 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-jetzt", style: { top: lage(jetzt) + "%" } }) : null
+        ]
+      }
+    );
+  }
+  function TagplanZeile({ iso }) {
+    if (tagArt(iso) !== "frei") return null;
+    const n2 = F.cosTagplan(iso).verschoben, wt = F.cosWt(iso) + " " + F.cosDatum(iso);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-kp", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: wt }),
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: n2 ? n2 === 1 ? "1 Kästchen verschoben." : n2 + " Kästchen verschoben." : "Vorschlag. Kästchen ziehen, um sie zu verschieben." })
+      ] }),
+      n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-klein", onClick: () => F.cosKpWeg(iso), children: "Zurück auf Vorschlag" }) : null
     ] });
   }
   function KalenderZeile({ tage, h: h2, tw }) {
@@ -37937,6 +38159,7 @@ img.ProseMirror-separator {
       ] }),
       pzDa ? /* @__PURE__ */ jsxRuntimeExports.jsx(WochenZeile, { tage }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", children: zeilen }),
+      gross && tw && tage.indexOf(tw) >= 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(TagplanZeile, { iso: tw }) : null,
       auswahl,
       auswahl && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
       fuss
@@ -38228,8 +38451,8 @@ img.ProseMirror-separator {
     const aktiv = Z$1.C.projekte.filter((p2) => p2.status === "aktiv"), liste = offenP && aktiv.indexOf(offenP) < 0 ? aktiv.concat([offenP]) : aktiv;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-reiter", role: "group", "aria-label": "Projekte", children: [
       liste.map((p2) => {
-        const ziehen = p2.status === "aktiv" ? { draggable: "true", onDragStart: (e) => F.pjReitStart(e), onDragOver: (e) => F.pjReitUeber(e), onDragLeave: (e) => F.pjReitRaus(e), onDrop: (e) => F.pjReitAblegen(e), onDragEnd: (e) => F.pjReitEnde(e) } : {};
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-reit" + (p2 === offenP ? " an" : ""), "data-id": p2.id, ...ziehen, onClick: () => F.cosOeffnenId(p2.id), "aria-pressed": String(p2 === offenP), style: { "--kf": F.cosProjektFarbe(p2) }, children: [
+        const ziehen2 = p2.status === "aktiv" ? { draggable: "true", onDragStart: (e) => F.pjReitStart(e), onDragOver: (e) => F.pjReitUeber(e), onDragLeave: (e) => F.pjReitRaus(e), onDrop: (e) => F.pjReitAblegen(e), onDragEnd: (e) => F.pjReitEnde(e) } : {};
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-reit" + (p2 === offenP ? " an" : ""), "data-id": p2.id, ...ziehen2, onClick: () => F.cosOeffnenId(p2.id), "aria-pressed": String(p2 === offenP), style: { "--kf": F.cosProjektFarbe(p2) }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
           p2.name
         ] }, p2.id);
@@ -40341,7 +40564,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612011042';
+const PWA_VERSION = '202612011059';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -43290,7 +43513,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 10:42</div>
+<div id="testband">TEST 10:59</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
