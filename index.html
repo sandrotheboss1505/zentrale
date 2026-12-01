@@ -2457,7 +2457,7 @@ function cosModulKqAlt(schritte, alle) {
       if (x) { block(x); return; }
       gesehen[k] = true;
       const ms = Number(String(k).split('|')[1]) || 0;
-      dazu(ms > 1e12 ? isoVon(new Date(ms)) : '2000-01-01', Number(s.bl[k]) || 0);
+      dazu(ms > 1e12 ? tagVon(ms) : '2000-01-01', Number(s.bl[k]) || 0);
     });
     alle.forEach(x => { if (!gesehen[x.b.key] && (x.b.schritt === s.id || cosKeys[x.b.key] === s.id)) block(x); });
   });
@@ -2742,7 +2742,7 @@ function cosDranMin(iso, b) {
   const z = dranVon(b.key).zuletzt;
   if (!z || !b.gestartet) return 0;
   const t = new Date(z);
-  if (isoVon(t) !== iso) return 0;
+  if (tagVon(z) !== iso) return 0;
   const bis = cosDrueber(b) ? jetztMin() - minVon(b.gestartet) : fokusMin(iso, b);   // T2: Sitzung läuft über das Blockende weiter
   return Math.max(0, Math.min(bis, t.getHours() * 60 + t.getMinutes() - minVon(b.gestartet)));
 }
@@ -2919,7 +2919,7 @@ function cosGehalten(iso) {
   let start = null;
   if (geplantTag && st) {
     if (erster !== null) start = erster <= st + COS_START_TOL;
-    else if (iso < h || (iso === h && jetztMin() > st + COS_START_TOL)) start = false;
+    else if (iso < h || (iso === h && (jetztMin() > st + COS_START_TOL || nachMitternacht()))) start = false;
   }
   const r = { proP: proP, tag: geplantTag ? ok : null, start: start, soll: soll, ist: ist, joker: joker, erster: erster };
   if (pz !== null) r.pz = pz;   // nur ab 01.12., ältere Tage bleiben genau wie vorher
@@ -3034,7 +3034,7 @@ function cosRasEditierbar(iso, z) {
   const h = heute();
   if (z === 'kap' || z === 'sw') return true;
   if (iso < h) return false;
-  return !(iso === h && (z === 'start' || z === 'plan') && !cosNachtFrei(iso));   // bis 3 Uhr nachts noch frei (woche.js). Planzahl wie Start (01.12.)
+  return !(iso === h && (z === 'start' || z === 'plan') && !cosNachtFrei(iso));   // heute gesperrt, Tageswechsel um 4 Uhr (kern.js). Planzahl wie Start (01.12.)
 }
 function cosPlanBasis(iso) { const v = cosMerk('pb|' + iso); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; }
 function cosJokerTag(iso) { const v = cosMerk('jt|' + iso); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
@@ -3418,7 +3418,7 @@ function cosListeMerken(iso, ids, mitVerlauf) {
   const grenze = tagPlus(heute(), -COS_LI_TAGE);
   cosListenTage(grenze).forEach(t => cosMerkSetzen('li|' + t, null, true));
 }
-/* Tagesbeginn (ab 01.12., nach 3 Uhr, Tag mit Planzahl): steht keine Liste, entsteht sie. Ohne Menge für heute läuft die von gestern weiter */
+/* Tagesbeginn (ab 01.12., Tageswechsel um 4 Uhr, Tag mit Planzahl): steht keine Liste, entsteht sie. Ohne Menge für heute läuft die von gestern weiter */
 function cosListeBeginn() {
   const h = heute();
   if (cosListeBeginnTag === h || !cosTagAn() || h < COS_PZ_AB || cosNachtFrei(h)) return;
@@ -3851,7 +3851,7 @@ const cosAnkerUhr = {};         // Startzeit zum Server, kurz gesammelt pro Tag
 function cosRasZeig(w) { if (cosRasWoche === w) return; cosRasWoche = w; cosRasWahl = null; haptik(); zeichnen(); }
 function cosRasWaehle(z, iso) {
   if (!cosRasEditierbar(iso, z)) {
-    melden(iso !== heute() ? 'Vergangene Tage sind nur zum Ansehen.' : z === 'plan' ? 'Die Planzahl von heute steht. Mehr Kästchen sind Plus.' : 'Start von heute ist gesperrt. Ändern geht bis 3 Uhr nachts.');
+    melden(iso !== heute() ? 'Vergangene Tage sind nur zum Ansehen.' : z === 'plan' ? 'Die Planzahl von heute steht. Mehr Kästchen sind Plus.' : 'Start von heute ist gesperrt. Ändern geht bis 4 Uhr nachts.');
     return;
   }
   const gleich = cosRasWahl && cosRasWahl.w === cosRasWoche && cosRasWahl.z === z && cosRasWahl.iso === iso;
@@ -3883,7 +3883,7 @@ function cosStartAendern(iso, d) {
   zeichnen();
 }
 /* ── Kästchensystem Teil 1 (01.12.2026): Planzahl eines Tages (pz|Datum) und Standardwoche (sw|AbDatum). Sperre wie die Startzeit:
-   kommende Tage frei, heute bis 3 Uhr nachts. Gleich dem Standard löscht den Eintrag, dann gilt wieder die Standardwoche ── */
+   kommende Tage frei, heute gesperrt (Tageswechsel um 4 Uhr). Gleich dem Standard löscht den Eintrag, dann gilt wieder die Standardwoche ── */
 function cosPlanzahlFrei(iso) { return iso > heute() || cosNachtFrei(iso); }
 function cosPlanzahlSetzen(iso, d) {
   const v = cosPlanzahl(iso);
@@ -3895,7 +3895,7 @@ function cosPlanzahlSetzen(iso, d) {
   cosMerkSetzen('pz|' + iso, neu === cosPlanzahlStandard(iso) ? null : neu);
   zeichnen();
 }
-/* Standardwoche gilt ab dem ersten Tag, der noch frei ist: nachts bis 3 Uhr heute, sonst morgen. wt 0 = Mo bis 6 = So */
+/* Standardwoche gilt ab dem ersten Tag, der noch frei ist: morgen (heute() wechselt um 4 Uhr). wt 0 = Mo bis 6 = So */
 function cosStandardAb() { const h = heute(); return cosNachtFrei(h) ? h : tagPlus(h, 1); }
 function cosStandardSetzen(wt, d) {
   const ab = cosStandardAb(), w = cosStandardWocheVon(ab).w.slice(), vor = w[wt];
@@ -3906,10 +3906,9 @@ function cosStandardSetzen(wt, d) {
   cosMerkSetzen('sw|' + ab, w.every((x, i) => x === davor[i]) ? null : w);
   zeichnen();
 }
-/* Morgen vornehmen (Karte im Chief, 26.11.2026): der nächste Arbeitstag. Bis 3 Uhr nachts ist das noch der Tag, der gerade
-   begonnen hat (um 1 Uhr in der Nacht auf Freitag also Freitag), und der bleibt bis dahin frei änderbar wie ein kommender Tag */
-const COS_NACHT = 3;
-function cosNachtFrei(iso) { return iso === heute() && new Date().getHours() < COS_NACHT && !(typeof tagAlsAn === 'function' && tagAlsAn()); }
+/* Morgen vornehmen (Karte im Chief, 26.11.2026): der nächste Arbeitstag. Seit 01.12.2026 wechselt heute() erst um 4 Uhr,
+   nachts ist "morgen" also schon der neue Kalendertag und frei änderbar. Die alte 3 Uhr Ausnahme braucht es nicht mehr */
+function cosNachtFrei() { return false; }
 function cosVornehmenIso() { const h = heute(); return cosNachtFrei(h) && cosArbeitstag(h) ? h : cosMorgenIso(); }
 /* Karte da, auch wenn im Tag gerade ein anderer Tag offen ist (nachts öffnet die App noch den Vortag) */
 function cosVornehmenAn() { return !!(P && C && !C.fehlt && C.merk && typeof C.merk === 'object' && !cosServerAlt()); }
@@ -4542,7 +4541,7 @@ function cosSeitDran(b) {
   const z = dranVon(b.key).zuletzt, m = cosLaufMin(b);
   if (!z) return m;
   const t = new Date(z);
-  return isoVon(t) === heute() ? Math.max(0, Math.min(m, jetztMin() - (t.getHours() * 60 + t.getMinutes()))) : m;
+  return tagVon(z) === heute() ? Math.max(0, Math.min(m, jetztMin() - (t.getHours() * 60 + t.getMinutes()))) : m;
 }
 function cosFlugMerken(pid) {
   const el = document.querySelector('.td-ac[data-pid="' + pid + '"]');
@@ -37421,7 +37420,7 @@ img.ProseMirror-separator {
       ] }) : null,
       pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
       zeilen.length ? zeilen : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Kein aktives Projekt." }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: nacht ? "Noch bis 3 Uhr änderbar, dann gilt er." : "Änderbar bis heute Nacht 3 Uhr." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: nacht ? "Noch bis 4 Uhr änderbar, dann gilt er." : "Änderbar bis heute Nacht 4 Uhr." })
     ] });
   }
   const morgenAn = () => F.cosRasterAn() && (!!F.cosPlanLesen(A$2.heute()) || F.cosNachtFrei(A$2.heute()));
@@ -39931,8 +39930,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612010130';
-const PWA_NAME = "V159 Kästchensystem Planzahl und Liste";
+const PWA_VERSION = '202612010157';
+const PWA_NAME = "V160 Tageswechsel um 4 Uhr";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -39966,7 +39965,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 </style>
 <script>
 /* ── Einstellungen ── */
-const HEUTE_AB = 5;            // vor 5 Uhr öffnet die App noch den Vortag
+const TAG_STUNDE = 4, TAG_AB = '2026-12-01';   // Tageswechsel um 4 Uhr ab dem 01.12.2026, wie BASIS in Basis.js am Server
 const ABFRAGE_SEKUNDEN = 30;   // so oft wird geschaut, ob sich in der Tabelle etwas geändert hat
 const SPEICHER = 'zentrale_paket_6';
 const START = null;
@@ -39998,7 +39997,11 @@ const TAGNAMEN = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
 let tagAls = null;
 function tagAlsAn() { return !!tagAls && performance.now() < tagAls.bis; }
 function tagAlsSetzen(iso) { tagAls = iso ? { iso: iso, bis: performance.now() + 300 } : null; }
-function heute() { return tagAlsAn() ? tagAls.iso : isoVon(new Date()); }
+/* Tag eines Zeitpunkts: vor 4 Uhr nachts noch der Vortag (01:30 am 02.12. ist der 01.12.), ältere Zeiten beim Kalendertag */
+function tagVon(ms) { const d = new Date(ms), iso = isoVon(d); return iso >= TAG_AB && d.getHours() < TAG_STUNDE ? tagPlus(iso, -1) : iso; }
+function heute() { return tagAlsAn() ? tagAls.iso : tagVon(Date.now()); }
+/* Zwischen Mitternacht und 4 Uhr: der Tag läuft noch, die Uhr ist aber schon über seinem Ende */
+function nachMitternacht() { return !tagAlsAn() && heute() !== isoVon(new Date()); }
 function tagPlus(iso, n) {
   const [y, m, d] = iso.split('-').map(Number);
   return isoVon(new Date(y, m - 1, d + n));
@@ -41966,8 +41969,7 @@ function ortMelden() {
 
 /* ── Start ── */
 function starttag() {
-  const h = heute();
-  return new Date().getHours() < HEUTE_AB ? tagPlus(h, -1) : h;
+  return heute();   // seit 01.12.2026 wechselt heute() selbst erst um 4 Uhr
 }
 let zuletztSichtbar = Date.now();
 document.addEventListener('visibilitychange', () => {
