@@ -1595,8 +1595,10 @@
   .ras-kal-uhr i:last-child { transform: translateY(-100%); }
   .ras-kal-start { border-top: 1px dashed var(--leise); opacity: .5; }
   .ras-kal-jetzt { height: 1px; background: var(--titel); opacity: .45; }
-  .ras-kal-t { position: absolute; left: var(--abstand-1); right: var(--abstand-1); min-height: 16px; padding: var(--abstand-1) var(--abstand-2); border-radius: var(--radius-klein);
-    background: var(--chip); color: var(--leise); font-size: var(--schrift-mini); line-height: 1.25; overflow: hidden; }
+  /* Termine: graue Fläche, überlappende gestaffelt (--stufe, KalenderTag.jsx), mit hellem Rand und feiner Kante links, damit beide sichtbar sind */
+  .ras-kal-t { position: absolute; left: calc(var(--abstand-1) + var(--stufe, 0) * var(--abstand-5)); right: var(--abstand-1); min-height: 16px;
+    padding: var(--abstand-1) var(--abstand-2); border-radius: var(--radius-klein); background: var(--chip);
+    box-shadow: inset 2px 0 0 var(--leise), 0 0 0 1px var(--karte); color: var(--leise); font-size: var(--schrift-mini); line-height: 1.25; overflow: hidden; }
   .ras-kal-t b { font-weight: 600; }
   .ras-gross .ras-kal.spalte { box-shadow: inset 0 0 0 1px var(--leise); }
   /* Kästchen: offen ruhig gestrichelt in heller Projektfarbe (ziehbar an kommenden Tagen), geschafft voll in Projektfarbe */
@@ -38229,6 +38231,16 @@ img.ProseMirror-separator {
     el2.addEventListener("pointerup", los);
     el2.addEventListener("pointercancel", abbruch);
   }
+  function staffeln(liste) {
+    const out = liste.map((t2) => {
+      const a = F.minVon(t2.a);
+      return Object.assign({}, t2, { a0: a, e0: Math.max(F.minVon(t2.e) || a + 30, a + 15) });
+    }).sort((x2, y2) => x2.a0 - y2.a0);
+    out.forEach((t2, k2) => {
+      t2.stufe = Math.min(3, out.slice(0, k2).filter((o) => o.e0 > t2.a0).length);
+    });
+    return out;
+  }
   function KalTag({ iso, i: i2, h: h2, wahl }) {
     const liste = F.cosWoTermineVon(iso) || [], we2 = i2 > 4 && !(F.cosPlanzahl(iso) > 0), st = we2 ? 0 : F.cosStartVon(iso);
     const plan2 = F.cosTagplan(iso), frei = iso > h2, pa2 = paare(plan2.slots), jetzt = iso === h2 ? F.jetztMin() : null;
@@ -38251,12 +38263,21 @@ img.ProseMirror-separator {
           STUNDEN.slice(1, -1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
           plan2.mittag && !we2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-mittag", style: pos(plan2.mittag[0], plan2.mittag[1]) }) : null,
           st ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-start", style: { top: lage(st) + "%" } }) : null,
-          liste.map((t2, k2) => {
-            const a = F.minVon(t2.a), e = Math.max(F.minVon(t2.e) || a + 30, a + 15), raus = e <= VON$1 || a >= BIS$1;
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-kal-t" + (raus ? " raus" : ""), style: a >= BIS$1 ? { bottom: 0 } : pos(a, e), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
-              " " + t2.titel
-            ] }, "t" + k2);
+          staffeln(liste).map((t2, k2) => {
+            const raus = t2.e0 <= VON$1 || t2.a0 >= BIS$1;
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "span",
+              {
+                className: "ras-kal-t" + (raus ? " raus" : ""),
+                title: t2.a + " bis " + t2.e + " " + t2.titel,
+                style: Object.assign(t2.a0 >= BIS$1 ? { bottom: 0 } : pos(t2.a0, t2.e0), { "--stufe": raus ? 0 : t2.stufe, zIndex: t2.stufe + 1 }),
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
+                  " " + t2.titel
+                ]
+              },
+              "t" + k2
+            );
           }),
           plan2.echte.map((b, k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
             "span",
@@ -41082,8 +41103,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612011320';
-const PWA_NAME = "V167 Wochenplan ruhig";
+const PWA_VERSION = '202612011333';
+const PWA_NAME = "V168 Chief Tabs zentriert, Letzte 7 Tage zu";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -41134,7 +41155,7 @@ let spaeterZeichnen = false;
 let abfrageLaeuft = false;
 let geschrieben = 0;           // fertige Speichervorgänge, damit keine alte Abfrage neue Eingaben überschreibt
 let nochmal = false;           // Abfrage nachholen, die kam, während schon eine lief
-const auf = new Set(matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)').matches ? ['Ausgaben', 'Kontostand', 'Ausgaben 7 Tage'] : []);   // aufgeklappte Listen (Spaltennamen), am Mac Geld zu Beginn offen
+const auf = new Set(matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)').matches ? ['Ausgaben', 'Kontostand'] : []);   // aufgeklappte Listen (Spaltennamen), am Mac Geld zu Beginn offen
 const verlauf = [];             // letzte Eingaben, für Rückgängig
 
 const $ = id => document.getElementById(id);
