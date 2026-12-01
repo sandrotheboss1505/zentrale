@@ -878,6 +878,8 @@
   .cos-vn-k + .cos-pl { border-top: 0; }
   .cos-pl.null .cos-pl-t b { color: var(--leise); font-weight: 500; }
   .cos-pl-t { flex: 1; min-width: 0; }
+  .cos-ueber-kn { display: flex; flex: none; gap: var(--abstand-3); }   /* Teil 2: zerlegen oder streichen */
+  .cos-ueber-z .cos-pl-t small { white-space: normal; }
   .cos-pl-t b { display: block; font-size: var(--schrift-text); font-weight: 600; }
   .cos-pl-t small { display: block; font-size: var(--schrift-klein); color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cos-st { display: flex; align-items: center; gap: var(--abstand-1); flex: none; }
@@ -1399,6 +1401,7 @@
   .td-ac-s .pj-kreis { --kf: var(--pf); }
   .td-ac-s.leise { gap: var(--abstand-6); padding-left: var(--abstand-1); font-size: var(--schrift-text); font-weight: 400; color: var(--leise); }
   .td-ac-s.leise .pj-kreis { width: 18px; height: 18px; box-shadow: inset 0 0 0 1.5px var(--kf); }
+  .td-ac-ueber { margin-left: auto; flex: none; font-size: var(--schrift-mini); font-weight: 600; color: var(--warnung); }   /* Teil 2: ab der dritten Übernahme */
   .td-ac-ohne { font-size: var(--schrift-klein); font-style: italic; color: var(--leise); }
   .td-ac-gehalten { border-top: 1px solid var(--linie); padding-top: var(--abstand-5); font-size: var(--schrift-klein); font-weight: 600; color: var(--gruen); }
   /* Heute Karte: Kopf zum Auf und Zu, zugeklappt eine schlichte Liste, aufgeklappt Kalender (rechnen_kal.js, HeuteKarte.jsx) */
@@ -1500,6 +1503,14 @@
   .ras-fuss { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-5); margin-top: var(--abstand-6); font-size: var(--schrift-klein); }
   .ras-kap { text-align: left; font-size: var(--schrift-klein); padding: 0; flex: none; white-space: nowrap; }
   .ras-kap b { font-size: var(--schrift-text); }
+  /* 01.12. Planzahl: Zeile in Morgen vornehmen */
+  .ras-pz { margin-top: 0; }
+  /* Teil 2: Notversion in Morgen vornehmen, ein Tipp federt die Zeile */
+  .ras-not { margin-top: 0; }
+  .ras-not > span:first-child { flex: 1; min-width: 0; }
+  .ras-not .cos-klein { margin-left: auto; }
+  .ras-not.pop { animation: rasnot .7s ease-out; border-radius: var(--radius-mittel); }
+  @keyframes rasnot { from { background: color-mix(in srgb, var(--akzent) 22%, transparent); } }
   .ras-sys { color: var(--leise); text-align: right; }
   .ras-sys.rot { color: var(--ras-rot); }
   .ras-text { font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-2); }
@@ -1873,6 +1884,7 @@ function cosUebernehmen(d) {
   Object.keys(cosKeys).forEach(k => { if (C.schritte.some(s => s.bl && s.bl[k] != null)) delete cosKeys[k]; });
   if (cosProjekt && !cosPid(cosProjekt)) cosProjekt = null;
   cosSpeichern();
+  if (typeof cosListeBeginn === 'function') cosListeBeginn();   // Teil 2 (01.12.): Liste des Tages, läuft sonst von gestern weiter
   cosNeuZeichnen();
 }
 function cosSpeichern() { try { localStorage.setItem(COS_SPEICHER, JSON.stringify(C)); } catch (e) { /* kein Speicher, egal */ } }
@@ -2698,7 +2710,8 @@ function cosTagDaten() {
     chips.push({ p: p, m: m, j: j, d: d, l: l, bMin: z.bMin, wart: z.wart, o: z.o + t, v: z.o + t - f, f: f, bonus: Math.max(0, belegt - m), ok: m > 0 && !!(g.proP[p.id] && g.proP[p.id].ok) });
   });
   const los = geplant.find(r => r.art === 'block' && r.status === 'offen' && zaehlt(r.x.b)), erstTodo = todo[0] || null;
-  return { h: h, jm: jm, tp: tp, geplant: geplant, todo: todo, chips: chips, g: g, fertigN: fertigN, gesamtN: gesamtN, summe: summe, menge: menge, ist: ist, balkenMin: balkenMin,
+  if (g.pz != null) { menge = g.soll; summe = g.pz; }   // ab 01.12.: Menge des Kopfs ist die Planzahl minus Joker
+  return { h: h, jm: jm, tp: tp, geplant: geplant, todo: todo, chips: chips, g: g, pz: g.pz, fertigN: fertigN, gesamtN: gesamtN, summe: summe, menge: menge, ist: ist, balkenMin: balkenMin,
     jetzt: los ? { key: los.x.b.key } : erstTodo ? (erstTodo.s ? { sid: erstTodo.s.id } : { pid: erstTodo.p.id }) : null };
 }
 /* ── B2 To Do pro Projekt: offene Aufgaben mit Wann heute, dann freie Plätze. Frei kommt aus cosTagPlan (Menge minus Joker, geschafft,
@@ -2717,7 +2730,7 @@ function cosKopf(d) {
   const st = cosStartVon(d.h), g = d.g, nichts = g.erster === null && d.ist === 0 && !cosLaeuftEtwas();
   const anteil = cosBalkenAnteil(d.balkenMin, d.menge), z = cosKopfZahl(d), ueber = z.voll && z.plus > 0;   // 27.11. über erst, wenn jedes Projekt voll ist
   let art = 'normal';
-  if (!d.summe) art = 'leer';
+  if (d.pz != null ? !d.menge && !z.plus && !cosLaeuftEtwas() : !d.summe) art = 'leer';   // ab 01.12.: Planzahl 0 und nichts geschafft
   else if (st && nichts && d.jm <= st + COS_START_TOL) art = 'vor';
   else if (st && nichts) art = 'vorbei';
   return { art: art, st: st, minBis: Math.max(0, st - d.jm), minDrueber: Math.max(0, d.jm - st), anteil: Math.min(1, anteil), ueber: ueber };
@@ -2786,6 +2799,10 @@ function cosBalkenFelder(d) {
 }
 /* Zahl im Kopf wie der Punkt Plan gehalten: geschaffte Kästchen pro Projekt höchstens bis zur Menge, der Rest als Plus */
 function cosKopfZahl(d) {
+  if (d.pz != null) {   // ab 01.12.: alle geschafften Kästchen gegen die Planzahl (minus Joker), der Rest ist Plus
+    const alle = (d.chips || []).reduce((n, c) => n + c.d, 0), g = Math.min(alle, d.menge);
+    return { gehalten: g, plus: alle - g, voll: d.menge > 0 && g >= d.menge };
+  }
   let gehalten = 0, plus = 0;
   (d.chips || []).forEach(c => { const k = Math.max(0, c.m - c.j); gehalten += Math.min(c.d, k); plus += Math.max(0, c.d - k); });
   return { gehalten: gehalten, plus: plus, voll: d.menge > 0 && gehalten >= d.menge };
@@ -2839,6 +2856,33 @@ function cosStartVon(iso) {
   if (typeof v === 'number' && v >= 0) return v;
   return cosArbeitstag(iso) ? COS_START : 0;
 }
+/* ── Kästchensystem Teil 1 (01.12.2026): Planzahl, eine Gesamtzahl pro Tag statt Mengen pro Projekt. pz|Datum = n weicht von der
+   Standardwoche ab (nur kommende Tage, am Tag gesperrt wie die Startzeit), sw|AbDatum = [Mo … So] ist die Standardwoche ab diesem Tag
+   (jüngste bis zum Tag gilt). pt bleibt die Verteilung auf Projekte und zählt nicht mehr für gehalten. Tage davor: null, alte Regeln ── */
+const COS_PZ_AB = '2026-12-01', COS_STANDARD_WOCHE = [6, 6, 6, 6, 6, 0, 0], COS_PZ_MAX = 12;
+/* Standardwoche, die am Tag iso gilt, und ihr Ab Datum ('' = Grundeinstellung) */
+function cosStandardWocheVon(iso) {
+  let ab = '', w = COS_STANDARD_WOCHE;
+  Object.keys((C && C.merk) || {}).forEach(k => {
+    const d = k.slice(3), v = C.merk[k];
+    if (k.indexOf('sw|') === 0 && d <= iso && d > ab && Array.isArray(v) && v.length === 7) { ab = d; w = v; }
+  });
+  return { ab: ab, w: w.map(x => Math.max(0, Number(x) || 0)) };
+}
+function cosWtIndex(iso) { const t = iso.split('-').map(Number); return (new Date(Date.UTC(t[0], t[1] - 1, t[2])).getUTCDay() + 6) % 7; }
+function cosPlanzahlStandard(iso) { return cosStandardWocheVon(iso).w[cosWtIndex(iso)]; }
+/* Planzahl eines Tages: null vor COS_PZ_AB, sonst pz|Datum, sonst die Standardwoche */
+function cosPlanzahl(iso) {
+  if (!(iso >= COS_PZ_AB)) return null;
+  const v = cosMerk('pz|' + iso);
+  return typeof v === 'number' && v >= 0 ? v : cosPlanzahlStandard(iso);
+}
+/* Hinweis in Morgen vornehmen: die Verteilung auf Projekte soll genau die Planzahl ergeben. '' wenn sie aufgeht */
+function cosVerteilHinweis(pz, summe) {
+  if (pz == null || summe === pz) return '';
+  return summe > pz ? (summe - pz) + ' zu viel' : (pz - summe === 1 ? '1 fehlt' : (pz - summe) + ' fehlen');
+}
+function cosPlanzahlEigen(iso) { const v = cosMerk('pz|' + iso); return typeof v === 'number' && v >= 0; }
 /* ── V95 Startzeit und Gehalten ── */
 /* Gehalten an einem Tag: pro Projekt (ohne System) geschaffte Kästchen (Fokusminuten der Blöcke am Schritt durch 30)
    gegen pt minus jt. tag: alle gehalten (null, wenn nichts geplant), start: erster Los höchstens 10 Minuten nach st
@@ -2864,13 +2908,22 @@ function cosGehalten(iso) {
     soll += s; ist += Math.min(k, s); joker += Math.min(j, geplant);
     if (k < s) ok = false;
   });
-  const geplantTag = soll + joker > 0, st = cosStartVon(iso), h = heute();
+  const pz = cosPlanzahl(iso);
+  if (pz !== null) {   // ab 01.12.: gesamt gegen die Planzahl, Joker senkt sie. Mehr Kästchen sind Plus, Projekte einzeln zählen nicht
+    let alle = 0, jSumme = 0;
+    Object.keys(proP).forEach(id => { alle += proP[id].ist; });
+    Object.keys(jt).forEach(id => { const p = cosPid(id); if (p && p.bereich !== 'System') jSumme += Math.max(0, Number(jt[id]) || 0); });
+    joker = Math.min(jSumme, pz); soll = pz - joker; ist = Math.min(alle, soll); ok = alle >= soll;
+  }
+  const geplantTag = pz !== null ? pz > 0 : soll + joker > 0, st = cosStartVon(iso), h = heute();
   let start = null;
   if (geplantTag && st) {
     if (erster !== null) start = erster <= st + COS_START_TOL;
     else if (iso < h || (iso === h && jetztMin() > st + COS_START_TOL)) start = false;
   }
-  return { proP: proP, tag: geplantTag ? ok : null, start: start, soll: soll, ist: ist, joker: joker, erster: erster };
+  const r = { proP: proP, tag: geplantTag ? ok : null, start: start, soll: soll, ist: ist, joker: joker, erster: erster };
+  if (pz !== null) r.pz = pz;   // nur ab 01.12., ältere Tage bleiben genau wie vorher
+  return r;
 }
 /* ── T1 To Do neu: eine Zeile pro Projekt mit Menge heute (Raster minus Joker), geschafften Kästchen und übrig = Menge minus geschafft.
    Dazu das Modul, das dran ist, und seine offenen Schritte (nächster zuerst). Fertige Projekte fallen raus, außer es läuft gerade etwas davon ── */
@@ -2884,7 +2937,8 @@ function cosTodoZeilen(d) {
     const uebrig = Math.max(angefangen, menge - n, fest), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
     if (!uebrig && !laeuft) return;
     const m = typeof cosModulDran === 'function' ? cosModulDran(c.p) : null;
-    out.push({ p: c.p, menge: menge, n: n, uebrig: uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: m ? m.offen : [], laeuft: laeuft });
+    const sl = m ? (typeof cosListeZuerst === 'function' ? cosListeZuerst(m.offen, d.h) : m.offen) : [];   // Teil 2: Schritte der Liste zuerst
+    out.push({ p: c.p, menge: menge, n: n, uebrig: uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: sl, laeuft: laeuft });
   });
   const pr = cosMerk('pr|' + d.h);   // T3: Reihenfolge aus dem Blatt Morgen
   if (Array.isArray(pr)) out.sort((a, b) => ((pr.indexOf(a.p.id) + 1) || 99) - ((pr.indexOf(b.p.id) + 1) || 99));
@@ -2930,8 +2984,10 @@ function cosVortagDaten(iso) {
     summe += m; menge += m - j; ist += d; fertigN += d + j; gesamtN += Math.max(m, d + j);
     balkenMin += bMin;
   });
+  const g = cosGehalten(iso);
+  if (g.pz != null) { menge = g.soll; summe = g.pz; }   // ab 01.12. wie cosTagDaten
   return { h: iso, jm: 24 * 60, pt: pt, chips: chips, summe: summe, menge: menge, ist: ist, fertigN: fertigN, gesamtN: gesamtN, balkenMin: balkenMin,
-    n95: n95, geschafft95: cosTag(iso).farben.length, fokus: fokusTagMin(iso), g: cosGehalten(iso), st: cosStartVon(iso), zeilen: zeilen };
+    n95: n95, geschafft95: cosTag(iso).farben.length, fokus: fokusTagMin(iso), g: g, pz: g.pz, st: cosStartVon(iso), zeilen: zeilen };
 }
 /* ── Rechnen für die Woche: Raster (Mengen, Summe, Gemessen, System), Joker, Serie, Kalenderwoche ──
    Stufe 3: aus woche.js und runde.js hierher, unverändert. Nur Lesen und Rechnen, nichts zeichnen. */
@@ -2976,9 +3032,9 @@ function cosRasGemessen() {
 }
 function cosRasEditierbar(iso, z) {
   const h = heute();
-  if (z === 'kap') return true;
+  if (z === 'kap' || z === 'sw') return true;
   if (iso < h) return false;
-  return !(iso === h && z === 'start' && !cosNachtFrei(iso));   // bis 3 Uhr nachts noch frei (woche.js)
+  return !(iso === h && (z === 'start' || z === 'plan') && !cosNachtFrei(iso));   // bis 3 Uhr nachts noch frei (woche.js). Planzahl wie Start (01.12.)
 }
 function cosPlanBasis(iso) { const v = cosMerk('pb|' + iso); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; }
 function cosJokerTag(iso) { const v = cosMerk('jt|' + iso); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
@@ -3288,6 +3344,148 @@ function cosWannSetzen(sid, iso) {
   haptik();
   cosSchritteAendern(p, cosListe(p).map(x => (x.id === sid ? Object.assign({}, x, cosWannNeu(x, iso)) : x)), 'Tag festgelegt');
   melden(esc(s.titel) + ': fest auf ' + cosTagName(iso) + '.');
+}
+
+/* ── Kästchensystem Teil 2 (ab 01.12.2026): die Liste läuft weiter. li|Datum = [Schritt IDs] in cos_merk ist der Inhalt der Kästchen
+   eines Tages, in Reihenfolge. Gesetzt vom Blatt Morgen (Fertig), von der Notversion und am Tagesbeginn: wurde abends nichts vorgenommen,
+   läuft die Liste vom letzten Listentag weiter (Verteilung und Reihenfolge von dort, Unfertiges oben, Planzahl aus der Standardwoche).
+   Übernommen: wie oft ein Schritt hintereinander auf den Listen stand, minus 1. Ab COS_UEBER_MARKE markiert, im Chief zerlegen oder streichen.
+   Von Hand gesetzte Werte (pt, pr, pz) bleiben, geschrieben wird nur, was fehlt. Alte Listen fallen nach COS_LI_TAGE weg ── */
+const COS_LI_TAGE = 10, COS_UEBER_MARKE = 3, COS_NOT_N = 3;
+let cosListeBeginnTag = '', cosNotPop = null;   // Tag, für den der Tagesbeginn gelaufen ist; letzte Notversion { iso, titel, t }
+function cosListeRoh(iso) { const v = cosMerk('li|' + iso); return Array.isArray(v) ? v.map(String) : null; }
+function cosListenTage(vor) {   // Tage mit Liste, aufsteigend, nur vor dem Tag vor (ohne: alle)
+  return Object.keys((C && C.merk) || {}).filter(k => k.indexOf('li|') === 0 && Array.isArray(C.merk[k]) && (!vor || k.slice(3) < vor)).map(k => k.slice(3)).sort();
+}
+function cosListeSchritte(ids) { return (ids || []).map(id => C.schritte.find(s => s.id === id)).filter(Boolean); }
+function cosUebernommen(sid) {
+  const tage = cosListenTage();
+  let n = 0;
+  for (let i = tage.length - 1; i >= 0 && cosListeRoh(tage[i]).indexOf(sid) >= 0; i--) n++;
+  return Math.max(0, n - 1);
+}
+function cosUeberMarke(sid) { const n = cosUebernommen(sid); return n >= COS_UEBER_MARKE ? n : 0; }
+/* Offene Schritte, die ab der dritten Übernahme zerlegt oder gestrichen werden sollen (Chief) */
+function cosUeberListe() {
+  const da = {}, out = [];
+  cosListenTage().forEach(t => cosListeRoh(t).forEach(id => { da[id] = true; }));
+  Object.keys(da).forEach(id => {
+    const s = C.schritte.find(x => x.id === id), p = s && cosNachName(s.projekt), n = s && cosOffen(s) ? cosUeberMarke(id) : 0;
+    if (n && p && p.status === 'aktiv') out.push({ s: s, p: p, n: n });
+  });
+  return out.sort((a, b) => b.n - a.n);
+}
+/* Liste bauen: offene Schritte von vorher oben (wenn ihr Projekt Menge hat), dann pro Projekt in Reihenfolge die offenen Schritte
+   des Moduls, das dran ist, bis zur Menge des Projekts */
+function cosListeBauen(pt, reihe, vorher) {
+  const ids = [], proP = {}, menge = pid => Math.max(0, Number(pt[pid]) || 0);
+  const dazu = (s, p) => { if (ids.indexOf(s.id) >= 0) return; ids.push(s.id); proP[p.id] = (proP[p.id] || 0) + 1; };
+  (vorher || []).forEach(s => { const p = cosNachName(s.projekt); if (p && cosOffen(s) && menge(p.id) > 0) dazu(s, p); });
+  reihe.forEach(pid => {
+    const p = cosPid(pid);
+    if (!p || p.status !== 'aktiv' || p.bereich === 'System' || !menge(pid)) return;
+    const m = typeof cosModulDran === 'function' ? cosModulDran(p) : null;
+    ((m && m.offen) || []).forEach(s => { if ((proP[pid] || 0) < menge(pid)) dazu(s, p); });
+  });
+  return ids;
+}
+/* Jüngster Tag vor iso mit Menge (pt ohne System größer 0): Quelle, wenn die Liste weiterläuft */
+function cosPlanQuelle(iso) {
+  let q = '';
+  Object.keys((C && C.merk) || {}).forEach(k => {
+    const d = k.slice(3), pt = k.indexOf('pt|') === 0 && d < iso && d > q ? cosPlanLesen(d) : null;
+    if (pt && cosRasProjekte().some(p => Number(pt[p.id]) > 0)) q = d;
+  });
+  return q;
+}
+/* Die Liste eines Tages: gemerkt, sonst so, wie sie am Tagesbeginn entstehen würde */
+function cosListeVon(iso) {
+  const roh = cosListeRoh(iso);
+  if (roh) return cosListeSchritte(roh);
+  const last = cosListenTage(iso).pop(), vorher = last ? cosListeSchritte(cosListeRoh(last)) : [];
+  const pt = cosPlanLesen(iso) || cosPlanLesen(cosPlanQuelle(iso) || '-') || {};
+  return cosListeSchritte(cosListeBauen(pt, cosMorgenReiheVon(iso), vorher));
+}
+/* Nach außen: Schritte nach der Liste von heute sortiert (To Do), der Rest bleibt in seiner Reihenfolge */
+function cosListeZuerst(schritte, iso) {
+  const l = cosListeRoh(iso);
+  if (!l) return schritte;
+  const r = s => { const i = l.indexOf(s.id); return i < 0 ? 999 : i; };
+  return schritte.map((s, i) => ({ s: s, i: i })).sort((a, b) => r(a.s) - r(b.s) || a.i - b.i).map(x => x.s);
+}
+function cosListeMerken(iso, ids, mitVerlauf) {
+  cosMerkSetzen('li|' + iso, ids.slice(0, 40), !mitVerlauf);
+  const grenze = tagPlus(heute(), -COS_LI_TAGE);
+  cosListenTage(grenze).forEach(t => cosMerkSetzen('li|' + t, null, true));
+}
+/* Tagesbeginn (ab 01.12., nach 3 Uhr, Tag mit Planzahl): steht keine Liste, entsteht sie. Ohne Menge für heute läuft die von gestern weiter */
+function cosListeBeginn() {
+  const h = heute();
+  if (cosListeBeginnTag === h || !cosTagAn() || h < COS_PZ_AB || cosNachtFrei(h)) return;
+  cosListeBeginnTag = h;
+  const liDa = !!cosListeRoh(h);
+  if (!(cosPlanzahl(h) > 0) || (liDa && cosPlanLesen(h))) return;
+  const last = cosListenTage(h).pop(), vorher = last ? cosListeSchritte(cosListeRoh(last)) : [];
+  let pt = cosPlanLesen(h), q = '';
+  const weiter = !pt;
+  if (weiter) {
+    q = cosPlanQuelle(h);
+    if (!q) return;
+    const alt = cosPlanLesen(q);
+    pt = {};
+    cosRasProjekte().forEach(p => { const n = Math.max(0, Number(alt[p.id]) || 0); if (n) pt[p.id] = n; });
+  }
+  let reihe = cosMorgenReiheVon(h);
+  if (!Array.isArray(cosMerk('pr|' + h))) {   // Reihenfolge fehlt: die der Quelle, Projekte mit Unfertigem nach vorn
+    const vorn = [];
+    vorher.forEach(s => { const p = cosNachName(s.projekt); if (p && cosOffen(s) && pt[p.id] > 0 && vorn.indexOf(p.id) < 0) vorn.push(p.id); });
+    reihe = vorn.concat(cosMorgenReiheVon(q || h).filter(id => vorn.indexOf(id) < 0));
+    if (vorn.length || weiter) cosMerkSetzen('pr|' + h, reihe, true);
+  }
+  if (weiter) cosMerkSetzen('pt|' + h, pt, true);
+  if (!liDa) cosListeMerken(h, cosListeBauen(pt, reihe, vorher));
+  if (weiter) melden('Die Liste von gestern läuft weiter. Unfertiges steht oben.');
+  if (ansicht === 'tag') heuteNeu(); else zeichnen();
+}
+/* Notversion (Karte und Blatt Morgen): die ersten 3 offenen Kästchen der Liste werden der Inhalt für iso. Planzahl bleibt, der Rest ist frei.
+   pt und pr nur, wenn sie für iso noch fehlen */
+function cosNotversionWahl(iso) {
+  const last = cosListenTage(iso).pop(), quelle = last ? cosListeSchritte(cosListeRoh(last)) : cosListeVon(heute());
+  let l = quelle.filter(cosOffen);
+  if (l.length < COS_NOT_N) {
+    const q = cosPlanQuelle(iso), pt = cosPlanLesen(iso) || (q ? cosPlanLesen(q) : null) || {};
+    l = cosListeSchritte(cosListeBauen(pt, cosMorgenReiheVon(last || iso), l));
+  }
+  return l.filter(s => cosNachName(s.projekt)).slice(0, COS_NOT_N);
+}
+function cosNotversion(iso) {
+  iso = iso || cosVornehmenIso();
+  const l = cosNotversionWahl(iso);
+  if (!l.length) { haptik(); melden('Keine offenen Kästchen auf der Liste.'); return null; }
+  const pt = {}, reihe = [];
+  l.forEach(s => { const p = cosNachName(s.projekt); pt[p.id] = (pt[p.id] || 0) + 1; if (reihe.indexOf(p.id) < 0) reihe.push(p.id); });
+  const ptDa = !!cosPlanLesen(iso), prDa = Array.isArray(cosMerk('pr|' + iso));
+  cosGruppe('Notversion', () => {
+    cosMerkSetzen('li|' + iso, l.map(s => s.id));
+    if (!ptDa) cosMerkSetzen('pt|' + iso, pt);
+    if (!prDa) cosMerkSetzen('pr|' + iso, reihe.concat(cosMorgenReiheVon(iso).filter(id => reihe.indexOf(id) < 0)));
+  });
+  const pz = cosPlanzahl(iso), frei = pz != null ? Math.max(0, pz - l.length) : 0;
+  cosNotPop = { iso: iso, titel: l.map(s => s.titel), t: Date.now() };
+  haptik(); setTimeout(haptik, 140);
+  melden('Notversion steht: ' + l.length + ' Kästchen für ' + cosWt(iso) + (frei ? ', ' + frei + ' frei.' : '.'));
+  if (ansicht === 'tag') heuteNeu(); else zeichnen();
+  return { l: l, frei: frei };
+}
+/* Zeile in der Karte nach der Notversion, solange die Seite offen ist */
+function cosNotversionText(iso) { return cosNotPop && cosNotPop.iso === iso && cosListeRoh(iso) ? cosNotPop : null; }
+/* Chief: zerlegen (Blatt Zerlegen) oder streichen (Status park, wie Parken im Schritt) */
+function cosUeberStreichen(sid) {
+  const s = C.schritte.find(x => x.id === sid);
+  if (!s) return;
+  haptik();
+  cosSchrittStatus(sid, 'park');
+  melden('Gestrichen: ' + s.titel + '. Liegt geparkt, oben geht Rückgängig.');
 }
 /* ── V98 Projektseite (Entwurf entwuerfe/kaestchen/Projekt.dc.html und Mac.dc.html): Kopf mit Balken, Notiz mit Archiv,
    Offen chronologisch, frei und grob, Erledigt aus den Blöcken. Bearbeiten hinter einem Tipp (Blatt Schritt, Blatt Projekt) ── */
@@ -3653,7 +3851,7 @@ const cosAnkerUhr = {};         // Startzeit zum Server, kurz gesammelt pro Tag
 function cosRasZeig(w) { if (cosRasWoche === w) return; cosRasWoche = w; cosRasWahl = null; haptik(); zeichnen(); }
 function cosRasWaehle(z, iso) {
   if (!cosRasEditierbar(iso, z)) {
-    melden(iso === heute() ? 'Start von heute ist gesperrt. Ändern geht bis 3 Uhr nachts.' : 'Vergangene Tage sind nur zum Ansehen.');
+    melden(iso !== heute() ? 'Vergangene Tage sind nur zum Ansehen.' : z === 'plan' ? 'Die Planzahl von heute steht. Mehr Kästchen sind Plus.' : 'Start von heute ist gesperrt. Ändern geht bis 3 Uhr nachts.');
     return;
   }
   const gleich = cosRasWahl && cosRasWahl.w === cosRasWoche && cosRasWahl.z === z && cosRasWahl.iso === iso;
@@ -3667,6 +3865,8 @@ function cosRasAendern(d) {
   if (s.z === 'kap') { cosKapazitaet(d); return; }
   if (!cosRasEditierbar(s.iso, s.z)) return;
   if (s.z === 'start') { cosStartAendern(s.iso, d); return; }
+  if (s.z === 'plan') { cosPlanzahlSetzen(s.iso, d); return; }
+  if (s.z === 'sw') return;   // Standardwoche hat eigene Knöpfe pro Tag (Raster.jsx)
   cosMengeSetzen(s.iso, s.z, d);
 }
 /* Startzeit eines Tages in 15 Minuten Schritten, unter 08:00 heißt frei, höchstens 13:00. Mit Termin Start */
@@ -3680,6 +3880,30 @@ function cosStartAendern(iso, d) {
   haptik();
   cosMerkSetzen('st|' + iso, neu);
   cosAnkerSetzen(iso);
+  zeichnen();
+}
+/* ── Kästchensystem Teil 1 (01.12.2026): Planzahl eines Tages (pz|Datum) und Standardwoche (sw|AbDatum). Sperre wie die Startzeit:
+   kommende Tage frei, heute bis 3 Uhr nachts. Gleich dem Standard löscht den Eintrag, dann gilt wieder die Standardwoche ── */
+function cosPlanzahlFrei(iso) { return iso > heute() || cosNachtFrei(iso); }
+function cosPlanzahlSetzen(iso, d) {
+  const v = cosPlanzahl(iso);
+  if (v === null) return;
+  if (!cosPlanzahlFrei(iso)) { haptik(); melden('Die Planzahl von heute steht. Mehr Kästchen sind Plus.'); return; }
+  const neu = Math.max(0, Math.min(COS_PZ_MAX, v + d));
+  if (neu === v) return;
+  haptik();
+  cosMerkSetzen('pz|' + iso, neu === cosPlanzahlStandard(iso) ? null : neu);
+  zeichnen();
+}
+/* Standardwoche gilt ab dem ersten Tag, der noch frei ist: nachts bis 3 Uhr heute, sonst morgen. wt 0 = Mo bis 6 = So */
+function cosStandardAb() { const h = heute(); return cosNachtFrei(h) ? h : tagPlus(h, 1); }
+function cosStandardSetzen(wt, d) {
+  const ab = cosStandardAb(), w = cosStandardWocheVon(ab).w.slice(), vor = w[wt];
+  w[wt] = Math.max(0, Math.min(COS_PZ_MAX, vor + d));
+  if (w[wt] === vor) return;
+  haptik();
+  const davor = cosStandardWocheVon(tagPlus(ab, -1)).w;
+  cosMerkSetzen('sw|' + ab, w.every((x, i) => x === davor[i]) ? null : w);
   zeichnen();
 }
 /* Morgen vornehmen (Karte im Chief, 26.11.2026): der nächste Arbeitstag. Bis 3 Uhr nachts ist das noch der Tag, der gerade
@@ -3993,8 +4217,8 @@ function cosZerlegenUebernehmen() {
   if (!teile.length) return;
   const summe = teile.reduce((n, t) => n + t.k, 0), etappe = s.abschnitt || s.titel;
   const neu = teile.map((t, i) => ({ id: cosId('s'), abschnitt: etappe, titel: t.t.replace(/\s+/g, ' ').trim().slice(0, 160), k: t.k, fertigWenn: '', status: 'offen', weiterBei: i ? '' : s.weiterBei || '',
-    wann: i ? '' : s.wann || '', verschoben: 0, min: i ? 0 : s.min || 0, bl: i ? {} : Object.assign({}, s.bl || {}) }));
-  if (summe < s.k) neu.push({ id: cosId('s'), abschnitt: etappe, titel: ('Rest von ' + s.titel).slice(0, 160), k: s.k - summe, fertigWenn: '', status: 'grob', weiterBei: '', wann: '', verschoben: 0, min: 0, bl: {} });
+    wann: i ? '' : s.wann || '', verschoben: 0, min: i ? 0 : s.min || 0, bl: i ? {} : Object.assign({}, s.bl || {}), modul: s.modul || '' }));   // Teil 2: Teile bleiben im Modul
+  if (summe < s.k) neu.push({ id: cosId('s'), abschnitt: etappe, titel: ('Rest von ' + s.titel).slice(0, 160), k: s.k - summe, fertigWenn: '', status: 'grob', weiterBei: '', wann: '', verschoben: 0, min: 0, bl: {}, modul: s.modul || '' });
   const liste = cosListe(p), i = liste.findIndex(x => x.id === s.id);
   const nl = liste.slice(0, i).concat(neu, liste.slice(i + 1));
   neu.forEach(x => { cosFrisch[x.id] = Date.now(); });
@@ -5223,7 +5447,7 @@ function cosMorgenAuf() {
   const iso = cosMorgenIso(), pt = cosPlanLesen(iso), heutePt = cosPlanLesen(heute()) || {}, menge = {};
   cosRasProjekte().forEach(p => { menge[p.id] = Math.max(0, Number((pt || heutePt)[p.id]) || 0); });
   const entscheid = {}, erste = cosMorgenHeute().length || cosMorgenOhne().length ? 1 : 2;   // nichts Unklares: gleich Stufe 2
-  cosBlattAuf({ art: 'morgen', titel: 'Morgen', iso: iso, phase: erste, erste: erste, entscheid: entscheid, menge: menge, start: cosStartVon(iso) || COS_START, reihe: cosMorgenReiheVon(iso), steht: '' });
+  cosBlattAuf({ art: 'morgen', titel: 'Morgen', iso: iso, phase: erste, erste: erste, entscheid: entscheid, menge: menge, start: cosStartVon(iso) || COS_START, reihe: cosMorgenReiheVon(iso), steht: '', pz: cosPlanzahl(iso) });
 }
 function cosMorgenPhase(n) { if (!cosBlatt || cosBlatt.art !== 'morgen') return; cosBlatt.phase = Math.max(cosBlatt.erste || 1, n); haptik(); cosBlattZeichnen(true); }
 function cosMorgenEntscheid(sid, art) {
@@ -5236,6 +5460,8 @@ function cosMorgenEntscheid(sid, art) {
   cosBlattZeichnen();
 }
 function cosMorgenStart(d) { const b = cosBlatt; if (!b) return; b.start = Math.max(6 * 60, Math.min(13 * 60, b.start + d * 15)); haptik(); cosBlattZeichnen(); }
+/* Planzahl für morgen (01.12.): gespeichert erst mit Fertig, nur wenn sie vom Standard abweicht */
+function cosMorgenPz(d) { const b = cosBlatt; if (!b || b.pz == null) return; const n = Math.max(0, Math.min(COS_PZ_MAX, b.pz + d)); if (n === b.pz) return; b.pz = n; haptik(); cosBlattZeichnen(); }
 function cosMorgenMenge(pid, d) { const b = cosBlatt; if (!b) return; b.menge[pid] = Math.max(0, Math.min(8, (b.menge[pid] || 0) + d)); haptik(); cosBlattZeichnen(); }
 function cosMorgenRuecken(pid, d) {
   const b = cosBlatt, r = b && b.reihe.slice(), i = r ? r.indexOf(pid) : -1, j = i + d;
@@ -5263,12 +5489,24 @@ function cosMorgenFertig() {
     cosMerkSetzen('pt|' + b.iso, pt);
     cosMerkSetzen('st|' + b.iso, b.start);
     cosMerkSetzen('pr|' + b.iso, b.reihe.slice());
+    if (b.pz != null) cosMerkSetzen('pz|' + b.iso, b.pz === cosPlanzahlStandard(b.iso) ? null : b.pz);
+    if (b.iso >= COS_PZ_AB) cosListeMerken(b.iso, cosListeBauen(pt, b.reihe, cosListeVon(heute())), true);   // Teil 2: Liste für morgen, Unfertiges oben
   });
   cosAnkerSetzen(b.iso);
   const erst = b.reihe.map(cosPid).find(p => p && pt[p.id] > 0), l = erst ? cosMorgenListe(erst) : null;
   b.steht = 'Start ' + cosUhr(b.start) + (erst ? ', zuerst ' + erst.name + (l && l.zeige[0] ? ': ' + l.zeige[0].titel : '') : '');
   b.phase = 4;
   haptik(); setTimeout(haptik, 140);
+  cosBlattZeichnen(true);
+}
+/* Teil 2 (01.12.2026): Notversion im Blatt Morgen, danach gleich Morgen steht */
+function cosMorgenNot() {
+  const b = cosBlatt;
+  if (!b || b.art !== 'morgen') return;
+  const r = cosNotversion(b.iso);
+  if (!r) return;
+  b.steht = 'Notversion: ' + r.l.map(s => s.titel).join(' · ') + (r.frei ? '. ' + r.frei + ' frei.' : '.');
+  b.phase = 4;
   cosBlattZeichnen(true);
 }
 </script>
@@ -13268,6 +13506,9 @@ var ZentraleUI = function(exports) {
     get CLAUDE() {
       return COS_CLAUDE;
     },
+    get PZ_MAX() {
+      return COS_PZ_MAX;
+    },
     get HEUTE_MAX() {
       return HEUTE_MAX;
     },
@@ -13443,6 +13684,10 @@ var ZentraleUI = function(exports) {
   const min = (m2) => m2 >= 60 ? Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0") + " h" : m2 + " Min";
   function ZahlText({ d }) {
     const z2 = F.cosKopfZahl(d);
+    if (d.pz != null && !d.menge) return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+      "kein Plan",
+      z2.plus > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "tg-mehr", "aria-label": z2.plus + " Kästchen ohne Plan", children: "+" + z2.plus }) : null
+    ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: z2.voll ? "ueber" : "", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z2.gehalten }),
       " von " + d.menge,
@@ -13874,6 +14119,10 @@ var ZentraleUI = function(exports) {
       ] })
     ] });
   }
+  function Ueber({ sid }) {
+    const n2 = F.cosUeberMarke(sid);
+    return n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "td-ac-ueber", children: n2 + "× übernommen" }) : null;
+  }
   function TodoZeile({ z: z2, busy, c }) {
     const p2 = z2.p, farbe = F.cosProjektFarbe(p2), auf2 = Z$1.todoAuf === p2.id, name = p2.name, erst = Z$1.todoErst === p2.id;
     const drin = c ? Math.round(c.bMin) % K.MIN : 0, s0 = z2.schritte[0];
@@ -13890,7 +14139,8 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-info", children: (z2.modul ? z2.modul.name + " · " : "") + z2.uebrig + " Kästchen offen" + (drin ? " · " + drin + " Min drin" : "") }),
         s0 ? z2.schritte.map((s, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "td-ac-s" + (i2 ? " leise" : ""), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(s.id), "aria-label": "abhaken: " + s.titel }),
-          s.titel
+          s.titel,
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Ueber, { sid: s.id })
         ] }, s.id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-ohne", children: "noch kein Schritt, Los fragt nach dem ersten" })
       ] }) : null,
       erst ? (
@@ -37115,9 +37365,20 @@ img.ProseMirror-separator {
       ] }, iso);
     }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Noch keine Tage." }) });
   }
+  function Notversion({ iso }) {
+    const n2 = F.cosNotversionText(iso), neu = n2 && Date.now() - n2.t < 700;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-start ras-not" + (neu ? " pop" : ""), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: n2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Notversion steht" }),
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: n2.titel.join(" · ") })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: "Keine Kraft zum Planen? Die ersten 3 von der Liste." }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-klein", onClick: () => F.cosNotversion(iso), children: "Notversion" })
+    ] });
+  }
   function Morgen({ pop }) {
     const iso = F.cosVornehmenIso(), proj = F.cosRasProjekte(), st = F.cosStartVon(iso), nacht = iso === A$2.heute();
-    const summe = proj.reduce((a, p2) => a + F.cosRasMenge(iso, p2.id), 0);
+    const summe = proj.reduce((a, p2) => a + F.cosRasMenge(iso, p2.id), 0), pz2 = F.cosPlanzahl(iso);
     const zeilen = proj.map((p2) => {
       const s = Z$1.C.schritte.find((x2) => x2.projekt === p2.name && F.cosOffen(x2)), k2 = F.cosRasMenge(iso, p2.id);
       const unter = (s ? F.cosKurz(s.titel, 30) : "nichts offen") + (p2.deadline ? " · bis " + F.cosWt(p2.deadline) + " " + F.cosDatum(p2.deadline) + (p2.art === "extern" ? " extern" : "") : "");
@@ -37137,7 +37398,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vn-k", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ras-h2", children: "Morgen vornehmen · " + F.cosWt(iso) + " " + F.cosDatum(iso) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: pop ? "pop" : void 0, children: summe })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: pop ? "pop" : void 0, children: pz2 != null ? pz2 : summe })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-start", children: [
         GLOCKE,
@@ -37147,6 +37408,18 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosStartAendern(iso, 1), "aria-label": "Start später", disabled: st >= 13 * 60, children: "+" })
         ] })
       ] }),
+      pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-start ras-pz", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: pz2 + " Kästchen" }),
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: summe + " verteilt" + (F.cosVerteilHinweis(pz2, summe) ? ", " + F.cosVerteilHinweis(pz2, summe) : "") + (F.cosPlanzahlEigen(iso) ? "" : ", Standard") })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, -1), "aria-label": "Weniger Kästchen", disabled: !pz2, children: "−" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, 1), "aria-label": "Mehr Kästchen", disabled: pz2 >= K.PZ_MAX, children: "+" })
+        ] })
+      ] }) : null,
+      pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
       zeilen.length ? zeilen : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Kein aktives Projekt." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: nacht ? "Noch bis 3 Uhr änderbar, dann gilt er." : "Änderbar bis heute Nacht 3 Uhr." })
     ] });
@@ -37650,6 +37923,24 @@ img.ProseMirror-separator {
       Z$1.auf.park ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ParkListe, {}) }) : null
     ] });
   }
+  function UeberKarte() {
+    const l2 = F.cosUeberListe();
+    if (!l2.length) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "karte cos-ueber", "aria-label": "Zerlegen oder streichen", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ras-h2", children: "Zerlegen oder streichen" }),
+      l2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pl cos-ueber-z", style: { "--pf": F.cosProjektFarbe(x2.p) }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-streif" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cos-pl-t", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.s.titel }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.n + "× übernommen · " + x2.p.name })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cos-ueber-kn", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-klein", onClick: () => F.cosZerlegen(x2.s.id), children: "Zerlegen" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-klein", onClick: () => F.cosUeberStreichen(x2.s.id), children: "Streichen" })
+        ] })
+      ] }, x2.s.id))
+    ] });
+  }
   function vorChief() {
     if (Z$1.zieh) {
       Z$1.spaeter = true;
@@ -37688,6 +37979,7 @@ img.ProseMirror-separator {
     if (A$2.macSpalten() < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       alt,
       /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenKnopf, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(UeberKarte, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Reiter, { offenP }),
       seite,
       /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, {}),
@@ -37699,6 +37991,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-zwei", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenKnopf, {}),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(UeberKarte, {}),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, {}),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Vornehmen, {}),
           /* @__PURE__ */ jsxRuntimeExports.jsx(MacFuss, {})
@@ -38730,7 +39023,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-bk", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosBlattZu(), children: "Später" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Morgen · " + F.cosWt(b.iso) + " " + F.cosDatum(b.iso) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
+      b.pz != null && b.phase < 4 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: () => F.cosMorgenNot(), children: "Notversion" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
     ] });
   }
   function Heute({ b }) {
@@ -38779,7 +39072,15 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenStart(1), "aria-label": "15 Minuten später", children: "+" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mg-leise", children: "Menge und Reihenfolge der Projekte · " + summe + " Kästchen" + (platz2 ? summe > platz2 ? ", nur " + platz2 + " Platz in deinen Fenstern" : " von " + platz2 + " Platz" : "") }),
+      b.pz != null ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mg-start", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen morgen" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "pj-zahlw", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenPz(-1), disabled: !b.pz, "aria-label": "weniger Kästchen", children: "−" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: b.pz }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenPz(1), disabled: b.pz >= K.PZ_MAX, "aria-label": "mehr Kästchen", children: "+" })
+        ] })
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mg-leise", children: (b.pz != null ? "Verteilung und Reihenfolge · " + summe + " verteilt" + (F.cosVerteilHinweis(b.pz, summe) ? ", " + F.cosVerteilHinweis(b.pz, summe) : "") : "Menge und Reihenfolge der Projekte · " + summe + " Kästchen") + (platz2 ? summe > platz2 ? ", nur " + platz2 + " Platz in deinen Fenstern" : " von " + platz2 + " Platz" : "") }),
       b.reihe.map((id2, i2) => {
         const p2 = F.cosPid(id2);
         if (!p2) return null;
@@ -39630,8 +39931,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202611301911';
-const PWA_NAME = "V158 Chief Modul löschen";
+const PWA_VERSION = '202612010130';
+const PWA_NAME = "V159 Kästchensystem Planzahl und Liste";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -39849,6 +40150,7 @@ function abfragen(erzwingen) {
       if (c && typeof cosVonAbfrage === 'function') cosVonAbfrage(c, ab);   // der Chief hat eigene Riegel (Änderung unterwegs)
       if (vorher !== geschrieben) { nochmal = nochmal || 'stand'; return; }   // inzwischen gespeichert: Ergebnis ist alt, mit dem neuen Stand nachfragen
       if (!d.gleich && offen === 0) uebernehmen(d);
+      if (typeof cosListeBeginn === 'function') cosListeBeginn();   // Kästchensystem Teil 2: Liste des Tages, sobald Paket und Chief da sind
     })
     .catch(e => { if (mitTasks && typeof heuteNochmal === 'function') heuteNochmal(); if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
     .finally(() => {
@@ -40382,7 +40684,10 @@ function pktErgebnis(iso) { return PKT26.tag(pktEingaben(iso), PKT26.regeln(P.pu
 /* Plan Zahlen an den Server melden (pg|Tag), damit er den Tageswert auch ohne App rechnen kann. Nur heute und gestern, nur bei Änderung */
 let pktGemeldet = {};
 function pktMelden(iso) {
-  if (!pktChief() || typeof cosMerkSetzen !== 'function' || (iso !== heute() && iso !== tagPlus(heute(), -1))) return;
+  const h = heute();
+  // 01.12. Planzahl: mit heute auch gestern und vorgestern (wie der Takt des Servers) nach den neuen Regeln, wenn der Tag im Paket ist
+  if (iso === h && typeof COS_PZ_AB !== 'undefined') [1, 2].forEach(n => { const v = tagPlus(h, -n); if (v >= COS_PZ_AB && P && Array.isArray(P.tage) && P.tage.indexOf(v) >= 0) pktMelden(v); });
+  if (!pktChief() || typeof cosMerkSetzen !== 'function' || (iso !== h && iso !== tagPlus(h, -1) && !(typeof COS_PZ_AB !== 'undefined' && iso >= COS_PZ_AB && iso === tagPlus(h, -2)))) return;
   const g = cosGehalten(iso);
   if (!(g.soll + g.joker > 0)) return;
   const w = { s: g.soll, i: g.ist, j: g.joker }, k = 'pg|' + iso, text = JSON.stringify(w);
