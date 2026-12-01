@@ -529,9 +529,6 @@
 </style>
 <style>
 /* Nur Hilfsklassen (tw-…). Grundstile und die Klassen der alten App (.karte, .feld, .pille …) kommen aus app/ */
-.tw-col-span-full {
-    grid-column: 1 / -1 !important
-}
 .tw-mx-0 {
     margin-left: 0 !important;
     margin-right: 0 !important
@@ -560,11 +557,17 @@
 .tw-grid-cols-\[1fr_1fr\] {
     grid-template-columns: 1fr 1fr !important
 }
+.tw-grid-cols-\[repeat\(4\,auto\)\] {
+    grid-template-columns: repeat(4,auto) !important
+}
 .tw-items-center {
     align-items: center !important
 }
 .tw-justify-end {
     justify-content: flex-end !important
+}
+.tw-justify-between {
+    justify-content: space-between !important
 }
 .tw-gap-5 {
     gap: var(--abstand-5) !important
@@ -5815,7 +5818,18 @@ function cosMorgenNot() {
   .sen-aktionen button { height: 46px; border-radius: var(--radius-gross); background: var(--chip); font-weight: 600; }
   .sen-aktionen button.gut { background: var(--sen); color: var(--sen-auf); }
   .sen-aktionen button.weg { color: var(--rot-loeschen); background: none; }
-  @media (prefers-reduced-motion: reduce) { .sen-zahl b.pop, .sen-balken-voll, .sen-uhr, .sen-zeile.neu, .sen-blatt.neu .sen-blatt-in, .sen-punkt { animation: none; } }
+  /* Spazieren (01.12.2026): unterwegs still, nur ein langsam atmender Punkt, keine Minuten */
+  .sen-gang { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--abstand-6); margin-top: var(--abstand-6); padding: var(--abstand-5) var(--abstand-5) var(--abstand-5) var(--abstand-7);
+    border-radius: var(--radius-gross); background: var(--sen-hell); animation: ciein .3s ease-out; }
+  .sen-gang .t { font-weight: 700; color: var(--sen); }
+  .sen-gang .sen-punkt { animation-duration: 4s; }
+  .sen-gang button { height: 44px; padding: 0 var(--abstand-8); border-radius: var(--radius-gross); background: var(--sen); color: var(--sen-auf); font-weight: 700; }
+  .sen-gang-fort { margin-top: var(--abstand-4); }
+  .sen-zeile button.t { text-align: left; }
+  .sen-regel { margin-top: var(--abstand-4); text-align: center; font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-blatt textarea { display: block; margin: 0; padding: var(--abstand-5) var(--abstand-6); font-size: var(--schrift-text); }
+  .sen-blatt input[type=time] { width: 100%; height: 46px; font-size: var(--schrift-text); }
+  @media (prefers-reduced-motion: reduce) { .sen-zahl b.pop, .sen-balken-voll, .sen-uhr, .sen-gang, .sen-zeile.neu, .sen-blatt.neu .sen-blatt-in, .sen-punkt { animation: none; } }
 </style>
 <div id="senBlatt" class="sen-blatt"></div>
 <script>
@@ -6024,6 +6038,8 @@ function senRueck(a) {
     if (a.vorher) SN[a.iso] = a.vorher;
     zeichnen();
     senNach('appSensiZurueck', a.schluessel);
+  } else if (a.art.indexOf('senGang') === 0) {   // Spazieren (app/sensi/blaetter.js)
+    senGangRueck(a);
   } else if (a.art === 'senWerk') {
     if (!a.zurueck) { verlauf.push(a); kopfSetzen({ undoAus: false }); melden('Einen Moment, das wird noch gespeichert. Dann geht Rückgängig.'); return; }
     if (a.vorher) SN[a.iso] = a.vorher;
@@ -6196,6 +6212,127 @@ function senFilmWeg() {
     (d.wocheTage || []).forEach(t => { if (t.tag === iso) t.tiefe = d.tiefe; });
     d.teile = (d.teile || []).filter(t => t.text !== (f.art === 'Serie' ? 'Serie ' : 'Film ') + f.titel);
   });
+}
+
+/* ── Spazieren (Art gang, seit 01.12.2026): Gehen gibt sofort 1 Punkt, die Notiz am Ende +1. Unterwegs still, keine laufenden Minuten ──
+   Schlüssel gang|-|Start kennt die App sofort, Rückgängig muss nicht auf den Server warten (senNach hält die Reihenfolge) */
+function senGangPkt(iso, notiz) { const G = senP().gang; return G && iso >= G.seit ? G.start + (String(notiz || '').trim() ? G.notiz : 0) : 0; }
+function senHm(ms) { const d = new Date(ms); return zwei(d.getHours()) + ':' + zwei(d.getMinutes()); }
+function senGangEintrag(iso, k) { const d = SN[iso]; return d && (d.gang || []).find(x => x.schluessel === k); }
+function senGangStart() {
+  if (senUhrL) { melden(senUhrL.art === 'gang' ? 'Du bist schon unterwegs.' : 'Es läuft schon eine Uhr.'); return; }
+  const start = Date.now(), k = 'gang|-|' + start, iso = senTagVon(start), d = SN[iso], p = senGangPkt(iso, '');
+  const uhr = { art: 'gang', werkId: '', start: start, schluessel: k };
+  merken({ art: 'senGangStart', tag: tagIso, iso: iso, vorher: d ? senKopie(d) : null, k: k, name: 'Spazieren gestartet' });
+  if (d) (d.gang = d.gang || []).push({ zeit: senHm(start), ms: start, min: 0, laeuft: true, notiz: '', schluessel: k, punkte: p });
+  senUhrSetzenL(uhr);
+  haptik();
+  senGewinn(iso, p, 'Gut gehen', { art: 'gang', text: 'Spazieren unterwegs', punkte: p });
+  zeichnen();
+  senNach('appSensiGang', 'start', { start: start });
+}
+/* Angekommen: Ende gilt ab jetzt (Diktat darf dauern), Blatt fragt, was du gesehen hast. Abbrechen geht weiter */
+function senGangEndeBlatt() {
+  const u = senUhrL;
+  if (!u || u.art !== 'gang') return;
+  const ende = Date.now();
+  senBlattAuf({ art: 'gangende', k: u.schluessel || 'gang|-|' + u.start, start: u.start, ende: ende, min: Math.max(0, Math.round((ende - u.start) / 60000)), iso: senTagVon(u.start), fokus: 'senGNotiz' });
+}
+function senGangEndeSenden(mitNotiz) {
+  const b = senB, u = senUhrL;
+  if (!b || b.art !== 'gangende') return;
+  const notiz = mitNotiz ? senLies('senGNotiz').trim() : '', d = SN[b.iso], e = senGangEintrag(b.iso, b.k);
+  merken({ art: 'senGangEnde', tag: tagIso, iso: b.iso, vorher: d ? senKopie(d) : null, k: b.k, uhr: u, name: 'Spazieren ' + b.min + ' min' });
+  if (e) { e.laeuft = false; e.min = b.min; e.notiz = notiz; e.punkte = senGangPkt(b.iso, notiz); }
+  senUhrSetzenL(null);
+  senBlattZu();
+  haptik();
+  if (notiz) senGewinn(b.iso, senGangPkt(b.iso, notiz) - senGangPkt(b.iso, ''), 'Spazieren ' + b.min + ' min, gesehen notiert');
+  else melden('Spazieren ' + b.min + ' min');
+  zeichnen();
+  senNach('appSensiGang', 'ende', { schluessel: b.k, ende: b.ende, notiz: notiz });
+}
+/* Nachtragen: Start Uhrzeit und Dauer am gezeigten Tag, zählt wie gestartet */
+function senGangNachBlatt() {
+  const jetzt = new Date(Date.now() - 30 * 60000);
+  senBlattAuf({ art: 'gangnach', zeit: tagIso === heute() ? zwei(jetzt.getHours()) + ':' + zwei(jetzt.getMinutes()) : '17:00', min: 30, iso: tagIso });
+}
+function senGangMin(n) {
+  if (!senB) return;
+  senB.zeit = senLies('senGZeit') || senB.zeit; senB.notiz = senLies('senGNotiz'); senB.min = n;   // Blatt wird neu gebaut, Eingetipptes mitnehmen
+  haptik(); senBlattZeichnen();
+  const el = $('senGMin'); if (el) el.value = n;
+}
+function senGangNachSenden() {
+  const b = senB;
+  if (!b || b.art !== 'gangnach') return;
+  const z = senLies('senGZeit').split(':').map(Number), min = Math.round(Number(senLies('senGMin')) || 0), notiz = senLies('senGNotiz').trim();
+  if (z.length < 2 || isNaN(z[0]) || isNaN(z[1])) { melden('Wann bist du losgegangen?'); return; }
+  if (min < 1 || min > 600) { melden('Dauer zwischen 1 und 600 Minuten.'); return; }
+  const t = b.iso.split('-').map(Number), start = new Date(t[0], t[1] - 1, t[2] + (z[0] < 5 ? 1 : 0), z[0], z[1]).getTime();
+  if (start > Date.now()) { melden('Das liegt in der Zukunft.'); return; }
+  const k = 'gang|-|' + start, iso = senTagVon(start), d = SN[iso], p = senGangPkt(iso, notiz);
+  merken({ art: 'senGangNach', tag: tagIso, iso: iso, vorher: d ? senKopie(d) : null, k: k, name: 'Spazieren nachgetragen' });
+  if (d) { (d.gang = d.gang || []).push({ zeit: senHm(start), ms: start, min: min, laeuft: false, notiz: notiz, nachtrag: true, schluessel: k, punkte: p }); d.gang.sort((x, y) => x.ms - y.ms); }
+  senBlattZu();
+  haptik();
+  senGewinn(iso, p, 'Spazieren ' + min + ' min nachgetragen', { art: 'gang', text: 'Spazieren ' + min + ' min', punkte: p });
+  zeichnen();
+  senNach('appSensiGang', 'nachtragen', { start: start, min: min, notiz: notiz });
+}
+/* Spaziergang antippen: Notiz (und Dauer) ändern oder entfernen. Unterwegs: Angekommen */
+function senGangBlatt(k) {
+  const e = senGangEintrag(tagIso, k);
+  if (!e) return;
+  if (e.laeuft && senUhrL && senUhrL.art === 'gang' && senUhrL.start === e.ms) { senGangEndeBlatt(); return; }
+  senBlattAuf({ art: 'gang', k: k, e: e, iso: tagIso });
+}
+function senGangSichern() {
+  const b = senB;
+  if (!b || b.art !== 'gang') return;
+  const e = senGangEintrag(b.iso, b.k), notiz = senLies('senGNotiz').trim();
+  const min = b.e.laeuft ? null : Math.min(600, Math.max(0, Math.round(Number(senLies('senGMin')) || 0)));
+  senBlattZu();
+  if (!e || (notiz === e.notiz && (min == null || min === e.min))) return;
+  const d = SN[b.iso], alt = { min: e.laeuft ? null : e.min, notiz: e.notiz }, plus = senGangPkt(b.iso, notiz) - e.punkte;
+  merken({ art: 'senGangAendern', tag: tagIso, iso: b.iso, vorher: d ? senKopie(d) : null, k: b.k, alt: alt, name: 'Spaziergang geändert' });
+  e.notiz = notiz; if (min != null) e.min = min; e.punkte += plus;
+  if (plus > 0) senGewinn(b.iso, plus, 'Gesehen notiert');
+  else {
+    if (plus < 0 && d) { d.tiefe = Math.max(0, Math.round((d.tiefe + plus) * 10) / 10); d.woche = Math.max(0, Math.round((d.woche + plus) * 10) / 10); (d.wocheTage || []).forEach(t => { if (t.tag === b.iso) t.tiefe = d.tiefe; }); }
+    melden('Geändert.');
+  }
+  zeichnen();
+  senNach('appSensiGang', 'aendern', { schluessel: b.k, min: min, notiz: notiz });
+}
+function senGangWeg() {
+  const b = senB;
+  if (!b || b.art !== 'gang') return;
+  const e = senGangEintrag(b.iso, b.k), d = SN[b.iso];
+  senBlattZu();
+  if (!e) return;
+  merken({ art: 'senGangWeg', tag: tagIso, iso: b.iso, vorher: d ? senKopie(d) : null, e: senKopie(e), name: 'Spaziergang entfernt' });
+  d.gang = d.gang.filter(x => x !== e);
+  d.tiefe = Math.max(0, Math.round((d.tiefe - e.punkte) * 10) / 10); d.woche = Math.max(0, Math.round((d.woche - e.punkte) * 10) / 10);
+  (d.wocheTage || []).forEach(t => { if (t.tag === b.iso) t.tiefe = d.tiefe; });
+  const text = 'Spazieren ' + (e.laeuft ? 'unterwegs' : e.min + ' min') + (e.notiz ? ' mit Notiz' : ''), i = (d.teile || []).findIndex(t => t.text === text);
+  if (i >= 0) d.teile.splice(i, 1);
+  melden('Spaziergang entfernt.');
+  zeichnen();
+  senNach('appSensiGang', 'weg', { schluessel: b.k });
+}
+/* Rückgängig (aus senRueck): alter Stand sofort, dann der Gegenschritt beim Server */
+function senGangRueck(a) {
+  if (a.vorher) SN[a.iso] = a.vorher;
+  if (a.art === 'senGangStart') { senUhrSetzenL(null); senNach('appSensiGang', 'weg', { schluessel: a.k }); }
+  else if (a.art === 'senGangEnde') { senUhrSetzenL(a.uhr || { art: 'gang', werkId: '', start: Number(a.k.split('|')[2]), schluessel: a.k }); senNach('appSensiGang', 'weiter', { schluessel: a.k }); }
+  else if (a.art === 'senGangNach') senNach('appSensiGang', 'weg', { schluessel: a.k });
+  else if (a.art === 'senGangAendern') senNach('appSensiGang', 'aendern', { schluessel: a.k, min: a.alt.min, notiz: a.alt.notiz });
+  else if (a.art === 'senGangWeg') {
+    if (a.e.laeuft) { senUhrSetzenL({ art: 'gang', werkId: '', start: a.e.ms, schluessel: a.e.schluessel }); senNach('appSensiGang', 'start', { start: a.e.ms }); }
+    else senNach('appSensiGang', 'nachtragen', { start: a.e.ms, min: a.e.min, notiz: a.e.notiz });
+  }
+  zeichnen();
 }
 
 /* ── Einhängen ── */
@@ -15229,13 +15366,9 @@ var ZentraleUI = function(exports) {
     const n2 = typeof w2 === "number" ? w2 : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: n2 == null ? "" : String(n2), ton: A$2.ton(f2, s), onMinus: () => A$2.setzen(id2, n2 ? n2 - 1 : 0), onPlus: () => A$2.setzen(id2, (n2 || 0) + 1) }) });
   }
-  function Schalter({ f: f2, id: id2, name, w: w2, vor }) {
+  function Schalter({ f: f2, id: id2, name, w: w2 }) {
     const an = w2 === true;
-    const knopf = /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schalter" + (an ? " an" : ""), style: an ? { background: f2.gutWenn === "leer" ? "var(--schalter-leer)" : f2.farbe } : void 0, onClick: () => A$2.setzen(id2, an ? false : true) });
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: vor ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tw-flex tw-items-center tw-gap-5", children: [
-      vor,
-      knopf
-    ] }) : knopf });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schalter" + (an ? " an" : ""), style: an ? { background: f2.gutWenn === "leer" ? "var(--schalter-leer)" : f2.farbe } : void 0, onClick: () => A$2.setzen(id2, an ? false : true) }) });
   }
   function Uhrzeit({ f: f2, id: id2, name, w: w2, s }) {
     const t2 = A$2.zeitText(w2);
@@ -37066,26 +37199,6 @@ img.ProseMirror-separator {
       a ? /* @__PURE__ */ jsxRuntimeExports.jsx(MacListe, { l: l2, anz }) : null
     ] });
   }
-  const KNOPF = "tw-px-6 tw-py-2 tw-rounded-rund tw-bg-chip tw-font-semibold tw-text-schrift-klein";
-  const ottAn = () => !K$1.fehlt && A$2.tagIso >= A$2.OTT_AB;
-  function ottText(o) {
-    if (!o || !o.n) return "Ja";
-    return o.n === 1 ? "Ja · " + o.zeiten[0] : o.n + "× · " + o.zeiten.join(", ");
-  }
-  function Wds({ f: f2 }) {
-    if (!ottAn()) return null;
-    const wi2 = stand$1(A$2.tagIso).arten.widerstanden, ja2 = A$2.wertVon(f2.spalte) === true;
-    if (wi2.n) return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille koe-wds tw-tabular-nums tw-text-schrift-klein" + (ja2 ? " leer" : " tw-text-gruen-fertig"), "data-koe": "widerstanden", children: "wds ✓ " + wi2.zeiten[0] });
-    if (ja2) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: KNOPF + " koe-wds tw-text-gruen-fertig", "data-koe": "widerstanden", title: "Starkes Bedürfnis, nicht gemacht", onClick: () => plus("widerstanden"), children: "wds" });
-  }
-  function Ott({ f: f2 }) {
-    if (!ottAn() || A$2.wertVon(f2.spalte) !== true) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "koe-ott tw-flex tw-items-center tw-justify-end tw-gap-5 tw-mt-2 tw-text-schrift-klein tw-text-leise tw-tabular-nums", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: ottText(stand$1(A$2.tagIso).arten.ott) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: KNOPF + " tw-text-text", onClick: () => plus("ott", false, void 0, f2.spalte), children: "+1" })
-    ] });
-  }
   function Zeile({ zeit: zeit2, titel, unter, rechts }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "termin", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: zeit2 }),
@@ -37128,7 +37241,7 @@ img.ProseMirror-separator {
       case "zahl":
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { ...p2 });
       case "kaestchen":
-        return /* @__PURE__ */ jsxRuntimeExports.jsx(Schalter, { ...p2, vor: A$2.kleinName(f2) === "ott" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wds, { f: f2 }) : null });
+        return /* @__PURE__ */ jsxRuntimeExports.jsx(Schalter, { ...p2 });
       case "uhrzeit":
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Uhrzeit, { ...p2 });
       case "jetzt":
@@ -37348,6 +37461,25 @@ img.ProseMirror-separator {
       })
     ] });
   }
+  function ottText(o) {
+    if (!o || !o.n) return "Ja";
+    return o.n === 1 ? "Ja · " + o.zeiten[0] : o.n + "× · " + o.zeiten.join(", ");
+  }
+  function Ott({ f: f2 }) {
+    if (K$1.fehlt || A$2.tagIso < A$2.OTT_AB) return null;
+    const d = stand$1(A$2.tagIso), o = d.arten.ott, wi2 = d.arten.widerstanden, ja2 = A$2.wertVon(f2.spalte) === true;
+    const knopf = "tw-px-6 tw-py-2 tw-rounded-rund tw-bg-chip tw-font-semibold tw-text-schrift-klein";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      ja2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "koe-ott tw-flex tw-items-center tw-justify-end tw-gap-5 tw-mt-2 tw-text-schrift-klein tw-text-leise tw-tabular-nums", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: ottText(o) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: knopf + " tw-text-text", onClick: () => plus("ott", false, void 0, f2.spalte), children: "+1" })
+      ] }) : null,
+      ja2 && !wi2.n ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feld koe-widerstanden", "data-koe": "widerstanden", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zeile", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name tw-text-schrift-klein tw-text-leise", children: "Starkes Bedürfnis, nicht gemacht" }),
+        wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille tw-tabular-nums" + (ja2 ? " leer" : " tw-text-gruen-fertig"), children: "✓ " + wi2.zeiten[0] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: knopf + " tw-text-gruen-fertig", onClick: () => plus("widerstanden"), children: "Widerstanden" })
+      ] }) })
+    ] });
+  }
   function vorKoe() {
     A$2.tagKopf(true);
     if (!A$2.werteVon()) return;
@@ -37508,7 +37640,7 @@ img.ProseMirror-separator {
         ["30 Tage", zaehlen("Ott", bis(30)), "×"],
         ["7 Tage", ott7, "×", ottFarbe(ott7)],
         zuletzt2 == null ? ["Zuletzt", "", "länger her"] : zuletzt2 === 0 ? ["Zuletzt", "heute", ""] : zuletzt2 === 1 ? ["Zuletzt", "gestern", ""] : ["Zuletzt", "vor " + zuletzt2, "Tagen"]
-      ].concat(A$2.tagIso >= A$2.OTT_AB ? [["wds 7 Tage", wid7, "×", wid7 ? "tw-text-gruen-fertig" : "", "wk-breit"]] : [])
+      ].concat(A$2.tagIso >= A$2.OTT_AB ? [["wds 7 Tage", wid7, "×", wid7 ? "tw-text-gruen-fertig" : ""]] : [])
     };
   }
   function WocheKarte$1() {
@@ -37533,7 +37665,7 @@ img.ProseMirror-separator {
       ] }, i2)) }),
       [["", z2.oben], ["Ott", z2.ott]].map(([titel, l2]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-gruppe", children: [
         titel ? /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: titel }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen", children: l2.map(([name, zahl, einheit, farbe, breit]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-stat" + (breit ? " tw-col-span-full" : ""), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen" + (l2.length === 4 ? " tw-grid-cols-[repeat(4,auto)] tw-justify-between" : ""), children: l2.map(([name, zahl, einheit, farbe]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-stat", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: farbe || void 0, children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe || void 0, children: zahl }),
@@ -38466,7 +38598,18 @@ img.ProseMirror-separator {
     filmSetzen: (k2, v2) => senFilmSetzen(k2, v2),
     filmSichern: () => senFilmSichern(),
     filmAnsicht: (id2) => senFilmAnsicht(id2),
-    filmWeg: () => senFilmWeg()
+    filmWeg: () => senFilmWeg(),
+    // Spazieren (seit 01.12.2026)
+    gangPkt: (iso, notiz) => senGangPkt(iso, notiz),
+    gangStart: () => senGangStart(),
+    gangEndeBlatt: () => senGangEndeBlatt(),
+    gangEndeSenden: (mitNotiz) => senGangEndeSenden(mitNotiz),
+    gangNachBlatt: () => senGangNachBlatt(),
+    gangMin: (n2) => senGangMin(n2),
+    gangNachSenden: () => senGangNachSenden(),
+    gangBlatt: (k2) => senGangBlatt(k2),
+    gangSichern: () => senGangSichern(),
+    gangWeg: () => senGangWeg()
   };
   function wert(d) {
     const t2 = Number(d && d.tiefe) || 0;
@@ -38574,6 +38717,36 @@ img.ProseMirror-separator {
         ] }, "s" + i2))
       ] }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-link", onClick: () => S.buchNeu(), children: "Buch hinzufügen" })
+    ] });
+  }
+  const gangDa = (d) => Array.isArray(d.gang);
+  function Gang({ d }) {
+    const G2 = S.punkte().gang || {}, ziel = G2.ziel || 45, liste = d.gang, jetzt = Date.now();
+    const laeuft = !!(S.uhr && S.uhr.art === "gang");
+    const min2 = liste.reduce((a, x2) => a + (x2.min || 0), 0);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
+        "Spazieren",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-rechts", children: min2 ? min2 + " von " + ziel + " min" : "Ziel " + ziel + " min" })
+      ] }),
+      min2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-fort sen-gang-fort", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: Math.min(100, Math.round(min2 / ziel * 100)) + "%" } }) }) : null,
+      laeuft ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-gang", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-punkt" }),
+          "Unterwegs"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.gangEndeBlatt(), children: "Angekommen" })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-knopf", onClick: () => S.gangStart(), children: "Gehen" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-regel", children: "unter 2 km zu Fuß" }),
+      liste.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-liste", children: liste.map((g, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zeile" + (jetzt < S.neuBis && i2 === liste.length - 1 ? " neu" : ""), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.gangBlatt(g.schluessel), children: [
+          g.zeit + "  " + (g.laeuft ? "unterwegs" : g.min + " min"),
+          g.notiz ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: g.notiz }) : g.laeuft ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was hast du gesehen?" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-pkt" + (g.punkte ? "" : " null"), children: g.punkte ? "+" + S.zahl(g.punkte) : "0" })
+      ] }, g.schluessel)) }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-link", onClick: () => S.gangNachBlatt(), children: "Nachtragen" })
     ] });
   }
   const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
@@ -38730,6 +38903,7 @@ img.ProseMirror-separator {
   const ABSCHNITTE = [
     { id: "kopf", breit: true, B: Kopf$3 },
     { id: "lesen", B: Lesen },
+    { id: "gang", B: Gang, da: gangDa },
     { id: "audio", B: Audio, da: audioDa },
     { id: "handy", B: Handy }
   ];
@@ -38962,7 +39136,69 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.filmWeg(), children: "Entfernen" }) })
     ] });
   }
-  const ARTEN$1 = { stopp: Stopp, seite: Seite, buchneu: BuchNeu, buch: Buch, film: Film };
+  const plusNotiz = (iso) => S.gangPkt(iso, "x") - S.gangPkt(iso, "");
+  function GangEnde(b) {
+    const p2 = plusNotiz(b.iso);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$1, { titel: "Angekommen", rechts: "Sichern", fn: () => S.gangEndeSenden(true) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vorschau", children: [
+        b.min + " min unterwegs",
+        p2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          " · ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + p2 }),
+          " für die Notiz"
+        ] }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was hast du gesehen?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { id: "senGNotiz", rows: "4", placeholder: "Ein Satz reicht. Diktieren geht auch." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.gangEndeSenden(false), children: "Ohne Notiz" }) })
+    ] });
+  }
+  function GangNach(b) {
+    const p2 = S.gangPkt(b.iso, ""), pn = plusNotiz(b.iso);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$1, { titel: "Nachtragen", rechts: "Dazu", fn: () => S.gangNachSenden() }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Losgegangen um" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senGZeit", type: "time", defaultValue: b.zeit })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Dauer in Minuten" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senGMin", type: "number", inputMode: "numeric", min: "1", max: "600", defaultValue: b.min })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld sen-chips", children: [15, 30, 45, 60].map((n2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: Number(b.min) === n2 ? "an" : "", onClick: () => S.gangMin(n2), children: n2 + " min" }, n2)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was hast du gesehen? (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { id: "senGNotiz", rows: "3", defaultValue: b.notiz || "" })
+      ] }),
+      p2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vorschau", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + p2 }),
+        " Tiefe" + (pn ? ", mit Notiz +" + pn : "")
+      ] }) : null
+    ] });
+  }
+  function GangEintrag(b) {
+    const e = b.e, pn = plusNotiz(b.iso);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$1, { titel: "Spazieren " + e.zeit, rechts: "Sichern", fn: () => S.gangSichern() }),
+      e.laeuft ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Dauer in Minuten" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senGMin", type: "number", inputMode: "numeric", min: "0", max: "600", defaultValue: e.min })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was hast du gesehen?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { id: "senGNotiz", rows: "4", defaultValue: e.notiz })
+      ] }),
+      !e.notiz && pn ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vorschau", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + pn }),
+        " für die Notiz"
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.gangWeg(), children: "Entfernen" }) })
+    ] });
+  }
+  const ARTEN$1 = { stopp: Stopp, seite: Seite, buchneu: BuchNeu, buch: Buch, film: Film, gangende: GangEnde, gangnach: GangNach, gang: GangEintrag };
   function SensiBlattInhalt({ b }) {
     return (ARTEN$1[b.art] || FilmAnsicht)(b);
   }
@@ -40343,8 +40579,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612011040';
-const PWA_NAME = "V164 Ott mit Uhrzeit und wds, Mac Kalender 8 bis 19 Uhr";
+const PWA_VERSION = '202612011115';
+const PWA_NAME = "V165 Sensi Spazieren, Ott mit Zeile Widerstanden";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
