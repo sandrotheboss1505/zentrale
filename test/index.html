@@ -529,9 +529,6 @@
 </style>
 <style>
 /* Nur Hilfsklassen (tw-…). Grundstile und die Klassen der alten App (.karte, .feld, .pille …) kommen aus app/ */
-.tw-col-span-full {
-    grid-column: 1 / -1 !important
-}
 .tw-mx-0 {
     margin-left: 0 !important;
     margin-right: 0 !important
@@ -560,11 +557,17 @@
 .tw-grid-cols-\[1fr_1fr\] {
     grid-template-columns: 1fr 1fr !important
 }
+.tw-grid-cols-\[repeat\(4\,auto\)\] {
+    grid-template-columns: repeat(4,auto) !important
+}
 .tw-items-center {
     align-items: center !important
 }
 .tw-justify-end {
     justify-content: flex-end !important
+}
+.tw-justify-between {
+    justify-content: space-between !important
 }
 .tw-gap-5 {
     gap: var(--abstand-5) !important
@@ -15229,13 +15232,9 @@ var ZentraleUI = function(exports) {
     const n2 = typeof w2 === "number" ? w2 : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: n2 == null ? "" : String(n2), ton: A$2.ton(f2, s), onMinus: () => A$2.setzen(id2, n2 ? n2 - 1 : 0), onPlus: () => A$2.setzen(id2, (n2 || 0) + 1) }) });
   }
-  function Schalter({ f: f2, id: id2, name, w: w2, vor }) {
+  function Schalter({ f: f2, id: id2, name, w: w2 }) {
     const an = w2 === true;
-    const knopf = /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schalter" + (an ? " an" : ""), style: an ? { background: f2.gutWenn === "leer" ? "var(--schalter-leer)" : f2.farbe } : void 0, onClick: () => A$2.setzen(id2, an ? false : true) });
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: vor ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tw-flex tw-items-center tw-gap-5", children: [
-      vor,
-      knopf
-    ] }) : knopf });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schalter" + (an ? " an" : ""), style: an ? { background: f2.gutWenn === "leer" ? "var(--schalter-leer)" : f2.farbe } : void 0, onClick: () => A$2.setzen(id2, an ? false : true) }) });
   }
   function Uhrzeit({ f: f2, id: id2, name, w: w2, s }) {
     const t2 = A$2.zeitText(w2);
@@ -37066,26 +37065,6 @@ img.ProseMirror-separator {
       a ? /* @__PURE__ */ jsxRuntimeExports.jsx(MacListe, { l: l2, anz }) : null
     ] });
   }
-  const KNOPF = "tw-px-6 tw-py-2 tw-rounded-rund tw-bg-chip tw-font-semibold tw-text-schrift-klein";
-  const ottAn = () => !K$1.fehlt && A$2.tagIso >= A$2.OTT_AB;
-  function ottText(o) {
-    if (!o || !o.n) return "Ja";
-    return o.n === 1 ? "Ja · " + o.zeiten[0] : o.n + "× · " + o.zeiten.join(", ");
-  }
-  function Wds({ f: f2 }) {
-    if (!ottAn()) return null;
-    const wi2 = stand$1(A$2.tagIso).arten.widerstanden, ja2 = A$2.wertVon(f2.spalte) === true;
-    if (wi2.n) return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille koe-wds tw-tabular-nums tw-text-schrift-klein" + (ja2 ? " leer" : " tw-text-gruen-fertig"), "data-koe": "widerstanden", children: "wds ✓ " + wi2.zeiten[0] });
-    if (ja2) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: KNOPF + " koe-wds tw-text-gruen-fertig", "data-koe": "widerstanden", title: "Starkes Bedürfnis, nicht gemacht", onClick: () => plus("widerstanden"), children: "wds" });
-  }
-  function Ott({ f: f2 }) {
-    if (!ottAn() || A$2.wertVon(f2.spalte) !== true) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "koe-ott tw-flex tw-items-center tw-justify-end tw-gap-5 tw-mt-2 tw-text-schrift-klein tw-text-leise tw-tabular-nums", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: ottText(stand$1(A$2.tagIso).arten.ott) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: KNOPF + " tw-text-text", onClick: () => plus("ott", false, void 0, f2.spalte), children: "+1" })
-    ] });
-  }
   function Zeile({ zeit: zeit2, titel, unter, rechts }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "termin", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: zeit2 }),
@@ -37128,7 +37107,7 @@ img.ProseMirror-separator {
       case "zahl":
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { ...p2 });
       case "kaestchen":
-        return /* @__PURE__ */ jsxRuntimeExports.jsx(Schalter, { ...p2, vor: A$2.kleinName(f2) === "ott" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wds, { f: f2 }) : null });
+        return /* @__PURE__ */ jsxRuntimeExports.jsx(Schalter, { ...p2 });
       case "uhrzeit":
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Uhrzeit, { ...p2 });
       case "jetzt":
@@ -37348,6 +37327,25 @@ img.ProseMirror-separator {
       })
     ] });
   }
+  function ottText(o) {
+    if (!o || !o.n) return "Ja";
+    return o.n === 1 ? "Ja · " + o.zeiten[0] : o.n + "× · " + o.zeiten.join(", ");
+  }
+  function Ott({ f: f2 }) {
+    if (K$1.fehlt || A$2.tagIso < A$2.OTT_AB) return null;
+    const d = stand$1(A$2.tagIso), o = d.arten.ott, wi2 = d.arten.widerstanden, ja2 = A$2.wertVon(f2.spalte) === true;
+    const knopf = "tw-px-6 tw-py-2 tw-rounded-rund tw-bg-chip tw-font-semibold tw-text-schrift-klein";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      ja2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "koe-ott tw-flex tw-items-center tw-justify-end tw-gap-5 tw-mt-2 tw-text-schrift-klein tw-text-leise tw-tabular-nums", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: ottText(o) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: knopf + " tw-text-text", onClick: () => plus("ott", false, void 0, f2.spalte), children: "+1" })
+      ] }) : null,
+      ja2 && !wi2.n ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feld koe-widerstanden", "data-koe": "widerstanden", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zeile", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name tw-text-schrift-klein tw-text-leise", children: "Starkes Bedürfnis, nicht gemacht" }),
+        wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille tw-tabular-nums" + (ja2 ? " leer" : " tw-text-gruen-fertig"), children: "✓ " + wi2.zeiten[0] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: knopf + " tw-text-gruen-fertig", onClick: () => plus("widerstanden"), children: "Widerstanden" })
+      ] }) })
+    ] });
+  }
   function vorKoe() {
     A$2.tagKopf(true);
     if (!A$2.werteVon()) return;
@@ -37508,7 +37506,7 @@ img.ProseMirror-separator {
         ["30 Tage", zaehlen("Ott", bis(30)), "×"],
         ["7 Tage", ott7, "×", ottFarbe(ott7)],
         zuletzt2 == null ? ["Zuletzt", "", "länger her"] : zuletzt2 === 0 ? ["Zuletzt", "heute", ""] : zuletzt2 === 1 ? ["Zuletzt", "gestern", ""] : ["Zuletzt", "vor " + zuletzt2, "Tagen"]
-      ].concat(A$2.tagIso >= A$2.OTT_AB ? [["wds 7 Tage", wid7, "×", wid7 ? "tw-text-gruen-fertig" : "", "wk-breit"]] : [])
+      ].concat(A$2.tagIso >= A$2.OTT_AB ? [["wds 7 Tage", wid7, "×", wid7 ? "tw-text-gruen-fertig" : ""]] : [])
     };
   }
   function WocheKarte$1() {
@@ -37533,7 +37531,7 @@ img.ProseMirror-separator {
       ] }, i2)) }),
       [["", z2.oben], ["Ott", z2.ott]].map(([titel, l2]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-gruppe", children: [
         titel ? /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { children: titel }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen", children: l2.map(([name, zahl, einheit, farbe, breit]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-stat" + (breit ? " tw-col-span-full" : ""), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen" + (l2.length === 4 ? " tw-grid-cols-[repeat(4,auto)] tw-justify-between" : ""), children: l2.map(([name, zahl, einheit, farbe]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-stat", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: farbe || void 0, children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe || void 0, children: zahl }),
@@ -40343,7 +40341,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612011041';
+const PWA_VERSION = '202612011042';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -43292,7 +43290,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 10:41</div>
+<div id="testband">TEST 10:42</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
