@@ -1551,32 +1551,31 @@
   .ras-pzk.wahl b { animation: cosfeder .45s cubic-bezier(.3, 1.6, .5, 1); }
   .ras-gross .ras-fuss { align-items: center; }
   .ras-sw-knopf { min-height: 36px; padding: 0; font-size: var(--schrift-klein); font-weight: 700; color: var(--akzent); }
-  /* Runde 2: der gewählte Tag im Kalender mit Plus und Minus, darunter seine Leiste (KalenderTag.jsx) */
-  .ras-step { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-2); height: 40px; padding: 0 var(--abstand-2);
-    border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; font-size: var(--schrift-klein); font-variant-numeric: tabular-nums; min-width: 0; }
-  .ras-step.null { background: var(--karte); color: var(--leise); box-shadow: inset 0 0 0 1px var(--linie); }
-  .ras-step button, .ras-pzk-st button { width: 30px; height: 30px; flex: none; padding: 0; border-radius: var(--radius-rund); background: var(--karte); color: var(--titel);
-    font-size: var(--schrift-text); font-weight: 600; line-height: 1; }
-  .ras-step button:disabled, .ras-pzk-st button:disabled { opacity: .35; }
-  .ras-pzk.offen { cursor: default; }
-  .ras-pzk-st { display: flex; align-items: center; justify-content: space-between; align-self: stretch; padding: 0 var(--abstand-3); }
-  .ras-leiste { display: flex; flex-direction: column; gap: var(--abstand-4); margin-top: var(--abstand-6); padding-top: var(--abstand-6); border-top: 1px solid var(--linie); font-size: var(--schrift-klein); }
-  .ras-leiste-k b { color: var(--titel); }
-  .ras-leiste-warn { color: var(--ras-warn); }
-  .ras-leiste .ras-not { margin: 0; }
-  .ras-nt .tag-notiz, .ras-nt { min-width: 0; }
-  .ras-pzk-st button, .ras-step.null button { background: var(--chip); }
-  /* Mehr Infos im großen Kalender (01.12.2026): Wochensumme oben, Termine pro Tag, Rückblick geschafft (KalenderTag.jsx) */
+  /* Wochenplan mehr (01.12.2026): alle Tage gleich breit, Wochensumme oben, Kalender 8 bis 19 Uhr, Projekte klein, Geschafft (KalenderTag.jsx) */
   .ras-summe { display: flex; flex-wrap: wrap; gap: var(--abstand-2) var(--abstand-7); margin-top: var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
   .ras-summe b { color: var(--titel); font-weight: 800; }
-  .ras-ter { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--abstand-1); min-width: 0; min-height: 40px;
-    padding: var(--abstand-2) var(--abstand-3) var(--abstand-4); border-radius: var(--radius-mittel); text-align: left; font-size: var(--schrift-mini); color: var(--leise); }
-  .ras-ter-t { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; }
-  .ras-ter-t b { font-weight: 700; color: var(--text); }
-  .ras-ter.we .ras-ter-t b { color: var(--leise); }
-  .ras-ter-bal { position: absolute; left: var(--abstand-3); right: var(--abstand-3); bottom: var(--abstand-1); height: 2px; border-radius: var(--radius-rund); background: var(--linie); }
-  .ras-ter-bal i { display: block; height: 100%; border-radius: var(--radius-rund); background: var(--leise); }
-  .ras-gross .ras-ter.spalte, .ras-gross .ras-rueck.spalte { outline: 1px solid var(--leise); outline-offset: -1px; }
+  .ras-gross .ras-z.menge { height: 28px; }
+  .ras-kal, .ras-kal-uhr { position: relative; height: 352px; min-width: 0; }
+  .ras-kal { display: block; padding: 0; border-radius: var(--radius-mittel); background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); overflow: hidden; text-align: left; }
+  .ras-kal.we { background: var(--ras-we); }
+  .ras-kal.vorbei { opacity: .7; }
+  .ras-kal i { position: absolute; left: 0; right: 0; display: block; font-style: normal; }
+  .ras-kal-linie { height: 1px; background: var(--linie); }
+  .ras-kal-uhr i { position: absolute; right: var(--abstand-4); transform: translateY(-50%); font-style: normal; font-size: var(--schrift-mini); color: var(--leise); font-variant-numeric: tabular-nums; }
+  .ras-kal-uhr i:first-child { transform: none; }
+  .ras-kal-uhr i:last-child { transform: translateY(-100%); }
+  .ras-kal-start { border-top: 1px dashed var(--leise); }
+  .ras-kal-start small { position: absolute; right: var(--abstand-2); top: 0; font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
+  .ras-kal-jetzt { height: 2px; background: var(--jetzt-linie-mac); }
+  .ras-kal-t { position: absolute; left: var(--abstand-1); right: var(--abstand-1); min-height: 16px; padding: var(--abstand-1) var(--abstand-2); border-radius: var(--radius-klein);
+    background: var(--chip); box-shadow: inset 2px 0 0 var(--leise); color: var(--text); font-size: var(--schrift-mini); line-height: 1.25; overflow: hidden; }
+  .ras-kal-t b { font-weight: 700; }
+  .ras-kal-t.raus { color: var(--leise); }
+  .ras-gross .ras-kal.spalte { box-shadow: inset 0 0 0 1px var(--leise); }
+  .ras-unten { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--abstand-7); align-items: start; }
+  .ras-unten > .karte { margin: 0; }
+  .ras-nt .tag-notiz, .ras-nt { min-width: 0; }
+  .ras-gross .ras-rueck.spalte { outline: 1px solid var(--leise); outline-offset: -1px; }
   .ras-rueck { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--abstand-1); min-width: 0; min-height: 44px; padding: var(--abstand-2);
     border-radius: var(--radius-mittel); font-variant-numeric: tabular-nums; overflow: hidden; white-space: nowrap; }
   .ras-rueck b { font-size: var(--schrift-klein); font-weight: 800; }
@@ -5445,7 +5444,7 @@ function cosFbAnimieren() {
 
 /* ── Wochenkalender am Mac (01.12.2026): Termine pro Tag aus appWochenTermine (Kalender Privat, Arbeit, HFBK, nicht die Blöcke).
    Pro Woche einmal geladen, nach 5 Minuten wieder frisch. Ohne Antwort (alter Server, kein Netz) bleibt die Zeile weg ── */
-const COS_WT_FRISCH = 300000, COS_WT_TAG = [8 * 60, 20 * 60];   // belegt zählt zwischen 8 und 20 Uhr
+const COS_WT_FRISCH = 300000;
 const cosWoTermine = {};   // Montag: { t, tage } (tage null ohne Antwort) oder { laedt }
 function cosWoTermineLaden(mo) {
   const w = cosWoTermine[mo];
@@ -5458,13 +5457,6 @@ function cosWoTermineLaden(mo) {
 }
 /* Termine eines Tages [{ a, e, titel }], null solange die Woche nicht geladen ist */
 function cosWoTermineVon(iso) { const w = cosWoTermine[cosMontag(iso)]; return w && w.tage ? (w.tage[iso] || []) : null; }
-/* Belegte Minuten zwischen 8 und 20 Uhr, Überschneidungen einmal */
-function cosWoBelegt(liste) {
-  const z = (liste || []).map(t => [Math.max(COS_WT_TAG[0], minVon(t.a)), Math.min(COS_WT_TAG[1], minVon(t.e) || COS_WT_TAG[1])]).filter(x => x[1] > x[0]).sort((x, y) => x[0] - y[0]);
-  let n = 0, bis = 0;
-  z.forEach(x => { const a = Math.max(x[0], bis); if (x[1] > a) n += x[1] - a; bis = Math.max(bis, x[1]); });
-  return n;
-}
 /* Wochensumme über dem Kalender: Ziel = Summe der Planzahlen, verteilt = Summe im Raster, geschafft = cosGehalten bis heute, Joker übrig */
 function cosWochenStand(tage) {
   const h = heute(), ziel = tage.reduce((a, iso) => a + (cosPlanzahl(iso) || 0), 0), std = tage.reduce((a, iso) => a + (cosPlanzahl(iso) == null ? 0 : cosPlanzahlStandard(iso) || 0), 0);
@@ -37557,8 +37549,8 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-klein", onClick: () => F.cosNotversion(iso), children: "Notversion" })
     ] });
   }
-  function Morgen({ pop }) {
-    const iso = F.cosVornehmenIso(), proj = F.cosRasProjekte(), st = F.cosStartVon(iso), nacht = iso === A$2.heute();
+  function Morgen({ pop, tag }) {
+    const iso = tag || F.cosVornehmenIso(), morgen = iso === F.cosVornehmenIso(), proj = F.cosRasProjekte(), st = F.cosStartVon(iso), nacht = iso === A$2.heute();
     const summe = proj.reduce((a, p2) => a + F.cosRasMenge(iso, p2.id), 0), pz2 = F.cosPlanzahl(iso);
     const zeilen = proj.map((p2) => {
       const s = Z$1.C.schritte.find((x2) => x2.projekt === p2.name && F.cosOffen(x2)), k2 = F.cosRasMenge(iso, p2.id);
@@ -37578,7 +37570,7 @@ img.ProseMirror-separator {
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vn-k", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ras-h2", children: "Morgen vornehmen · " + F.cosWt(iso) + " " + F.cosDatum(iso) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "ras-h2", children: (morgen ? "Morgen vornehmen · " : "Vornehmen · ") + F.cosWt(iso) + " " + F.cosDatum(iso) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: pop ? "pop" : void 0, children: pz2 != null ? pz2 : summe })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-start", children: [
@@ -37602,14 +37594,14 @@ img.ProseMirror-separator {
       ] }) : null,
       pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
       zeilen.length ? zeilen : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Kein aktives Projekt." }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: nacht ? "Noch bis 4 Uhr änderbar, dann gilt er." : "Änderbar bis heute Nacht 4 Uhr." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: nacht ? "Noch bis 4 Uhr änderbar, dann gilt er." : morgen ? "Änderbar bis heute Nacht 4 Uhr." : "Änderbar bis zur Nacht davor, 4 Uhr." })
     ] });
   }
   const morgenAn = () => F.cosRasterAn() && (!!F.cosPlanLesen(A$2.heute()) || F.cosNachtFrei(A$2.heute()));
-  function Innen() {
+  function Innen({ tag }) {
     const pp = Z$1.planPop, pop = pp && Date.now() - pp.t < 700 ? pp : null;
     if (!pop) Z$1.planPop = null;
-    if (morgenAn()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Morgen, { pop });
+    if (morgenAn()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Morgen, { pop, tag });
     const pl2 = F.cosPlanAktuell(), da2 = !!F.cosPlanLesen(A$2.heute()), g = F.cosTag(A$2.heute()).farben.length;
     const aktiv = Z$1.C.projekte.filter((p2) => p2.status === "aktiv"), summe = aktiv.reduce((a, p2) => a + pl2[p2.id], 0), minP = {};
     F.cosHeuteBloecke().forEach((x2) => {
@@ -37642,78 +37634,41 @@ img.ProseMirror-separator {
       da2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-passt", onClick: () => F.cosPlanPasst(), children: "Passt" })
     ] });
   }
-  function Vornehmen() {
+  function Vornehmen({ tag }) {
     if (morgenAn() ? !F.cosVornehmenAn() : !F.cosTagAn()) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-vn-karte" + (morgenAn() ? " ras-karte" : ""), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen, {}) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-vn-karte" + (morgenAn() ? " ras-karte" : ""), children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen, { tag }) });
   }
   function tagArt(iso) {
     const h2 = A$2.heute();
     return iso < h2 ? "vorbei" : iso === h2 ? "heute" : "frei";
   }
-  function StepZelle({ wert: wert2, minus: minus2, plus: plus2, minusAus, plusAus, name, kl: kl2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-step" + (kl2 ? " " + kl2 : ""), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: minus2, disabled: minusAus, "aria-label": "Weniger " + name, children: "−" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: wert2 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: plus2, disabled: plusAus, "aria-label": "Mehr " + name, children: "+" })
+  const VON$1 = 8 * 60, BIS$1 = 19 * 60;
+  const STUNDEN = [];
+  for (let m2 = VON$1; m2 <= BIS$1; m2 += 60) STUNDEN.push(m2);
+  const lage = (m2) => (Math.min(BIS$1, Math.max(VON$1, m2)) - VON$1) / (BIS$1 - VON$1) * 100;
+  function KalTag({ iso, i: i2, h: h2, wahl }) {
+    const liste = F.cosWoTermineVon(iso) || [], we2 = i2 > 4 && !(F.cosPlanzahl(iso) > 0), st = we2 ? 0 : F.cosStartVon(iso);
+    const jetzt = iso === h2 ? F.jetztMin() : null;
+    const label2 = F.cosWt(iso) + " " + F.cosDatum(iso) + (st ? ", Start " + F.cosUhr(st) : "") + ": " + (liste.length ? liste.map((t2) => t2.a + " bis " + t2.e + " " + t2.titel).join(", ") : "keine Termine");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ras-kal" + (we2 ? " we" : "") + (wahl ? " spalte" : "") + (iso < h2 ? " vorbei" : ""), onClick: () => F.cosTagWaehle(iso), "aria-label": label2, title: label2, children: [
+      STUNDEN.slice(1, -1).map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-linie", style: { top: lage(m2) + "%" } }, m2)),
+      st ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-start", style: { top: lage(st) + "%" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Start " + F.cosUhr(st) }) }) : null,
+      liste.map((t2, k2) => {
+        const a = F.minVon(t2.a), e = Math.max(F.minVon(t2.e) || a + 30, a + 15), oben = lage(a), unten = lage(e);
+        const raus = e <= VON$1 || a >= BIS$1;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-kal-t" + (raus ? " raus" : ""), style: a >= BIS$1 ? { bottom: 0 } : { top: oben + "%", height: Math.max(0, unten - oben) + "%" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
+          " " + t2.titel
+        ] }, k2);
+      }),
+      jetzt !== null && jetzt > VON$1 && jetzt < BIS$1 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-kal-jetzt", style: { top: lage(jetzt) + "%" } }) : null
     ] });
   }
-  function PzOffen({ iso }) {
-    const pz2 = F.cosPlanzahl(iso), eigen = F.cosPlanzahlEigen(iso), std = F.cosPlanzahlStandard(iso), pp = Z$1.planPop;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-pzk wahl offen" + (eigen ? " eigen" : ""), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-pzk-st", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, -1), disabled: !pz2, "aria-label": "Weniger Kästchen", children: "−" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: pp && pp.pid === "pz" && Date.now() - pp.t < 700 ? "pop" : void 0, children: pz2 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, 1), disabled: pz2 >= K.PZ_MAX, "aria-label": "Mehr Kästchen", children: "+" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: eigen ? "statt " + std : "Standard" })
-    ] });
-  }
-  const BIS$1 = (iso) => iso === F.cosVornehmenIso() ? "Änderbar bis heute Nacht 4 Uhr." : "Änderbar bis zur Nacht davor, 4 Uhr.";
-  function TagLeiste({ iso }) {
-    const art = tagArt(iso), pz2 = F.cosPlanzahl(iso), summe = F.cosRasSumme(iso), hin = pz2 == null ? "" : F.cosVerteilHinweis(pz2, summe);
-    const wt = F.cosWt(iso) + " " + F.cosDatum(iso), getippt = reactExports.useRef(null);
-    const info = art === "vorbei" ? "Vorbei, nur zum Ansehen." : art === "heute" ? "Heute stehen Kästchen und Start. Mehr geht, weniger nur über den Joker." : (pz2 == null ? "" : summe + " verteilt" + (hin ? ", " : ", passt. ")) + (hin ? "" : BIS$1(iso));
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-leiste", "aria-label": "Tag " + wt, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-leiste-k", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: wt }),
-        " ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: hin && art !== "vorbei" ? "ras-leiste-warn" : "leise", children: hin && art !== "vorbei" ? summe + " verteilt, " + hin + ". Die Verteilung soll genau die Planzahl ergeben." : info })
-      ] }),
-      art === "heute" && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
-      art === "frei" && pz2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx(Notversion, { iso }) : null,
-      art === "frei" ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-nt", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Notiz$2,
-        {
-          id: "cosNotizVor",
-          wert: F.cosNotizVorher(iso),
-          label: "Notiz für " + wt,
-          platzhalter: "Was soll am " + wt + " in deinen Gedanken stehen?",
-          kopf: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: "Notiz für " + wt }),
-          tippen: (t2) => {
-            getippt.current = t2;
-          },
-          raus: () => {
-            const t2 = getippt.current;
-            getippt.current = null;
-            if (t2 !== null) F.cosNotizVorSetzen(iso, t2);
-          }
-        },
-        "nt" + iso
-      ) }) : null
-    ] });
-  }
-  const TERMINE_ZEIGEN = 3;
-  function TerminZelle({ iso, liste, wahl, we: we2 }) {
-    const belegt = F.cosWoBelegt(liste), anteil = Math.min(1, belegt / 720), mehr = liste.length - TERMINE_ZEIGEN;
-    const label2 = "Termine " + F.cosWt(iso) + " " + F.cosDatum(iso) + ": " + (liste.length ? liste.map((t2) => t2.a + " bis " + t2.e + " " + t2.titel).join(", ") : "keine");
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ras-ter" + (wahl ? " spalte" : "") + (we2 ? " we" : ""), onClick: () => F.cosTagWaehle(iso), "aria-label": label2, title: label2, children: [
-      liste.slice(0, TERMINE_ZEIGEN).map((t2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-ter-t", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.a }),
-        " " + t2.titel
-      ] }, i2)),
-      mehr > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ras-ter-t leise", children: "+ " + mehr }) : null,
-      belegt ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "ras-ter-bal", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: Math.round(anteil * 100) + "%" } }) }) : null
-    ] });
+  function KalenderZeile({ tage, h: h2, tw }) {
+    return [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ras-kal-uhr", "aria-hidden": "true", children: STUNDEN.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { top: lage(m2) + "%" }, children: m2 / 60 + ":00" }, m2)) }, "kal-n"),
+      ...tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(KalTag, { iso, i: i2, h: h2, wahl: tw === iso }, "kal" + iso))
+    ];
   }
   function RueckZelle({ iso, h: h2, wahl }) {
     const g = F.cosGehalten(iso), heute2 = iso === h2;
@@ -37739,6 +37694,32 @@ img.ProseMirror-separator {
         s.std !== s.ziel ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: " statt " + s.std }) : null
       ] }),
       s.geschafft != null ? teil2(s.joker, "Joker übrig") : null
+    ] });
+  }
+  function NotizTag({ iso }) {
+    const getippt = reactExports.useRef(null), wt = F.cosWt(iso) + " " + F.cosDatum(iso);
+    if (tagArt(iso) !== "frei") return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte ras-karte ras-nt", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Notiz$2,
+        {
+          id: "cosNotizVor",
+          wert: F.cosNotizVorher(iso),
+          label: "Notiz für " + wt,
+          platzhalter: "Was soll am " + wt + " in deinen Gedanken stehen?",
+          kopf: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: "Notiz für " + wt }),
+          tippen: (t2) => {
+            getippt.current = t2;
+          },
+          raus: () => {
+            const t2 = getippt.current;
+            getippt.current = null;
+            if (t2 !== null) F.cosNotizVorSetzen(iso, t2);
+          }
+        },
+        "nt" + iso
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-vn-t", children: "Steht an dem Tag oben in Gedanken." })
     ] });
   }
   function uhr(m2) {
@@ -37776,8 +37757,7 @@ img.ProseMirror-separator {
     Z$1.C;
     const w2 = Z$1.rasWoche, diese = w2 === "jetzt", tage = F.cosRasTage(w2), h2 = A$2.heute(), kap = F.cosKap();
     const proj = F.cosRasZeilen(), rw = Z$1.rasWahl, sel = rw && rw.w === w2 ? rw : null;
-    const istWahl = (z2, iso) => sel && sel.z === z2 && sel.iso === iso, tw = gross ? Z$1.tagWahl : null, twArt = tw ? tagArt(tw) : "";
-    const offen2 = (iso) => iso === tw && twArt !== "vorbei" && tage.indexOf(iso) >= 0;
+    const istWahl = (z2, iso) => sel && sel.z === z2 && sel.iso === iso, tw = gross ? Z$1.tagWahl : null;
     reactExports.useEffect(() => {
       if (gross) F.cosWoTermineLaden(tage[0]);
     });
@@ -37802,55 +37782,20 @@ img.ProseMirror-separator {
     };
     const pzDa = gross && F.cosKapAbgeleitet() && tage.some((iso) => F.cosPlanzahl(iso) != null);
     if (pzDa) {
-      zeile("plan", "Kästchen", "var(--titel)", tage.map((iso, i2) => offen2(iso) && twArt === "frei" ? /* @__PURE__ */ jsxRuntimeExports.jsx(PzOffen, { iso }, "pz" + iso) : /* @__PURE__ */ jsxRuntimeExports.jsx(PzKachel, { iso, i: i2, h: h2, gewaehlt: tw === iso }, "pz" + iso)));
+      zeile("plan", "Kästchen", "var(--titel)", tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(PzKachel, { iso, i: i2, h: h2, gewaehlt: tw === iso }, "pz" + iso)));
       if (Z$1.auf.sw) {
         const sw = F.cosStandardWocheVon(F.cosStandardAb()).w;
         zeile("sw", "Standard", "var(--leise)", tage.map((iso, i2) => zelle2("sw", iso, i2, String(sw[i2]), sw[i2] ? "background:var(--chip);color:var(--text)" : "background:var(--karte);color:var(--ras-we-text);box-shadow:inset 0 0 0 1px var(--linie)", "var(--schrift-klein)", "Standardwoche")));
       }
     }
-    if (gross && F.cosWoTermineVon(tage[0]) !== null) zeile("ter", "Termine", "var(--leise)", tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      TerminZelle,
-      {
-        iso,
-        liste: F.cosWoTermineVon(iso) || [],
-        wahl: tw === iso,
-        we: i2 > 4 && !(F.cosPlanzahl(iso) > 0)
-      },
-      "ter" + iso
-    )));
-    zeile("start", "Start", "var(--akzent)", tage.map((iso, i2) => {
+    if (gross) zeilen.push(...KalenderZeile({ tage, h: h2, tw }));
+    if (!gross) zeile("start", "Start", "var(--akzent)", tage.map((iso, i2) => {
       const m2 = F.cosStartVon(iso), gesperrt = iso === h2;
-      if (offen2(iso) && twArt === "frei") return /* @__PURE__ */ jsxRuntimeExports.jsx(
-        StepZelle,
-        {
-          kl: "spalte start",
-          name: "Start",
-          wert: m2 ? F.cosUhr(m2) : "frei",
-          minus: () => F.cosStartAendern(iso, -1),
-          plus: () => F.cosStartAendern(iso, 1),
-          minusAus: !m2,
-          plusAus: m2 >= 13 * 60
-        },
-        "start" + iso
-      );
       return zelle2("start", iso, i2, m2 ? uhr(m2) : "", gesperrt && diese ? "background:var(--ras-blau);color:var(--akzent)" : null, "var(--schrift-mini)", "Start");
     }));
     proj.forEach((p2) => {
       zeile(p2.id, F.cosRasKurzName(p2), F.cosProjektFarbe(p2), tage.map((iso, i2) => {
         const n2 = F.cosRasMenge(iso, p2.id), we2 = i2 > 4, sys = p2.bereich === "System";
-        if (offen2(iso)) return /* @__PURE__ */ jsxRuntimeExports.jsx(
-          StepZelle,
-          {
-            kl: "spalte" + (n2 ? "" : " null"),
-            name: p2.name,
-            wert: n2,
-            minus: () => F.cosVnMenge(iso, p2.id, -1),
-            plus: () => F.cosVnMenge(iso, p2.id, 1),
-            minusAus: !n2,
-            plusAus: n2 >= 8
-          },
-          p2.id + iso
-        );
         return zelle2(p2.id, iso, i2, n2 ? String(n2) : we2 || sys ? "" : "0", sys && n2 ? "background:var(--chip);color:var(--leise)" : n2 || we2 || sys ? null : "background:var(--karte);color:var(--ras-we-text);box-shadow:inset 0 0 0 1px var(--linie)", "var(--schrift-klein)", p2.name);
       }), p2.name);
     });
@@ -37908,8 +37853,7 @@ img.ProseMirror-separator {
         ] })
       ] }),
       pzDa ? /* @__PURE__ */ jsxRuntimeExports.jsx(WochenZeile, { tage }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", style: gross ? { gridTemplateColumns: "96px " + tage.map((iso) => offen2(iso) ? "minmax(0, 2.6fr)" : "minmax(0, 1fr)").join(" ") } : void 0, children: zeilen }),
-      tw && pzDa ? /* @__PURE__ */ jsxRuntimeExports.jsx(TagLeiste, { iso: tw }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", children: zeilen }),
       auswahl,
       auswahl && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
       fuss
@@ -38319,6 +38263,13 @@ img.ProseMirror-separator {
     A$2.kopf({ titel: "Chief of Staff", datum: "KW " + F.cosKw() });
     return true;
   }
+  function MacUnten() {
+    const tw = Z$1.tagWahl, iso = tw && tagArt(tw) === "frei" ? tw : F.cosVornehmenIso();
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-unten", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Vornehmen, { tag: iso }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NotizTag, { iso })
+    ] });
+  }
   const Woche = ({ gross }) => F.cosRasterAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Raster, { gross }) : /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte, {});
   const MorgenKnopf = () => F.cosModellAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mg-knopf-z", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "mg-knopf", onClick: () => F.cosMorgenAuf(), children: "Morgen" }) }) : null;
   function Chief() {
@@ -38364,6 +38315,7 @@ img.ProseMirror-separator {
       ] }),
       an === "woche" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, { gross: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(MacUnten, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Pruef, {})
       ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Reiter, { offenP }),
@@ -40305,7 +40257,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612010302';
+const PWA_VERSION = '202612010952';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -43226,7 +43178,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 03:02</div>
+<div id="testband">TEST 09:52</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
