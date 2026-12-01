@@ -1503,7 +1503,7 @@
   .ras-fuss { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-5); margin-top: var(--abstand-6); font-size: var(--schrift-klein); }
   .ras-kap { text-align: left; font-size: var(--schrift-klein); padding: 0; flex: none; white-space: nowrap; }
   .ras-kap b { font-size: var(--schrift-text); }
-  /* 01.12. Planzahl: Zeile in Morgen vornehmen, Standardwoche im Raster (sieben kleine Plus und Minus) */
+  /* 01.12. Planzahl: Zeile in Morgen vornehmen */
   .ras-pz { margin-top: 0; }
   /* Teil 2: Notversion in Morgen vornehmen, ein Tipp federt die Zeile */
   .ras-not { margin-top: 0; }
@@ -1511,11 +1511,6 @@
   .ras-not .cos-klein { margin-left: auto; }
   .ras-not.pop { animation: rasnot .7s ease-out; border-radius: var(--radius-mittel); }
   @keyframes rasnot { from { background: color-mix(in srgb, var(--akzent) 22%, transparent); } }
-  .ras-sw { flex-direction: column; align-items: stretch; }
-  .ras-sw-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--abstand-2); }
-  .ras-wahl .ras-sw-tag { flex-direction: column; gap: var(--abstand-2); }
-  .ras-wahl .ras-sw-tag b { min-width: 0; }
-  .ras-sw-tag small { color: var(--leise); }
   .ras-sys { color: var(--leise); text-align: right; }
   .ras-sys.rot { color: var(--ras-rot); }
   .ras-text { font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-2); }
@@ -2767,7 +2762,6 @@ function cosBalkenStil(anteil, ueber) {
    q = Anteil der Menge (gekappt pro Projekt), kante = Füllkante des laufenden Projekts (0 bis 1 über alle Felder, für die Funken).
    Über der Menge (27.11.): Plusfelder hinten dran, eine Gruppe pro Projekt, ganz nur, wenn jedes Projekt seine Menge hat ── */
 function cosBalkenFelder(d) {
-  if (d.pz != null) return cosBalkenFelderPz(d);
   const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, felder = [], plus = [];
   let n = 0, voll = 0, kante = null, planVoll = 0, plusVoll = 0, lpUeber = false;
   const feld = (c, ab, mehr) => {
@@ -2882,6 +2876,11 @@ function cosPlanzahl(iso) {
   if (!(iso >= COS_PZ_AB)) return null;
   const v = cosMerk('pz|' + iso);
   return typeof v === 'number' && v >= 0 ? v : cosPlanzahlStandard(iso);
+}
+/* Hinweis in Morgen vornehmen: die Verteilung auf Projekte soll genau die Planzahl ergeben. '' wenn sie aufgeht */
+function cosVerteilHinweis(pz, summe) {
+  if (pz == null || summe === pz) return '';
+  return summe > pz ? (summe - pz) + ' zu viel' : (pz - summe === 1 ? '1 fehlt' : (pz - summe) + ' fehlen');
 }
 function cosPlanzahlEigen(iso) { const v = cosMerk('pz|' + iso); return typeof v === 'number' && v >= 0; }
 /* ── V95 Startzeit und Gehalten ── */
@@ -3259,45 +3258,6 @@ function cosKommt(d) {
   const out = l.map(t => ({ key: t.key, s: t.s, zeit: cosUhr(t.s), t: t.t, rechts: t.s <= jm ? 'läuft' : t === nt ? 'in ' + cosKalDauer(t.s - jm) : '' }));
   cosFenster(d.h).filter(f => f.e > jm).forEach(f => out.push({ key: 'fe' + f.s, s: f.s, zeit: cosUhr(f.s), t: f.ort, rechts: f.k + (f.k === 1 ? ' Kästchen' : ' Kästchen') + ' Platz', fenster: true }));
   return out.sort((a, b) => a.s - b.s);
-}
-/* Ab 01.12. (Planzahl): genau d.menge Felder. Projektgruppen aus pt in Rangfolge, gekürzt, wenn ihre Summe größer ist. Fehlen Felder,
-   füllt eine Gruppe "frei" sie mit Kästchen über der Projektmenge (Feld in der Farbe seines Projekts, leer neutral). Reicht das nicht, gibt ein
-   anderes Projekt leere Felder ab (die Planzahl zählt gesamt), erst danach gibt es Plus.
-   Felder tragen pid und farbe, damit Bahn (FokusKopf.jsx) die Animation pro Projekt rechnen kann. Ist pt gleich der Planzahl, wie cosBalkenFelder (rechnen_tag.js). Steht hier, weil rechnen_tag.js sonst über 500 Zeilen kommt */
-function cosBalkenFelderPz(d) {
-  const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, felder = [], ueber = [];
-  let rest = Math.max(0, d.menge || 0), n = 0;
-  (d.chips || []).forEach(c => {
-    const k = Math.min(rest, Math.max(0, c.m - c.j)), mehr = lp && lp.id === c.p.id ? c.wart || 0 : 0, farbe = cosProjektFarbe(c.p);
-    const feld = ab => { const m = Math.max(0, Math.min(COS_MIN, c.bMin - ab)); return { m: m, g: Math.max(0, Math.min(COS_MIN, c.bMin + mehr - ab)) - m, ab: ab, lauf: false, pid: c.p.id, farbe: farbe }; };
-    const gruppe = [];
-    for (let j = 0; j < k; j++) gruppe.push(feld(COS_MIN * j));
-    const drueber = Math.max(0, c.bMin + mehr - k * COS_MIN), pg = [];
-    for (let j = 0; j < Math.ceil(drueber / COS_MIN); j++) pg.push(feld((k + j) * COS_MIN));
-    const alle = gruppe.concat(pg);
-    if (lp && lp.id === c.p.id && alle.length) alle[Math.min(alle.length - 1, Math.floor(c.bMin / COS_MIN))].lauf = true;
-    if (k) felder.push({ p: c.p, farbe: farbe, felder: gruppe });
-    if (pg.length) ueber.push({ p: c.p, farbe: farbe, felder: pg, k: k });
-    rest -= k; n += k;
-  });
-  // Kästchen über der Projektmenge füllen zuerst freie Plätze, dann leere Felder anderer Projekte (von hinten). Was dann noch bleibt, ist Plus
-  const frei = [], leer = z => !z.m && !z.g && !z.lauf;
-  const platz = () => {
-    if (frei.length < rest) return true;
-    for (let i = felder.length - 1; i >= 0; i--) { const f = felder[i].felder; if (f.length && leer(f[f.length - 1])) { f.pop(); return true; } }
-    return false;
-  };
-  ueber.forEach(g => { while (g.felder.length && platz()) frei.push(g.felder.shift()); });
-  while (frei.length < rest) frei.push({ m: 0, g: 0, ab: 0, lauf: false, pid: '', farbe: 'var(--leise)' });
-  for (let i = felder.length - 1; i >= 0; i--) if (!felder[i].felder.length) felder.splice(i, 1);
-  if (frei.length) felder.push({ p: { id: 'frei' }, farbe: 'var(--leise)', felder: frei });
-  const plus = ueber.filter(g => g.felder.length).map(g => ({ p: g.p, farbe: g.farbe, felder: g.felder, plus: true, k: g.k }));
-  const planF = [].concat(...felder.map(g => g.felder)), plusF = [].concat(...plus.map(g => g.felder)), liste = planF.concat(plusF);
-  const voll = planF.reduce((a, z) => a + z.m, 0), li = liste.findIndex(z => z.lauf);
-  n = planF.length;
-  return { gruppen: felder, plus: plus, n: n, nPlus: plusF.length, q: n ? voll / (n * COS_MIN) : 0, ganz: n > 0 && voll >= n * COS_MIN,
-    planVoll: planF.filter(z => z.m >= COS_MIN).length, plusVoll: plusF.filter(z => z.m >= COS_MIN).length, lpUeber: li >= planF.length,
-    kante: li < 0 || !liste.length ? null : (li + liste[li].m / COS_MIN) / liste.length };
 }
 /* ── Seite Chief: Woche jetzt, Status, Projekt öffnen, Wochenplan, fester Tag. Gezeichnet in React (ui/src/chief/Chief.jsx) ── */
 function cosWocheJetzt() {
@@ -13795,14 +13755,13 @@ var ZentraleUI = function(exports) {
     let i2 = 0;
     const zellen = [];
     B2.gruppen.concat(B2.plus).forEach((gr, gi2) => gr.felder.forEach((z2, j) => {
-      const pid = z2.pid !== void 0 ? z2.pid : gr.p.id;
-      const alt = fx && fx.wachs && fx.proj && pid ? Math.max(0, Math.min(30, (fx.proj[pid] || 0) - z2.ab)) : z2.m, waechst = alt !== z2.m;
+      const alt = fx && fx.wachs && fx.proj ? Math.max(0, Math.min(30, (fx.proj[gr.p.id] || 0) - z2.ab)) : z2.m, waechst = alt !== z2.m;
       const erstPlus = gr.plus && gi2 === B2.gruppen.length && B2.n > 0;
       const kl2 = "tg-fz" + (gr.plus ? " plus" : "") + (j === 0 ? " erst" : "") + (j === gr.felder.length - 1 ? " letzt" : "") + (j === 0 && gi2 > 0 ? erstPlus ? " luecke" : " gruppe" : "") + (z2.lauf && !still ? " lauf" : "");
       const fs = { width: pz$1(z2.m / 30), "--i": (i2 * 0.1).toFixed(2) + "s" };
       if (waechst) fs["--von"] = pz$1(alt / 30);
       zellen.push(
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: kl2, style: { "--pf": z2.farbe || gr.farbe }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: kl2, style: { "--pf": gr.farbe }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-ffuell" + (z2.m > 0 ? " an" : "") + (waechst ? " wachs" : ""), style: fs, children: B2.q >= 0.5 && z2.m > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "tg-fglanz" }) : null }, waechst ? "w" + fx.t : "f"),
           z2.g > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-fwart", style: { left: pz$1(z2.m / 30), width: pz$1(z2.g / 30) } }) : null
         ] }, (gr.plus ? "p" : "") + gr.p.id + j)
@@ -37453,7 +37412,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: pz2 + " Kästchen" }),
           " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: summe + " verteilt" + (F.cosPlanzahlEigen(iso) ? "" : ", Standard") })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: summe + " verteilt" + (F.cosVerteilHinweis(pz2, summe) ? ", " + F.cosVerteilHinweis(pz2, summe) : "") + (F.cosPlanzahlEigen(iso) ? "" : ", Standard") })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanzahlSetzen(iso, -1), "aria-label": "Weniger Kästchen", disabled: !pz2, children: "−" }),
@@ -37548,12 +37507,6 @@ img.ProseMirror-separator {
       const m2 = F.cosStartVon(iso), gesperrt = iso === h2;
       return zelle2("start", iso, i2, m2 ? uhr(m2) : "", gesperrt && diese ? "background:var(--ras-blau);color:var(--akzent)" : null, "var(--schrift-mini)", "Start");
     }));
-    zeile("plan", "Plan", "var(--titel)", tage.map((iso, i2) => {
-      const n2 = F.cosPlanzahl(iso);
-      if (n2 === null) return /* @__PURE__ */ jsxRuntimeExports.jsx(Zelle, { css: "background:transparent", text: "", label: "Plan " + K.RAS_KURZ[i2] + " " + F.cosDatum(iso) }, "plan" + iso);
-      const css = diese && iso === h2 && !F.cosPlanzahlFrei(iso) ? "background:var(--ras-blau);color:var(--akzent);font-weight:800" : F.cosPlanzahlEigen(iso) ? "background:var(--chip);color:var(--titel);font-weight:800" : "background:var(--karte);color:var(--leise)";
-      return zelle2("plan", iso, i2, String(n2), css, "var(--schrift-klein)", "Plan");
-    }), "Kästchen des Tages, gesamt");
     proj.forEach((p2) => {
       zeile(p2.id, F.cosRasKurzName(p2), F.cosProjektFarbe(p2), tage.map((iso, i2) => {
         const n2 = F.cosRasMenge(iso, p2.id), we2 = i2 > 4, sys = p2.bereich === "System";
@@ -37575,23 +37528,10 @@ img.ProseMirror-separator {
     let auswahl = null;
     if (sel) {
       const p2 = F.cosPid(sel.z), i2 = tage.indexOf(sel.iso);
-      const name = sel.z === "start" ? "Startzeit" : sel.z === "kap" ? "Kästchen pro Woche" : sel.z === "plan" ? "Plan" : p2 ? p2.name : "";
+      const name = sel.z === "start" ? "Startzeit" : sel.z === "kap" ? "Kästchen pro Woche" : p2 ? p2.name : "";
       const tag = sel.z === "kap" ? "Budget" : K.RAS_KURZ[i2] + " " + F.cosDatum(sel.iso);
-      const wert2 = sel.z === "start" ? F.cosStartVon(sel.iso) ? F.cosUhr(F.cosStartVon(sel.iso)) : "frei" : sel.z === "kap" ? String(kap) : sel.z === "plan" ? String(F.cosPlanzahl(sel.iso)) : String(F.cosRasMenge(sel.iso, sel.z));
-      const ab2 = F.cosStandardAb(), sw = F.cosStandardWocheVon(ab2).w;
-      auswahl = sel.z === "sw" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-wahl ras-sw", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Standardwoche" }),
-          " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: sw.reduce((a, x2) => a + x2, 0) + " pro Woche, gilt ab " + F.cosWt(ab2) + " " + F.cosDatum(ab2) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-sw-tage", children: K.RAS_KURZ.map((t2, j) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-st ras-sw-tag", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: t2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosStandardSetzen(j, 1), "aria-label": "Mehr " + t2, disabled: sw[j] >= K.PZ_MAX, children: "+" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: sw[j] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosStandardSetzen(j, -1), "aria-label": "Weniger " + t2, disabled: !sw[j], children: "−" })
-        ] }, t2)) })
-      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-wahl", children: [
+      const wert2 = sel.z === "start" ? F.cosStartVon(sel.iso) ? F.cosUhr(F.cosStartVon(sel.iso)) : "frei" : sel.z === "kap" ? String(kap) : String(F.cosRasMenge(sel.iso, sel.z));
+      auswahl = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-wahl", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: name }),
           " ",
@@ -37616,18 +37556,11 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", children: zeilen }),
       auswahl,
       auswahl && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ras-fuss", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ras-kap", onClick: () => F.cosRasWaehle("kap", ""), "aria-label": "Kästchen pro Woche ändern", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: summe + " von " + kap }),
-          " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: "geplant" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ras-kap", onClick: () => F.cosRasWaehle("sw", ""), "aria-label": "Standardwoche ändern", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: "Standardwoche" }),
-          " ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: F.cosStandardWocheVon(F.cosStandardAb()).w.reduce((a, x2) => a + x2, 0) })
-        ] })
-      ] })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-fuss", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ras-kap", onClick: () => F.cosRasWaehle("kap", ""), "aria-label": "Kästchen pro Woche ändern", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: summe + " von " + kap }),
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: "geplant" })
+      ] }) })
     ] });
   }
   function Knopf$1({ aus, children, ...rest }) {
@@ -39147,7 +39080,7 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenPz(1), disabled: b.pz >= K.PZ_MAX, "aria-label": "mehr Kästchen", children: "+" })
         ] })
       ] }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mg-leise", children: (b.pz != null ? "Verteilung und Reihenfolge · " + summe + " von " + b.pz + " verteilt" : "Menge und Reihenfolge der Projekte · " + summe + " Kästchen") + (platz2 ? summe > platz2 ? ", nur " + platz2 + " Platz in deinen Fenstern" : " von " + platz2 + " Platz" : "") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mg-leise", children: (b.pz != null ? "Verteilung und Reihenfolge · " + summe + " verteilt" + (F.cosVerteilHinweis(b.pz, summe) ? ", " + F.cosVerteilHinweis(b.pz, summe) : "") : "Menge und Reihenfolge der Projekte · " + summe + " Kästchen") + (platz2 ? summe > platz2 ? ", nur " + platz2 + " Platz in deinen Fenstern" : " von " + platz2 + " Platz" : "") }),
       b.reihe.map((id2, i2) => {
         const p2 = F.cosPid(id2);
         if (!p2) return null;
@@ -39998,7 +39931,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612010120';
+const PWA_VERSION = '202612010125';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -40744,7 +40677,8 @@ exports.modulSpiel = function (w, H, tagPlus, opt) {
     { op: 'module', pid: 'p07', liste: [{ id: 'mRoh', name: 'Rohschnitt', zahl: 6 }] }
   ]]);
   const merk = JSON.parse(m.kal.props.cos_merk || '{}'), jetztMs = Date.now();
-  merk['pt|' + H] = { w: { p01: 5, p02: 2, p07: 2, p03: 0 }, t: jetztMs };
+  // ab 01.12. (Planzahl 6) geht die Verteilung genau auf, ältere Tage (Browsertests) wie vorher mit 9
+  merk['pt|' + H] = { w: H >= '2026-12-01' ? { p01: 3, p02: 2, p07: 1, p03: 0 } : { p01: 5, p02: 2, p07: 2, p03: 0 }, t: jetztMs };
   merk['st|' + H] = { w: 540, t: jetztMs };
   m.kal.props.cos_merk = JSON.stringify(merk);
   w.vorBloecke[H] = jm >= 610 ? [{ key: 'fm1|1', a: 544, min: 60, bereich: 'FW', titel: 'Startdatum der Handlung festlegen', extra: { status: 'gemacht', gestartet: '09:04', beendet: '10:04', schritt: 'sZ1' } }] : [];
@@ -40789,13 +40723,13 @@ exports.listenSpiel = function (w, H, tagPlus, weiter) {
     }
     return welt;
   }
-  /* ?szene=plus (27.11.): ein Tag mit mehr als geplant. Menge FW 2, PLATTE 2, Referat 1. Gemacht FW 4, PLATTE 1, Referat 0.
-     Kopf zeigt 3 von 5 mit +2, im Balken zwei Plusfelder FW hinten. Tag nach der 3 Uhr Grenze der App */
+  /* ?szene=plus (27.11.): ein Tag mit mehr als geplant. Seit 01.12. Planzahl 6: Menge FW 3, PLATTE 2, Referat 1. Gemacht FW 6, PLATTE 1, Referat 0.
+     Kopf zeigt 6 von 6 mit +1 (gesamt), im Balken drei Plusfelder FW hinten (pro Projekt wie V158). Tag nach der 3 Uhr Grenze der App */
   function plusSzene(w, h) {
     const m = w.m, schritt = pid => { const p = m.P.d.find(z => z[7] === pid), z = p && m.S.d.find(x => x[0] === p[0] && x[8]); return z ? z[8] : null; };
     const fw = schritt('p01'), pl = schritt('p02');
     if (!fw || !pl) return;
-    teile['./spieldaten.js'].fokusSpiel(w, h, { p01: 2, p02: 2, p03: 1 }, [[fw, 570, 60], [fw, 645, 60], [pl, 720, 30]], 570);
+    teile['./spieldaten.js'].fokusSpiel(w, h, { p01: 3, p02: 2, p03: 1 }, [[fw, 570, 60], [fw, 645, 60], [pl, 720, 30], [fw, 780, 60]], 570);
   }
   const rufe = [];
   window.__spielwelt = { rufe, welt: spielwelt };
@@ -42900,7 +42834,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 01:20</div>
+<div id="testband">TEST 01:25</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
