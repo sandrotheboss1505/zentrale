@@ -3057,13 +3057,14 @@ function cosTodoZeilen(d) {
     // Ein angefangenes Kästchen zählt gerundet schon als geschafft (20 Min = 1), der Balken aber nicht: bis er voll ist, bleibt es zum Weitermachen
     const menge = Math.max(0, c.m - c.j), n = c.d, angefangen = c.bMin > 0 && c.bMin < menge * COS_MIN ? 1 : 0;
     // 29.11.: Für heute gemerkt (Wann = heute, ohne Uhrzeit) steht im To Do, auch ohne Menge. Nur Anzeige, zählt nicht für gehalten
-    const fest = d.tp && d.tp.ohneZeit ? d.tp.ohneZeit.filter(o => o.p.id === c.p.id).length : 0;
-    const uebrig = Math.max(angefangen, menge - n, fest), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
+    const fest = d.tp && d.tp.ohneZeit ? d.tp.ohneZeit.filter(o => o.p.id === c.p.id).length : 0, gew = cosTodoGewaehlt(d, c.p);   // 01.12.: per Plus gewählt
+    const uebrig = Math.max(angefangen, menge - n, fest, gew.length), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
     if (!uebrig && !laeuft) return;
     const m = typeof cosModulDran === 'function' ? cosModulDran(c.p) : null;
     const sl = m ? (typeof cosListeZuerst === 'function' ? cosListeZuerst(m.offen, d.h) : m.offen) : [];   // Teil 2: Schritte der Liste zuerst
-    out.push({ p: c.p, menge: menge, n: n, uebrig: uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: sl, laeuft: laeuft });
+    out.push(cosTodoVorne({ p: c.p, menge: menge, n: n, uebrig: uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: sl, laeuft: laeuft }, gew));
   });
+  cosTodoAndere(d, out, lauf);   // 01.12.: Gewähltes aus Projekten ohne Zeile im Kopf (System, Parkplatz), zählt nicht
   const pr = cosMerk('pr|' + d.h);   // T3: Reihenfolge aus dem Blatt Morgen
   if (Array.isArray(pr)) out.sort((a, b) => ((pr.indexOf(a.p.id) + 1) || 99) - ((pr.indexOf(b.p.id) + 1) || 99));
   return out;
@@ -3323,6 +3324,38 @@ function cosPruefStand(iso) {
   }
   const geschafft = tage.filter(t => cosGehalten(t).tag === true).length;
   return { naechster: cosPruefNaechster(h), tage: tage, n: tage.length, geschafft: geschafft, vorschlag: cosPruefVorschlag(geschafft, tage.length) };
+}
+/* ── 01.12. (Fehler live V169): Kästchen per Plus aus einem anderen Projekt stand nicht zum Starten in der Fokus Karte. Für heute gewählt sind
+   offene Blöcke mit Schritt ab jetzt (nach Uhrzeit), dann offene Schritte mit Wann = heute ohne Block am Tag. Sie stehen in der To Do Zeile
+   des Projekts oben, und Los startet sie (cosTodoLosGewaehlt). Nur Anzeige und Start: Menge, Planzahl und gehalten bleiben wie sie sind ── */
+function cosTodoGewaehlt(d, p) {
+  const out = [], da = {}, amTag = {};
+  d.geplant.forEach(r => {
+    const s = r.art === 'block' && r.x.s;
+    if (!s || s.projekt !== p.name) return;
+    if (r.status !== 'offen') { amTag[s.id] = true; return; }
+    if (!da[s.id] && cosOffen(s) && zaehlt(r.x.b)) { da[s.id] = true; out.push({ s: s, key: r.x.b.key }); }
+  });
+  C.schritte.forEach(s => { if (s.projekt === p.name && s.wann === d.h && cosOffen(s) && !da[s.id] && !amTag[s.id]) { da[s.id] = true; out.push({ s: s, key: '' }); } });
+  return out;
+}
+/* Zeile des To Do mit dem Gewählten vorne, das Modul ist dann das des ersten gewählten Schritts */
+function cosTodoVorne(z, gew) {
+  z.gewaehlt = gew;
+  if (!gew.length) return z;
+  const ids = gew.map(g => g.s.id);
+  z.schritte = gew.map(g => g.s).concat(z.schritte.filter(s => ids.indexOf(s.id) < 0));
+  z.modul = cosModulVon(gew[0].s) || z.modul;
+  return z;
+}
+function cosTodoAndere(d, out, lauf) {
+  const da = {};
+  d.chips.forEach(c => { da[c.p.id] = true; });
+  C.projekte.forEach(p => {
+    if (da[p.id] || (p.status !== 'aktiv' && p.status !== 'parkplatz')) return;
+    const gew = cosTodoGewaehlt(d, p);
+    if (gew.length) out.push(cosTodoVorne({ p: p, menge: 0, n: 0, uebrig: gew.length, bonus: 0, modul: null, schritte: [], laeuft: !!(lauf && lauf.s && lauf.s.projekt === p.name) }, gew));
+  });
 }
 /* ── Ac Heute Karte (entwuerfe/neu/TagAc): Kalender in einer Spalte, gestaucht. Nur Rechnen, gezeichnet in ui/src/fokus/HeuteKarte.jsx.
    Maßstab 64 px pro Stunde. Wo etwas liegt (Termin, Fokus Block, Jetzt bis voll), läuft die Zeit maßstäblich, mit 6 Minuten Rand.
@@ -4832,6 +4865,7 @@ function cosTodoLos(pid) {
   if (cosAltFragen(null, () => cosTodoLos(pid))) return;
   if (cosLaeuftEtwas()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }
   const z = cosTodoZeilen(cosTagDaten()).find(x => x.p.id === pid), k = Math.max(1, Math.min(COS_SITZUNG, z ? z.uebrig : 1));
+  if (cosTodoLosGewaehlt(p, k)) return;
   const m = cosModulDran(p);
   cosTodoAuf = null;
   cosFlugMerken(pid);
@@ -4927,11 +4961,24 @@ function cosModLos(pid) {
   if (!p) return;
   if (cosAltFragen(null, () => cosModLos(pid))) return;
   if (cosLaeuftEtwas() || cosLaufBlock()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }   // R12
+  if (cosTodoLosGewaehlt(p, 1)) return;
   const m = cosModulDran(p);
   if (!m) { cosLaden(true); return; }
   cosTodoAuf = null;
   if (m.offen.length) { cosFlugMerken(pid); cosModStart(p, m.id, m.offen[0].id, ''); return; }
   cosTodoErst = pid; haptik(); heuteNeu();   // S2: leeres Modul, erst fragen
+}
+/* 01.12.: Los startet zuerst, was für heute gewählt ist (cosTodoGewaehlt): ein geplanter Block fängt an oder rückt auf jetzt,
+   ein Schritt ohne Uhrzeit startet in seinem Modul. false: nichts gewählt, Los wie bisher */
+function cosTodoLosGewaehlt(p, k) {
+  const z = cosTodoZeilen(cosTagDaten()).find(x => x.p.id === p.id), g = z && z.gewaehlt && z.gewaehlt[0];
+  if (!g) return false;
+  cosTodoAuf = null;
+  cosFlugMerken(p.id);
+  if (g.key) { cosLosBlock(g.key); return true; }
+  const md = cosModellAn() ? cosModulVon(g.s) || cosModulId(g.s.modul) : null;
+  if (md) cosModStart(p, md.id, g.s.id, ''); else cosStart(g.s.id, k);
+  return true;
 }
 /* 29.11. Los, während ein älterer gestarteter Block ohne Fertig offen ist (über sein Ende, aber nicht mehr laufend, z. B. vor dem Vornehmen gestartet):
    erst fragen, wie lange daran gearbeitet wurde. Die Antwort beendet ihn wie Pause, minutengenau ab seinem Start (cosSitzungFertig mit minuten),
@@ -41141,7 +41188,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612011342';
+const PWA_VERSION = '202612011602';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44091,7 +44138,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 13:42</div>
+<div id="testband">TEST 16:02</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
