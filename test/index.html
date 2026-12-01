@@ -716,7 +716,9 @@
   .cos-zwei { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: var(--abstand-9); align-items: start; }
   /* Teil 3 (01.12.2026): links breit Wochenkalender und Projekt, rechts eigener Platz Morgen vornehmen */
   .cos-zwei.cos-mac { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); }
-  .cos-mac-k { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-5); margin-bottom: var(--abstand-6); }
+  .cos-mac-k { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-5); margin-bottom: var(--abstand-6); }
+  .cos-mac-um { grid-column: 2; }
+  .cos-mac-k > :last-child:not(.cos-mac-um) { grid-column: 3; justify-self: end; }
   .cos-mac-um button { min-width: 96px; }
   .cos-mac-k .mg-knopf-z { margin: 0; }
   .cos-pruef { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--abstand-1) var(--abstand-4); margin: var(--abstand-8) var(--abstand-2) var(--abstand-6);
@@ -1672,7 +1674,7 @@
   .pj-z:hover .pj-t b { color: var(--akzent); }
 
   /* Reiter am Mac */
-  .pj-reiter { display: flex; flex-wrap: wrap; gap: var(--abstand-4); margin-bottom: var(--abstand-7); }
+  .pj-reiter { display: flex; flex-wrap: wrap; justify-content: safe center; gap: var(--abstand-4); margin-bottom: var(--abstand-7); }
   .pj-reit { display: inline-flex; align-items: center; gap: var(--abstand-4); padding: var(--abstand-4) var(--abstand-7); border-radius: var(--radius-gross); font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
   .pj-reit.an { background: var(--karte); color: var(--text); box-shadow: var(--schatten); }
   .pj-reit.neu { color: var(--akzent); padding: var(--abstand-4) var(--abstand-6); }
@@ -40202,7 +40204,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612010244';
+const PWA_VERSION = '202612010254';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -43117,7 +43119,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 02:44</div>
+<div id="testband">TEST 02:54</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
