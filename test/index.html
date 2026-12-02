@@ -5498,15 +5498,17 @@ function cosEinplanenFertig() {
 
 /* ── Tasks: eigene Karte unter dem Fokus, mit Uhrzeit ── */
 /* V72: Stufe eines offenen Tasks. Antippen der Punkte klappt leicht, mittel, zäh auf, die Wahl gilt sofort */
+/* i: Platz in Für heute oder ref (seit 02.12.2026 auch Muss bald) */
+function cosTaskVon(i) { return typeof i === 'number' ? (heuteTasks || [])[i] : cosTaskKFinden(i); }
 function cosTaskStufeAuf(i) {
-  const t = (heuteTasks || [])[i];
+  const t = cosTaskVon(i);
   if (!t) return;
   cosStufeOffen = cosStufeOffen === t.ref ? null : t.ref;
   haptik();
   heuteNeu();
 }
 function cosTaskStufe(i, st) {
-  const t = (heuteTasks || [])[i];
+  const t = cosTaskVon(i);
   if (!t) return;
   const alt = t.stufe || 1;
   cosStufeOffen = null;
@@ -5686,15 +5688,22 @@ function cosTaskKFertig() {
   });
   if (!p) { melden('Das Projekt fehlt. Der Task bleibt.'); return; }
   // Task lokal weg (Für heute, Muss bald, Vorrat), dann in Google Tasks löschen
-  const refs = new Set([b.ref]);
+  const refs = new Set([b.ref]), drVorher = t && t.d && dringendTasks ? dringendTasks.map(x => x.ref) : null;
   twLokalWeg(refs);
-  if (t && t.d) dringendWeg(b.ref);
+  if (drVorher) {   // Muss bald aufräumen, solange der Task noch offen ist (sonst bliebe er in tsk_dringend gemerkt)
+    dringendWeg(b.ref);
+    taskReihe('appTaskDringend', [drVorher.filter(r => r !== b.ref)]).catch(() => {});
+  }
   heuteNeu();
   taskReihe('appTaskLoeschen', [b.ref]).then(alt => {
     weg.alt = alt;
     if (weg.zurueck) cosTaskKZurueck(weg);
   }).catch(e => {
-    if (t && !weg.zurueck) { heuteTasks = (heuteTasks || []).concat([t]); heuteNeu(); }
+    if (t && !weg.zurueck) {
+      if (warHeute) heuteTasks = (heuteTasks || []).concat([t]);
+      if (drVorher) { dringendTasks = (dringendTasks || []).concat([t]); dringendLokal(drVorher); taskReihe('appTaskDringend', [drVorher]).catch(() => {}); }
+      heuteNeu();
+    }
     melden('Task bleibt in Google Tasks: ' + (e.message || String(e)));
   });
   haptik(); setTimeout(haptik, 120);
@@ -37931,6 +37940,22 @@ img.ProseMirror-separator {
       erledigt(iso, []) || /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Keine Tasks erledigt." })
     ] });
   }
+  function Stufen({ t: t2, wer }) {
+    const st = t2.stufe || 1;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh ist das?" + (t2.alt >= K.ALT_TAGE ? " Liegt lange rum, gibt +1 dazu." : "") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stufen mit-k", children: [
+        K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(wer, n2), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
+        ] }, n2)),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "k", onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "30 Min" })
+        ] })
+      ] })
+    ] });
+  }
   function Innen$1() {
     if (A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vortag, { iso: A$2.tagIso });
     const h2 = A$2.heute(), ht = Z$1.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
@@ -37958,19 +37983,7 @@ img.ProseMirror-separator {
           pkt,
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-z" + (x2.z ? " an" : ""), onClick: () => F.cosTaskWann(x2.i), children: x2.z || "Wann?" })
         ] }),
-        auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh ist das?" + (x2.t.alt >= K.ALT_TAGE ? " Liegt lange rum, gibt +1 dazu." : "") }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stufen mit-k", children: [
-            K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(x2.i, n2), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
-            ] }, n2)),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "k", onClick: () => F.cosTaskKOeffnen(x2.t.ref), "aria-label": "Kästchen draus: " + x2.t.titel, children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "30 Min" })
-            ] })
-          ] })
-        ] }) : null
+        auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: x2.t, wer: x2.i }) : null
       ] }, x2.i);
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -37992,14 +38005,20 @@ img.ProseMirror-separator {
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend", children: [
       kopf2,
-      l2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
-          t2.titel,
-          t2.alt >= K.ALT_TAGE ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1), children: "+" + F.offenPunkte(t2) })
-      ] }, t2.ref))
+      l2.map((t2) => {
+        const auf2 = Z$1.stufeOffenCos === t2.ref, sn = Z$1.stufeNeu;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+              t2.titel,
+              t2.alt >= K.ALT_TAGE ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(t2.ref), "aria-label": "Stufe: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1) + (sn && sn.ref === t2.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(t2) }) })
+          ] }),
+          auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: t2, wer: t2.ref }) : null
+        ] }, t2.ref);
+      })
     ] });
   }
   function TasksKarte() {
@@ -41331,7 +41350,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612021507';
+const PWA_VERSION = '202612021545';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -43499,7 +43518,7 @@ function twStufeSetzen(i, st) {
 }
 /* Stufe eines offenen Tasks überall hier setzen: Für heute, Vorrat (und Speicher) */
 function taskStufeLokal(ref, st) {
-  [heuteTasks, tasksVorrat && tasksVorrat.tasks].forEach(l => (l || []).forEach(x => { if (x.ref === ref) x.stufe = st; }));
+  [heuteTasks, dringendTasks, tasksVorrat && tasksVorrat.tasks].forEach(l => (l || []).forEach(x => { if (x.ref === ref) x.stufe = st; }));
   if (tasksVorrat) tasksVorratSetzen(tasksVorrat);
 }
 function heuteWahlZu() {
@@ -44291,7 +44310,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 15:07</div>
+<div id="testband">TEST 15:45</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
