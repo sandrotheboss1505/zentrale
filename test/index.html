@@ -5633,44 +5633,54 @@ function cosInhaltSetzen(b, sid, titel) {
 /* ── 02.12.2026 Task zu Kästchen: Tipp auf einen Task macht daraus einen Schritt mit einem Kästchen in einem Projekt.
    Der Task verschwindet aus Google Tasks (wie Löschen im Fenster Vormerken), ein Rückgängig holt beides zurück.
    Umwandeln gibt keine Punkte, die kommen erst, wenn das Kästchen fertig ist ── */
-const TASKK_PROJEKT = 'zentrale_taskk_projekt';
+const TASKK_NEU = '__tasks';   // Projekt Tasks gibt es noch nicht: entsteht beim ersten Kästchen (Bereich System, zählt nicht fürs Raster)
 function cosTaskKFinden(ref) { return (heuteTasks || []).find(x => x.ref === ref) || ((typeof dringendTasks !== 'undefined' && dringendTasks) || []).find(x => x.ref === ref) || null; }
-function cosTaskKProjekte() { return C ? C.projekte.filter(p => p.status === 'aktiv') : []; }
-/* Vorschlag: zuletzt gewähltes Projekt, sonst eins namens Tasks, sonst das oberste */
-function cosTaskKVorschlag() {
-  const l = cosTaskKProjekte();
-  let alt = '';
-  try { alt = localStorage.getItem(TASKK_PROJEKT) || ''; } catch (e) { /* egal */ }
-  const p = l.find(x => x.id === alt) || l.find(x => /^tasks?$/i.test(String(x.name).trim())) || l[0];
-  return p ? p.id : '';
+/* Das eigene Projekt Tasks, auch geparkt oder fertig (dann wird es wieder aktiv), nicht gelöscht */
+function cosTaskKEigenes() { return C ? C.projekte.find(p => /^tasks$/i.test(String(p.name).trim()) && p.status !== 'weg' && p.status !== 'gelöscht') || null : null; }
+/* Wahl im Blatt: Tasks zuerst, dann die anderen aktiven */
+function cosTaskKProjekte() {
+  const t = cosTaskKEigenes(), l = C ? C.projekte.filter(p => p.status === 'aktiv' && p !== t) : [];
+  return [t ? t : { id: TASKK_NEU, name: 'Tasks', bereich: 'System', status: 'aktiv' }].concat(l);
 }
 function cosTaskKOeffnen(ref) {
   const t = cosTaskKFinden(ref);
   if (!t || !C) return;
   haptik();
-  cosBlattAuf({ art: 'taskk', titel: 'Kästchen draus', ref: t.ref, name: t.titel, text: t.titel, fertig: '', pid: cosTaskKVorschlag(), k: 1, start: null, jetzt: false, ohne: true, erinnern: true });
+  const e = cosTaskKEigenes();
+  cosBlattAuf({ art: 'taskk', titel: 'Kästchen draus', ref: t.ref, name: t.titel, text: t.titel, fertig: '', pid: e ? e.id : TASKK_NEU, andere: false, k: 1, start: null, jetzt: false, ohne: true, erinnern: true });
 }
+function cosTaskKAndere() { cosBlattLesen(); cosBlatt.andere = !cosBlatt.andere; haptik(); cosBlattZeichnen(); }
 function cosTaskKProjekt(pid) { cosBlattLesen(); cosBlatt.pid = pid; haptik(); cosBlattZeichnen(); }
-function cosTaskKAus(b) { return !b.pid || !cosPid(b.pid) || !String(b.text || '').trim() || (b.start == null && !b.ohne && !b.jetzt); }
+function cosTaskKAus(b) { return !b.pid || (b.pid !== TASKK_NEU && !cosPid(b.pid)) || !String(b.text || '').trim() || (b.start == null && !b.ohne && !b.jetzt); }
 function cosTaskKFertig() {
   const b = cosBlatt, h = heute();
   if (!b || b.art !== 'taskk') return;
   cosBlattLesen();
   if (cosTaskKAus(b)) return;
   if (b.jetzt && cosLaeuftEtwas()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }
-  const p = cosPid(b.pid), titel = String(b.text).replace(/\s+/g, ' ').trim().slice(0, 160), fertigWenn = String(b.fertig || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const titel = String(b.text).replace(/\s+/g, ' ').trim().slice(0, 160), fertigWenn = String(b.fertig || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const t = cosTaskKFinden(b.ref);
   cosBlattZu();
-  try { localStorage.setItem(TASKK_PROJEKT, p.id); } catch (e) { /* egal */ }
-  const neu = { id: cosId('s'), abschnitt: '', titel: titel, k: 1, fertigWenn: fertigWenn, status: 'offen', weiterBei: '', wann: b.ohne || b.jetzt ? h : '', verschoben: 0, min: 0, bl: {}, modul: cosModulNeuZiel(p) };
+  const neu = { id: cosId('s'), abschnitt: '', titel: titel, k: 1, fertigWenn: fertigWenn, status: 'offen', weiterBei: '', wann: b.ohne || b.jetzt ? h : '', verschoben: 0, min: 0, bl: {}, modul: '' };
+  let p = null;
   const warHeute = (heuteTasks || []).some(x => x.ref === b.ref), rang = t && t.d ? t.d : 0;
   const weg = { art: 'cosTaskK', tag: tagIso, liste: b.ref.split('/')[0], alt: null, zurueck: false, heute: warHeute ? h : '', rang: rang, name: 'Task gelöscht' };
   cosGruppe('Kästchen aus Task', () => {
+    if (b.pid === TASKK_NEU) {   // erstes Mal: Projekt Tasks anlegen oder ein geparktes wieder aktiv machen
+      const e = cosTaskKEigenes();
+      if (e) cosProjektAendern(Object.assign(cosKopie(e), { status: 'aktiv' }), 'Tasks aktiv');
+      else cosProjektAendern({ id: cosId('p'), name: 'Tasks', bereich: 'System', status: 'aktiv', deadline: '', art: 'ziel', wofuer: 'Tasks, die größer wurden', reserve: 0, farbe: '' }, 'Projekt Tasks angelegt');
+      p = cosTaskKEigenes();
+    } else p = cosPid(b.pid);
+    if (p && p.status !== 'aktiv') cosProjektAendern(Object.assign(cosKopie(p), { status: 'aktiv' }), 'Tasks aktiv');
+    if (!p) return;
+    neu.modul = cosModulNeuZiel(p);
     cosFrisch[neu.id] = Date.now();
     cosSchritteAendern(p, cosListe(p).concat([neu]), 'Kästchen aus Task');
     if (!b.ohne && !b.jetzt) cosEinplanen([{ id: neu.id, start: cosUhr(b.start), k: 1, erinnern: true }]);
     merken(weg);
   });
+  if (!p) { melden('Das Projekt fehlt. Der Task bleibt.'); return; }
   // Task lokal weg (Für heute, Muss bald, Vorrat), dann in Google Tasks löschen
   const refs = new Set([b.ref]);
   twLokalWeg(refs);
@@ -40508,7 +40518,8 @@ img.ProseMirror-separator {
     ] });
   }
   function TaskK({ b }) {
-    const projekte = F.cosTaskKProjekte(), p2 = F.cosPid(b.pid), farbe = p2 ? F.cosProjektFarbe(p2) : "var(--gold)";
+    const alle2 = F.cosTaskKProjekte(), p2 = alle2.find((x2) => x2.id === b.pid), farbe = p2 ? F.cosProjektFarbe(p2) : "var(--gold)";
+    const projekte = b.andere ? alle2 : alle2.filter((x2, i2) => i2 === 0 || x2.id === b.pid);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Kästchen draus", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
@@ -40534,7 +40545,8 @@ img.ProseMirror-separator {
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: f2 } }),
             x2.name
           ] }, x2.id);
-        }) })
+        }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", style: { textAlign: "left" }, onClick: () => F.cosTaskKAndere(), "aria-expanded": String(!!b.andere), children: b.andere ? "Weniger" : "Anderes Projekt" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "l", children: [
@@ -41315,7 +41327,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612021107';
+const PWA_VERSION = '202612021426';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44275,7 +44287,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 11:07</div>
+<div id="testband">TEST 14:26</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
