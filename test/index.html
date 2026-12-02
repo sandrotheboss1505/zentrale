@@ -427,6 +427,13 @@
   /* Dringend und eingeklappte Listen (seit 29.11.2026) */
   .tw-wahl { display: flex; align-items: center; gap: var(--abstand-3); }
   .tw-wahl .hz-row2 { flex: 1; min-width: 0; }
+  /* Stufen unter einem gewählten Task: flach und klein, die gewählte nur goldhell mit Rand */
+  .stufen.tw-stufen { gap: var(--abstand-3); padding-top: 0; padding-bottom: var(--abstand-4); }
+  .stufen.tw-stufen button { flex-direction: row; justify-content: center; gap: var(--abstand-2); padding: var(--abstand-2) var(--abstand-4); border-radius: var(--radius-mittel);
+    background: transparent; box-shadow: inset 0 0 0 1px var(--linie); color: var(--leise); font-weight: 500; }
+  .stufen.tw-stufen button b { font-size: var(--schrift-klein); color: var(--leise); }
+  .stufen.tw-stufen button.an { background: var(--gold-hell); color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-weight: 600; }
+  .stufen.tw-stufen button.an b { color: var(--gold); }
   .tw-knopf-leer { flex: none; width: 30px; }
   .tw-flamme { background: none; color: var(--schalter-leer); }
   .tw-flamme .flamme { color: inherit; }
@@ -14429,7 +14436,8 @@ var ZentraleUI = function(exports) {
     dringendUmschalten: (i2) => twDringendUmschalten(i2),
     dringendHoch: (i2) => twDringendHoch(i2),
     listenAuf: () => twListenAuf(),
-    listeAuf: (name) => twListeAuf(name),
+    listenZu: () => twListenZu(),
+    listeAuf: (name, an) => twListeAuf(name, an),
     stufeVorher: () => stufeVorher(),
     liste: () => twListe(),
     listeWechseln: () => twListeWechseln(),
@@ -41045,27 +41053,28 @@ img.ProseMirror-separator {
     const w2 = PL.hwahl, bearb = w2.bearbeiten, an = w2.an[w2.tag];
     if (w2.tasks === null || !an) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Lädt deine Tasks …" });
     if (!w2.tasks.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine offenen Tasks." });
-    const dr = new Set(bearb ? [] : PL.dringend()), auf2 = PL.listenAuf();
+    const dr = new Set(bearb ? [] : PL.dringend()), zu = PL.listenZu(), aufG = PL.listenAuf();
     const zahl = {}, gewaehlt = {};
     w2.tasks.forEach((t2) => {
       if (dr.has(t2.ref)) return;
       zahl[t2.liste] = (zahl[t2.liste] || 0) + 1;
       if (an.has(t2.ref)) gewaehlt[t2.liste] = (gewaehlt[t2.liste] || 0) + 1;
     });
+    const auf2 = { has: (l2) => aufG.has(l2) || !bearb && !!gewaehlt[l2] && !zu.has(l2) };
     let letzte2 = null;
     const z2 = [];
     w2.tasks.forEach((t2, i2) => {
       if (dr.has(t2.ref)) return;
       if (t2.liste !== letzte2) {
         const offen2 = auf2.has(t2.liste);
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste), "aria-expanded": offen2, children: [
+        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste, !offen2), "aria-expanded": offen2, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.liste }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: zahl[t2.liste] + (gewaehlt[t2.liste] ? " · " + gewaehlt[t2.liste] + " gewählt" : "") }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-pfeil", children: offen2 ? "⌃" : "⌄" })
         ] }, "k" + i2));
       }
       letzte2 = t2.liste;
-      if (!auf2.has(t2.liste) && (bearb || !an.has(t2.ref))) return;
+      if (!auf2.has(t2.liste)) return;
       const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "";
       const ic2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-ic " + (ja2 ? "gruen" : "leer"), children: ja2 ? "✓" : "" });
       if (!bearb) {
@@ -41350,7 +41359,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612021545';
+const PWA_VERSION = '202612021549';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -43438,9 +43447,11 @@ function twListenAuf() {
   if (!hwahl.listenAuf) { let a = []; try { a = JSON.parse(localStorage.getItem(TASK_LISTEN_AUF) || '[]'); } catch (e) { a = []; } hwahl.listenAuf = new Set(a); }
   return hwahl.listenAuf;
 }
+/* Listen mit gewählten Tasks stehen offen, bis du sie zuklappst (nur für dieses Fenster) */
+function twListenZu() { return hwahl ? (hwahl.listenZu || (hwahl.listenZu = new Set())) : new Set(); }
 function twListeAuf(name, an) {
-  const s = twListenAuf();
-  if (an === true) s.add(name); else if (s.has(name)) s.delete(name); else s.add(name);
+  const s = twListenAuf(), zu = twListenZu();
+  if (an === true) { s.add(name); zu.delete(name); } else if (an === false) { s.delete(name); zu.add(name); } else if (s.has(name)) s.delete(name); else s.add(name);
   try { localStorage.setItem(TASK_LISTEN_AUF, JSON.stringify([...s])); } catch (e) { /* egal */ }
   heuteWahlZeichnen();
 }
@@ -44310,7 +44321,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 15:45</div>
+<div id="testband">TEST 15:49</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
