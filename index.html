@@ -975,6 +975,8 @@
   .cos-dringend .er-pkt { margin-right: var(--abstand-4); }
   .cos-dringend.leer .cos-tipp { margin: 0 0 var(--abstand-2); }
   .cos-tasks .stufen { padding-left: 46px; }
+  .cos-tasks .stufen.mit-k { grid-template-columns: repeat(4, 1fr); }   /* nach zäh: Kästchen draus */
+  .cos-tasks .stufen button.k b { color: var(--leise); }
   .cos-tasks .stufen-frage { padding-left: 46px; }
 
   .cos-zeiten { display: flex; flex-wrap: wrap; gap: var(--abstand-3); }
@@ -2121,6 +2123,7 @@ function cosRueck(a) {
     melden('Rückgängig: ' + a.name);
     return;
   }
+  if (a.art === 'cosTaskK') { cosTaskKZurueck(a); return; }   // Task zu Kästchen: Task wieder in Google Tasks
   if (typeof cosRueckModell === 'function' && cosRueckModell(a)) return;   // Modell: Fertig, Modul fertig
   const r = cosRueckTag(a);
   if (r === 'warte') { verlauf.push(a); kopfSetzen({ undoAus: false }); melden('Einen Moment, das wird noch angelegt. Dann geht Rückgängig.'); return; }
@@ -4413,6 +4416,7 @@ function cosBlattLesen() {
   const b = cosBlatt;
   if (!b) return;
   if (b.art === 'sitzung' || b.art === 'einplanen' || b.art === 'taskwann' || b.art === 'inhalt') { cosBlattLesenTag(b); return; }
+  if (b.art === 'taskk') { cosBlattLesenTag(b); [['cbTkTitel', 'text'], ['cbTkFertig', 'fertig']].forEach(x => { const v = cosWert(x[0]); if (v !== null) b[x[1]] = v; }); return; }
   if (b.art === 'schritt') {
     [['cbTitel', 'titel'], ['cbFertig', 'fertigWenn'], ['cbWeiter', 'weiterBei'], ['cbEtappeNeu', 'abschnitt'], ['cbDatum', 'wann']].forEach(x => { const v = cosWert(x[0]); if (v !== null) b.d[x[1]] = v; });
     const e = cosWert('cbEtappe');
@@ -5624,6 +5628,91 @@ function cosInhaltSetzen(b, sid, titel) {
   if (b.dann === 'wann') { cosSitzungSchritt(id, 1); return; }
   const s = C.schritte.find(x => x.id === id);
   melden((b.key ? 'Drin: ' : 'Für heute: ') + (s ? s.titel : titel));
+}
+
+/* ── 02.12.2026 Task zu Kästchen: Tipp auf einen Task macht daraus einen Schritt mit einem Kästchen in einem Projekt.
+   Der Task verschwindet aus Google Tasks (wie Löschen im Fenster Vormerken), ein Rückgängig holt beides zurück.
+   Umwandeln gibt keine Punkte, die kommen erst, wenn das Kästchen fertig ist ── */
+const TASKK_NEU = '__tasks';   // Projekt Tasks gibt es noch nicht: entsteht beim ersten Kästchen (Bereich System, zählt nicht fürs Raster)
+function cosTaskKFinden(ref) { return (heuteTasks || []).find(x => x.ref === ref) || ((typeof dringendTasks !== 'undefined' && dringendTasks) || []).find(x => x.ref === ref) || null; }
+/* Das eigene Projekt Tasks, auch geparkt oder fertig (dann wird es wieder aktiv), nicht gelöscht */
+function cosTaskKEigenes() { return C ? C.projekte.find(p => /^tasks$/i.test(String(p.name).trim()) && p.status !== 'weg' && p.status !== 'gelöscht') || null : null; }
+/* Wahl im Blatt: Tasks zuerst, dann die anderen aktiven */
+function cosTaskKProjekte() {
+  const t = cosTaskKEigenes(), l = C ? C.projekte.filter(p => p.status === 'aktiv' && p !== t) : [];
+  return [t ? t : { id: TASKK_NEU, name: 'Tasks', bereich: 'System', status: 'aktiv' }].concat(l);
+}
+function cosTaskKOeffnen(ref) {
+  const t = cosTaskKFinden(ref);
+  if (!t || !C) return;
+  haptik();
+  const e = cosTaskKEigenes();
+  cosBlattAuf({ art: 'taskk', titel: 'Kästchen draus', ref: t.ref, name: t.titel, text: t.titel, fertig: '', pid: e ? e.id : TASKK_NEU, andere: false, k: 1, start: null, jetzt: false, ohne: true, erinnern: true });
+}
+function cosTaskKAndere() { cosBlattLesen(); cosBlatt.andere = !cosBlatt.andere; haptik(); cosBlattZeichnen(); }
+function cosTaskKProjekt(pid) { cosBlattLesen(); cosBlatt.pid = pid; haptik(); cosBlattZeichnen(); }
+function cosTaskKAus(b) { return !b.pid || (b.pid !== TASKK_NEU && !cosPid(b.pid)) || !String(b.text || '').trim() || (b.start == null && !b.ohne && !b.jetzt); }
+function cosTaskKFertig() {
+  const b = cosBlatt, h = heute();
+  if (!b || b.art !== 'taskk') return;
+  cosBlattLesen();
+  if (cosTaskKAus(b)) return;
+  if (b.jetzt && cosLaeuftEtwas()) { melden('Es läuft schon ein Kästchen. Erst Fertig, dann das nächste.'); return; }
+  const titel = String(b.text).replace(/\s+/g, ' ').trim().slice(0, 160), fertigWenn = String(b.fertig || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  const t = cosTaskKFinden(b.ref);
+  cosBlattZu();
+  const neu = { id: cosId('s'), abschnitt: '', titel: titel, k: 1, fertigWenn: fertigWenn, status: 'offen', weiterBei: '', wann: b.ohne || b.jetzt ? h : '', verschoben: 0, min: 0, bl: {}, modul: '' };
+  let p = null;
+  const warHeute = (heuteTasks || []).some(x => x.ref === b.ref), rang = t && t.d ? t.d : 0;
+  const weg = { art: 'cosTaskK', tag: tagIso, liste: b.ref.split('/')[0], alt: null, zurueck: false, heute: warHeute ? h : '', rang: rang, name: 'Task gelöscht' };
+  cosGruppe('Kästchen aus Task', () => {
+    if (b.pid === TASKK_NEU) {   // erstes Mal: Projekt Tasks anlegen oder ein geparktes wieder aktiv machen
+      const e = cosTaskKEigenes();
+      if (e) cosProjektAendern(Object.assign(cosKopie(e), { status: 'aktiv' }), 'Tasks aktiv');
+      else cosProjektAendern({ id: cosId('p'), name: 'Tasks', bereich: 'System', status: 'aktiv', deadline: '', art: 'ziel', wofuer: 'Tasks, die größer wurden', reserve: 0, farbe: '' }, 'Projekt Tasks angelegt');
+      p = cosTaskKEigenes();
+    } else p = cosPid(b.pid);
+    if (p && p.status !== 'aktiv') cosProjektAendern(Object.assign(cosKopie(p), { status: 'aktiv' }), 'Tasks aktiv');
+    if (!p) return;
+    neu.modul = cosModulNeuZiel(p);
+    cosFrisch[neu.id] = Date.now();
+    cosSchritteAendern(p, cosListe(p).concat([neu]), 'Kästchen aus Task');
+    if (!b.ohne && !b.jetzt) cosEinplanen([{ id: neu.id, start: cosUhr(b.start), k: 1, erinnern: true }]);
+    merken(weg);
+  });
+  if (!p) { melden('Das Projekt fehlt. Der Task bleibt.'); return; }
+  // Task lokal weg (Für heute, Muss bald, Vorrat), dann in Google Tasks löschen
+  const refs = new Set([b.ref]);
+  twLokalWeg(refs);
+  if (t && t.d) dringendWeg(b.ref);
+  heuteNeu();
+  taskReihe('appTaskLoeschen', [b.ref]).then(alt => {
+    weg.alt = alt;
+    if (weg.zurueck) cosTaskKZurueck(weg);
+  }).catch(e => {
+    if (t && !weg.zurueck) { heuteTasks = (heuteTasks || []).concat([t]); heuteNeu(); }
+    melden('Task bleibt in Google Tasks: ' + (e.message || String(e)));
+  });
+  haptik(); setTimeout(haptik, 120);
+  if (b.jetzt) { cosStart(neu.id, 1); return; }
+  melden('Jetzt ein Kästchen in ' + p.name + (b.ohne ? ', für heute' : ' um ' + cosUhr(b.start)) + '. Punkte gibt es beim Fertig.');
+}
+/* Rückgängig: Task neu anlegen. Ist das Löschen noch unterwegs, passiert es, sobald es fertig ist */
+function cosTaskKZurueck(a) {
+  if (!a.alt) { a.zurueck = true; return; }
+  let drRefs = null;
+  server('appTaskWiederherstellen', a.liste, a.alt).then(d => {
+    const ref = d && d.ref, h = heute(), mehr = [];
+    if (ref && a.rang && typeof dringendTasks !== 'undefined' && dringendTasks) {   // wieder in Muss bald, an seinem alten Platz
+      const refs = dringendTasks.map(x => x.ref);
+      refs.splice(Math.min(a.rang - 1, refs.length), 0, ref);
+      drRefs = refs.slice(0, DRINGEND_MAX);
+      mehr.push(taskReihe('appTaskDringend', [drRefs]).catch(() => {}));
+    }
+    if (ref && a.heute === h) mehr.push(server('appHeuteSetzen', [ref], [], h).then(l => { if (l) heuteTasks = l; }).catch(() => {}));
+    return Promise.all(mehr);
+  }).then(() => tasksVorladen(true)).then(() => { if (drRefs) dringendLokal(drRefs); heuteNeu(); twFrisch(); })
+    .catch(e => melden(e.message || String(e)));
 }
 /* ── Mac und Tag: nach heuteNeu die Karte Tasks nachziehen ── */
 function cosTagNeu() {
@@ -37867,10 +37956,16 @@ img.ProseMirror-separator {
         ] }),
         auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh ist das?" + (x2.t.alt >= K.ALT_TAGE ? " Liegt lange rum, gibt +1 dazu." : "") }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen", children: K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(x2.i, n2), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
-          ] }, n2)) })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stufen mit-k", children: [
+            K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(x2.i, n2), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
+            ] }, n2)),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "k", onClick: () => F.cosTaskKOeffnen(x2.t.ref), "aria-label": "Kästchen draus: " + x2.t.titel, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "30 Min" })
+            ] })
+          ] })
         ] }) : null
       ] }, x2.i);
     });
@@ -40422,14 +40517,58 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  const ARTEN = { schritt: Schritt, projekt: ProjektBlatt, sitzung: Sitzung, einplanen: Einplanen, taskwann: TaskWann, weiter: Weiter, inhalt: Inhalt$1, morgen: BlattMorgen };
+  function TaskK({ b }) {
+    const alle2 = F.cosTaskKProjekte(), p2 = alle2.find((x2) => x2.id === b.pid), farbe = p2 ? F.cosProjektFarbe(p2) : "var(--gold)";
+    const projekte = b.andere ? alle2 : alle2.filter((x2, i2) => i2 === 0 || x2.id === b.pid);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Kästchen draus", fertig: null }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vor", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--gold)" } }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: "Task · dauert länger als gedacht" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { marginTop: "var(--abstand-2)" }, children: "Wird ein Kästchen, 30 Minuten Fokus. Der Task verschwindet aus Google Tasks." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "cbTkTitel", children: "Schritt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbTkTitel", defaultValue: b.text, maxLength: 160, autoComplete: "off" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "cbTkFertig", children: "Fertig wenn" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbTkFertig", defaultValue: b.fertig, maxLength: 300, autoComplete: "off", enterKeyHint: "done", placeholder: "woran du merkst, dass es fertig ist" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "l", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Projekt" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-bereiche", children: projekte.map((x2) => {
+          const f2 = F.cosProjektFarbe(x2), an = b.pid === x2.id;
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: an ? "an" : "", style: { "--kf": f2 }, onClick: () => F.cosTaskKProjekt(x2.id), "aria-pressed": String(an), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: f2 } }),
+            x2.name
+          ] }, x2.id);
+        }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", style: { textAlign: "left" }, onClick: () => F.cosTaskKAndere(), "aria-expanded": String(!!b.andere), children: b.andere ? "Weniger" : "Anderes Projekt" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "l", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Wann?" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: F.dauerText(K.MIN) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten, { b, starts: F.cosStarts(K.MIN, null, 4), mitOhne: true })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-unten", style: { "--kf": farbe }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf$1, { className: "cos-primaer", onClick: () => F.cosTaskKFertig(), aus: F.cosTaskKAus(b), children: F.cosKnopfText(b, false) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Punkte gibt es, wenn das Kästchen fertig ist." })
+      ] })
+    ] });
+  }
+  const ARTEN = { schritt: Schritt, projekt: ProjektBlatt, sitzung: Sitzung, einplanen: Einplanen, taskwann: TaskWann, weiter: Weiter, inhalt: Inhalt$1, morgen: BlattMorgen, taskk: TaskK };
   function ChiefBlattInhalt({ b }) {
     const Art = ARTEN[b.art] || Zerlegen;
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Art, { b });
   }
   function ChiefBlatt({ zug: zug2, neu }) {
     const b = Z$1.blatt;
-    const nurZu = b && ["zerlegen", "sitzung", "einplanen", "taskwann", "inhalt", "morgen"].indexOf(b.art) >= 0;
+    const nurZu = b && ["zerlegen", "sitzung", "einplanen", "taskwann", "inhalt", "morgen", "taskk"].indexOf(b.art) >= 0;
     const hg2 = !b || b.art === "weiter" ? null : nurZu ? () => F.cosBlattZu() : () => F.cosBlattFertig();
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Blatt, { ort: "cosBlatt", art: "cos-blatt", auf: !!b, neu, zug: zug2, hg: hg2, label: b ? b.titel || "Bearbeiten" : void 0, fokus: b && b.fokus, fokusMs: 60, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-griffleiste" }), children: b ? /* @__PURE__ */ jsxRuntimeExports.jsx(ChiefBlattInhalt, { b }) : null });
   }
@@ -41188,8 +41327,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612011604';
-const PWA_NAME = "V170 Plus aus anderem Projekt im Fokus";
+const PWA_VERSION = '202612021432';
+const PWA_NAME = "V171 Task zu Kästchen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
