@@ -958,7 +958,6 @@
   .cos-task { display: flex; align-items: center; gap: var(--abstand-5); min-height: 48px; border-top: 1px solid var(--linie); }
   .cos-task:nth-child(2) { border-top: 0; }
   .cos-task .t { flex: 1; min-width: 0; font-size: var(--schrift-text); overflow: hidden; text-overflow: ellipsis; }
-  .cos-task .cos-task-t { text-align: left; color: inherit; background: none; padding: 0; }   /* Tipp: Kästchen draus */
   .cos-task-h { flex: none; width: 36px; height: 44px; display: grid; place-items: center; }
   .cos-task-h span { width: 22px; height: 22px; border-radius: var(--radius-rund); box-shadow: inset 0 0 0 2px var(--gold); }
   .cos-task-z { flex: none; height: 34px; min-width: 64px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); color: var(--leise); font-weight: 600; font-size: var(--schrift-klein); font-variant-numeric: tabular-nums; }
@@ -976,6 +975,8 @@
   .cos-dringend .er-pkt { margin-right: var(--abstand-4); }
   .cos-dringend.leer .cos-tipp { margin: 0 0 var(--abstand-2); }
   .cos-tasks .stufen { padding-left: 46px; }
+  .cos-tasks .stufen.mit-k { grid-template-columns: repeat(4, 1fr); }   /* nach zäh: Kästchen draus */
+  .cos-tasks .stufen button.k b { color: var(--leise); }
   .cos-tasks .stufen-frage { padding-left: 46px; }
 
   .cos-zeiten { display: flex; flex-wrap: wrap; gap: var(--abstand-3); }
@@ -37936,7 +37937,7 @@ img.ProseMirror-separator {
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.heuteAbhaken(x2.i), "aria-label": "Abhaken: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t cos-task-t", onClick: () => F.cosTaskKOeffnen(x2.t.ref), "aria-label": "Kästchen draus: " + x2.t.titel, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
             x2.t.titel,
             x2.t.d ? /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, {}) : null
           ] }),
@@ -37945,10 +37946,16 @@ img.ProseMirror-separator {
         ] }),
         auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh ist das?" + (x2.t.alt >= K.ALT_TAGE ? " Liegt lange rum, gibt +1 dazu." : "") }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen", children: K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(x2.i, n2), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
-          ] }, n2)) })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stufen mit-k", children: [
+            K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(x2.i, n2), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
+            ] }, n2)),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "k", onClick: () => F.cosTaskKOeffnen(x2.t.ref), "aria-label": "Kästchen draus: " + x2.t.titel, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "30 Min" })
+            ] })
+          ] })
         ] }) : null
       ] }, x2.i);
     });
@@ -37973,7 +37980,7 @@ img.ProseMirror-separator {
       kopf2,
       l2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t cos-task-t", onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
           t2.titel,
           t2.alt >= K.ALT_TAGE ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
         ] }),
@@ -41308,7 +41315,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612021051';
+const PWA_VERSION = '202612021107';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44268,7 +44275,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 10:51</div>
+<div id="testband">TEST 11:07</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
