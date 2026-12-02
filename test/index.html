@@ -2830,7 +2830,7 @@ function cosTagDaten() {
   proj.forEach(p => {
     const m = Math.max(0, Number(pt[p.id]) || 0), z = zahl[p.id], d = ix ? dM[p.id] || 0 : cosKqVon(h, z.dL), l = ix ? lM[p.id] || 0 : cosKqVon(h, z.dL.concat(z.lL)) - d;
     const j = Math.min(m, Number(jt[p.id]) || 0), t = todo.filter(o => o.p.id === p.id).length, f = todo.filter(o => o.p.id === p.id && !o.s).length;
-    if (!m && !d && !l && !z.o && !t) return;
+    if (!m && !d && !l && !z.o && !t && !z.lL.length) return;   // 02.12.: laufender Block ab Minute 1, sonst fehlt das Plusfeld (l erst ab 15 Min)
     const belegt = d + l + z.o + t + j;
     fertigN += d + j; gesamtN += Math.max(m, belegt); summe += m; menge += m - j; ist += d;
     // V104: v verplant (Block offen oder Inhalt ohne Uhrzeit), f frei (ohne Inhalt); o bleibt für ältere Aufrufer
@@ -2898,7 +2898,7 @@ function cosBalkenFelder(d) {
   (d.chips || []).forEach(c => {
     const k = Math.max(0, c.m - c.j), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];
     for (let j = 0; j < k; j++) { const z = feld(c, COS_MIN * j, mehr); voll += z.m; if (z.m >= COS_MIN) planVoll++; gruppe.push(z); }
-    const drueber = Math.max(0, c.bMin + mehr - k * COS_MIN), pg = [];
+    const drueber = Math.max(hier && !k ? 1 : 0, c.bMin + mehr - k * COS_MIN), pg = [];   // 02.12.: spontan laufend steht ab Los da
     for (let j = 0; j < Math.ceil(drueber / COS_MIN); j++) { const z = feld(c, (k + j) * COS_MIN, mehr); if (z.m >= COS_MIN) plusVoll++; pg.push(z); }
     if (hier) {
       const alle = gruppe.concat(pg), jl = Math.min(alle.length - 1, Math.floor(c.bMin / COS_MIN));
@@ -2927,8 +2927,9 @@ function cosBalkenFelder(d) {
 /* Zahl im Kopf wie der Punkt Plan gehalten: geschaffte Kästchen pro Projekt höchstens bis zur Menge, der Rest als Plus */
 function cosKopfZahl(d) {
   if (d.pz != null) {   // ab 01.12.: alle geschafften Kästchen gegen die Planzahl (minus Joker), der Rest ist Plus
-    const alle = (d.chips || []).reduce((n, c) => n + c.d, 0), g = Math.min(alle, d.menge);
-    return { gehalten: g, plus: alle - g, voll: d.menge > 0 && g >= d.menge };
+    const sp = c => cosSpontan(d.h, d.tp && d.tp.planP, c.p.id), n = (l, f) => l.filter(f).reduce((a, c) => a + c.d, 0);   // 02.12.: spontane sind nur Plus
+    const alle = n(d.chips || [], c => !sp(c)), g = Math.min(alle, d.menge);
+    return { gehalten: g, plus: alle - g + n(d.chips || [], sp), voll: d.menge > 0 && g >= d.menge };
   }
   let gehalten = 0, plus = 0;
   (d.chips || []).forEach(c => { const k = Math.max(0, c.m - c.j); gehalten += Math.min(c.d, k); plus += Math.max(0, c.d - k); });
@@ -2987,6 +2988,9 @@ function cosStartVon(iso) {
    Standardwoche ab (nur kommende Tage, am Tag gesperrt wie die Startzeit), sw|AbDatum = [Mo … So] ist die Standardwoche ab diesem Tag
    (jüngste bis zum Tag gilt). pt bleibt die Verteilung auf Projekte und zählt nicht mehr für gehalten. Tage davor: null, alte Regeln ── */
 const COS_PZ_AB = '2026-12-01', COS_STANDARD_WOCHE = [6, 6, 6, 6, 6, 0, 0], COS_PZ_MAX = 12;
+/* Ab 02.12.: spontan = Projekt ohne Menge im pt eines Tages, an dem pt eine Verteilung hat. Seine Kästchen sind Plus, auch für gehalten */
+const COS_SPONTAN_AB = '2026-12-02';
+function cosSpontan(iso, pt, pid) { const v = pt || {}; return iso >= COS_SPONTAN_AB && !(Number(v[pid]) > 0) && Object.keys(v).some(k => Number(v[k]) > 0); }
 /* Standardwoche, die am Tag iso gilt, und ihr Ab Datum ('' = Grundeinstellung) */
 function cosStandardWocheVon(iso) {
   let ab = '', w = COS_STANDARD_WOCHE;
@@ -3038,7 +3042,7 @@ function cosGehalten(iso) {
   const pz = cosPlanzahl(iso);
   if (pz !== null) {   // ab 01.12.: gesamt gegen die Planzahl, Joker senkt sie. Mehr Kästchen sind Plus, Projekte einzeln zählen nicht
     let alle = 0, jSumme = 0;
-    Object.keys(proP).forEach(id => { alle += proP[id].ist; });
+    Object.keys(proP).forEach(id => { if (!cosSpontan(iso, pt, id)) alle += proP[id].ist; });   // 02.12.: spontane zählen nicht
     Object.keys(jt).forEach(id => { const p = cosPid(id); if (p && p.bereich !== 'System') jSumme += Math.max(0, Number(jt[id]) || 0); });
     joker = Math.min(jSumme, pz); soll = pz - joker; ist = Math.min(alle, soll); ok = alle >= soll;
   }
@@ -41327,7 +41331,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612021427';
+const PWA_VERSION = '202612021507';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44287,7 +44291,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 14:27</div>
+<div id="testband">TEST 15:07</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
