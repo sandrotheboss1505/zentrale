@@ -2897,14 +2897,12 @@ function cosBalkenStil(anteil, ueber) {
 function cosBalkenFelder(d) {
   const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, felder = [], plus = [];
   let n = 0, voll = 0, kante = null, planVoll = 0, plusVoll = 0, lpUeber = false;
-  let rest = d.pz != null ? Math.max(0, d.menge || 0) : Infinity;   // 03.12.: ab 01.12. höchstens so viele Felder wie die Planzahl (minus Joker), Verteilung darüber wird Plus
   const feld = (c, ab, mehr) => {
     const m = Math.max(0, Math.min(COS_MIN, c.bMin - ab));
     return { m: m, g: Math.max(0, Math.min(COS_MIN, c.bMin + mehr - ab)) - m, ab: ab, lauf: false };
   };
   (d.chips || []).forEach(c => {
-    const sys = c.p.bereich === 'System', k = sys ? Math.max(0, c.m - c.j) : Math.min(rest, Math.max(0, c.m - c.j)), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];
-    if (!sys) rest -= k;
+    const k = Math.max(0, c.m - c.j), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];   // 03.12.: jedes Projekt bekommt so viele Felder wie verteilt, Bonus kommt als Plus dazu
     for (let j = 0; j < k; j++) { const z = feld(c, COS_MIN * j, mehr); voll += z.m; if (z.m >= COS_MIN) planVoll++; gruppe.push(z); }
     const drueber = Math.max(hier && !k ? 1 : 0, c.bMin + mehr - k * COS_MIN), pg = [];   // 02.12.: spontan laufend steht ab Los da
     for (let j = 0; j < Math.ceil(drueber / COS_MIN); j++) { const z = feld(c, (k + j) * COS_MIN, mehr); if (z.m >= COS_MIN) plusVoll++; pg.push(z); }
@@ -41360,8 +41358,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612031514';
-const PWA_NAME = "V173 Fokus Balken auf Planzahl, Tasks vormerken ruhiger";
+const PWA_VERSION = '202612031533';
+const PWA_NAME = "V174 Fokus Balken: alle verteilten Kästchen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
