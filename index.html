@@ -427,6 +427,12 @@
   /* Dringend und eingeklappte Listen (seit 29.11.2026) */
   .tw-wahl { display: flex; align-items: center; gap: var(--abstand-3); }
   .tw-wahl .hz-row2 { flex: 1; min-width: 0; }
+  /* Stufen unter einem gewählten Task: klein, flach, ohne Farbe, die gewählte nur mit dunklerem Rand und Text */
+  .stufen.tw-stufen { gap: var(--abstand-2); padding-top: 0; padding-bottom: var(--abstand-3); }
+  .stufen.tw-stufen button { flex-direction: row; justify-content: center; gap: var(--abstand-2); padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-mittel);
+    background: transparent; box-shadow: inset 0 0 0 1px var(--linie); color: var(--leise); font-size: var(--schrift-mini); font-weight: 500; }
+  .stufen.tw-stufen button b, .stufen.tw-stufen button.an b { font-size: var(--schrift-mini); color: inherit; }
+  .stufen.tw-stufen button.an { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--leise); font-weight: 600; }
   .tw-knopf-leer { flex: none; width: 30px; }
   .tw-flamme { background: none; color: var(--schalter-leer); }
   .tw-flamme .flamme { color: inherit; }
@@ -2891,12 +2897,14 @@ function cosBalkenStil(anteil, ueber) {
 function cosBalkenFelder(d) {
   const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, felder = [], plus = [];
   let n = 0, voll = 0, kante = null, planVoll = 0, plusVoll = 0, lpUeber = false;
+  let rest = d.pz != null ? Math.max(0, d.menge || 0) : Infinity;   // 03.12.: ab 01.12. höchstens so viele Felder wie die Planzahl (minus Joker), Verteilung darüber wird Plus
   const feld = (c, ab, mehr) => {
     const m = Math.max(0, Math.min(COS_MIN, c.bMin - ab));
     return { m: m, g: Math.max(0, Math.min(COS_MIN, c.bMin + mehr - ab)) - m, ab: ab, lauf: false };
   };
   (d.chips || []).forEach(c => {
-    const k = Math.max(0, c.m - c.j), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];
+    const sys = c.p.bereich === 'System', k = sys ? Math.max(0, c.m - c.j) : Math.min(rest, Math.max(0, c.m - c.j)), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];
+    if (!sys) rest -= k;
     for (let j = 0; j < k; j++) { const z = feld(c, COS_MIN * j, mehr); voll += z.m; if (z.m >= COS_MIN) planVoll++; gruppe.push(z); }
     const drueber = Math.max(hier && !k ? 1 : 0, c.bMin + mehr - k * COS_MIN), pg = [];   // 02.12.: spontan laufend steht ab Los da
     for (let j = 0; j < Math.ceil(drueber / COS_MIN); j++) { const z = feld(c, (k + j) * COS_MIN, mehr); if (z.m >= COS_MIN) plusVoll++; pg.push(z); }
@@ -5498,15 +5506,17 @@ function cosEinplanenFertig() {
 
 /* ── Tasks: eigene Karte unter dem Fokus, mit Uhrzeit ── */
 /* V72: Stufe eines offenen Tasks. Antippen der Punkte klappt leicht, mittel, zäh auf, die Wahl gilt sofort */
+/* i: Platz in Für heute oder ref (seit 02.12.2026 auch Muss bald) */
+function cosTaskVon(i) { return typeof i === 'number' ? (heuteTasks || [])[i] : cosTaskKFinden(i); }
 function cosTaskStufeAuf(i) {
-  const t = (heuteTasks || [])[i];
+  const t = cosTaskVon(i);
   if (!t) return;
   cosStufeOffen = cosStufeOffen === t.ref ? null : t.ref;
   haptik();
   heuteNeu();
 }
 function cosTaskStufe(i, st) {
-  const t = (heuteTasks || [])[i];
+  const t = cosTaskVon(i);
   if (!t) return;
   const alt = t.stufe || 1;
   cosStufeOffen = null;
@@ -5686,15 +5696,22 @@ function cosTaskKFertig() {
   });
   if (!p) { melden('Das Projekt fehlt. Der Task bleibt.'); return; }
   // Task lokal weg (Für heute, Muss bald, Vorrat), dann in Google Tasks löschen
-  const refs = new Set([b.ref]);
+  const refs = new Set([b.ref]), drVorher = t && t.d && dringendTasks ? dringendTasks.map(x => x.ref) : null;
   twLokalWeg(refs);
-  if (t && t.d) dringendWeg(b.ref);
+  if (drVorher) {   // Muss bald aufräumen, solange der Task noch offen ist (sonst bliebe er in tsk_dringend gemerkt)
+    dringendWeg(b.ref);
+    taskReihe('appTaskDringend', [drVorher.filter(r => r !== b.ref)]).catch(() => {});
+  }
   heuteNeu();
   taskReihe('appTaskLoeschen', [b.ref]).then(alt => {
     weg.alt = alt;
     if (weg.zurueck) cosTaskKZurueck(weg);
   }).catch(e => {
-    if (t && !weg.zurueck) { heuteTasks = (heuteTasks || []).concat([t]); heuteNeu(); }
+    if (t && !weg.zurueck) {
+      if (warHeute) heuteTasks = (heuteTasks || []).concat([t]);
+      if (drVorher) { dringendTasks = (dringendTasks || []).concat([t]); dringendLokal(drVorher); taskReihe('appTaskDringend', [drVorher]).catch(() => {}); }
+      heuteNeu();
+    }
     melden('Task bleibt in Google Tasks: ' + (e.message || String(e)));
   });
   haptik(); setTimeout(haptik, 120);
@@ -14420,7 +14437,8 @@ var ZentraleUI = function(exports) {
     dringendUmschalten: (i2) => twDringendUmschalten(i2),
     dringendHoch: (i2) => twDringendHoch(i2),
     listenAuf: () => twListenAuf(),
-    listeAuf: (name) => twListeAuf(name),
+    listenZu: () => twListenZu(),
+    listeAuf: (name, an) => twListeAuf(name, an),
     stufeVorher: () => stufeVorher(),
     liste: () => twListe(),
     listeWechseln: () => twListeWechseln(),
@@ -37931,6 +37949,22 @@ img.ProseMirror-separator {
       erledigt(iso, []) || /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Keine Tasks erledigt." })
     ] });
   }
+  function Stufen({ t: t2, wer }) {
+    const st = t2.stufe || 1;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh ist das?" + (t2.alt >= K.ALT_TAGE ? " Liegt lange rum, gibt +1 dazu." : "") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stufen mit-k", children: [
+        K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(wer, n2), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
+        ] }, n2)),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "k", onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "30 Min" })
+        ] })
+      ] })
+    ] });
+  }
   function Innen$1() {
     if (A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vortag, { iso: A$2.tagIso });
     const h2 = A$2.heute(), ht = Z$1.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
@@ -37958,19 +37992,7 @@ img.ProseMirror-separator {
           pkt,
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-z" + (x2.z ? " an" : ""), onClick: () => F.cosTaskWann(x2.i), children: x2.z || "Wann?" })
         ] }),
-        auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh ist das?" + (x2.t.alt >= K.ALT_TAGE ? " Liegt lange rum, gibt +1 dazu." : "") }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stufen mit-k", children: [
-            K.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => F.cosTaskStufe(x2.i, n2), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
-            ] }, n2)),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "k", onClick: () => F.cosTaskKOeffnen(x2.t.ref), "aria-label": "Kästchen draus: " + x2.t.titel, children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "30 Min" })
-            ] })
-          ] })
-        ] }) : null
+        auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: x2.t, wer: x2.i }) : null
       ] }, x2.i);
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -37992,14 +38014,20 @@ img.ProseMirror-separator {
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend", children: [
       kopf2,
-      l2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
-          t2.titel,
-          t2.alt >= K.ALT_TAGE ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1), children: "+" + F.offenPunkte(t2) })
-      ] }, t2.ref))
+      l2.map((t2) => {
+        const auf2 = Z$1.stufeOffenCos === t2.ref, sn = Z$1.stufeNeu;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+              t2.titel,
+              t2.alt >= K.ALT_TAGE ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(t2.ref), "aria-label": "Stufe: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1) + (sn && sn.ref === t2.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(t2) }) })
+          ] }),
+          auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: t2, wer: t2.ref }) : null
+        ] }, t2.ref);
+      })
     ] });
   }
   function TasksKarte() {
@@ -41026,27 +41054,28 @@ img.ProseMirror-separator {
     const w2 = PL.hwahl, bearb = w2.bearbeiten, an = w2.an[w2.tag];
     if (w2.tasks === null || !an) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Lädt deine Tasks …" });
     if (!w2.tasks.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine offenen Tasks." });
-    const dr = new Set(bearb ? [] : PL.dringend()), auf2 = PL.listenAuf();
+    const dr = new Set(bearb ? [] : PL.dringend()), zu = PL.listenZu(), aufG = PL.listenAuf();
     const zahl = {}, gewaehlt = {};
     w2.tasks.forEach((t2) => {
       if (dr.has(t2.ref)) return;
       zahl[t2.liste] = (zahl[t2.liste] || 0) + 1;
       if (an.has(t2.ref)) gewaehlt[t2.liste] = (gewaehlt[t2.liste] || 0) + 1;
     });
+    const auf2 = { has: (l2) => aufG.has(l2) || !bearb && !!gewaehlt[l2] && !zu.has(l2) };
     let letzte2 = null;
     const z2 = [];
     w2.tasks.forEach((t2, i2) => {
       if (dr.has(t2.ref)) return;
       if (t2.liste !== letzte2) {
         const offen2 = auf2.has(t2.liste);
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste), "aria-expanded": offen2, children: [
+        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste, !offen2), "aria-expanded": offen2, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.liste }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: zahl[t2.liste] + (gewaehlt[t2.liste] ? " · " + gewaehlt[t2.liste] + " gewählt" : "") }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-pfeil", children: offen2 ? "⌃" : "⌄" })
         ] }, "k" + i2));
       }
       letzte2 = t2.liste;
-      if (!auf2.has(t2.liste) && (bearb || !an.has(t2.ref))) return;
+      if (!auf2.has(t2.liste)) return;
       const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "";
       const ic2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-ic " + (ja2 ? "gruen" : "leer"), children: ja2 ? "✓" : "" });
       if (!bearb) {
@@ -41331,8 +41360,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612021517';
-const PWA_NAME = "V172 Spontane Kästchen als Bonus";
+const PWA_VERSION = '202612031514';
+const PWA_NAME = "V173 Fokus Balken auf Planzahl, Tasks vormerken ruhiger";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -42607,9 +42636,11 @@ function twListenAuf() {
   if (!hwahl.listenAuf) { let a = []; try { a = JSON.parse(localStorage.getItem(TASK_LISTEN_AUF) || '[]'); } catch (e) { a = []; } hwahl.listenAuf = new Set(a); }
   return hwahl.listenAuf;
 }
+/* Listen mit gewählten Tasks stehen offen, bis du sie zuklappst (nur für dieses Fenster) */
+function twListenZu() { return hwahl ? (hwahl.listenZu || (hwahl.listenZu = new Set())) : new Set(); }
 function twListeAuf(name, an) {
-  const s = twListenAuf();
-  if (an === true) s.add(name); else if (s.has(name)) s.delete(name); else s.add(name);
+  const s = twListenAuf(), zu = twListenZu();
+  if (an === true) { s.add(name); zu.delete(name); } else if (an === false) { s.delete(name); zu.add(name); } else if (s.has(name)) s.delete(name); else s.add(name);
   try { localStorage.setItem(TASK_LISTEN_AUF, JSON.stringify([...s])); } catch (e) { /* egal */ }
   heuteWahlZeichnen();
 }
@@ -42687,7 +42718,7 @@ function twStufeSetzen(i, st) {
 }
 /* Stufe eines offenen Tasks überall hier setzen: Für heute, Vorrat (und Speicher) */
 function taskStufeLokal(ref, st) {
-  [heuteTasks, tasksVorrat && tasksVorrat.tasks].forEach(l => (l || []).forEach(x => { if (x.ref === ref) x.stufe = st; }));
+  [heuteTasks, dringendTasks, tasksVorrat && tasksVorrat.tasks].forEach(l => (l || []).forEach(x => { if (x.ref === ref) x.stufe = st; }));
   if (tasksVorrat) tasksVorratSetzen(tasksVorrat);
 }
 function heuteWahlZu() {
