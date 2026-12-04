@@ -1406,6 +1406,12 @@
   /* Kästchen löschen: klein und leise neben seit, ganz raus (cosKaestchenLoeschen), oben kurz Rückgängig */
   .jz-weg { flex: none; min-width: 30px; min-height: 30px; padding: 0; background: none; font-size: var(--schrift-gross); line-height: 1; color: var(--leise); opacity: .5; }
   .jz-weg:active { opacity: 1; }
+  /* 04.12. Zurückgekommen: bis der frische Stand da ist (höchstens 5 s) leicht gedämpft, leise "prüft", Pause und X gesperrt */
+  .jz-prueft { flex: none; margin-left: auto; font-size: var(--schrift-mini); color: var(--leise); animation: jzpunkt 1.6s ease-in-out infinite; }
+  .jz-prueft + .jz-seit { margin-left: 0; }
+  .jz > * { transition: opacity .2s; }
+  .jz.prueft > * { opacity: .55; }
+  .jz-pause:disabled, .jz-weg:disabled { cursor: default; }
   .jz-s { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-gross); font-weight: 600; }
   .jz-s .pj-kreis { --kf: var(--pf); }
   .jz-ohne { font-style: italic; color: var(--leise); }
@@ -1434,7 +1440,7 @@
   .jz-nt b { font-size: var(--schrift-gross); font-weight: 600; }
   .jz-nlos { flex: none; width: 36px; height: 36px; border-radius: var(--radius-rund); display: grid; place-items: center; background: var(--pf); }
   .jz-fertig { padding: var(--abstand-6); border-radius: var(--radius-gross); background: var(--gold-hell); color: var(--gold); font-weight: 600; font-size: var(--schrift-klein); }
-  @media (prefers-reduced-motion: reduce) { .jz-punkt, .jz-dran.puls { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .jz-punkt, .jz-dran.puls, .jz-prueft { animation: none; } }
   /* To Do: eine Zeile pro Projekt, antippen klappt auf. Grün darunter, was gehalten ist */
   .td.td-acl { margin-top: 0; }
   .td-ac-k { display: flex; align-items: center; justify-content: space-between; margin-top: var(--abstand-7); }
@@ -4919,20 +4925,25 @@ function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Min
   const min = genau ? Math.max(0, Math.min(jetztMin() - st, Math.round(minuten))) : Math.max(0, jetztMin() - st), jm = st + min;
   if (cosModellAn()) {   // Modell R11: Ende genau, gemacht wie bisher (Punkte gleich), Termin auf volle Kästchen ohne Deckel (appChiefSitzungEnde)
     const k = Math.max(1, cosKq(h, min)), alt = { min: b.min, ende: b.ende };
+    const vorher = { beendet: b.beendet, status: b.status, min: b.min, ende: b.ende, punkte: b.punkte }, erwartet = cosErwartet(b);
     cosDavorAuf = false;
-    cosGruppe('Pause', () => {
-      blockFertig(i);
+    cosGruppe('Pause', () => {   // 04.12.: Ende und gemacht schreibt nur appChiefSitzungEnde, nachdem der Server den Stand geprüft hat
+      blockFertig(i, true);
       if (genau) { b.beendet = cosUhr(jm); fokusLokal(h); }
       const j = bloeckeVon(h).findIndex(x => x.key === key);
-      if (j >= 0) blockSetzen(h, j, 'gemacht');
+      if (j >= 0) blockSetzen(h, j, 'gemacht', false, true);
       merken({ art: 'cosSitzEnde', tag: tagIso, key: key, min: alt.min, ende: alt.ende, name: 'Pause' });
     });
+    const eintrag = verlauf[verlauf.length - 1];
     b.min = k * COS_MIN; b.ende = cosUhr(minVon(b.start) + k * COS_MIN);
     cosLaufFx = null;
     const kq = cosBlockKq(h, b);
     melden((vorne || 'Pause') + ' · ' + dauerText(min) + (kq ? ', ' + kq + ' Kästchen' : ', zählt als Fokuszeit'));
     const t0 = new Date(); t0.setHours(0, jm, 0, 0);
-    cosNach('appChiefSitzungEnde', key, genau ? t0.getTime() : Date.now());
+    cosNach('appChiefSitzungEnde', key, genau ? t0.getTime() : Date.now(), erwartet).then(d => {
+      if (d && d.ok === false) cosAbgelehnt(d, eintrag, () => { Object.assign(b, vorher); const dr = dranVon(key); dr.fertig = false; dranSpeichern(key, dr); fokusLokal(h); });
+      else if (d && offen === 0) abfragen();
+    });
     zeichnen();
     return;
   }
@@ -5017,7 +5028,7 @@ function cosAltAntwort(min) {
   const a = cosAltFrage, b = a && bloeckeVon(heute()).find(x => x.key === a.key);
   cosAltFrage = null;
   if (!b) { heuteNeu(); return; }
-  if (min > 0) cosSitzungFertig(b.key, min, 'Block von ' + b.gestartet); else cosKaestchenLoeschen(b.key);
+  if (min > 0) cosSitzungFertig(b.key, min, 'Block von ' + b.gestartet); else cosKaestchenLoeschen(b.key, true);   // true: auch älter als 15 Minuten
   a.dann();
 }
 function cosAltZu() { cosAltFrage = null; heuteNeu(); }
@@ -5407,15 +5418,21 @@ function cosSitzLoeschen() { const b = cosBlatt; cosBlattZu(); cosAusplanen(b.ke
 /* ── Kästchen löschen: das kleine X am laufenden Kästchen (Jetzt) nimmt es ganz raus, sofort aus Balken und Blockspeicher.
    Der Server (appChiefKaestchenWeg in Chief.js) löscht gleich und gibt zurück, was Rückgängig braucht. Rückgängig legt es dort
    neu an (appChiefKaestchenZurueck), mit neuem Schlüssel, und hängt es wieder an Schritt und Modul ── */
-function cosKaestchenLoeschen(key) {
+function cosKaestchenLoeschen(key, alt) {   // alt: aus der Frage nach einem alten Block (Gar nicht), darf älter als 15 Minuten sein
   const h = heute(), l = bloeckeVon(h), i = l.findIndex(x => x.key === key), b = l[i];
   if (!b) return;
   if (b.lokal) { melden('Einen Moment, das Kästchen wird noch angelegt.'); return; }
+  const lauf = cosLaufMin(b);
+  if (!alt && lauf > COS_WEG_MIN) { haptik(); melden(cosAbgelehntText({ grund: 'alt', min: lauf })); return; }
   const eintrag = { art: 'cosDochNicht', tag: tagIso, h: h, b: b, i: i, name: 'Kästchen gelöscht', weg: null };
   cosLaufFx = null; cosDavorAuf = false;
   P.bloecke[h] = l.filter(x => x !== b);
   fokusLokal(h);
-  eintrag.fertig = cosNach('appChiefKaestchenWeg', b.key).then(d => {
+  eintrag.fertig = cosNach('appChiefKaestchenWeg', b.key, cosErwartet(b, alt)).then(d => {
+    if (d && d.ok === false) {   // 04.12.: anderes Gerät war schneller (beendet, weg) oder zu alt: es bleibt, wie es am Server ist
+      cosAbgelehnt(d, eintrag, () => { const n = P.bloecke[h] || []; if (!n.includes(b)) { n.splice(Math.min(i, n.length), 0, b); P.bloecke[h] = n; } fokusLokal(h); });
+      return;
+    }
     eintrag.weg = d && d.weg ? d.weg : null;
     cosLaden(true); cosBelegtLaden(true);
     if (offen === 0) abfragen(true);
@@ -5443,6 +5460,29 @@ function cosDochNichtZurueck(a) {
     if (offen === 0) abfragen(true);
     zeichnen();
   });
+}
+
+/* ── Zwei Geräte (04.12.): Pause und X schicken mit, welchen Stand die App sieht (Start, noch offen). Lehnt der Server ab, weil das
+   andere Gerät schneller war, nimmt die App ihre Änderung zurück, sagt kurz, was ist, und holt sofort frisch ── */
+const COS_WEG_MIN = 15;   // wie COS.WEG_MIN in Chief.js
+function cosErwartet(b, alt) { const e = { start: b.gestartet || b.start, offen: true }; if (alt) e.alt = true; return e; }
+function cosAbgelehntText(d) {
+  const s = d.schon || {};
+  if (d.grund === 'beendet') return s.uhr ? 'Schon pausiert am anderen Gerät um ' + s.uhr + (s.kaestchen ? ', ' + s.kaestchen + ' Kästchen' : ', zählt als Fokuszeit') : 'Schon fertig am anderen Gerät.';
+  if (d.grund === 'weg') return 'Schon gelöscht am anderen Gerät.';
+  if (d.grund === 'anders') return 'Läuft am anderen Gerät seit ' + d.start + '.';
+  if (d.grund === 'alt') return 'Läuft schon ' + dauerText(d.min) + '. Löschen geht nur in den ersten ' + COS_WEG_MIN + ' Minuten, sonst Pause.';
+  return 'Am anderen Gerät hat sich etwas geändert.';
+}
+function cosAbgelehnt(d, eintrag, zurueck) {
+  const n = verlauf.indexOf(eintrag);
+  if (n >= 0) { verlauf.splice(n, 1); kopfSetzen({ undoAus: !verlauf.length }); }
+  if (zurueck) zurueck();
+  cosLaufFx = null;
+  haptik();
+  melden(cosAbgelehntText(d));
+  zeichnen();
+  abfragen(true);
 }
 /* ── Blatt: Plus. Kästchen aus dem Chief, aus allen Projekten oder ohne Projekt. Tasks und Nachtragen wie bisher ── */
 function cosEinplanenOeffnen() {
@@ -14703,6 +14743,13 @@ var ZentraleUI = function(exports) {
       auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hk-auf", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Kalender, { d }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Kommt, { d, auf: wechseln })
     ] });
   }
+  function Knopf$1({ aus, children, ...rest }) {
+    const ref = reactExports.useRef(null);
+    reactExports.useLayoutEffect(() => {
+      ref.current.disabled = !!aus;
+    });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, ...rest, children });
+  }
   const WARM = 25, HAK_MS = 1100;
   let hakFx = null;
   let zeitAufKey = null;
@@ -14743,14 +14790,16 @@ var ZentraleUI = function(exports) {
       setTimeout(() => tick((n2) => n2 + 1), HAK_MS + 30);
     };
     const heute2 = A$2.heute(), erl = p2 ? F.cosErledigtSchritte(p2).filter((e) => e.s.abgehakt === heute2).map((e) => e.s) : [];
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz", style: { "--pf": farbe }, ref, role: "group", "aria-label": "Läuft: " + name, children: [
+    const prueft = da("pruefLaeuft") && F.pruefLaeuft();
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz" + (prueft ? " prueft" : ""), style: { "--pf": farbe }, ref, role: "group", "aria-label": "Läuft: " + name, "aria-busy": prueft ? "true" : void 0, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz-o", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-p", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "jz-punkt", "aria-hidden": "true" }),
           name
         ] }),
+        prueft ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-prueft", children: "prüft" }) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-seit", children: "seit " + b.gestartet }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-weg", onClick: () => F.cosKaestchenLoeschen(b.key), disabled: !!b.lokal, "aria-label": "Kästchen löschen", children: "×" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf$1, { className: "jz-weg", onClick: () => F.cosKaestchenLoeschen(b.key), aus: !!b.lokal || prueft, "aria-label": "Kästchen löschen", children: "×" })
       ] }),
       oben ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-s lk-schritt" + (hak ? " rein" : ""), style: hakStil, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => haken(oben), "aria-label": "abhaken: " + oben.titel }),
@@ -14781,7 +14830,7 @@ var ZentraleUI = function(exports) {
             }
           ),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-dran" + (warm && !voll2 ? " puls" : ""), onClick: () => F.cosDranJetzt(b.key), children: "+ Dran" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "jz-pause", onClick: () => F.cosSitzungFertig(b.key), disabled: !!b.lokal, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(Knopf$1, { className: "jz-pause", onClick: () => F.cosSitzungFertig(b.key), aus: !!b.lokal || prueft, children: [
             PAUSE,
             "Pause"
           ] })
@@ -38769,13 +38818,6 @@ img.ProseMirror-separator {
       fuss
     ] });
   }
-  function Knopf$1({ aus, children, ...rest }) {
-    const ref = reactExports.useRef(null);
-    reactExports.useLayoutEffect(() => {
-      ref.current.disabled = !!aus;
-    });
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, ...rest, children });
-  }
   const pj = { get archivAuf() {
     return cosArchivAuf;
   }, get erlAlle() {
@@ -41358,8 +41400,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612031533';
-const PWA_NAME = "V174 Fokus Balken: alle verteilten Kästchen";
+const PWA_VERSION = '202612041518';
+const PWA_NAME = "V175 Zwei Geräte: Pause und X prüfen gegen den Kalender, kurz gesperrt nach dem Zurückkommen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -41556,6 +41598,26 @@ function nacheinander(fn, ...args) {
   return kette;
 }
 
+/* ── Zurückgekommen (04.12.): bis die erste Abfrage danach zurück ist, höchstens PRUEF_MS, sind Pause und X der laufenden Karte
+   gesperrt (ui/src/fokus/LaufKasten.jsx). Sonst tippt man am zweiten Gerät auf einen Stand, den das erste schon geändert hat.
+   Kommt keine Antwort (Netz weg), ist nach PRUEF_MS trotzdem wieder alles frei ── */
+const PRUEF_MS = 5000;
+let pruefSeit = 0, pruefUhr = null;
+function pruefLaeuft() { return pruefSeit > 0; }
+function pruefNeu() { if (typeof cosLaufBlock === 'function' && cosLaufBlock() && typeof heuteNeu === 'function') heuteNeu(); }
+function pruefStarten() {
+  if (pruefSeit) return;   // läuft schon (visibilitychange und focus kommen oft zusammen)
+  pruefSeit = Date.now();
+  clearTimeout(pruefUhr); pruefUhr = setTimeout(pruefFertig, PRUEF_MS);
+  if (abfrageLaeuft) nochmal = nochmal || 'stand';   // die laufende Abfrage fing vorher an: danach noch eine
+  pruefNeu();
+}
+function pruefFertig() {
+  if (!pruefSeit) return;
+  pruefSeit = 0; clearTimeout(pruefUhr);
+  pruefNeu();
+}
+
 /** Fragt, ob sich etwas geändert hat. Nur dann kommt das ganze Paket. */
 function abfragen(erzwingen) {
   if (offen > 0) return Promise.resolve();
@@ -41587,6 +41649,7 @@ function abfragen(erzwingen) {
     .catch(e => { if (mitTasks && typeof heuteNochmal === 'function') heuteNochmal(); if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
     .finally(() => {
       abfrageLaeuft = false; kopfSetzen({ neuSync: false });
+      if (pruefSeit && ab >= pruefSeit && !nochmal) pruefFertig();   // Stand nach dem Zurückkommen ist da (oder kam nicht)
       if (nochmal) { const ganz = nochmal === 'ganz'; nochmal = false; abfragen(ganz); }
     });
 }
@@ -42387,8 +42450,9 @@ function dranTippen(i, ja) {
   heuteNeu();
   if (kq && typeof cosNachDran === 'function') cosNachDran();
 }
-/* Fertig: Endzeit in den Kalender, danach fragt die Karte, wie es lief */
-function blockFertig(i) {
+/* Fertig: Endzeit in den Kalender, danach fragt die Karte, wie es lief. ohneServer (04.12., Pause im Modell): das Ende schreibt
+   appChiefSitzungEnde, nach Prüfung des Stands (cosSitzungFertig) */
+function blockFertig(i, ohneServer) {
   const b = bloeckeVon(heute())[i];
   if (!b) return;
   merken({ art: 'frueh', tag: tagIso, key: b.key, name: 'Fertig' });
@@ -42397,7 +42461,7 @@ function blockFertig(i) {
   haptik();
   fokusLokal(heute());
   zeichnen();
-  nacheinander('appBlockBeenden', b.key, true);
+  if (!ohneServer) nacheinander('appBlockBeenden', b.key, true);
 }
 /* V92: Fertig am Blockende. Gehört der Block zu einem Schritt, kommt nach der Meldung Weiter bei (ChiefSeite) */
 function blockFertigWeiter(i) {
@@ -42890,7 +42954,7 @@ function blockTippen(iso, i, st) {
   if (!b) return;
   blockSetzen(iso, i, b.status === st ? '' : st);
 }
-function blockSetzen(iso, i, neu, ohneVerlauf) {
+function blockSetzen(iso, i, neu, ohneVerlauf, ohneServer) {   // ohneServer: wie blockFertig (Pause im Modell, appChiefSitzungEnde setzt gemacht)
   const b = bloeckeVon(iso)[i];
   if (!b) return;
   if (!ohneVerlauf) merken({ art: 'block', tag: tagIso, iso: iso, i: i, key: b.key, alt: b.status || '', name: b.titel || b.bereich });
@@ -42905,7 +42969,7 @@ function blockSetzen(iso, i, neu, ohneVerlauf) {
     const el = $('pkt-' + iso + '-' + i);
     if (el) el.classList.add('hops');
   }
-  nacheinander('appBlockSetzen', b.key, neu);
+  if (!ohneServer) nacheinander('appBlockSetzen', b.key, neu);
 }
 function fokusLokal(iso) {
   const f = P.felder.find(x => x.typ === 'bloecke');
@@ -43434,6 +43498,7 @@ document.addEventListener('visibilitychange', () => {
   // Nach längerer Pause wieder beim passenden Tag starten
   if (Date.now() - zuletztSichtbar > 30 * 60000) { tagIso = starttag(); ansicht = 'tag'; zeichnen(); }
   heuteBeimWiederkommen();   // Tasks von heute kommen mit der Abfrage
+  pruefStarten();   // 04.12.: Pause und X kurz gesperrt, bis der frische Stand da ist
   abfragen();
   ortMelden();
   heuteNeu();
@@ -43445,6 +43510,7 @@ let fokusZuletzt = 0;
 function zurueckGekommen() {
   if (Date.now() - fokusZuletzt < 5000) return;
   fokusZuletzt = Date.now();
+  pruefStarten();
   abfragen();   // bringt auch den Chief, wenn er sich geändert hat
 }
 window.addEventListener('focus', zurueckGekommen);
