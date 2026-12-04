@@ -290,9 +290,8 @@ if TEST:
     io.open(os.path.join(ZIEL, 'manifest.webmanifest'), 'w', encoding='utf-8').write('''{
   "name": "Zentrale Test",
   "short_name": "Test",
-  "id": "https://sandrotheboss1505.github.io/zentrale/test/",
-  "start_url": "https://sandrotheboss1505.github.io/zentrale/test/",
-  "scope": "https://sandrotheboss1505.github.io/zentrale/test/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F4F3EF",
   "theme_color": "#C62828",
