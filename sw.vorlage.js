@@ -1,9 +1,11 @@
 /* ZENTRALE · Service Worker (aus sw.vorlage.js, Version setzt bauen.py)
  * Die Seite selbst: erst Netz, ohne Netz aus dem Speicher. So kommt jede neue Version sofort,
- * und offline öffnet die App trotzdem. Daten laufen nie über den Service Worker (POST an Apps Script). */
+ * und offline öffnet die App trotzdem. Daten laufen nie über den Service Worker (POST an Apps Script).
+ * Seit 05.12.2026 Erinnerungen: die Push Nachricht ist leer, Titel und Text holt der Service Worker mit seinem Zeichen (erinnernText). */
 const VORSILBE = '__VORSILBE__';
 const CACHE = VORSILBE + '__VERSION__';
 const HUELLE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const ERN_CACHE = VORSILBE + 'ern', ERN_KEY = 'ern.json';   // { api, t }, bleibt bei neuer Version (activate löscht nur Versionsnummern)
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(HUELLE)).then(() => self.skipWaiting()));
@@ -22,4 +24,33 @@ self.addEventListener('fetch', e => {
     caches.open(CACHE).then(c => c.put(r, kopie));
     return antwort;
   }).catch(() => caches.match(r).then(x => x || caches.match('index.html'))));
+});
+
+/* ── Erinnerungen (seit 05.12.2026) ── */
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.art !== 'ern' || typeof d.api !== 'string' || !d.t) return;
+  e.waitUntil(caches.open(ERN_CACHE).then(c => c.put(ERN_KEY, new Response(JSON.stringify({ api: d.api, t: d.t }), { headers: { 'Content-Type': 'application/json' } }))));
+});
+function ernText() {
+  return caches.open(ERN_CACHE).then(c => c.match(ERN_KEY)).then(r => (r ? r.json() : null)).then(z => {
+    if (!z || !z.api || !z.t) return null;
+    return fetch(z.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'erinnernText', t: z.t }) })
+      .then(r => r.json()).then(a => (a && a.daten && a.daten.titel ? a.daten : null));
+  }).catch(() => null);
+}
+self.addEventListener('push', e => {
+  // iPhone verlangt zu jeder Push Nachricht eine Mitteilung: ohne Antwort vom Server eine allgemeine
+  e.waitUntil(ernText().then(d => {
+    const zahl = d ? Number(d.zahl) || 0 : null;
+    if (zahl != null && self.navigator.setAppBadge) { try { (zahl ? self.navigator.setAppBadge(zahl) : self.navigator.clearAppBadge()).catch(() => {}); } catch (x) { /* egal */ } }
+    return self.registration.showNotification(d ? d.titel : 'Einträge fehlen', { body: d ? d.text : 'Öffne die Zentrale', tag: 'zentrale-ern', icon: 'icon-192.png' });
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const f = l.find(c => 'focus' in c);
+    return f ? f.focus() : self.clients.openWindow('./');
+  }));
 });
