@@ -44,7 +44,7 @@
     --knopf-blau-dunkel: #2F5AA8; --koe-checkin: #7CC9A9; --meldung-grund: #2b2b29; --rot-loeschen: #B3261E; --schalter-leer: #A8A69F;
     --schatten-blatt: rgba(0,0,0,.3); --schatten-leiste: rgba(0,0,0,.12); --schatten-schalter: rgba(0,0,0,.25);
     --schatten-segment: rgba(0,0,0,.1); --schatten-tab: rgba(0,0,0,.08); --schatten-ziehen: rgba(0,0,0,.18); --sport-lange: #E07B1F;
-    --dringend: #962D4B; --stat-gelb: #F6BF26; --stat-gelb-text: #3A2F00; --stat-grau: #616161; --vornehmen-lila: #A391D9; --warnung: #C77700; --weiss: #FFFFFF; --tiefe: #121211; --auf-tief: #F4F1EC;
+    --dringend: #962D4B; --stat-gelb: #F6BF26; --stat-gelb-text: #3A2F00; --stat-grau: #616161; --vornehmen-lila: #A391D9; --warnung: #C77700; --punkt-offen: #E5483E; --weiss: #FFFFFF; --tiefe: #121211; --auf-tief: #F4F1EC;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
@@ -149,6 +149,9 @@
     display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
   nav button { flex: 1; padding: var(--abstand-6) 0 var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
   nav button.aktiv { color: var(--akzent); font-weight: 600; }
+  /* Seit 05.12.2026: roter Punkt am Reiter, wenn dort heute ein Eintrag fehlt (tag/erinnern.js) */
+  .nav-name { position: relative; }
+  .nav-punkt { position: absolute; top: calc(var(--abstand-1) * -1); right: calc(var(--abstand-4) * -1); width: var(--abstand-3); height: var(--abstand-3); border-radius: var(--radius-rund); background: var(--punkt-offen); }
 
   #meldung { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--meldung-grund); color: var(--weiss); padding: var(--abstand-4) var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); opacity: 0;
@@ -212,6 +215,11 @@
   .liste .tag7:first-child { margin-top: var(--abstand-2); }
   .tag7 + .posten { border-top: 0; }
   .ci-offen { margin-left: auto; font-size: var(--schrift-mini); font-weight: 600; color: var(--checkin-offen); text-transform: none; letter-spacing: 0; }
+  /* Seit 05.12.2026: Erinnerungen einschalten (ui/src/tag/Erinnern.jsx), Notiz offen */
+  .ern-zeile { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--abstand-3) var(--abstand-4); padding: var(--abstand-7) var(--abstand-7) 0; font-size: var(--schrift-mini); color: var(--leise); text-align: center; }
+  .ern-knopf { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-rund); background: var(--chip); color: var(--text); font-size: var(--schrift-klein); font-weight: 600; }
+  .ern-knopf:disabled { opacity: .5; }
+  .ern-feld { margin-left: var(--abstand-3); font-size: var(--schrift-mini); font-weight: 600; color: var(--checkin-offen); text-transform: none; letter-spacing: 0; }
   .version { text-align: center; font-size: var(--schrift-mini); color: var(--leise); opacity: .7; padding: var(--abstand-3) 0 var(--abstand-6); font-variant-numeric: tabular-nums; }
   .ci-status { display: flex; align-items: center; justify-content: flex-end; gap: var(--abstand-3); margin-top: var(--abstand-3); font-size: var(--schrift-klein); font-weight: 600; }
   .ci-status.offen { color: var(--checkin-offen); }
@@ -2828,8 +2836,8 @@ function cosTagDaten() {
     const b = x.b, p = x.s && cosNachName(x.s.projekt), z = p && zahl[p.id];
     const fertig = !!b.status || (!!b.gestartet && (!!b.beendet || (minVon(b.ende) <= jm && !cosDrueber(b)))), laeuft = !fertig && !!b.gestartet;
     if (!fertig && !laeuft && minVon(b.ende) <= jm) return;   // vorbei ohne Los zählt nicht, Nachtragen geht im Plus
-    if (z && zaehlt(b)) {
-      const sys = p.bereich === 'System';   // System zählt nicht für balkenMin (Anteil der Menge)
+    const sys = !!p && p.bereich === 'System';   // 05.12.: Blöcke im Bereich System zählen sonst nicht (zaehlt), für das Plus im Balken trotzdem
+    if (z && (zaehlt(b) || sys)) {   // System zählt nicht für balkenMin (Anteil der Menge)
       if (fertig) { const m = fokusMin(h, b); z.dMin += m; z.dL.push(m); if (!sys) balkenMin += m; z.bMin += m; }
       else if (laeuft) { const dm = cosDranMin(h, b); if (!sys) balkenMin += dm; z.bMin += dm; z.wart = Math.max(0, cosLaufMin(b) - dm); const m = fokusMin(h, b) + Math.max(0, minVon(b.ende) - jm); z.lMin += m; z.lL.push(m); } else z.o += x.k;
     }
@@ -3386,7 +3394,7 @@ function cosTodoAndere(d, out, lauf) {
 function cosSysChips(h, sysProj, zahl, ix, dM, lM) {
   const out = [];
   sysProj.forEach(p => {
-    const z = zahl[p.id], d = ix ? dM[p.id] || 0 : cosKqVon(h, z.dL), l = ix ? lM[p.id] || 0 : cosKqVon(h, z.dL.concat(z.lL)) - d;
+    const z = zahl[p.id], d = cosKqVon(h, z.dL), l = cosKqVon(h, z.dL.concat(z.lL)) - d;   // nicht aus dem Modell (cosTagProjektKq), das lässt System Blöcke weg
     if (d || l || z.lL.length || z.bMin > 0) out.push({ p: p, m: 0, j: 0, d: d, l: l, bMin: z.bMin, wart: z.wart, o: 0, v: 0, f: 0, bonus: d + l, ok: false, sys: true });
   });
   return out;
@@ -6929,6 +6937,12 @@ var ZentraleUI = function(exports) {
     checkinFehlt: (f2) => checkinFehlt(f2),
     checkinOffen: (felder) => checkinOffen(felder),
     checkinFenster: (l2) => checkinFenster(l2),
+    /* Fehlende Einträge (seit 05.12.2026, tag/erinnern.js): Punkt am Reiter, Zähler an der Karte, Mitteilungen einschalten */
+    ernOffen: () => typeof ernOffen === "function" ? ernOffen() : [],
+    ernKarteOffen: (felder) => typeof ernKarteOffen === "function" ? ernKarteOffen(felder) : checkinOffen(felder),
+    ernFeldOffen: (s) => typeof ernFeldOffen === "function" ? ernFeldOffen(s) : false,
+    ernPushZustand: () => typeof ernPushZustand === "function" ? ernPushZustand() : null,
+    ernPushAn: () => ernPushAn(),
     /* Zuordnung Tag, Köö, Sensi (koeoe/koeoe.js) */
     koeFeld: (f2) => koeFeld(f2),
     koeKarte: (f2) => koeKarte(f2),
@@ -37564,7 +37578,10 @@ img.ProseMirror-separator {
         platzhalter: a.platz,
         label: a.name,
         liste: a.liste,
-        kopf: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: a.name }),
+        kopf: /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "name", children: [
+          a.name,
+          f2.spalte === "Notiz" && A$2.ernFeldOffen("Notiz") ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ern-feld", children: "offen" }) : null
+        ] }),
         tippen: (t2) => {
           getippt.current = t2;
         },
@@ -37809,7 +37826,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Karte({ b, nachFeld, unten }) {
-    const offen2 = b.bloecke ? 0 : A$2.checkinOffen(b.felder);
+    const offen2 = b.bloecke ? 0 : A$2.ernKarteOffen(b.felder);
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : ""), children: [
@@ -38166,6 +38183,16 @@ img.ProseMirror-separator {
     const zeit2 = v2.length === 12 ? Number(v2.slice(6, 8)) + "." + Number(v2.slice(4, 6)) + ". " + v2.slice(8, 10) + ":" + v2.slice(10, 12) : v2;
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "version", children: [A$2.versionName, zeit2].filter(Boolean).join(" · ") });
   }
+  function Erinnern() {
+    const z2 = A$2.ernPushZustand();
+    if (!z2) return null;
+    if (z2 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11, 16 und 23 Uhr, wenn etwas fehlt" });
+    if (z2 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z2 === "laeuft", onClick: () => A$2.ernPushAn(), children: z2 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11, 16 und 23 Uhr, wenn etwas fehlt" })
+    ] });
+  }
   function vorTag() {
     A$2.tagKopf(false);
   }
@@ -38194,6 +38221,7 @@ img.ProseMirror-separator {
       woche,
       karten.map(teil),
       unten.map(teil),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
     ] });
     const sp = Array.from({ length: n2 }, () => []);
@@ -40768,16 +40796,19 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function NavKnopf({ id: id2, an, fn, children }) {
+  function NavKnopf({ id: id2, an, fn, punkt, children }) {
     const ref = reactExports.useRef(null);
     useKlasse(ref, "aktiv", an);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, onClick: fn, children });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, onClick: fn, children: punkt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "nav-name", children: [
+      children,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-punkt", "aria-label": "Einträge fehlen" })
+    ] }) : children });
   }
   function Leiste$1() {
-    const a = G.ansicht;
+    const a = G.ansicht, ern = A$2.ernOffen();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "woche", fn: () => A$2.tagOeffnen(), children: "Tag" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navKoe", an: a === "koe", fn: () => window.koeOeffnen(), children: "Köö" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "woche", punkt: ern.some((x2) => x2.bereich === "tag"), fn: () => A$2.tagOeffnen(), children: "Tag" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navKoe", an: a === "koe", punkt: ern.some((x2) => x2.bereich === "koe"), fn: () => window.koeOeffnen(), children: "Köö" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navSensi", an: a === "sensi", fn: () => {
         if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
       }, children: "Sensi" }),
@@ -41415,8 +41446,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612051301';
-const PWA_NAME = "V176 Task Kästchen im Balken";
+const PWA_VERSION = '202612052111';
+const PWA_NAME = "V177 Fix Kästchen im Balken, Erinnerungen bei fehlenden Einträgen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -41455,7 +41486,7 @@ const ABFRAGE_SEKUNDEN = 30;   // so oft wird geschaut, ob sich in der Tabelle e
 const SPEICHER = 'zentrale_paket_6';
 const START = null;
 // Aufrufe, die nur lesen (wie APP.NUR_LESEN am Server): ohne keepalive
-const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appWochenTermine', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren']);
+const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appWochenTermine', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren', 'appPushSchluessel']);
 
 let P = null;                  // Datenpaket vom Server
 let tagIso = null;             // angezeigter Tag
@@ -41770,6 +41801,7 @@ function zeichnen() {
   if (ui) ZentraleUI.zeigen(ansicht);
   else $('inhalt').innerHTML = '<div class="karte">Der React Teil fehlt in dieser Seite (ui/, bauen.py).</div>';   // Tag und Köö gibt es nur noch in React
   if (neuAns) wechselAnim();
+  if (typeof ernNachZeichnen === 'function') ernNachZeichnen();   // seit 05.12.2026: rote Zahl am App Symbol (tag/erinnern.js)
 }
 /* V67: beim Wechsel der Ansicht blenden die Karten kurz nacheinander ein */
 function wechselAnim() {
@@ -43189,6 +43221,185 @@ function taskFertig(iso, i) {
   nacheinander('appTaskErledigt', b.key);
 }
 
+/**
+ * ZENTRALE · Erinnern: Regeln (seit 05.12.2026)
+ *
+ * Welche täglichen Einträge fehlen. Reine Rechnung ohne Google Aufrufe, eine Quelle für Server und App:
+ * läuft im Apps Script (Erinnern.js), in der App (web/bauen.py bindet die Datei ein, app/tag/erinnern.js) und in Node (tests/server_erinnern.js).
+ *
+ * Fenster wie CHECKIN in app/tag/felder.js (der Test vergleicht beide): Morgens 0 bis 12, Mittags 12 bis 17, Abends 17 bis 24 Uhr.
+ * Die Mitteilung kommt jeweils eine Stunde vor Fensterende (11, 16, 23 Uhr), Badge und Punkte schon ab Fensterbeginn bzw. Fälligkeit.
+ *
+ * Fehlt:
+ *   Check ins (Stimmung, Energie, Konzentration, Halsi, Migna): kein Eintrag im laufenden Fenster.
+ *   Notiz: im laufenden Fenster nichts an der Notiz von heute gespeichert (Fenster merkt sich der Server, ern_notiz).
+ *   Elvanse: ab 10 Uhr leer ("nein" zählt als eingetragen). Vb von gestern: ab 10 Uhr leer. Drinks: ab 17 Uhr leer (0 ist eingetragen).
+ * Haken zählen nie.
+ */
+const ERN = (function () {
+  const FENSTER = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 24 * 60]];
+  const ZEITEN = { Morgens: 11, Mittags: 16, Abends: 23 };   // Erinnerung (Stunde), eine vor Fensterende
+  // Spalte, kurzer Name, Reiter (tag oder koe), Art, fällig ab (Minuten, nur für Art wert)
+  const FELDER = [
+    ['Stimmung 1/10', 'Stimmung', 'tag', 'checkin'],
+    ['Energie 1/10', 'Energie', 'tag', 'checkin'],
+    ['Konzentration 1/10', 'Konzentration', 'tag', 'checkin'],
+    ['Notiz', 'Notiz', 'tag', 'notiz'],
+    ['Vb', 'Vb gestern', 'tag', 'gestern', 10 * 60],
+    ['Elvanse', 'Elvanse', 'koe', 'wert', 10 * 60],
+    ['Drinks', 'Drinks', 'koe', 'wert', 17 * 60],
+    ['Halsi 1/10', 'Halsi', 'koe', 'checkin'],
+    ['Migna 1/10', 'Migna', 'koe', 'checkin']
+  ];
+
+  const minVon = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+  function fenster(min) { const f = FENSTER.find(([, von, bis]) => min >= von && min < bis); return f ? f[0] : null; }
+  /** Fenster, für das jetzt (Stunde 0 bis 23) die Mitteilung fällig ist, sonst null: 11:00 bis 11:59 Morgens, 16 Mittags, 23 Abends */
+  function erinnerung(stunde) {
+    const f = FENSTER.find(([name, , bis]) => stunde >= ZEITEN[name] && stunde * 60 < bis);
+    return f ? f[0] : null;
+  }
+  const leer = z => !z || z.wert == null || z.wert === '';
+
+  /**
+   * o: { min: Minuten seit Mitternacht, heute: { Spalte: { wert, eintraege } }, gestern: { … }, notiz: [Fenster] oder null (unbekannt),
+   *      spalten: Liste der Spalten, die es gibt (fehlt eine, zählt sie nie) }
+   * Antwort: [{ name, bereich, spalte, tag: 'heute' oder 'gestern' }] in fester Reihenfolge (Tag vor Köö)
+   */
+  function offen(o) {
+    const min = Number(o.min) || 0, f = fenster(min), heute = o.heute || {}, gestern = o.gestern || {};
+    const gibt = s => !o.spalten || o.spalten.indexOf(s) !== -1;
+    const raus = [];
+    FELDER.forEach(([spalte, name, bereich, art, ab]) => {
+      if (!gibt(spalte)) return;
+      let fehlt = false, tag = 'heute';
+      if (art === 'checkin') {
+        const fe = FENSTER.find(x => x[0] === f);
+        fehlt = !!fe && !((heute[spalte] || {}).eintraege || []).some(e => { const m = minVon(e.zeit); return m >= fe[1] && m < fe[2] && e.wert != null; });
+      } else if (art === 'notiz') {
+        fehlt = !!f && (o.notiz ? o.notiz.indexOf(f) === -1 : leer(heute[spalte]));
+      } else if (art === 'gestern') {
+        tag = 'gestern';
+        fehlt = min >= ab && leer(gestern[spalte]);
+      } else {
+        fehlt = min >= ab && leer(heute[spalte]);
+      }
+      if (fehlt) raus.push({ name: name, bereich: bereich, spalte: spalte, tag: tag });
+    });
+    return raus;
+  }
+
+  /** Titel und Text der Mitteilung: "3 Einträge fehlen", "Stimmung, Energie, Notiz" */
+  function text(liste) {
+    const n = liste.length;
+    return { zahl: n, titel: n === 0 ? 'Alles eingetragen' : n === 1 ? '1 Eintrag fehlt' : n + ' Einträge fehlen', text: liste.map(x => x.name).join(', ') };
+  }
+
+  return { FENSTER: FENSTER, ZEITEN: ZEITEN, FELDER: FELDER, fenster: fenster, erinnerung: erinnerung, offen: offen, text: text, minVon: minVon };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = ERN;
+/* ── Erinnern (seit 05.12.2026): fehlende Einträge als rote Zahl am App Symbol, Punkt am Reiter, Zähler an der Karte, Mitteilung um 11, 16, 23 Uhr.
+   Regeln: ErinnernRegeln.js (ERN, dieselbe Datei wie am Server). Gezeichnet in React (ui/src/basis/gerust.jsx, ui/src/tag/Karte.jsx, Erinnern.jsx) ── */
+function ernMin() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+/* Liste { name, bereich, spalte, tag } der Einträge, die jetzt fehlen. Ohne Zeile für heute: nichts (dann lässt sich auch nichts eintragen) */
+function ernOffen() {
+  if (!P || !P.werte || typeof ERN === 'undefined') return [];
+  const h = heute(), zeile = P.werte[h];
+  if (!zeile) return [];
+  // Notiz: Fenster vom Server (P.ern), plus was dieses Gerät selbst gespeichert hat. Ohne P.ern (alter Server): fehlt nur, wenn heute leer
+  const notiz = !P.ern ? null : P.ern.tag === h ? P.ern.notiz || [] : [];
+  return ERN.offen({ min: ernMin(), heute: zeile, gestern: P.werte[tagPlus(h, -1)] || {}, notiz: notiz, spalten: P.felder.map(f => f.spalte) });
+}
+/* Zähler im Kopf einer Karte: was davon in diesen Feldern fehlt, für den angezeigten Tag (Vb gestern steht in der Karte von gestern) */
+function ernKarteOffen(felder) {
+  const h = heute(), tag = tagIso === h ? 'heute' : tagIso === tagPlus(h, -1) ? 'gestern' : '';
+  if (!tag) return 0;
+  const sp = (felder || []).map(f => f.spalte);
+  return ernOffen().filter(x => x.tag === tag && sp.indexOf(x.spalte) !== -1).length;
+}
+function ernFeldOffen(spalte) { return tagIso === heute() && ernOffen().some(x => x.tag === 'heute' && x.spalte === spalte); }
+/* Nach eigenem Speichern der Notiz: Fenster lokal dazu (der Server merkt es sich auch, kommt mit dem nächsten Paket) */
+function ernNotizLokal(spalte, txt) {
+  if (spalte !== 'Notiz' || !txt || !P || tagIso !== heute() || typeof ERN === 'undefined') return;
+  const h = heute(), f = ERN.fenster(ernMin());
+  if (!f) return;
+  if (!P.ern || P.ern.tag !== h) P.ern = { tag: h, notiz: [] };
+  if (P.ern.notiz.indexOf(f) === -1) P.ern.notiz = P.ern.notiz.concat([f]);
+}
+
+/* Rote Zahl am App Symbol (Badging API, iPhone ab iOS 16.4 in der Homescreen App, braucht die Mitteilungs Erlaubnis). Fehler still */
+let ernBadgeZuletzt = null;
+function ernBadge() {
+  const n = ernOffen().length;
+  if (n === ernBadgeZuletzt || !('setAppBadge' in navigator)) return;
+  ernBadgeZuletzt = n;
+  try { const p = n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* egal */ }
+}
+function ernNachZeichnen() { ernBadge(); }
+/* Fenster und Fälligkeit hängen an der Uhr: jede Minute nachsehen, bei Änderung neu zeichnen (nicht während du tippst) */
+let ernStand = '';
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || !P) return;
+  const s = ernOffen().map(x => x.name + x.tag).join();
+  if (s === ernStand) return;
+  ernStand = s;
+  const a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.isContentEditable || a.type === 'text' || a.type === 'time')) { kopfSetzen({}); ernBadge(); return; }
+  zeichnen();
+}, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { ernBadgeZuletzt = null; ernBadge(); } });
+
+/* ── Mitteilungen einschalten (nur PWA mit Push). Zustand: null (geht hier nicht), aus, laeuft, an, gesperrt ── */
+const ERN_T = 'zentrale_ern_t', ERN_SPIEL = typeof ZENTRALE_API === 'string' && ZENTRALE_API === 'spielwelt';
+let ernPush = null;
+const ernLies = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const ernMerk = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+function ernPushZustand() { return ernPush; }
+function ernPushGeht() { return typeof ZENTRALE_API === 'string' && (ERN_SPIEL || ('PushManager' in window && 'serviceWorker' in navigator && 'Notification' in window)); }
+function ernB64(s) {
+  const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+/* Zeichen an den Service Worker: mit ihm holt er bei einer Push Nachricht Titel und Text (erinnernText) */
+function ernSwGeben(t) {
+  if (!t || ERN_SPIEL || !('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ art: 'ern', api: ZENTRALE_API, t: t }); }).catch(() => {});
+}
+function ernSetzen(z) { if (ernPush === z) return; ernPush = z; if (P) zeichnen(); }
+/* Beim Start: Erlaubnis da und Abo da, dann Zeichen erneut an den Service Worker (fehlt es, einmal neu abonnieren) */
+function ernPushPruefen() {
+  if (!ernPushGeht()) return;
+  if (ERN_SPIEL) { ernSetzen(ernLies('zentrale_ern_an') ? 'an' : 'aus'); return; }
+  if (Notification.permission === 'denied') { ernSetzen('gesperrt'); return; }
+  if (Notification.permission !== 'granted') { ernSetzen('aus'); return; }
+  navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription()).then(sub => {
+    if (!sub) { ernSetzen('aus'); return; }
+    ernSetzen('an');
+    const t = ernLies(ERN_T);
+    if (t) ernSwGeben(t);
+    else server('appPushAbo', sub.toJSON()).then(d => { ernMerk(ERN_T, d.t); ernSwGeben(d.t); }).catch(() => {});
+  }).catch(() => ernSetzen('aus'));
+}
+/* Tipp auf Erinnerungen an. iPhone: die Erlaubnis muss direkt aus dem Tipp kommen, darum zuerst */
+function ernPushAn() {
+  if (ernPush === 'laeuft') return;
+  haptik();
+  const fertig = () => { ernSetzen('an'); ernBadgeZuletzt = null; ernBadge(); melden('Erinnerungen an: 11, 16 und 23 Uhr, wenn etwas fehlt'); };
+  ernSetzen('laeuft');
+  if (ERN_SPIEL) {   // Testseite: nichts Echtes abonnieren, nur die Spielwelt fragen
+    server('appPushAbo', { endpoint: 'https://spielwelt.invalid/abo', keys: {} }).then(() => { ernMerk('zentrale_ern_an', '1'); fertig(); })
+      .catch(e => { ernSetzen('aus'); melden('Ging nicht: ' + (e.message || e)); });
+    return;
+  }
+  Notification.requestPermission().then(p => {
+    if (p !== 'granted') { ernSetzen(p === 'denied' ? 'gesperrt' : 'aus'); melden('Ohne Erlaubnis keine Erinnerungen'); return null; }
+    return Promise.all([navigator.serviceWorker.ready, server('appPushSchluessel')])
+      .then(([reg, k]) => reg.pushManager.getSubscription().then(s => s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ernB64(k) })))
+      .then(sub => server('appPushAbo', sub.toJSON()))
+      .then(d => { ernMerk(ERN_T, d.t); ernSwGeben(d.t); fertig(); });
+  }).catch(e => { ernSetzen('aus'); melden('Erinnerungen gingen nicht an: ' + (e && e.message ? e.message : e)); });
+}
+setTimeout(ernPushPruefen, 1200);
 /* ── Aktionen ── */
 function feldVon(id) { return P.felder[Number(id.slice(1))]; }
 /* Zahl, die der Server gemeldet hat (Drinks nach Plus oder Minus), für einen Tag übernehmen und zeichnen, wenn sie sich ändert */
@@ -43421,6 +43632,7 @@ function textSetzen(id, txt) {
   if ((alt == null ? '' : String(alt)) === txt) { if (spaeterZeichnen) zeichnen(); return; }
   merken({ art: 'feld', tag: tagIso, id: id, alt: alt == null ? '' : String(alt), name: nameVon(f) });
   lokal(f, txt);
+  if (typeof ernNotizLokal === 'function') ernNotizLokal(f.spalte, txt);   // seit 05.12.2026: Notiz in diesem Fenster gespeichert
   nacheinander('appSpeichern', tagIso, f.spalte, txt, f.typ);
   if (spaeterZeichnen) setTimeout(zeichnen, 0);
 }
