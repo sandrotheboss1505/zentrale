@@ -1369,6 +1369,8 @@
   /* Balken: ein Feld pro Kästchen. --gb, --gs, --ga Glühen, --sat, --hell Filter, --gl, --gd Glanz (FokusKopf.jsx, glanzStil) */
   .tg-bahn.ac { display: grid; gap: var(--abstand-1); height: 12px; margin-top: var(--abstand-6); border-radius: 0; background: none; }
   .tg-fz { position: relative; height: 12px; border-radius: calc(var(--radius-klein) / 2); background: color-mix(in srgb, var(--pf) 22%, var(--karte)); }
+  /* 05.12.: .plus aus tag.css (runder Knopf, 34px) greift sonst auch hier, Plusfelder blieben schmal */
+  .tg-fz.plus { width: auto; height: 12px; border-radius: calc(var(--radius-klein) / 2); }
   .tg-fz.erst { border-top-left-radius: var(--radius-klein); border-bottom-left-radius: var(--radius-klein); }
   .tg-fz.letzt { border-top-right-radius: var(--radius-klein); border-bottom-right-radius: var(--radius-klein); }
   .tg-fz.gruppe { margin-left: var(--abstand-2); }
@@ -1806,6 +1808,8 @@
   .pj-sz.bearb .pj-sz-name + * { margin-left: auto; }
   .pj-sz-name { text-align: left; font: inherit; padding: var(--abstand-2) var(--abstand-3); border-radius: var(--radius-mittel); border: 0; background: var(--chip); color: var(--text); }
   .pj-sz-t small { display: block; font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-1); }
+  .pj-sz-griff { width: 24px; height: 36px; margin-left: calc(-1 * var(--abstand-2)); color: var(--leise); }
+  .pj-sz.zieht { background: var(--karte); }
   .pj-sz-pf { flex: none; display: flex; gap: var(--abstand-2); }
   .pj-sz-pf button { width: 36px; height: 36px; border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; }
   .pj-sz-pf button:disabled { opacity: .3; }
@@ -1882,8 +1886,10 @@
   /* Notiz und Verlauf als Abschnitte */
   .pj-ab { border-top: 1px solid var(--linie); padding-top: var(--abstand-4); }
   .pj-blatt .pj-notiz { padding-bottom: var(--abstand-4); }
-  .pj-blatt .pj-notiz .notiz-ed { padding-left: 0; padding-right: 0; padding-top: 0; background: none; transition: padding .15s ease-out; }
-  .pj-blatt .pj-notiz .notiz-ed:focus { padding: var(--abstand-5) var(--abstand-6); background: var(--pj-notiz); }
+  /* Notiz: große Fläche, auch leer (05.12.2026) */
+  .pj-notiz .notiz-ed { min-height: 260px; }
+  .pj-blatt .pj-notiz .notiz-ed { background: var(--pj-notiz); }
+  .pj-rechts .pj-notiz .notiz-ed { min-height: 360px; }
   .pj-notiz .pj-sichern:disabled { visibility: hidden; }
   .pj-klapp { width: 100%; min-height: 36px; align-items: center; text-align: left; }
   .pj-klapp h2 { margin-right: auto; }
@@ -1925,7 +1931,7 @@
   .pj-rechts .pj-notiz .notiz-ed { background: var(--karte); box-shadow: var(--schatten); }
   .pj-rechts .pj-verlauf { border-top: 1px solid var(--linie); padding-top: var(--abstand-4); }
   body:not(.mac) .cos-mac-um button { min-width: 84px; }
-  @media (prefers-reduced-motion: reduce) { .pj-wahl, .pj-vl { animation: none; } .pj-blatt .pj-notiz .notiz-ed { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .pj-wahl, .pj-vl { animation: none; } }
 
   .pj .pj-sz-name, .pj .pj-mod-name { text-align: left; }
   .pj.mac .pj-sz.bearb { flex-wrap: nowrap; }
@@ -4009,18 +4015,24 @@ function pjReitAblegen(e) {
 }
 
 /* ── C1 Chief neu: Module auf und zu, Bearbeiten (Pfeile und Zahl), Abhaken mit kurzem Rückgängig, neuer Schritt unten, + Neues Modul ── */
-const cosModAuf = {};            // Projekt ID → offenes Modul (ID oder null). Ohne Eintrag ist das Modul offen, das dran ist
+const cosModAuf = {};            // Projekt ID → Liste offener Module (IDs). Ohne Eintrag ist das Modul offen, das dran ist. Mehrere dürfen offen sein
 let cosModSort = null;           // Modul ID im Bearbeiten
 let cosModNeu = null;            // { pid, name, zahl }: Formular Neues Modul
 let cosHakKurz = null;           // { sid, t, titel }: gerade abgehakt, kurz Rückgängig
 let cosZeitAlle = false;
 const PJ_ERL_NEU = 3, PJ_ZEIT = 5, COS_HAK_KURZ = 4000;
-function cosModOffen(p) { return Object.prototype.hasOwnProperty.call(cosModAuf, p.id) ? cosModAuf[p.id] : (cosModulDran(p) || {}).id || null; }
+function cosModOffen(p) {
+  if (Object.prototype.hasOwnProperty.call(cosModAuf, p.id)) return cosModAuf[p.id];
+  const d = cosModulDran(p);
+  return d ? [d.id] : [];
+}
 function cosModAufZu(pid, mid) {
   const p = cosPid(pid);
   if (!p) return;
-  cosModAuf[pid] = cosModOffen(p) === mid ? null : mid;
-  cosModSort = null; haptik(); zeichnen();
+  const l = cosModOffen(p), zu = l.indexOf(mid) >= 0;
+  cosModAuf[pid] = zu ? l.filter(x => x !== mid) : l.concat([mid]);
+  if (zu && cosModSort === mid) cosModSort = null;
+  haptik(); zeichnen();
 }
 function cosModSortZu(mid) { cosModSort = cosModSort === mid ? null : mid; cosModWeg = null; haptik(); zeichnen(); }
 function cosModZahl(pid, mid, d) {
@@ -4042,6 +4054,15 @@ function cosModSchrittRuecken(pid, mid, sid, d) {
   [l[i], l[j]] = [l[j], l[i]];
   haptik();
   cosModulSchritteSetzen(p, mid, l, 'Reihenfolge');
+}
+/* Ziehen im Bearbeiten (ziehen.js, Art s): neue Reihenfolge der offenen Schritte eines Moduls als Liste von IDs */
+function cosModSchrittReihe(pid, mid, ids) {
+  const p = cosPid(pid), m = p && cosModule(p).find(x => x.id === mid);
+  if (!m) return false;
+  const l = ids.map(id => m.offen.find(s => s.id === id)).filter(Boolean);
+  if (l.length !== m.offen.length) return false;
+  cosModulSchritteSetzen(p, mid, l, 'Reihenfolge');
+  return true;
 }
 function cosModSchrittNeu(pid, mid) {
   const el = $('modNeu' + mid), t = el ? String(el.value || '').replace(/\s+/g, ' ').trim() : '';
@@ -4090,7 +4111,7 @@ function cosModNeuAnlegen() {
   if (!name) { if (el) el.focus(); return; }
   const id = cosId('m'), liste = cosModulRoh(p).map(m => ({ id: m.id, name: m.name, zahl: m.zahl || '' })).concat([{ id: id, name: name.slice(0, 80), zahl: f.zahl || '' }]);
   cosModNeu = null;
-  cosModAuf[p.id] = id;
+  cosModAuf[p.id] = cosModOffen(p).concat([id]);
   cosModuleSetzen(p, liste, 'Modul ' + name + ' angelegt');
   melden('Modul ' + name + ' angelegt.');
 }
@@ -4704,8 +4725,9 @@ function cosWeiterNeu(b, p) {
   cosSchritteAendern(p, liste, 'Weiter bei');
   melden('Weiter bei: ' + t + (frei ? '. Steht im nächsten freien Platz.' : '. Liegt in Offen im Projekt.'));
 }
-/* ── Ziehen: am Griff ziehen ordnet die Projekte (Rang). Pfeiltasten gehen auch. V99: Schritte werden nicht mehr gezogen ── */
-function cosZiehElemente(art) {
+/* ── Ziehen: am Griff ziehen ordnet die Projekte (Rang, Art p) und im Bearbeiten eines Moduls die Schritte (Art s). Pfeiltasten gehen auch ── */
+function cosZiehElemente(art, zeile) {   // Schritte (s) nur innerhalb ihres Moduls
+  if (art === 's' && zeile) return Array.from(zeile.parentElement.children).filter(x => x.dataset.zieh === 's');
   return Array.from($('inhalt').querySelectorAll('[data-zieh="' + art + '"]'));
 }
 function cosZiehStart(e) {
@@ -4718,7 +4740,7 @@ function cosZiehStart(e) {
   linie.className = 'cos-linie';
   linie.style.display = 'none';
   document.body.appendChild(linie);
-  cosZieh = { art: art, zeile: zeile, elemente: cosZiehElemente(art), y0: e.clientY, sy0: window.scrollY, y: e.clientY, ziel: null, linie: linie, id: e.pointerId };
+  cosZieh = { art: art, zeile: zeile, elemente: cosZiehElemente(art, zeile), y0: e.clientY, sy0: window.scrollY, y: e.clientY, ziel: null, linie: linie, id: e.pointerId };
   zeile.classList.add('zieht');
   zeile.draggable = false;
   try { griff.setPointerCapture(e.pointerId); } catch (x) { /* egal */ }
@@ -4781,6 +4803,7 @@ function cosZiehAblegen(art, zeile, elemente, ziel) {
   if (neu.every((x, i) => x === elemente[i])) { zeichnen(); return false; }
   haptik();
   if (art === 'p') { cosReiheSetzen(neu.map(x => x.dataset.id), 'Rang geändert'); return true; }
+  if (art === 's') { const w = zeile.parentElement.dataset; return cosModSchrittReihe(w.pid, w.mid, neu.map(x => x.dataset.id)); }
   return false;
 }
 function cosGriffTaste(e) {
@@ -4788,7 +4811,7 @@ function cosGriffTaste(e) {
   e.preventDefault();
   const zeile = e.currentTarget.closest('[data-zieh]');
   if (!zeile) return;
-  const art = zeile.dataset.zieh, id = zeile.dataset.id, elemente = cosZiehElemente(art);
+  const art = zeile.dataset.zieh, id = zeile.dataset.id, elemente = cosZiehElemente(art, zeile);
   const idx = elemente.indexOf(zeile), andere = elemente.filter(x => x !== zeile);
   let ziel = e.key === 'ArrowUp' ? idx - 1 : idx + 1;
   ziel = Math.max(0, Math.min(andere.length, ziel));
@@ -39079,6 +39102,10 @@ img.ProseMirror-separator {
     ] });
   }
   const PFEIL = /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M6 9l6 6 6-6" }) });
+  const GRIFF = /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { viewBox: "0 0 10 16", fill: "currentColor", "aria-hidden": "true", children: [2, 8, 14].map((y2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "2.5", cy: y2, r: "1.5" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "7.5", cy: y2, r: "1.5" })
+  ] }, y2)) });
   const MEHR = /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "currentColor", "aria-hidden": "true", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "5", cy: "12", r: "1.8" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "12", cy: "12", r: "1.8" }),
@@ -39173,12 +39200,13 @@ img.ProseMirror-separator {
         ] }),
         auf2 && !sort ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-mehr pj-mod-mehr", onClick: () => F.cosModSortZu(m2.id), "aria-label": "Modul " + m2.name + " bearbeiten", title: "Bearbeiten", children: MEHR }) : null
       ] }),
-      auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-in", children: [
+      auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-in", "data-pid": p2.id, "data-mid": m2.id, children: [
         alleSchritte.map((x2, i2) => x2.kurz ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz kurz", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-kreis an", children: HAKEN }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.s.titel }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModHakenZurueck(), children: "Rückgängig" })
-        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (dran && x2 === m2.offen[0] ? " erst" : "") + (sort ? " bearb" : "") + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), children: [
+        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (dran && x2 === m2.offen[0] ? " erst" : "") + (sort ? " bearb" : "") + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), ...sort ? { "data-zieh": "s", "data-id": x2.id } : {}, children: [
+          sort && m2.offen.length > 1 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff pj-sz-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Reihenfolge von " + x2.titel + " ändern. Ziehen oder Pfeiltasten", children: GRIFF }) : null,
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(x2.id), "aria-label": "abhaken: " + x2.titel }),
           sort ? /* @__PURE__ */ jsxRuntimeExports.jsx(
             "input",
@@ -39203,11 +39231,7 @@ img.ProseMirror-separator {
           sort && modell && alle2.length > 1 ? (
             /* Modell: Schritt in ein anderes Modul */
             /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "pj-sz-wohin", value: m2.id, onChange: (e) => F.cosSchrittModul(x2.id, e.target.value), "aria-label": "Modul für " + x2.titel, children: alle2.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: o.id, children: o.name }, o.id)) })
-          ) : null,
-          sort ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "pj-sz-pf", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosModSchrittRuecken(p2.id, m2.id, x2.id, -1), disabled: x2 === m2.offen[0], "aria-label": "nach oben", children: "↑" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosModSchrittRuecken(p2.id, m2.id, x2.id, 1), disabled: x2 === m2.offen[m2.offen.length - 1], "aria-label": "nach unten", children: "↓" })
-          ] }) : null
+          ) : null
         ] }, x2.id)),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz pj-sz-neu", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onPointerDown: (e) => e.preventDefault(), onClick: () => F.cosModSchrittNeu(p2.id, m2.id), "aria-label": "Schritt unten anfügen", children: "+" }),
@@ -39285,8 +39309,8 @@ img.ProseMirror-separator {
   function Module({ p: p2, b, farbe }) {
     const md2 = F.cosModellAn() ? F.cosModulDran(p2) : null, dran = md2 ? b.mods.find((m2) => m2.id === md2.id) : b.mods.find((m2) => m2.offen.length);
     const auf2 = F.cosModOffen(p2), offene = b.mods.filter((m2) => !m2.fertig), fertige = b.mods.filter((m2) => m2.fertig), alle2 = b.mods.filter((o) => !o.allg);
-    const fAuf = !!Z$1.auf.modFertig || fertige.some((m2) => m2.id === auf2);
-    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2 === m2.id, farbe, alle: alle2 }, m2.id);
+    const fAuf = !!Z$1.auf.modFertig || fertige.some((m2) => auf2.indexOf(m2.id) >= 0);
+    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe, alle: alle2 }, m2.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pj-module", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(ModulFrage, { pid: p2.id }),
       !b.mods.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "pj-leer", children: "Noch kein Modul." }) : null,
@@ -41516,7 +41540,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612052117';
+const PWA_VERSION = '202612052125';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44714,7 +44738,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 21:17</div>
+<div id="testband">TEST 21:25</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
