@@ -3946,15 +3946,32 @@ function cosWbEintraege(iso) {
   out.forEach(x => { zahl[x.pid] = (zahl[x.pid] || 0) + 1; x.id = x.pid + '#' + zahl[x.pid]; });
   return out;
 }
-/* Was Chief morgens wohl nimmt (Entscheidung 1a): für Modul den nächsten offenen Schritt darin, für ganzes Projekt den des Moduls, das dran ist.
-   Schritte, die schon drin stehen oder vergeben sind, nicht doppelt. Ergebnis { id: Titel oder '' } */
-function cosWbNimmt(ein) {
+/* Was Chief morgens nimmt (Entscheidung 1a): für Modul den nächsten offenen Schritt darin, für ganzes Projekt den des Moduls, das dran ist,
+   danach die der anderen offenen Module. Schritte, die schon drin stehen oder vergeben sind, nicht doppelt. Ergebnis { id: Schritt oder null } */
+function cosWbWahl(ein) {
   const weg = {}, out = {};
   ein.forEach(x => { if (x.art === 's') weg[x.sid] = 1; });
-  const nimm = (x, schritte) => { const s = (schritte || []).find(y => !weg[y.id]); if (s) weg[s.id] = 1; out[x.id] = s ? s.titel : ''; };
+  const nimm = (x, schritte) => { const s = (schritte || []).find(y => !weg[y.id]) || null; if (s) weg[s.id] = 1; out[x.id] = s; };
   ein.forEach(x => { if (x.art === 'm') { const p = cosPid(x.pid), m = p ? cosModule(p).find(y => y.id === x.mid) : null; nimm(x, m && m.offen); } });
-  ein.forEach(x => { if (x.art === 'p') { const p = cosPid(x.pid), m = p ? cosModulDran(p) : null; nimm(x, m && m.offen); } });
+  ein.forEach(x => {
+    if (x.art !== 'p') return;
+    const p = cosPid(x.pid);
+    if (!p) return nimm(x, null);
+    const d = cosModulDran(p), mods = cosModule(p);
+    nimm(x, (d ? d.offen : []).concat(...mods.filter(m => (!d || m.id !== d.id) && !m.fertig).map(m => m.offen)));
+  });
   return out;
+}
+/* Für die Anzeige: { id: Titel oder '' } */
+function cosWbNimmt(ein) { const w = cosWbWahl(ein), out = {}; Object.keys(w).forEach(k => { out[k] = w[k] ? w[k].titel : ''; }); return out; }
+/* Tagesbeginn mit wr (Entscheidung 2a): li aus den Einträgen in ihrer Reihenfolge, Module und ganze Projekte mit ihrem Schritt, ohne Schritt leer.
+   Was sonst in li steht, bleibt dahinter. null ohne wr */
+function cosWbMorgenLi(iso) {
+  if (!cosWbRoh(iso).length) return null;
+  const ein = cosWbEintraege(iso).filter(x => x.tok >= 0 || x.art === 's'), wahl = cosWbWahl(ein), ids = [];
+  ein.forEach(x => { const sid = x.art === 's' ? x.sid : wahl[x.id] ? wahl[x.id].id : ''; if (sid && ids.indexOf(sid) < 0) ids.push(sid); });
+  (cosListeRoh(iso) || []).forEach(id => { if (ids.indexOf(id) < 0) ids.push(id); });
+  return ids.slice(0, 40);
 }
 /* Tag aktiv: Planzahl größer 0, an kommenden Tagen auch, sobald etwas eingetragen ist (Wochenende "Doch arbeiten" ändert die Planzahl nicht) */
 function cosWbAktiv(iso, ein) {
@@ -4163,7 +4180,12 @@ function cosListeBeginn() {
   const h = heute();
   if (cosListeBeginnTag === h || !cosTagAn() || h < COS_PZ_AB || cosNachtFrei(h)) return;
   cosListeBeginnTag = h;
-  const liDa = !!cosListeRoh(h);
+  const liDa = !!cosListeRoh(h), wl = cosWbMorgenLi(h);
+  if (wl) {   // Woche: Module und ganze Projekte bekommen ihren Schritt, sonst nichts auffüllen
+    if (!liDa || wl.some(id => cosListeRoh(h).indexOf(id) < 0)) cosListeMerken(h, wl);
+    if (ansicht === 'tag') heuteNeu(); else zeichnen();
+    return;
+  }
   if (!(cosPlanzahl(h) > 0) || (liDa && cosPlanLesen(h))) return;
   const last = cosListenTage(h).pop(), vorher = last ? cosListeSchritte(cosListeRoh(last)) : [];
   let pt = cosPlanLesen(h), q = '';
@@ -42528,7 +42550,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612052240';
+const PWA_VERSION = '202612052249';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -45727,7 +45749,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 22:40</div>
+<div id="testband">TEST 22:49</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
