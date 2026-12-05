@@ -887,6 +887,73 @@
   /* Modell R13: Knopf Morgen oben im Chief */
   .mg-knopf-z { display: flex; justify-content: flex-end; margin-bottom: var(--abstand-4); }
   .mg-knopf { height: 36px; padding: 0 var(--abstand-7); border-radius: var(--radius-rund); background: var(--chip); color: var(--text); font-size: var(--schrift-klein); font-weight: 600; }
+
+  /* Blatt Einplanen (05.12.2026, Mockup „Einplanen Runde 2“): feste Höhe, damit beim Umschalten nichts springt. Am Mac zwei Hälften */
+  .cos-blatt-in:has(> .ep) { height: calc(100% - 36px); overflow: hidden; padding-bottom: 0; }
+  body.mac .cos-blatt-in:has(> .ep) { width: 760px; height: 620px; max-height: 88vh; padding: 0; }
+  .ep { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--abstand-6); }
+  .ep-links { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--abstand-6); }
+  .ep-rechts { flex: none; padding-bottom: calc(var(--abstand-7) + env(safe-area-inset-bottom)); }
+  .ep-mac { flex-direction: row; gap: 0; }
+  .ep-mac .ep-links { width: 440px; flex: none; padding: var(--abstand-8) var(--abstand-8) var(--abstand-7); }
+  .ep-mac .ep-rechts { flex: 1; display: flex; flex-direction: column; background: var(--bg); padding: var(--abstand-7) var(--abstand-8) var(--abstand-8); }
+  .ep-kopf { display: flex; align-items: center; justify-content: space-between; }
+  .ep-kopf b { font-size: var(--schrift-titel); }
+  .ep-kopf-r { justify-content: flex-end; margin-bottom: var(--abstand-4); }
+  .ep-zu { width: 32px; height: 32px; border-radius: var(--radius-rund); background: var(--chip); color: var(--leise); font-size: var(--schrift-gross); display: grid; place-items: center; }
+  .ep-was { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--abstand-6); }
+  .ep-modi { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--abstand-1); border-radius: var(--radius-gross); background: var(--chip); }
+  .ep-modi button { height: 34px; border-radius: var(--radius-mittel); font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
+  .ep-modi button.an { background: var(--karte); color: var(--text); box-shadow: 0 1px 3px var(--schatten-segment); }
+  .ep-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--abstand-4)); padding: 0 var(--abstand-4); }
+  .ep-ab { display: flex; align-items: center; gap: var(--abstand-4); padding: var(--abstand-6) var(--abstand-2) var(--abstand-2); font-size: var(--schrift-klein); font-weight: 700; color: var(--titel, var(--leise)); }
+  .ep-ab span:nth-child(2) { flex: 1; }
+  .ep-ab em { font-style: normal; font-weight: 400; color: var(--leise); }
+  .ep-zeile { display: flex; align-items: center; gap: var(--abstand-5); width: 100%; min-height: 48px; padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); text-align: left; transition: background .12s; }
+  .ep-zeile .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ep-zeile .t b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ep-zeile .t small { font-size: var(--schrift-klein); color: var(--leise); }
+  .ep-zeile.an { background: color-mix(in srgb, var(--kf) 14%, var(--karte)); }
+  .ep-kq { flex: none; display: flex; gap: var(--abstand-1); }
+  .ep-kq i { width: 9px; height: 9px; border-radius: var(--radius-klein); box-shadow: inset 0 0 0 1.5px var(--kf); }
+  .ep-zeile.an .ep-kq i { background: var(--kf); }
+  .ep-gewaehlt { display: flex; align-items: center; gap: var(--abstand-3); }
+  .ep-gewaehlt .ep-zeile { flex: 1; min-width: 0; }
+  .ep-aendern { flex: none; padding: var(--abstand-5) var(--abstand-2); font-size: var(--schrift-klein); color: var(--leise); }
+  .ep-frei .cos-tipp { margin-top: var(--abstand-3); }
+  .ep-nichts { padding: var(--abstand-7) var(--abstand-2); }
+  .ep-fuss { flex: none; display: flex; justify-content: center; padding-bottom: calc(var(--abstand-7) + env(safe-area-inset-bottom)); }
+  .ep-wie { display: flex; flex-direction: column; gap: var(--abstand-7); }
+  .ep-mac .ep-wie { flex: 1; }
+  .ep-dauer { display: flex; align-items: center; justify-content: space-between; }
+  .ep-dauer > div:first-child { display: flex; flex-direction: column; }
+  .ep-dauer b, .ep-wann-k b { font-size: var(--schrift-klein); font-weight: 700; }
+  .ep-dauer span { font-size: var(--schrift-klein); color: var(--leise); }
+  .ep-quadrate { display: flex; gap: var(--abstand-5); }
+  .ep-quadrate button { width: 44px; height: 44px; display: grid; place-items: center; }
+  .ep-quadrate span { width: 32px; height: 32px; border-radius: var(--radius-mittel); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--kf) 60%, transparent); transition: background .15s, transform .15s; }
+  .ep-quadrate button.an span { background: var(--kf); box-shadow: none; }
+  .ep-quadrate button:active span { transform: scale(.9); }
+  .ep-wann { display: flex; flex-direction: column; gap: var(--abstand-4); }
+  .ep-wann-k { display: flex; align-items: baseline; justify-content: space-between; }
+  .ep-wann-k span { font-size: var(--schrift-klein); color: var(--leise); font-variant-numeric: tabular-nums; }
+  .ep-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-4); }
+  .ep-kacheln button { min-height: 56px; border-radius: var(--radius-gross); background: var(--chip); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--abstand-1); }
+  .ep-kacheln b { font-size: var(--schrift-gross); font-variant-numeric: tabular-nums; }
+  .ep-kacheln small { font-size: var(--schrift-mini); color: var(--leise); }
+  .ep-kacheln button.an { box-shadow: inset 0 0 0 1.5px var(--text); background: var(--karte); }
+  .ep-neben { display: flex; flex-wrap: wrap; gap: var(--abstand-4); }
+  .ep .ep-neben button, .ep .ep-andere { min-height: 36px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: transparent; box-shadow: inset 0 0 0 1px var(--linie); font-size: var(--schrift-klein); color: var(--leise); }
+  .ep .ep-neben button.an, .ep .ep-andere.an { box-shadow: inset 0 0 0 1.5px var(--text); color: var(--text); background: transparent; }
+  .ep-los { display: flex; flex-direction: column; gap: var(--abstand-4); }
+  .ep-mac .ep-los { margin-top: auto; }
+  .ep-joker { font-size: var(--schrift-klein); color: var(--leise); text-align: center; padding: var(--abstand-3) 0; }
+  .ep-joker:disabled { opacity: .4; }
+  .ep-ab { width: 100%; border-radius: var(--radius-gross); text-align: left; padding: var(--abstand-6) var(--abstand-5) var(--abstand-3); transition: background .12s; }
+  .ep-ab.an { background: color-mix(in srgb, var(--kf) 14%, var(--karte)); }
+  .ep-ab.fest { flex: 1; min-width: 0; min-height: 48px; padding: var(--abstand-3) var(--abstand-5); font-size: var(--schrift-text); }
+  .ep-neu .cos-tipp { margin-top: var(--abstand-3); }
+  .ep-mac .ep-neu { margin-bottom: var(--abstand-2); }
   /* ── V59 Fokus neu: Balken aus 6 Kästchen, Als Nächstes als Zeile, Heute vornehmen im Chief ── */
   /* V69: ein durchgehender Balken in einer Farbe. Kräftig geschafft, hell vorgenommen, voll ist 3:00 */
   .cos-fb { position: relative; height: 10px; margin: var(--abstand-6) 0 0; border-radius: var(--radius-rund); background: var(--chip); }
@@ -5472,7 +5539,7 @@ function cosBlattZeit(v) {
   const b = cosBlatt;
   if (!b || !/^\d{1,2}:\d{2}/.test(String(v || ''))) return;
   b.start = minVon(v); b.jetzt = false; b.ohne = false;
-  document.querySelectorAll('#cosBlatt .cos-zeiten button.an').forEach(x => x.classList.remove('an'));
+  document.querySelectorAll('#cosBlatt .cos-zeiten button.an, #cosBlatt .ep-kacheln button.an, #cosBlatt .ep-neben button.an').forEach(x => x.classList.remove('an'));
   const l = document.querySelector('#cosBlatt .cos-andere');
   if (l) l.classList.add('an');
   const k = document.querySelector('#cosBlatt .cos-primaer');
@@ -5488,6 +5555,8 @@ function cosBlattLesenTag(b) {
   if (z && /^\d{1,2}:\d{2}/.test(z)) { b.start = minVon(z); b.jetzt = false; b.ohne = false; }
   const w = cosWert('cbWas');
   if (w !== null) b.was = w;
+  const n = cosWert('cbNeu');
+  if (n !== null) b.neu = n;
   const zu = cosWert('cbZu');
   if (zu !== null) b.zuordnen = zu;
 }
@@ -5599,10 +5668,9 @@ function cosAbgelehnt(d, eintrag, zurueck) {
 /* ── Blatt: Plus. Kästchen aus dem Chief, aus allen Projekten oder ohne Projekt. Tasks und Nachtragen wie bisher ── */
 function cosEinplanenOeffnen() {
   if (!cosTagAn()) { planOeffnen(false); return; }
-  const l = cosKandidaten();
   haptik();
-  const sid = l[0] ? l[0].s.id : '';
-  cosBlattAuf({ art: 'einplanen', titel: 'Einplanen', modus: 'chief', such: '', sid: sid, k: sid ? cosVorschlagK(sid) : 2, start: null, jetzt: false, ohne: false, bereich: 'Admin', was: '', erinnern: true });
+  // 05.12.2026: ohne Vom Chief. Erst alle Projekte, nichts vorgewählt. Ohne Projekt fragt nicht mehr nach dem Bereich (Sonstiges: grau, zählt als Fokuszeit)
+  cosBlattAuf({ art: 'einplanen', titel: 'Einplanen', modus: 'alle', gewaehlt: false, such: '', sid: '', pid: '', neu: '', k: 1, start: null, jetzt: false, ohne: false, bereich: 'Sonstiges', was: '', erinnern: true });
 }
 function cosVorschlagK(sid) {
   const s = C.schritte.find(x => x.id === sid);
@@ -5611,25 +5679,25 @@ function cosVorschlagK(sid) {
 function cosEinplanenListe() {
   const b = cosBlatt, such = b.such.trim().toLowerCase();
   if (such) return cosOffeneSchritte(true).filter(o => (o.s.titel + ' ' + o.p.name + ' ' + (o.s.abschnitt || '')).toLowerCase().indexOf(such) >= 0).slice(0, 8);
-  if (b.modus === 'alle') return cosOffeneSchritte(false);
-  const gesehen = {}, out = [];
-  cosKandidaten().forEach(x => { if (!gesehen[x.s.id] && out.length < 3) { gesehen[x.s.id] = true; out.push({ p: x.p, s: x.s }); } });
-  cosTagPlan().vorschlaege.forEach(v => { if (v.s && !gesehen[v.s.id] && out.length < 3) { gesehen[v.s.id] = true; out.push({ p: v.p, s: v.s }); } });
-  return out;
+  return cosOffeneSchritte(false);
 }
+function cosEinplanenFarbe(sid, pid) { if (!sid && pid) { const p = cosPid(pid); return p ? cosProjektFarbe(p) : 'var(--bereich-ohne)'; } const o = cosOffeneSchritte(true).find(x => x.s.id === sid); return o ? cosProjektFarbe(o.p) : 'var(--bereich-ohne)'; }
+function cosEinplanenAendern() { cosBlattLesen(); cosBlatt.gewaehlt = false; cosBlattZeichnen(); }
 function cosSuchen(v) {
   cosBlatt.such = v;
   cosBlattZeichnen();
   const f = $('cbSuch');
   if (f) { f.focus(); try { f.setSelectionRange(v.length, v.length); } catch (e) { /* egal */ } }
 }
-function cosEinplanenWahl(sid) { cosBlattLesen(); cosBlatt.sid = sid; cosBlatt.k = cosVorschlagK(sid); haptik(); cosBlattZeichnen(); }
-function cosEinplanenModus(m) { cosBlattLesen(); cosBlatt.modus = m; cosBlatt.such = ''; if (m === 'frei') cosBlatt.ohne = false; cosBlattZeichnen(); if (m === 'frei') { const f = $('cbWas'); if (f) f.focus(); } }
-function cosEinplanenBereich(x) { cosBlattLesen(); cosBlatt.bereich = x; haptik(); cosBlattZeichnen(); }
+/* 05.12.2026: ganzes Projekt wählen, darunter optional eine neue Aufgabe (b.neu) */
+function cosEinplanenProjekt(pid) { cosBlattLesen(); const b = cosBlatt; b.pid = pid; b.sid = ''; b.k = 1; b.gewaehlt = true; b.such = ''; b.ohne = false; haptik(); cosBlattZeichnen(); }
+function cosEinplanenWahl(sid) { cosBlattLesen(); cosBlatt.pid = ''; cosBlatt.sid = sid; cosBlatt.k = cosVorschlagK(sid); cosBlatt.gewaehlt = true; cosBlatt.such = ''; haptik(); cosBlattZeichnen(); }
+function cosEinplanenModus(m) { cosBlattLesen(); cosBlatt.modus = m; cosBlatt.such = ''; cosBlatt.gewaehlt = false; cosBlatt.pid = ''; if (m === 'frei') cosBlatt.ohne = false; cosBlattZeichnen(); if (m === 'frei') { const f = $('cbWas'); if (f) f.focus(); } }
 function cosZuNach() { cosBlattZu(); planOeffnen(true); }
 function cosEinplanenFertig() {
   const b = cosBlatt, h = heute();
   cosBlattLesen();
+  if (b.modus !== 'frei' && !b.sid && b.pid) { cosEinplanenFuersProjekt(b); return; }
   if (b.modus !== 'frei') {
     if (!b.sid) return;
     cosBlattZu();
@@ -5640,10 +5708,30 @@ function cosEinplanenFertig() {
   }
   const was = (b.was || '').replace(/\s+/g, ' ').trim();
   if (!was) { melden('Was willst du in dem Kästchen machen?'); return; }
-  const start = b.jetzt ? cosUhr(jetztMin()) : cosUhr(b.start);
   cosBlattZu();
+  cosBlockFrei(b, b.bereich, was);
+}
+/* Ganzes Projekt: mit neuer Aufgabe wird sie ein Schritt im Projekt und gleich eingeplant, ohne ein Block im Bereich des Projekts (später zuordnen) */
+function cosEinplanenFuersProjekt(b) {
+  const p = cosPid(b.pid), h = heute();
+  if (!p) return;
+  const t = String(b.neu || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  if (!t && b.ohne) return;
+  cosBlattZu();
+  if (!t) { cosBlockFrei(b, COS_FARBEN[p.bereich] ? p.bereich : 'Sonstiges', p.name); return; }
+  const neu = { id: cosId('s'), abschnitt: '', titel: t, k: b.k, fertigWenn: '', status: 'offen', weiterBei: '', wann: b.ohne || b.jetzt ? h : '', verschoben: 0, min: 0, bl: {}, modul: cosModulNeuZiel(p) };
+  cosGruppe('Neue Aufgabe', () => {
+    cosFrisch[neu.id] = Date.now();
+    cosSchritteAendern(p, cosListe(p).concat([neu]), 'Neue Aufgabe');
+    if (!b.ohne && !b.jetzt) cosEinplanen([{ id: neu.id, start: cosUhr(b.start), k: b.k, erinnern: b.erinnern !== false }]);
+  });
+  if (b.jetzt) cosStart(neu.id, b.k);
+  else if (b.ohne) melden('Für heute: ' + t);
+}
+function cosBlockFrei(b, bereich, was) {
+  const h = heute(), start = b.jetzt ? cosUhr(jetztMin()) : cosUhr(b.start);
   melden('Wird eingeplant …');
-  cosNach('appBlockPlanen', { tag: h, min: b.k * COS_MIN, bereich: b.bereich, titel: was, start: start }).then(d => {
+  cosNach('appBlockPlanen', { tag: h, min: b.k * COS_MIN, bereich: bereich, titel: was, start: start }).then(d => {
     if (d && d.key) {
       merken({ art: 'plan', tag: h, key: d.key, name: 'Eingeplant' });
       if (b.jetzt) nacheinander('appBlockStarten', d.key, true);
@@ -37690,7 +37778,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pbetrag", children: p2.betrag + " €" })
     ] });
   }
-  function Liste$2({ f: f2 }) {
+  function Liste$3({ f: f2 }) {
     const l2 = (A$2.zelle(f2.spalte) || {}).liste || [];
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Einträge." });
     const mitZeit = l2.some((p2) => p2.zeit);
@@ -37740,7 +37828,7 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) })
         ] }),
-        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$2, { f: f2 }) : null
+        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: f2 }) : null
       ] }),
       f2.spalte === "Ausgaben" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sieben, { f: f2 }) : null
     ] });
@@ -37773,7 +37861,7 @@ img.ProseMirror-separator {
       a ? /* @__PURE__ */ jsxRuntimeExports.jsx(MacListe, { l: l2, anz }) : null
     ] });
   }
-  function Zeile({ zeit: zeit2, titel, unter, rechts }) {
+  function Zeile$1({ zeit: zeit2, titel, unter, rechts }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "termin", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: zeit2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "was", children: [
@@ -37785,12 +37873,12 @@ img.ProseMirror-separator {
   }
   function Termine({ f: f2, id: id2, name, s }) {
     const t2 = A$2.P.termine[A$2.tagIso] || [];
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$1, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
   }
   function Tasks({ f: f2, id: id2, name, s }) {
     const t2 = (A$2.zelle(f2.spalte) || {}).tasks || [];
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Zeile,
+      Zeile$1,
       {
         zeit: x2.zeit,
         titel: x2.titel,
@@ -37943,7 +38031,7 @@ img.ProseMirror-separator {
   function ListenKarte({ o }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte klappbar auf", onClick: () => A$2.umklappen(A$2.P.felder.indexOf(o)), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: o.farbe, name: o.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$2, { f: o })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: o })
     ] });
   }
   function Zeiten$1({ a }) {
@@ -40474,75 +40562,6 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Einplanen({ b }) {
-    const frei = b.modus === "frei";
-    let mitte;
-    if (!frei) {
-      const liste = F.cosEinplanenListe();
-      mitte = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbSuch", className: "cos-such", placeholder: "Schritt suchen", "aria-label": "Schritt suchen", autoComplete: "off", defaultValue: b.such, onInput: (e) => F.cosSuchen(e.target.value) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          b.such.trim() ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-ab", style: { marginBottom: "var(--abstand-3)" }, children: b.modus === "alle" ? "Alle aktiven Projekte" : "Vom Chief" }),
-          liste.length ? liste.map((o) => {
-            const f2 = F.cosProjektFarbe(o.p), an = o.s.id === b.sid;
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-wahlzeile" + (an ? " an" : ""), onClick: () => F.cosEinplanenWahl(o.s.id), "aria-pressed": String(an), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: f2 } }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: o.s.titel }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: o.p.name + (o.s.abschnitt ? " · " + o.s.abschnitt : "") })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr", children: viele(Math.max(1, Math.min(K.SITZUNG, Math.ceil(o.s.k - F.cosMin(o.s) / K.MIN))), f2, "", 3) })
-            ] }, o.s.id);
-          }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Nichts gefunden." })
-        ] }),
-        b.such.trim() ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-paar", style: { margin: 0 }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "gestr", style: { height: "44px" }, onClick: () => F.cosEinplanenModus(b.modus === "alle" ? "chief" : "alle"), children: b.modus === "alle" ? "Nur Vorschläge" : "Alle Projekte" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "gestr", style: { height: "44px" }, onClick: () => F.cosEinplanenModus("frei"), children: "Ohne Projekt" })
-        ] })
-      ] });
-    } else {
-      mitte = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "l", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Bereich" }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-bereiche", children: K.BEREICHE.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: b.bereich === x2 ? "an" : "", style: { "--kf": F.cosFarbe(x2) }, onClick: () => F.cosEinplanenBereich(x2), "aria-pressed": String(b.bereich === x2), children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: F.cosFarbe(x2) } }),
-            x2
-          ] }, x2)) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "cbWas", children: "Was?" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbWas", defaultValue: b.was, placeholder: "zum Beispiel Steuer, Mails", onInput: (e) => {
-            b.was = e.target.value;
-          }, autoComplete: "off" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", style: { textAlign: "left" }, onClick: () => F.cosEinplanenModus("chief"), children: "Doch einen Schritt aus dem Chief" })
-      ] });
-    }
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Einplanen", fertig: null }),
-      mitte,
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "l", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Kästchen" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: F.dauerText(b.k * K.MIN) })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-seg", children: [1, 2, 3].map((n2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: b.k === n2 ? "an" : "", onClick: () => F.cosSitzK(n2), children: n2 }, n2)) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "l", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Wann?" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten, { b, starts: F.cosStarts(b.k * K.MIN, null, 4), mitOhne: !frei })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-unten", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf$1, { className: "cos-primaer", onClick: () => F.cosEinplanenFertig(), aus: b.start == null && !b.ohne && !b.jetzt || !frei && !b.sid, children: F.cosKnopfText(b, false) }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Joker, {})
-    ] });
-  }
-  function Joker() {
-    const rest = F.cosJokerRest(), aus = rest <= 0 || !F.cosJokerZiel(F.cosTagDaten());
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", style: { textAlign: "left" }, disabled: aus, onClick: () => {
-      F.cosBlattZu();
-      F.cosJoker();
-    }, children: "Joker setzen · noch " + rest + " diese Woche" });
-  }
   function TaskWann({ b }) {
     const starts = F.cosStarts(15, null, 6).filter((x2) => !x2.jetzt);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -40611,6 +40630,158 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten, { b, starts: F.cosStarts(K.MIN, null, 4), mitOhne: true })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-unten", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf$1, { className: "cos-primaer", onClick: () => F.cosInhaltPlatzFertig(), aus: F.cosInhaltPlatzAus(b), children: F.cosKnopfText(b, false) }) })
+      ] }) : null
+    ] });
+  }
+  function Zeile({ o, an, mitProjekt }) {
+    const f2 = F.cosProjektFarbe(o.p), n2 = Math.max(1, Math.min(K.SITZUNG, Math.ceil(o.s.k - F.cosMin(o.s) / K.MIN)));
+    const unter = mitProjekt ? o.p.name + (o.s.abschnitt ? " · " + o.s.abschnitt : "") : o.s.abschnitt || "";
+    const q2 = [];
+    for (let i2 = 0; i2 < n2; i2++) q2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("i", {}, i2));
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ep-zeile" + (an ? " an" : ""), style: { "--kf": f2 }, onClick: () => F.cosEinplanenWahl(o.s.id), "aria-pressed": String(an), children: [
+      mitProjekt ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: f2 } }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: o.s.titel }),
+        unter ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ep-kq", children: q2 })
+    ] });
+  }
+  function ProjektKopf({ p: p2, n: n2, an, fest }) {
+    const f2 = F.cosProjektFarbe(p2);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ep-ab" + (an ? " an" : "") + (fest ? " fest" : ""), style: { "--kf": f2 }, onClick: () => F.cosEinplanenProjekt(p2.id), "aria-pressed": String(!!an), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: f2 } }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p2.name }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: fest ? "ganzes Projekt" : n2 })
+    ] });
+  }
+  function NeueAufgabe({ b, p: p2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-neu", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbNeu", defaultValue: b.neu || "", placeholder: "Neue Aufgabe in " + p2.name + " (optional)", "aria-label": "Neue Aufgabe", maxLength: 160, autoComplete: "off", onInput: (e) => {
+        b.neu = e.target.value;
+      } }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Leer lassen: Kästchen fürs Projekt, die Aufgabe ordnest du später zu." })
+    ] });
+  }
+  function Liste$2({ b }) {
+    const liste = F.cosEinplanenListe(), such = b.such.trim();
+    if (!liste.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp ep-nichts", children: "Nichts gefunden. Ohne Projekt geht immer." });
+    if (such) return liste.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile, { o, an: o.s.id === b.sid, mitProjekt: true }, o.s.id));
+    const gruppen = [];
+    liste.forEach((o) => {
+      let g = gruppen.find((x2) => x2.p === o.p);
+      if (!g) gruppen.push(g = { p: o.p, l: [] });
+      g.l.push(o);
+    });
+    return gruppen.map((g) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ProjektKopf, { p: g.p, n: g.l.length, an: !b.sid && b.pid === g.p.id }),
+      g.l.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile, { o, an: o.s.id === b.sid }, o.s.id))
+    ] }, g.p.id || g.p.name));
+  }
+  function Was$1({ b, mac: mac2 }) {
+    const frei = b.modus === "frei";
+    let inhalt2;
+    if (frei) {
+      inhalt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-frei", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbWas", defaultValue: b.was, placeholder: "Was machst du? Zum Beispiel Steuer", "aria-label": "Was machst du?", onInput: (e) => {
+          b.was = e.target.value;
+        }, autoComplete: "off" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Landet als Kästchen in deinem Tag, ohne Schritt im Chief." })
+      ] });
+    } else if (!b.sid && b.pid && F.cosPid(b.pid) && !mac2 && b.gewaehlt) {
+      const p2 = F.cosPid(b.pid);
+      inhalt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-gewaehlt", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ProjektKopf, { p: p2, an: true, fest: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ep-aendern", onClick: () => F.cosEinplanenAendern(), children: "Ändern" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(NeueAufgabe, { b, p: p2 })
+      ] });
+    } else if (!mac2 && b.gewaehlt && b.sid) {
+      const o = F.cosOffeneSchritte(true).find((x2) => x2.s.id === b.sid);
+      inhalt2 = o ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-gewaehlt", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile, { o, an: true, mitProjekt: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ep-aendern", onClick: () => F.cosEinplanenAendern(), children: "Ändern" })
+      ] }) : null;
+    } else {
+      inhalt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        mac2 && !b.sid && b.pid && F.cosPid(b.pid) ? /* @__PURE__ */ jsxRuntimeExports.jsx(NeueAufgabe, { b, p: F.cosPid(b.pid) }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "cbSuch", className: "cos-such ep-such", placeholder: "Schritt suchen", "aria-label": "Schritt suchen", autoComplete: "off", defaultValue: b.such, onInput: (e) => F.cosSuchen(e.target.value) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ep-liste", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$2, { b }) })
+      ] });
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-was", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ep-modi", role: "tablist", children: [["alle", "Projekt"], ["frei", "Ohne Projekt"]].map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { role: "tab", "aria-selected": String(b.modus === "frei" === (m2[0] === "frei")), className: b.modus === "frei" === (m2[0] === "frei") ? "an" : "", onClick: () => F.cosEinplanenModus(m2[0]), children: m2[1] }, m2[0])) }),
+      inhalt2
+    ] });
+  }
+  function Wie({ b }) {
+    const frei = b.modus === "frei", farbe = frei ? "var(--bereich-ohne)" : b.sid || b.pid ? F.cosEinplanenFarbe(b.sid, b.pid) : "var(--bereich-ohne)";
+    const starts = F.cosStarts(b.k * K.MIN, null, 3);
+    const chip2 = b.start != null && !b.ohne && (b.jetzt || starts.some((x2) => x2.s === b.start && !x2.jetzt));
+    const andere = b.start != null && !b.ohne && !chip2;
+    const q2 = [];
+    for (let i2 = 1; i2 <= K.SITZUNG; i2++) q2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: i2 <= b.k ? "an" : "", onClick: () => F.cosSitzK(i2), "aria-label": i2 + " Kästchen", "aria-pressed": String(i2 === b.k), children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }, i2));
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-wie", style: { "--kf": farbe }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-dauer", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Kästchen" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: F.dauerText(b.k * K.MIN) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ep-quadrate", children: q2 })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-wann", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-wann-k", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Wann?" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: b.ohne ? "nur auf die Liste für heute" : b.start != null && !b.jetzt ? F.cosUhr(b.start) + " bis " + F.cosUhr(b.start + b.k * K.MIN) : "" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ep-kacheln", children: starts.map((x2) => {
+          const an = !b.ohne && b.start === x2.s && !!b.jetzt === !!x2.jetzt;
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: an ? "an" : "", onClick: () => F.cosBlattStart(x2.s, x2.jetzt ? 1 : 0), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.jetzt ? "Jetzt" : F.cosUhr(x2.s) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "bis " + F.cosUhr(x2.s + b.k * K.MIN) })
+          ] }, x2.s + (x2.jetzt ? "j" : ""));
+        }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-neben", children: [
+          !frei && b.sid ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: b.ohne ? "an" : "", onClick: () => F.cosBlattOhne(), children: "Ohne Uhrzeit" }) : null,
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "cos-andere ep-andere" + (andere ? " an" : ""), children: [
+            "Andere Uhrzeit ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", id: "cbZeit", defaultValue: andere ? F.cosUhr(b.start) : "", onInput: (e) => F.cosBlattZeit(e.target.value), beiAenderung: (v2) => F.cosBlattZeit(v2) })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-los", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf$1, { className: "cos-primaer", onClick: () => F.cosEinplanenFertig(), aus: !frei && !b.sid && !b.pid || b.start == null && !b.ohne && !b.jetzt, children: !frei && !b.sid && !b.pid ? "Schritt wählen" : F.cosKnopfText(b, false) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Joker, {})
+      ] })
+    ] });
+  }
+  function Joker() {
+    const rest = F.cosJokerRest(), aus = rest <= 0 || !F.cosJokerZiel(F.cosTagDaten());
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ep-joker", disabled: aus, onClick: () => {
+      F.cosBlattZu();
+      F.cosJoker();
+    }, children: [
+      "Joker setzen · ",
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "noch " + rest }),
+      " diese Woche"
+    ] });
+  }
+  function Einplanen({ b }) {
+    const mac2 = document.body.classList.contains("mac");
+    const liste = b.modus !== "frei" && (mac2 || !b.gewaehlt || !b.sid && !b.pid);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep" + (mac2 ? " ep-mac" : ""), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-links", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-kopf", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Einplanen" }),
+          mac2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ep-zu", onClick: () => F.cosBlattZu(), "aria-label": "Schließen", children: "×" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Was$1, { b, mac: mac2 }),
+        !mac2 && liste ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ep-fuss", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Joker, {}) }) : null
+      ] }),
+      mac2 || !liste ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-rechts", children: [
+        mac2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ep-kopf ep-kopf-r", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ep-zu", onClick: () => F.cosBlattZu(), "aria-label": "Schließen", children: "×" }) }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Wie, { b })
       ] }) : null
     ] });
   }
@@ -41438,7 +41609,7 @@ img.ProseMirror-separator {
     "notiz:text": () => /* @__PURE__ */ jsxRuntimeExports.jsx(NotizText, { wert: NOTIZ_PROBE }),
     "geld:posten": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
-      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$2, { f: g }) : null;
+      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: g }) : null;
     },
     "geld:sieben": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
@@ -41575,7 +41746,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612052139';
+const PWA_VERSION = '202612052158';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -41746,7 +41917,8 @@ exports.neu = function (H, tagPlus, quelle, opt) {
   const ctx = {
     console, Date: Uhr, Math, JSON, Object, String, Number, Array,
     blkPlanen_(o) {
-      const e = { id: 'evc' + (++kal.n) + '@google.com', s: uhrMs(o.tag, o.start), min: o.min, titel: o.bereich + ': ' + o.titel, bereich: o.bereich, tags: {}, erinnern: true };
+      const e = { id: 'evc' + (++kal.n) + '@google.com', s: uhrMs(o.tag, o.start), min: o.min, titel: (['FW', 'Projekte', 'HFBK', 'Admin', 'Sport', 'System'].indexOf(o.bereich) === -1 ? '' : o.bereich + ': ') + o.titel,   // wie Bloecke.js: Sonstiges ohne Präfix
+      bereich: o.bereich, tags: {}, erinnern: true };
       if (o.nach === true) { e.tags.zentrale_nach = 'ja'; e.tags.zentrale_status = 'gemacht'; e.erinnern = false; }   // wie Bloecke.js
       kal.events.push(e);
       return { meldung: o.nach === true ? 'Nachgetragen, zählt halb' : 'Eingeplant', key: e.id + '|' + e.s };
@@ -44773,7 +44945,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 21:39</div>
+<div id="testband">TEST 21:58</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
