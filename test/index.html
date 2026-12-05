@@ -1861,6 +1861,9 @@
   /* Module und Schritte */
   .pj-module { margin-top: var(--abstand-8); }
   .pj-zahl { margin-top: var(--abstand-4); font-size: var(--schrift-text); }
+  .pj-tempo { margin-top: var(--abstand-2); font-size: var(--schrift-klein); }
+  .pj-tempo b.ja { color: var(--gruen-gut); }
+  .pj-tempo b.nein { color: var(--rot-loeschen); }
   .pj.mac .pj-module { margin-top: var(--abstand-9); }
   .pj-mod { border-top: 1px solid var(--linie); }
   .pj-mod-k { display: flex; align-items: center; gap: var(--abstand-1); }
@@ -3441,6 +3444,17 @@ function cosSysChips(h, sysProj, zahl, ix, dM, lM) {
   });
   return out;
 }
+/* Tempo bis zur Deadline (05.12.2026, nur Anzeige im Projektkopf). Rein, ohne Zustand:
+   nötig = offene geschätzte Kästchen auf die Arbeitstage bis zur Deadline verteilt, mal 5 (eine Woche), aufgerundet.
+   zuletzt = geschaffte Kästchen der letzten 28 Tage (ab bis heute, heute mit) durch 4, auf eine Stelle.
+   rest: geschätzt minus geschafft (cosProjektBalken z minus g), ohne: offene Module ohne Zahl, tage: [{ iso, n }] aus cosZeitTage */
+function cosTempoRechnen(heute, deadline, arbeitstage, rest, ohne, tage, ab) {
+  if (!deadline) return null;
+  const summe = (tage || []).filter(t => t.iso >= ab && t.iso <= heute).reduce((n, t) => n + t.n, 0);
+  const zuletzt = Math.round(summe / 4 * 10) / 10, vorbei = deadline < heute, offen = Math.max(0, rest || 0), at = Math.max(1, arbeitstage);
+  const noetig = vorbei || !offen ? 0 : at < 5 ? offen : Math.ceil(offen * 5 / at);
+  return { vorbei: vorbei, offen: offen, noetig: noetig, woche: at >= 5, arbeitstage: at, zuletzt: zuletzt, reicht: !vorbei && (at >= 5 ? zuletzt >= noetig : zuletzt / 5 * at >= noetig), ohne: ohne || 0 };
+}
 /* ── Ac Heute Karte (entwuerfe/neu/TagAc): Kalender in einer Spalte, gestaucht. Nur Rechnen, gezeichnet in ui/src/fokus/HeuteKarte.jsx.
    Maßstab 64 px pro Stunde. Wo etwas liegt (Termin, Fokus Block, Jetzt bis voll), läuft die Zeit maßstäblich, mit 6 Minuten Rand.
    Durchgehend ohne Brüche. Der Rest bis voll liegt blau auf den freien Stücken ab jetzt.
@@ -4245,6 +4259,12 @@ function cosSchrittModul(sid, mid) {
   melden('Verschoben nach ' + md.name);
 }
 
+/* Tempo bis zur Deadline für den Projektkopf (cosTempoRechnen in rechnen_woche.js): letzte 28 Tage, Arbeitstage ab heute mit heute */
+function cosProjektTempo(p, b, alle) {
+  if (!p.deadline || (!b.z && !b.ohne)) return null;   // ohne jede Schätzung gibt es nichts hochzurechnen
+  const h = heute();
+  return cosTempoRechnen(h, p.deadline, cosArbeitstageMit(h, p.deadline), b.z - b.g, b.ohne, cosZeitTage(p, alle), tagPlus(h, -27));
+}
 /* ── V95 Woche als Raster: Spalten Mo bis So, Zeilen Start, aktive Projekte (System nur sichtbar, Deckel 4 pro Woche), Summe, Gehalten (laufende Woche).
    Mengen in cos_merk pt|Datum = { ProjektID: n }, Startzeit st|Datum = Minuten (0 frei). Vergangene Tage nur ansehen,
    heute Start gesperrt und Mengen nur Plus (weniger geht über den Joker im Fokus). Vorlage: entwuerfe/kaestchen/Chief.dc.html ── */
@@ -39109,7 +39129,26 @@ img.ProseMirror-separator {
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "12", cy: "12", r: "1.8" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "19", cy: "12", r: "1.8" })
   ] });
-  function Kopf$4({ p: p2, b, wahl }) {
+  const zahlT = (x2) => String(x2).replace(".", ",");
+  function Tempo({ t: t2 }) {
+    if (!t2) return null;
+    const ohneT = t2.ohne + (t2.ohne === 1 ? " Modul ohne Schätzung" : " Module ohne Schätzung"), ohne = t2.ohne ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-leise", children: " · " + ohneT }) : null;
+    const zuletzt2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-leise", children: ", zuletzt " + zahlT(t2.zuletzt) + " pro Woche" });
+    if (!t2.offen) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-tempo", children: t2.ohne ? ohneT : "Alle geschätzten Kästchen geschafft" });
+    if (t2.vorbei) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-tempo", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "nein", children: "Noch " + t2.offen + " Kästchen offen" }),
+      zuletzt2,
+      ohne
+    ] });
+    const n2 = t2.woche ? t2.noetig + " pro Woche" : t2.noetig + " in " + t2.arbeitstage + (t2.arbeitstage === 1 ? " Arbeitstag" : " Arbeitstagen");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-tempo", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: t2.reicht ? "ja" : "nein", children: n2 }),
+      " nötig",
+      zuletzt2,
+      ohne
+    ] });
+  }
+  function Kopf$4({ p: p2, b, wahl, tempo }) {
     const modell = F.cosModellAn(), gruppen = [];
     b.mods.forEach((m2, j) => {
       const offenMitZahl = m2.zahl && !(modell && m2.fertig), n2 = offenMitZahl ? Math.max(m2.zahl, m2.kq) : modell ? m2.kq : 0;
@@ -39139,7 +39178,8 @@ img.ProseMirror-separator {
       ] }),
       p2.bereich === "System" ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-hinweis", children: "Im Raster planbar, zählt nicht für Summe und gehalten" }) : null,
       gruppen.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-balken", role: "img", "aria-label": text, children: gruppen }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-zahl", children: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: text }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-zahl", children: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: text }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Tempo, { t: tempo })
     ] });
   }
   function Notiz$1({ p: p2 }) {
@@ -39322,7 +39362,7 @@ img.ProseMirror-separator {
     const alle2 = F.cosAlleBloecke(), farbe = F.cosProjektFarbe(p2), b = F.cosProjektBalken(p2, alle2), mac2 = spalten2 >= 2, drei = spalten2 >= 3;
     const notiz = /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$1, { p: p2 }), verlauf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Verlauf, { p: p2, farbe, alle: alle2, offen: drei });
     const blatt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "karte pj-blatt", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$4, { p: p2, b, wahl: !mac2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$4, { p: p2, b, wahl: !mac2, tempo: F.cosProjektTempo(p2, b, alle2) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Module, { p: p2, b, farbe }),
       drei ? null : notiz,
       drei ? null : verlauf2
@@ -41535,7 +41575,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612052131';
+const PWA_VERSION = '202612052139';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44733,7 +44773,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 21:31</div>
+<div id="testband">TEST 21:39</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
