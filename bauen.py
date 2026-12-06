@@ -55,6 +55,7 @@ SEITEN = [
             'tag/ringe.js',               # Ringe um die Tageszahl rechnen und wachsen lassen, Plus fliegt
             'tag/heute.js',               # Fokus Karte: Dran, Los, Fertig, Stufen, heuteNeu (gezeichnet in React, ui/src/fokus/)
             'tag/tasks.js',               # Für heute, Tasks Vorrat, Tasks vormerken und bearbeiten, Block bewerten (gezeichnet in React)
+            'tag/tasks_ruhe.js',          # Seit 06.12.2026: Von gestern offen, Eingang, Angefangen, Verschoben, Lüften, Karte zu bis zum ersten Kästchen
             'tag/planen.js',              # Planen: Block oder Task, Lücke, Tagesleiste (gezeichnet in React, ui/src/planen/)
             '../ErinnernRegeln.js',       # Seit 05.12.2026: welche Einträge fehlen (ERN), dieselbe Datei wie im Apps Script
             'tag/erinnern.js',            # Fehlende Einträge: Badge, Punkt am Reiter, Zähler an der Karte, Mitteilungen einschalten
@@ -107,7 +108,7 @@ SEITEN = [
 APP = os.path.join(HIER, '..', 'app')
 STUFE3_NEU = {'chief/rechnen_tag.js', 'chief/rechnen_woche.js'}   # neu im Branch react, siehe lies()
 # Seit 05.12.2026 (Branch umbau/erinnern): web/ hat keine Branches, ein Stand ohne diese Dateien (main davor) baut ohne sie
-ERINNERN_NEU = {'../ErinnernRegeln.js', 'tag/erinnern.js'}
+ERINNERN_NEU = {'../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
 
 # ── Stufe 3: React Teil aus ui/ (Vite, React, Tailwind) zu einer JS und einer CSS Datei bauen ──
 # In SEITEN stehen dafür 'ui:css' und 'ui:js'. Einmalig vorher: cd ui && npm install
