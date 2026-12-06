@@ -3186,7 +3186,7 @@ function cosTagDaten() {
   proj.forEach(p => {
     const m = Math.max(0, Number(pt[p.id]) || 0), z = zahl[p.id], d = ix ? dM[p.id] || 0 : cosKqVon(h, z.dL), l = ix ? lM[p.id] || 0 : cosKqVon(h, z.dL.concat(z.lL)) - d;
     const j = Math.min(m, Number(jt[p.id]) || 0), t = todo.filter(o => o.p.id === p.id).length, f = todo.filter(o => o.p.id === p.id && !o.s).length;
-    if (!m && !d && !l && !z.o && !t && !z.lL.length) return;   // 02.12.: laufender Block ab Minute 1, sonst fehlt das Plusfeld (l erst ab 15 Min)
+    if (!m && !d && !l && !z.o && !t && !z.lL.length && !(z.bMin > 0)) return;   // 02.12.: laufender Block ab Minute 1, sonst fehlt das Plusfeld (l erst ab 15 Min). 06.12.: nach Pause unter 15 Min bleibt das angefangene Feld
     const belegt = d + l + z.o + t + j;
     fertigN += d + j; gesamtN += Math.max(m, belegt); summe += m; menge += m - j; ist += d;
     // V104: v verplant (Block offen oder Inhalt ohne Uhrzeit), f frei (ohne Inhalt); o bleibt für ältere Aufrufer
@@ -3213,8 +3213,8 @@ function cosHalbeChips(jm) { const a = Math.ceil(jm / 30) * 30; return [0, 30, 6
 function cosKopf(d) {
   const st = cosStartVon(d.h), g = d.g, nichts = g.erster === null && d.ist === 0 && !cosLaeuftEtwas();
   const anteil = cosBalkenAnteil(d.balkenMin, d.menge), z = cosKopfZahl(d), ueber = z.voll && z.plus > 0;   // 27.11. über erst, wenn jedes Projekt voll ist
-  let art = 'normal';
-  if (d.pz != null ? !d.menge && !z.plus && !cosLaeuftEtwas() : !d.summe) art = 'leer';   // ab 01.12.: Planzahl 0 und nichts geschafft
+  let art = 'normal', angefangen = (d.chips || []).concat(d.sysChips || []).some(c => c.bMin > 0);   // 06.12.: Sitzung unter 15 Min bleibt nach Pause als angefangenes Feld
+  if (d.pz != null ? !d.menge && !z.plus && !cosLaeuftEtwas() && !angefangen : !d.summe) art = 'leer';   // ab 01.12.: Planzahl 0 und nichts geschafft
   else if (st && nichts && d.jm <= st + COS_START_TOL) art = 'vor';
   else if (st && nichts) art = 'vorbei';
   return { art: art, st: st, minBis: Math.max(0, st - d.jm), minDrueber: Math.max(0, d.jm - st), anteil: Math.min(1, anteil), ueber: ueber };
@@ -42814,7 +42814,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612061300';
+const PWA_VERSION = '202612061549';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46205,7 +46205,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 13:00</div>
+<div id="testband">TEST 15:49</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
