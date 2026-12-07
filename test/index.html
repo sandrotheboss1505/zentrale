@@ -39595,7 +39595,7 @@ img.ProseMirror-separator {
       st.an = true;
       ZB.wahl = null;
       document.body.classList.add("wb-zieht");
-      if (navigator.vibrate) {
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) {
         try {
           navigator.vibrate(10);
         } catch (e) {
@@ -43096,7 +43096,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612070925';
+const PWA_VERSION = '202612071151';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -45049,9 +45049,11 @@ function dranBasis(b, d) {
   }
   return basis;
 }
-/* Kurzes Vibrieren: Android über vibrate, iPhone ab iOS 18 über einen versteckten Schalter */
+/* Kurzes Vibrieren: Android über vibrate, iPhone ab iOS 18 über einen versteckten Schalter.
+   vibrate erst nach dem ersten Tippen, sonst blockt Chrome mit Konsolenfehler (z.B. Moment beim Laden) */
+function vibrateErlaubt() { return !navigator.userActivation || navigator.userActivation.hasBeenActive; }
 function haptik() {
-  try { if (navigator.vibrate && navigator.vibrate(15)) return; } catch (e) { /* kein vibrate */ }
+  try { if (navigator.vibrate && vibrateErlaubt() && navigator.vibrate(15)) return; } catch (e) { /* kein vibrate */ }
   try { const l = $('haptik'); if (l) l.click(); } catch (e) { /* ohne Haptik */ }
 }
 /* Dran: bestätigt die Zeit seit dem letzten Dran. Die Zahl ist echte Fokuszeit, keine erfundenen Punkte */
@@ -46577,7 +46579,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 09:25</div>
+<div id="testband">TEST 11:51</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>

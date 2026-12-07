@@ -3,7 +3,7 @@
  * und offline öffnet die App trotzdem. Daten laufen nie über den Service Worker (POST an Apps Script).
  * Seit 05.12.2026 Erinnerungen: die Push Nachricht ist leer, Titel und Text holt der Service Worker mit seinem Zeichen (erinnernText). */
 const VORSILBE = 'zentrale-test-';
-const CACHE = VORSILBE + '202612070925';
+const CACHE = VORSILBE + '202612071151';
 const HUELLE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const ERN_CACHE = VORSILBE + 'ern', ERN_KEY = 'ern.json';   // { api, t }, bleibt bei neuer Version (activate löscht nur Versionsnummern)
 
