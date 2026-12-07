@@ -5687,17 +5687,24 @@ function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Min
   zeichnen();
 }
 /* 07.12.2026 (Sandro): Kästchen, die bei Pause Bonus wären, werden Plan. Das Projekt bekommt im pt von heute so viele Kästchen, wie es geschafft hat
-   (spontan wird geplant), die Planzahl steigt bis zur Summe des pt (geplante Arbeit bleibt Pflicht). System (Tasks, Zentrale) bleibt Plus. Die Sperre der Planzahl am Tag gilt hier nicht.
+   (spontan wird geplant) und die Planzahl steigt. Was schon im Plan Platz hat, bleibt wie es ist. System (Tasks, Zentrale) bleibt Plus. Die Sperre der Planzahl am Tag gilt hier nicht.
    kq: Kästchen der Sitzung, die gerade endet. null, wenn nichts Bonus wäre */
 function cosPlusZuPlan(h, b, kq) {
   const pz = cosPlanzahl(h), p = cosBlockProjekt(b);
   if (pz === null || !kq || !p || p.bereich === 'System' || !zaehlt(b)) return null;
-  const d = cosTagDaten(), c = d.chips.find(x => x.p.id === p.id), dp = (c ? c.d : 0) + kq;
-  const pt0 = cosPlanLesen(h), pt1 = Object.assign({}, pt0 || {});
-  pt1[p.id] = Math.max(Number(pt1[p.id]) || 0, dp);
-  const alle = d.chips.filter(x => x.p.id !== p.id && !cosSpontan(h, pt1, x.p.id)).reduce((n, x) => n + x.d, 0) + dp;
-  const summe = Object.keys(pt1).reduce((n, id) => { const q = cosPid(id); return n + (q && q.bereich !== 'System' ? Math.max(0, Number(pt1[id]) || 0) : 0); }, 0);
-  const pzNeu = pt0 ? Math.max(pz, summe) : pz + Math.max(0, alle - d.g.soll), ptNeu = !!pt0 && pt1[p.id] !== (Number(pt0[p.id]) || 0);   // ohne pt (nicht vorgenommen) nur die Planzahl
+  const d = cosTagDaten(), c = d.chips.find(x => x.p.id === p.id), dp = (c ? c.d : 0) + kq, pt0 = cosPlanLesen(h), pt1 = Object.assign({}, pt0 || {});
+  let pzNeu = pz;
+  if (cosSpontan(h, pt0, p.id)) {   // ohne Anteil im Plan: das Projekt wird geplant, die Planzahl steigt bis zur Summe des pt (geplante Arbeit bleibt Pflicht)
+    pt1[p.id] = dp;
+    pzNeu = Math.max(pz, Object.keys(pt1).reduce((n, id) => { const q = cosPid(id); return n + (q && q.bereich !== 'System' ? Math.max(0, Number(pt1[id]) || 0) : 0); }, 0));
+  } else {   // im Plan: nur was über die Planzahl hinausgeht, kommt dazu (wie cosKopfZahl)
+    const neu = d.chips.filter(x => x.p.id !== p.id && !cosSpontan(h, pt0, x.p.id)).reduce((n, x) => n + x.d, 0) + dp, soll = d.g.soll;
+    const bonus = Math.max(0, neu - soll) - Math.max(0, neu - kq - soll);
+    if (!bonus) return null;
+    pzNeu = pz + bonus;
+    if (pt0) pt1[p.id] = (Number(pt0[p.id]) || 0) + bonus;
+  }
+  const ptNeu = !!pt0 && (Number(pt1[p.id]) || 0) !== (Number(pt0[p.id]) || 0);   // ohne pt (nicht vorgenommen) nur die Planzahl
   if (pzNeu === pz && !ptNeu) return null;
   const alt = { pt: cosMerk('pt|' + h), pz: cosMerk('pz|' + h) };
   return {
@@ -43089,7 +43096,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612070920';
+const PWA_VERSION = '202612070925';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46570,7 +46577,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 09:20</div>
+<div id="testband">TEST 09:25</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
