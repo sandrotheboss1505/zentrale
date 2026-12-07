@@ -2395,6 +2395,8 @@ function cosLaden(erzwingen) {
 }
 function cosUebernehmen(d) {
   C = d;
+  // 07.12.2026 Fix: was gerade in einer Notiz getippt und noch nicht gesendet ist, bleibt über das Auffrischen erhalten
+  if (typeof cosNotizEntwurf !== 'undefined') Object.keys(cosNotizEntwurf).forEach(pid => { const p = cosPid(pid); if (p) p.notiz = cosNotizEntwurf[pid]; });
   Object.keys(cosKeys).forEach(k => { if (C.schritte.some(s => s.bl && s.bl[k] != null)) delete cosKeys[k]; });
   if (cosProjekt && !cosPid(cosProjekt)) cosProjekt = null;
   cosSpeichern();
@@ -2489,6 +2491,8 @@ function cosAnwenden(ops) {
 function cosAendern(ops, zurueck, name) {
   if (!C) return;
   if (cosServerAlt()) { melden('Der Server ist noch alt. Einmal ./bereitstellen.sh server'); return; }
+  // 07.12.2026 Fix: der Server löscht nur Schritte, die dieses Gerät kannte. Was ein anderes Gerät (oder Claude) inzwischen angelegt hat, bleibt
+  ops.forEach(o => { if (o.op === 'schritte' && !o.bekannt) { const p = cosPid(o.pid); if (p) o.bekannt = cosListe(p).map(s => s.id); } });
   cosAnwenden(ops);
   if (zurueck) merken({ art: 'cosAend', tag: tagIso, ops: zurueck, name: name || 'Änderung' });
   cosSpeichern();
@@ -4346,6 +4350,9 @@ let cosFreiAuf = null;          // Projekt ID, in dem gerade ein freies Kästche
 let cosArchivAuf = false, cosErlAlle = false;
 let cosNotizMeldung = null;     // { pid, t }: gerade ins Archiv gesichert
 const cosNotizGeaendert = {};   // pid → seit dem letzten Senden getippt
+/* 07.12.2026 Fix: Entwurf getrennt von C. Die stille Abfrage ersetzt C, während getippt wird; ohne Entwurf schickte das Verlassen
+   danach den alten Text vom Server zurück und das Getippte war weg. basis: Notiz vom Server, als das Tippen begann (für den Server Abgleich) */
+const cosNotizEntwurf = {}, cosNotizBasis = {};
 const PJ_ERL = 6;               // so viele Erledigte, dann Ältere zeigen
 
 function pjDatum(iso) { return cosWt(iso) + ' ' + cosDatum(iso); }
@@ -4387,7 +4394,9 @@ function pjWocheKq(erl) {
 function pjNotizTippen(pid, v) {
   const p = cosPid(pid);
   if (!p) return;
+  if (!cosNotizGeaendert[pid]) cosNotizBasis[pid] = String(p.notiz || '');
   p.notiz = v;
+  cosNotizEntwurf[pid] = v;
   cosNotizGeaendert[pid] = true;
   const k = $('pjSichern');
   if (k) k.disabled = !v.trim();
@@ -4395,14 +4404,20 @@ function pjNotizTippen(pid, v) {
 function pjNotizRaus(pid) {
   const p = cosPid(pid);
   if (!p || !cosNotizGeaendert[pid]) { if (spaeterZeichnen) setTimeout(() => { if (spaeterZeichnen) cosNeuZeichnen(); }, 250); return; }
+  if (cosNotizEntwurf[pid] != null) p.notiz = cosNotizEntwurf[pid];
+  const basis = cosNotizBasis[pid];
   cosNotizGeaendert[pid] = false;
+  delete cosNotizEntwurf[pid]; delete cosNotizBasis[pid];
   cosSpeichern();
-  pjNotizSenden(pid, String(p.notiz || '').trim(), false);
+  pjNotizSenden(pid, String(p.notiz || '').trim(), false, basis);
   setTimeout(() => { if (spaeterZeichnen) cosNeuZeichnen(); }, 250);
 }
 function pjNotizSichern(pid) {
-  const p = cosPid(pid), f = $('pjNotiz'), t = String((p && p.notiz) || '').trim();   // Notiz Feld (Tiptap) hält p.notiz aktuell
+  const p = cosPid(pid), f = $('pjNotiz');
+  if (p && cosNotizEntwurf[pid] != null) p.notiz = cosNotizEntwurf[pid];
+  const t = String((p && p.notiz) || '').trim();   // Notiz Feld (Tiptap) hält p.notiz aktuell
   if (!p || !t) return;
+  delete cosNotizEntwurf[pid]; delete cosNotizBasis[pid];
   haptik();
   p.archiv = [{ datum: heute(), text: t }].concat(Array.isArray(p.archiv) ? p.archiv : []);
   p.notiz = '';
@@ -4414,10 +4429,10 @@ function pjNotizSichern(pid) {
   pjNotizSenden(pid, t, true);
   setTimeout(() => { if (cosNotizMeldung && Date.now() - cosNotizMeldung.t >= 4000 && ansicht === 'chief') cosNeuZeichnen(); }, 4100);
 }
-function pjNotizSenden(pid, t, sichern) {
+function pjNotizSenden(pid, t, sichern, basis) {
   cosAusstehend++;
   cosAenderung = Date.now();
-  cosNach('appChiefNotiz', pid, t, !!sichern).then(d => {
+  cosNach('appChiefNotiz', pid, t, !!sichern, basis == null ? null : String(basis).trim()).then(d => {
     cosAusstehend--;
     if (cosAusstehend > 0) return;
     if (d && d.projekte) cosUebernehmen(d); else cosLaden(true);
@@ -43096,8 +43111,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612071153';
-const PWA_NAME = "V181 Plus wird Plan, Woche Spur";
+const PWA_VERSION = '202612071518';
+const PWA_NAME = "V182 Notiz und Schritte gehen nicht mehr verloren";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
