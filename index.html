@@ -42854,8 +42854,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612070839';
-const PWA_NAME = "V179 Nachtfixes (Mitternacht, Schlüssel, Morgen steht, Health, Handy, Speicher, Einfrieren, Planzahl aus dem Abend, nur Band, 21 Uhr, Wochenende), Sensi Drei Quellen, angefangenes Feld";
+const PWA_VERSION = '202612070907';
+const PWA_NAME = "V180 Tasks schneller laden";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -43091,7 +43091,9 @@ function abfragen(erzwingen) {
   // Seit V153 (B1): ein Aufruf für Paket, Chief und beim Öffnen die Tasks von heute. Jeder Teil kommt nur, wenn sein Stand anders ist
   const will = { p: alt, c: typeof cosStandBekannt === 'function' ? cosStandBekannt() : null };
   const mitTasks = typeof heuteWill === 'function' && heuteWill();
-  if (mitTasks) will.t = true;
+  // 07.12.2026: Tasks als eigener Aufruf parallel (tasksPaketLaden), nur bei altem Server noch in appAlles
+  const tasksExtra = mitTasks && typeof tasksPaketLaden === 'function' && tasksPaketGeht();
+  if (tasksExtra) tasksPaketLaden(); else if (mitTasks) will.t = true;
   return server('appAlles', will)
     .then(r => {
       const d = (r && r.p) || { gleich: true }, c = r && r.c;
@@ -43107,7 +43109,7 @@ function abfragen(erzwingen) {
       if (typeof cosListeBeginn === 'function') cosListeBeginn();   // Kästchensystem Teil 2: Liste des Tages, sobald Paket und Chief da sind
       if (typeof cosNotizBeginn === 'function') cosNotizBeginn();   // Teil 3: vorgeschriebene Notiz kommt am Tag in die Notiz
     })
-    .catch(e => { if (mitTasks && typeof heuteNochmal === 'function') heuteNochmal(); if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
+    .catch(e => { if (mitTasks && !tasksExtra && typeof heuteNochmal === 'function') heuteNochmal(); if (!P) ZentraleUI.fehlerZeigen(String(e.message || e)); })
     .finally(() => {
       abfrageLaeuft = false; kopfSetzen({ neuSync: false });
       if (pruefSeit && ab >= pruefSeit && !nochmal) pruefFertig();   // Stand nach dem Zurückkommen ist da (oder kam nicht)
@@ -43995,6 +43997,7 @@ function blockStarten(iso, i, ohneVerlauf, zurueck) {
   if (zurueck) nacheinander('appBlockStarten', b.key, true, ms); else nacheinander('appBlockStarten', b.key, true);
 }
 function heuteNeu() {
+  if (typeof tasksJetztMerken === 'function') tasksJetztMerken();   // 07.12.2026: Tasks fürs nächste Öffnen merken
   tippNachZeichnen();
   if ($('heuteBox') && P && P.felder.some(x => x.typ === 'bloecke')) ZentraleUI.chiefNeu('fokus');   // Fokus Karte: React (ui/src/fokus/)
   if (typeof cosTagNeu === 'function') cosTagNeu();
@@ -44087,6 +44090,41 @@ function heuteWill() { if (!heuteFlagge) return false; heuteFlagge = false; heut
 function heuteNochmal() { heuteFlagge = true; heuteGeladen = 0; }
 function heuteBeimWiederkommen() { if (Date.now() - heuteGeladen >= 120000) heuteFlagge = true; }
 function heuteVonAbfrage(l) { heuteTasks = l || []; heuteNeu(); }
+/* 07.12.2026: eigener Aufruf parallel zu appAlles, damit die Tasks nicht auf Paket und Chief warten. Läuft nach offenen Änderungen
+   (taskKette), sonst überschreibt ein alter Stand, was gerade gespeichert wird. Kennt der Server ihn nicht (alter Stand), wieder über appAlles */
+let tasksPaketFehlt = false;
+function tasksPaketLaden() {
+  return taskKette.then(() => server('appTasksPaket')).then(r => {
+    if (!r) return;
+    heuteTasks = r.t || [];
+    dringendTasks = r.d || [];
+    if (typeof liegenVonAbfrage === 'function') liegenVonAbfrage(r.lg); else heuteNeu();
+  }).catch(e => {
+    if (!/Unbekannte Funktion/.test(String(e && e.message))) { heuteNochmal(); return; }
+    tasksPaketFehlt = true;   // alter Server: gleich einzeln holen, nicht erst mit der nächsten Abfrage
+    heuteLaden(true);
+    server('appTasksDringend').then(dringendVonAbfrage).catch(() => { /* noch älterer Server */ });
+  });
+}
+function tasksPaketGeht() { return !tasksPaketFehlt; }
+/* 07.12.2026: Für heute, Muss bald und Von gestern offen merkt sich das Handy (nur für denselben Tag). Beim Öffnen stehen sie sofort da,
+   der Server frischt still auf */
+const TASKS_JETZT = 'zentrale_tasks_jetzt_1' + (typeof location !== 'undefined' ? location.pathname : '');
+let tasksJetztUhr = 0;
+function tasksJetztMerken() {
+  if (heuteTasks == null && dringendTasks == null) return;
+  clearTimeout(tasksJetztUhr);
+  tasksJetztUhr = setTimeout(() => {
+    try {
+      const ohneTemp = l => l ? l.filter(t => !t.temp && !/^neu\d+$/.test(String(t.ref))) : null;
+      localStorage.setItem(TASKS_JETZT, JSON.stringify({ tag: heute(), t: ohneTemp(heuteTasks), d: ohneTemp(dringendTasks),
+        lg: typeof liegenTasks === 'undefined' ? null : ohneTemp(liegenTasks) }));
+    } catch (e) { /* kein Speicher, egal */ }
+  }, 300);
+}
+function tasksJetztGemerkt() {
+  try { const d = JSON.parse(localStorage.getItem(TASKS_JETZT) || 'null'); return d && d.tag === heute() ? d : null; } catch (e) { return null; }
+}
 function heuteLaden(erzwingen) {
   if (!erzwingen && Date.now() - heuteGeladen < 120000) return;
   heuteGeladen = Date.now();
@@ -44125,6 +44163,7 @@ function heuteAbhaken(i) {
 /* ── Dringend (seit 29.11.2026): bis zu 5 Tasks, tagesunabhängig, immer über den Tasks für heute. Rang in t.d ── */
 const DRINGEND_MAX = 5, TASK_LISTEN_AUF = 'zentrale_task_listen_auf';
 let dringendTasks = null;   // offene dringende nach Rang (appAlles d), null: noch nicht da oder alter Server
+{ const g = tasksJetztGemerkt(); if (g) { if (g.t) heuteTasks = g.t; if (g.d) dringendTasks = g.d; } }   // 07.12.2026: sofort vom Handy
 function dringendVonAbfrage(l) { dringendTasks = l || []; heuteNeu(); }
 /* In der Karte nur, was nicht schon für heute vorgemerkt ist (das steht unten mit Flamme) */
 function dringendSichtbar() {
@@ -44498,6 +44537,7 @@ function fokusLokal(iso) {
    Gezeichnet in React (ui/src/chief/TasksKarte.jsx, ui/src/planen/TasksVormerken.jsx). Server: App.js (appTasksLiegen, appTaskEingang, ...) */
 const TASK_FRAGE_AB = 3;   // so oft verschoben, dann fragt die Karte
 let liegenTasks = null;    // offene Tasks mit Fälligkeit vor heute (appAlles lg), null: noch nicht da oder alter Server
+{ const g = typeof tasksJetztGemerkt === 'function' ? tasksJetztGemerkt() : null; if (g && g.lg) liegenTasks = g.lg; }   // 07.12.2026: sofort vom Handy
 let langeTasks = null;     // Lüften: älteste offene über 30 Tage (appTasksLange)
 let tasksAufHeute = '';    // Tag, an dem die Karte vor dem ersten Kästchen von Hand aufgeklappt wurde
 let taskBonusGemeldet = '';
