@@ -6478,7 +6478,18 @@ function cosInhaltSetzen(b, sid, titel) {
    Der Task verschwindet aus Google Tasks (wie Löschen im Fenster Vormerken), ein Rückgängig holt beides zurück.
    Umwandeln gibt keine Punkte, die kommen erst, wenn das Kästchen fertig ist ── */
 const TASKK_NEU = '__tasks';   // Projekt Tasks gibt es noch nicht: entsteht beim ersten Kästchen (Bereich System, zählt nicht fürs Raster)
-function cosTaskKFinden(ref) { return (heuteTasks || []).find(x => x.ref === ref) || ((typeof dringendTasks !== 'undefined' && dringendTasks) || []).find(x => x.ref === ref) || null; }
+function cosTaskKFinden(ref) {   // 08.12.2026: auch Von gestern offen und der Vorrat, sonst tut der Knopf Kästchen dort nichts
+  const l = [heuteTasks, typeof dringendTasks !== 'undefined' ? dringendTasks : null, typeof liegenTasks !== 'undefined' ? liegenTasks : null, tasksVorrat && tasksVorrat.tasks];
+  for (const x of l) { const t = (x || []).find(y => y.ref === ref); if (t) return t; }
+  return null;
+}
+/* 08.12.2026: Kästchen aus Task kommt in seinem Modul nach oben (vor den ersten offenen Schritt), Sandro will genau diesen als Nächstes */
+function cosTaskKOben(liste, neu) {
+  const i = liste.findIndex(x => (x.modul || '') === (neu.modul || '') && cosOffen(x));
+  if (i < 0) return liste.concat([neu]);
+  neu.abschnitt = liste[i].abschnitt || '';
+  return liste.slice(0, i).concat([neu], liste.slice(i));
+}
 /* Das eigene Projekt Tasks, auch geparkt oder fertig (dann wird es wieder aktiv), nicht gelöscht */
 function cosTaskKEigenes() { return C ? C.projekte.find(p => /^tasks$/i.test(String(p.name).trim()) && p.status !== 'weg' && p.status !== 'gelöscht') || null : null; }
 /* Wahl im Blatt: Tasks zuerst, dann die anderen aktiven */
@@ -6520,7 +6531,7 @@ function cosTaskKFertig() {
     if (!p) return;
     neu.modul = cosModulNeuZiel(p);
     cosFrisch[neu.id] = Date.now();
-    cosSchritteAendern(p, cosListe(p).concat([neu]), 'Kästchen aus Task');
+    cosSchritteAendern(p, cosTaskKOben(cosListe(p), neu), 'Kästchen aus Task');
     if (!b.ohne && !b.jetzt) cosEinplanen([{ id: neu.id, start: cosUhr(b.start), k: 1, erinnern: true }]);
     merken(weg);
   });
@@ -6545,7 +6556,11 @@ function cosTaskKFertig() {
     melden('Task bleibt in Google Tasks: ' + (e.message || String(e)));
   });
   haptik(); setTimeout(haptik, 120);
-  if (b.jetzt) { cosStart(neu.id, 1); return; }
+  if (b.jetzt) {   // 08.12.2026: im Modul starten (wie Los), der neue Schritt steht dort oben, also läuft er und nicht der oberste alte
+    const md = typeof cosModellAn === 'function' && cosModellAn() && neu.modul ? cosModulId(neu.modul) : null;
+    if (md) cosModStart(p, md.id, neu.id, ''); else cosStart(neu.id, 1);
+    return;
+  }
   melden('Jetzt ein Kästchen in ' + p.name + (b.ohne ? ', für heute' : ' um ' + cosUhr(b.start)) + '. Punkte gibt es beim Fertig.');
 }
 /* Rückgängig: Task neu anlegen. Ist das Löschen noch unterwegs, passiert es, sobald es fertig ist */
@@ -43111,7 +43126,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612071517';
+const PWA_VERSION = '202612081209';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -45598,6 +45613,7 @@ function twLokalWeg(refs) {
     [hwahl.an, hwahl.vorher].forEach(o => Object.keys(o).forEach(k => { if (o[k]) refs.forEach(r => o[k].delete(r)); }));
   }
   heuteTasks = (heuteTasks || []).filter(x => !refs.has(x.ref));
+  if (typeof liegenTasks !== 'undefined' && liegenTasks) liegenTasks = liegenTasks.filter(x => !refs.has(x.ref));   // 08.12.2026
   if (tasksVorrat) tasksVorrat.tasks = tasksVorrat.tasks.filter(x => !refs.has(x.ref));
 }
 /* Löschen: mit Unteraufgaben erst nach Nachfrage. Rückgängig legt alles neu an */
@@ -46594,7 +46610,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 15:17</div>
+<div id="testband">TEST 12:09</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
