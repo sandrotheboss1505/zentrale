@@ -38946,6 +38946,11 @@ img.ProseMirror-separator {
       ] });
     }
     const erl = erledigt(h2, []);
+    if (Z$1.heuteTasks == null) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      kopf2,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-laedt", children: "Tasks kommen gleich." }),
+      erl
+    ] });
     if (!ht.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       erl ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Noch keine Tasks für heute. Wähl bis zu " + (da("heuteMax") ? F.heuteMax() : K.HEUTE_MAX) + " kleine Dinge und gib ihnen eine Uhrzeit." }),
@@ -39008,14 +39013,13 @@ img.ProseMirror-separator {
     const stand2 = useTeil("tasks");
     const vortag = A$2.tagIso < A$2.heute() && da("cosVortagStand") && !!F.cosVortagStand(A$2.tagIso);
     if (!F.cosTagAn() && !vortag) return null;
-    const zu = !vortag && da("tasksKarteZu") && F.tasksKarteZu();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + stand2 + "|" + zug()),
-      vortag || zu ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + stand2 + "|" + zug()),
+      vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + stand2 + "|" + zug()),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks", id: "cosTasksBox", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, stand2 + "|" + zug()),
         vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Eingang, {})
-      ] })
+      ] }),
+      vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + stand2 + "|" + zug())
     ] });
   }
   const MUSTER_MIN = 4;
@@ -43126,7 +43130,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612081209';
+const PWA_VERSION = '202612081218';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44045,7 +44049,7 @@ const ABFRAGE_SEKUNDEN = 30;   // so oft wird geschaut, ob sich in der Tabelle e
 const SPEICHER = 'zentrale_paket_6';
 const START = null;
 // Aufrufe, die nur lesen (wie APP.NUR_LESEN am Server): ohne keepalive
-const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appWochenTermine', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren', 'appPushSchluessel']);
+const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appWochenTermine', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren', 'appPushSchluessel', 'appTasksPaket']);   // 08.12.2026: appTasksPaket liest nur
 
 let P = null;                  // Datenpaket vom Server
 let tagIso = null;             // angezeigter Tag
@@ -45245,12 +45249,16 @@ function heuteBeimWiederkommen() { if (Date.now() - heuteGeladen >= 120000) heut
 function heuteVonAbfrage(l) { heuteTasks = l || []; heuteNeu(); }
 /* 07.12.2026: eigener Aufruf parallel zu appAlles, damit die Tasks nicht auf Paket und Chief warten. Läuft nach offenen Änderungen
    (taskKette), sonst überschreibt ein alter Stand, was gerade gespeichert wird. Kennt der Server ihn nicht (alter Stand), wieder über appAlles */
-let tasksPaketFehlt = false;
-function tasksPaketLaden() {
-  return taskKette.then(() => server('appTasksPaket')).then(r => {
+let tasksPaketFehlt = false, tasksMorgen = null;
+function tasksPaketLaden(n) {
+  let vorher = 0;
+  return taskKette.then(() => { vorher = geschrieben; return server('appTasksPaket'); }).then(r => {
     if (!r) return;
+    // 08.12.2026: inzwischen abgehakt oder gespeichert? Dann ist die Antwort alt und würde Erledigtes zurückholen. Gleich nochmal fragen
+    if (vorher !== geschrieben || offen > 0) { if ((n || 0) < 3) setTimeout(() => tasksPaketLaden((n || 0) + 1), 1500); return; }
     heuteTasks = r.t || [];
     dringendTasks = r.d || [];
+    if (r.m) tasksMorgen = { tag: r.mt || tagPlus(heute(), 1), t: r.m };   // Für morgen, damit das erste Öffnen morgen sofort Für heute zeigt
     if (typeof liegenVonAbfrage === 'function') liegenVonAbfrage(r.lg); else heuteNeu();
   }).catch(e => {
     if (!/Unbekannte Funktion/.test(String(e && e.message))) { heuteNochmal(); return; }
@@ -45271,12 +45279,24 @@ function tasksJetztMerken() {
     try {
       const ohneTemp = l => l ? l.filter(t => !t.temp && !/^neu\d+$/.test(String(t.ref))) : null;
       localStorage.setItem(TASKS_JETZT, JSON.stringify({ tag: heute(), t: ohneTemp(heuteTasks), d: ohneTemp(dringendTasks),
-        lg: typeof liegenTasks === 'undefined' ? null : ohneTemp(liegenTasks) }));
+        lg: typeof liegenTasks === 'undefined' ? null : ohneTemp(liegenTasks), m: tasksMorgen }));
     } catch (e) { /* kein Speicher, egal */ }
   }, 300);
 }
+/* 08.12.2026: auch vom Vortag (höchstens 3 Tage alt), vorläufig bis der Server antwortet. Muss bald hängt an keinem Tag und gilt weiter.
+   Für heute kommt aus dem, was gestern schon für heute fällig war (m), Von gestern offen aus dem offenen Für heute und Von gestern offen von damals */
 function tasksJetztGemerkt() {
-  try { const d = JSON.parse(localStorage.getItem(TASKS_JETZT) || 'null'); return d && d.tag === heute() ? d : null; } catch (e) { return null; }
+  try {
+    const d = JSON.parse(localStorage.getItem(TASKS_JETZT) || 'null'), h = heute();
+    if (!d || !d.tag) return null;
+    if (d.tag === h) return d;
+    if (d.tag > h || d.tag < tagPlus(h, -3)) return null;
+    const t = d.m && d.m.tag === h ? d.m.t : null, refs = new Set((t || []).map(x => x.ref)), lg = [];
+    (d.t || []).map(x => Object.assign({}, x, { due: x.due || d.tag, v: 0 })).concat(d.lg || []).forEach(x => {
+      if (!refs.has(x.ref) && lg.length < 5) { refs.add(x.ref); lg.push(x); }
+    });
+    return { tag: h, t: t, d: d.d, lg: lg, vorlaeufig: true };
+  } catch (e) { return null; }
 }
 function heuteLaden(erzwingen) {
   if (!erzwingen && Date.now() - heuteGeladen < 120000) return;
@@ -45691,9 +45711,11 @@ function fokusLokal(iso) {
    Gezeichnet in React (ui/src/chief/TasksKarte.jsx, ui/src/planen/TasksVormerken.jsx). Server: App.js (appTasksLiegen, appTaskEingang, ...) */
 const TASK_FRAGE_AB = 3;   // so oft verschoben, dann fragt die Karte
 let liegenTasks = null;    // offene Tasks mit Fälligkeit vor heute (appAlles lg), null: noch nicht da oder alter Server
-{ const g = typeof tasksJetztGemerkt === 'function' ? tasksJetztGemerkt() : null; if (g && g.lg) liegenTasks = g.lg; }   // 07.12.2026: sofort vom Handy
+{ const g = typeof tasksJetztGemerkt === 'function' ? tasksJetztGemerkt() : null; if (g && g.lg) liegenTasks = g.lg; }   // 07.12.2026: sofort vom Handy (08.12.: auch vom Vortag vorläufig)
 let langeTasks = null;     // Lüften: älteste offene über 30 Tage (appTasksLange)
-let tasksAufHeute = '';    // Tag, an dem die Karte vor dem ersten Kästchen von Hand aufgeklappt wurde
+const TASKS_AUF = 'zentrale_tasks_auf';
+let tasksAufHeute = '';    // Tag, an dem die Karte vor dem ersten Kästchen von Hand aufgeklappt wurde (08.12.2026: auf dem Handy gemerkt)
+try { tasksAufHeute = localStorage.getItem(TASKS_AUF) || ''; } catch (e) { tasksAufHeute = ''; }
 let taskBonusGemeldet = '';
 
 function liegenVonAbfrage(l) { liegenTasks = (l || []).filter(t => !(heuteTasks || []).some(x => x.ref === t.ref)); heuteNeu(); }
@@ -45706,8 +45728,10 @@ function heuteMax() {
 }
 /* Fester Task Moment: Karte zu, bis heute das erste Kästchen gestartet wurde */
 function tasksErstLos() { return typeof bloeckeVon === 'function' && bloeckeVon(heute()).some(b => b.gestartet); }
-function tasksKarteZu() { return taskRuhe() && tagIso === heute() && !tasksErstLos() && tasksAufHeute !== heute(); }
-function tasksKarteAuf() { tasksAufHeute = heute(); haptik(); heuteNeu(); }
+/* 08.12.2026: zu nur an Tagen mit Kästchen im Plan (pt|heute), sonst bliebe sie an Tagen ohne Kästchen ganz zu */
+function tasksMitPlan() { const pt = typeof cosMerk === 'function' ? cosMerk('pt|' + heute()) : null; return !!pt && Object.keys(pt).some(k => Number(pt[k]) > 0); }
+function tasksKarteZu() { return taskRuhe() && tagIso === heute() && tasksMitPlan() && !tasksErstLos() && tasksAufHeute !== heute(); }
+function tasksKarteAuf() { tasksAufHeute = heute(); try { localStorage.setItem(TASKS_AUF, tasksAufHeute); } catch (e) { /* egal */ } haptik(); heuteNeu(); }
 function taskBonusVoll(vor, nach) {
   if (vor < 6 && nach >= 6 && taskBonusGemeldet !== heute()) { taskBonusGemeldet = heute(); setTimeout(() => melden('Task Bonus für heute voll. Alles Weitere ist Kür.'), 1600); }
 }
@@ -45743,7 +45767,8 @@ function liegenKaestchen(ref) {
 /* Rückgängig: Fälligkeit wie vorher, Zähler zurück */
 function liegenZurueck(a) {
   heuteTasks = (heuteTasks || []).filter(x => x.ref !== a.t.ref);
-  liegenTasks = [a.t].concat((liegenTasks || []).filter(x => x.ref !== a.t.ref));
+  liegenTasks = (liegenTasks || []).filter(x => x.ref !== a.t.ref);
+  if (a.heute) heuteTasks = heuteTasks.concat([a.t]); else liegenTasks = [a.t].concat(liegenTasks);   // 08.12.2026: zurück an den alten Ort
   zeichnen();
   taskReihe('appTaskFaellig', [a.t.ref, a.t.due || '', /^Später/.test(a.name)]).catch(e => melden(e.message || String(e)));
 }
@@ -45757,7 +45782,11 @@ function taskEingang(text) {
     if (tasksVorrat && tasksVorrat.tasks) { tasksVorrat.tasks.unshift({ ref: d.ref, titel: titel, liste: d.liste || 'Eingang', bereich: 'Sonstiges', unter: false, alt: 0, stufe: 1 }); tasksVorratSetzen(tasksVorrat); }
     merken({ art: 'taskneu', tag: tagIso, ref: d.ref, name: 'Eingang: ' + titel });
     melden('Im Eingang: ' + titel);
-  }).catch(e => melden(e.message || String(e)));
+  }).catch(e => {   // 08.12.2026: bei Fehler kommt der Text zurück ins Feld, nichts geht verloren
+    const el = typeof document !== 'undefined' && document.getElementById('cosEingang');
+    if (el && !el.value) el.value = titel;
+    melden('Nicht gespeichert, der Text steht wieder im Feld. ' + (e.message || String(e)));
+  });
   return true;
 }
 
@@ -45772,12 +45801,13 @@ function taskKleiner(ref) {
   melden('Schreib ihn kleiner: nur der erste Schritt.');
 }
 function taskFesterTag(ref) {
-  const t = (heuteTasks || []).find(x => x.ref === ref) || liegenFinden(ref);
+  const ausHeute = (heuteTasks || []).find(x => x.ref === ref), t = ausHeute || liegenFinden(ref);
   if (!t) return;
   haptik();
   const morgen = tagPlus(heute(), 1);
   heuteTasks = (heuteTasks || []).filter(x => x.ref !== ref); liegenRaus(ref);
-  merken({ art: 'liegen', tag: tagIso, t: t, name: 'Fester Tag: ' + t.titel });
+  // 08.12.2026: alter Ort und altes Datum mit, sonst löscht Rückgängig das Datum (Tasks aus Für heute haben kein due)
+  merken({ art: 'liegen', tag: tagIso, t: Object.assign({}, t, { due: t.due || (ausHeute ? heute() : '') }), heute: !!ausHeute, name: 'Fester Tag: ' + t.titel });
   heuteNeu();
   melden('Steht für morgen fest. Wie vorgenommen gibt +1.');
   taskReihe('appHeuteSetzen', [[ref], [], morgen]).then(() => server('appTaskVerschobenWeg', ref)).catch(e => melden(e.message || String(e)));
@@ -46610,7 +46640,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:09</div>
+<div id="testband">TEST 12:18</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
