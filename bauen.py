@@ -95,11 +95,13 @@ SEITEN = [
     ('SensiSeite.html', [
         [
             'sensi/sensi.css',            # Tiefe, Lesen, Gesehen, Handy, Blatt
+            'sensi/themen.css',           # Seit 09.12.2026: Karte Themen, Was bleibt?, Blätter der Themen
         ],
         'sensi/blatt.html',               # Platz für das Blatt
         [
             'sensi/sensi.js',             # Zustand, Laden, Rechnen, Lesen, Rückgängig (gezeichnet in React, ui/src/sensi/)
             'sensi/blaetter.js',          # Handlungen der Blätter (Buch, Film, Seite), Einhängen
+            'sensi/themen.js',            # Seit 09.12.2026: Themen, Parkplatz, ein Satz nach jedem Werk, Rückblick (gezeichnet in React, ui/src/sensi/Themen.jsx)
         ],
     ]),
 ]
@@ -108,7 +110,7 @@ SEITEN = [
 APP = os.path.join(HIER, '..', 'app')
 STUFE3_NEU = {'chief/rechnen_tag.js', 'chief/rechnen_woche.js'}   # neu im Branch react, siehe lies()
 # Seit 05.12.2026 (Branch umbau/erinnern): web/ hat keine Branches, ein Stand ohne diese Dateien (main davor) baut ohne sie
-ERINNERN_NEU = {'../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
+ERINNERN_NEU = {'../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js', 'sensi/themen.js', 'sensi/themen.css'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
 
 # ── Stufe 3: React Teil aus ui/ (Vite, React, Tailwind) zu einer JS und einer CSS Datei bauen ──
 # In SEITEN stehen dafür 'ui:css' und 'ui:js'. Einmalig vorher: cd ui && npm install
@@ -282,7 +284,7 @@ if TEST:
             sys.exit('bauen.py: </script in ' + marke)
         welt = welt.replace(marke, teil)
     welt = welt.replace('__CHIEF__', json.dumps(lies(HIER, '..', 'Chief.js'), ensure_ascii=False).replace('</', '<\\/'))
-    welt = welt.replace('__SENSI__', json.dumps(lies(HIER, '..', 'Sensi.js') + '\n' + (lies(HIER, '..', 'Spotify.js') + '\n' if os.path.exists(os.path.join(HIER, '..', 'Spotify.js')) else '') + (lies(HIER, '..', 'Handy.js') + '\n' if os.path.exists(os.path.join(HIER, '..', 'Handy.js')) else '') + lies(HIER, '..', 'Koerper.js'), ensure_ascii=False).replace('</', '<\\/'))   # V81: Körper braucht Sensi, V105: Spotify.js für Audio, Handy.js für Handyfrei
+    welt = welt.replace('__SENSI__', json.dumps(lies(HIER, '..', 'Sensi.js') + '\n' + (lies(HIER, '..', 'SensiThemen.js') + '\n' if os.path.exists(os.path.join(HIER, '..', 'SensiThemen.js')) else '') + (lies(HIER, '..', 'Spotify.js') + '\n' if os.path.exists(os.path.join(HIER, '..', 'Spotify.js')) else '') + (lies(HIER, '..', 'Handy.js') + '\n' if os.path.exists(os.path.join(HIER, '..', 'Handy.js')) else '') + lies(HIER, '..', 'Koerper.js'), ensure_ascii=False).replace('</', '<\\/'))   # V81: Körper braucht Sensi, V105: Spotify.js für Audio, Handy.js für Handyfrei
     ersetze('<script>\n/* ── Einstellungen ── */', '<script>\n' + welt + '</script>\n<script>\n/* ── Einstellungen ── */')
     ersetze('<title>Zentrale</title>', '<title>Zentrale Test</title>')
     ersetze('<meta name="apple-mobile-web-app-title" content="Zentrale">', '<meta name="apple-mobile-web-app-title" content="Test">')
