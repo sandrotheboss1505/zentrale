@@ -39345,7 +39345,7 @@ img.ProseMirror-separator {
     const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
     if (n2 === 3) {
       sp[0].push(...fokus.map(teil));
-      sp[1].push(woche, ...notizK.map(teil), ...listen, ...unten.map(teil));
+      sp[1].push(...notizK.map(teil), woche, ...listen, ...unten.map(teil));
       sp[2].push(...kopfK.map(teil), ...rest.map(teil));
     } else {
       sp[0].push(...fokus.map(teil), ...notizK.map(teil), ...listen, ...unten.map(teil));
@@ -43174,8 +43174,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612101221';
-const PWA_NAME = "V185 Module umsortieren";
+const PWA_VERSION = '202612101226';
+const PWA_NAME = "V186 Mac: Gedanken/Buch vor Woche";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
