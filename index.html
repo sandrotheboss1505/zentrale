@@ -2195,6 +2195,10 @@
   .pj-mod:not(.dran) .pj-mod-o b { color: var(--titel); font-weight: 600; }
   .pj-dran { flex: none; padding: 0 var(--abstand-3); border-radius: var(--radius-klein); background: var(--kf-hauch); color: var(--kf-schrift); font-size: var(--schrift-mini); font-weight: 700; line-height: 18px; }
   .pj-mod-mehr { margin-right: calc(-1 * var(--abstand-4)); }
+  .pj-mod-griff { width: 24px; height: 48px; margin-left: calc(-1 * var(--abstand-2)); color: var(--leise); }
+  .pj-mod.zieht { background: var(--karte); }
+  .pj-dran-neu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--abstand-2) var(--abstand-5); padding: var(--abstand-2) 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); animation: pjrein .2s ease-out; }
+  .pj-dran-neu .pj-link { margin-left: auto; }
   .pj-mod-in { padding-bottom: var(--abstand-5); animation: pjrein .2s ease-out; }
   .pj-sz { display: flex; align-items: center; gap: var(--abstand-5); min-height: 44px; }
   .pj-sz.erst .pj-sz-t { font-weight: 600; }
@@ -4504,6 +4508,7 @@ const cosModAuf = {};            // Projekt ID → Liste offener Module (IDs). O
 let cosModSort = null;           // Modul ID im Bearbeiten
 let cosModNeu = null;            // { pid, name, zahl }: Formular Neues Modul
 let cosHakKurz = null;           // { sid, t, titel }: gerade abgehakt, kurz Rückgängig
+let cosDranNeu = null;           // { pid, name, t }: Module umsortiert und dran hat gewechselt, kurz Zeile mit Rückgängig
 let cosZeitAlle = false;
 const PJ_ERL_NEU = 3, PJ_ZEIT = 5, COS_HAK_KURZ = 4000;
 function cosModOffen(p) {
@@ -4548,6 +4553,34 @@ function cosModSchrittReihe(pid, mid, ids) {
   if (l.length !== m.offen.length) return false;
   cosModulSchritteSetzen(p, mid, l, 'Reihenfolge');
   return true;
+}
+/* Ziehen im Bearbeiten (ziehen.js, Art m, 10.12.): neue Reihenfolge der offenen Module als Liste von IDs. Fertige behalten ihren Platz.
+   Dran bleibt das erste offene Modul (R2). Wechselt es, steht kurz "Jetzt dran" mit Rückgängig über den Modulen */
+const COS_DRAN_NEU = 6000;
+function cosModReihe(pid, ids) {
+  const p = cosPid(pid);
+  if (!p || !cosModellAn()) return false;
+  const roh = cosModulRoh(p), offen = roh.filter(m => m.status !== 'fertig');
+  const neu = ids.map(id => offen.find(m => m.id === id)).filter(Boolean);
+  if (neu.length !== offen.length) return false;
+  const vorher = cosModulDran(p);
+  let i = 0;
+  const liste = roh.map(m => (m.status === 'fertig' ? m : neu[i++])).map(m => ({ id: m.id, name: m.name, zahl: m.zahl || '' }));
+  cosModuleSetzen(p, liste, 'Module umsortiert');
+  const nachher = cosModulDran(p);
+  if (nachher && (!vorher || vorher.id !== nachher.id)) {
+    cosDranNeu = { pid: p.id, name: nachher.name, t: Date.now() };
+    clearTimeout(cosModReihe.t);
+    cosModReihe.t = setTimeout(() => { if (cosDranNeu && Date.now() - cosDranNeu.t >= COS_DRAN_NEU - 50) { cosDranNeu = null; zeichnen(); } }, COS_DRAN_NEU);
+    zeichnen();
+  }
+  return true;
+}
+function cosDranZurueck() {
+  if (!cosDranNeu) return;
+  cosDranNeu = null;
+  const a = verlauf.length ? verlauf[verlauf.length - 1] : null;
+  if (a && a.name === 'Module umsortiert') rueckgaengig(); else zeichnen();
 }
 function cosModSchrittNeu(pid, mid) {
   const el = $('modNeu' + mid), t = el ? String(el.value || '').replace(/\s+/g, ' ').trim() : '';
@@ -5374,8 +5407,9 @@ function cosWeiterNeu(b, p) {
   cosSchritteAendern(p, liste, 'Weiter bei');
   melden('Weiter bei: ' + t + (frei ? '. Steht im nächsten freien Platz.' : '. Liegt in Offen im Projekt.'));
 }
-/* ── Ziehen: am Griff ziehen ordnet die Projekte (Rang, Art p) und im Bearbeiten eines Moduls die Schritte (Art s). Pfeiltasten gehen auch ── */
-function cosZiehElemente(art, zeile) {   // Schritte (s) nur innerhalb ihres Moduls
+/* ── Ziehen: am Griff ziehen ordnet die Projekte (Rang, Art p), im Bearbeiten eines Moduls die Schritte (Art s) und die offenen Module (Art m, 10.12.). Pfeiltasten gehen auch ── */
+function cosZiehElemente(art, zeile) {   // Schritte (s) nur innerhalb ihres Moduls, Module (m) nur innerhalb ihres Projekts
+  if ((art === 's' || art === 'm') && zeile) return Array.from(zeile.parentElement.children).filter(x => x.dataset.zieh === art);
   if (art === 's' && zeile) return Array.from(zeile.parentElement.children).filter(x => x.dataset.zieh === 's');
   return Array.from($('inhalt').querySelectorAll('[data-zieh="' + art + '"]'));
 }
@@ -5453,6 +5487,7 @@ function cosZiehAblegen(art, zeile, elemente, ziel) {
   haptik();
   if (art === 'p') { cosReiheSetzen(neu.map(x => x.dataset.id), 'Rang geändert'); return true; }
   if (art === 's') { const w = zeile.parentElement.dataset; return cosModSchrittReihe(w.pid, w.mid, neu.map(x => x.dataset.id)); }
+  if (art === 'm') return cosModReihe(zeile.parentElement.dataset.pid, neu.map(x => x.dataset.id));
   return false;
 }
 function cosGriffTaste(e) {
@@ -40375,6 +40410,8 @@ img.ProseMirror-separator {
     return cosHakKurz;
   }, get weg() {
     return cosModWeg;
+  }, get dranNeu() {
+    return cosDranNeu;
   } };
   function Frist({ p: p2 }) {
     const h2 = A$2.heute(), n2 = p2.deadline < h2 ? 0 : F.cosArbeitstageBis(h2, p2.deadline) + (F.cosArbeitstag(h2) ? 1 : 0);
@@ -40477,15 +40514,16 @@ img.ProseMirror-separator {
       ] }, i2)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-leise", children: "Noch nichts gesichert." }) }) : null
     ] });
   }
-  function Modul({ p: p2, m: m2, dran, auf: auf2, farbe, alle: alle2 }) {
+  function Modul({ p: p2, m: m2, dran, auf: auf2, farbe, alle: alle2, ziehen }) {
     const modell = F.cosModellAn(), t2 = F.cosModulText(m2), sort = pjm.sort === m2.id, kurz = pjm.hakKurz, alleSchritte = m2.offen.slice();
     if (kurz && Date.now() - kurz.t < 4e3) {
       const s = Z$1.C.schritte.find((x2) => x2.id === kurz.sid);
       if (s && m2.erledigt.indexOf(s) >= 0) alleSchritte.unshift({ kurz: true, s });
     }
     const zu = !auf2 && !m2.fertig ? t2.o ? t2.o + (t2.o === 1 ? " Schritt · " : " Schritte · ") : "" : "";
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod" + (dran ? " dran" : "") + (auf2 ? " auf" : "") + (m2.fertig ? " fertig" : ""), style: { "--kf": farbe }, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod" + (dran ? " dran" : "") + (auf2 ? " auf" : "") + (m2.fertig ? " fertig" : ""), style: { "--kf": farbe }, ...modell && !m2.fertig && !m2.allg ? { "data-zieh": "m", "data-id": m2.id } : {}, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-k", children: [
+        sort && ziehen && !m2.fertig && !m2.allg ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff pj-mod-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Reihenfolge von Modul " + m2.name + " ändern. Ziehen oder Pfeiltasten", children: GRIFF }) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-mod-o", onClick: () => F.cosModAufZu(p2.id, m2.id), "aria-expanded": String(auf2), children: [
           m2.fertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-kreis an", children: HAKEN }) : null,
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: m2.name }),
@@ -40607,11 +40645,16 @@ img.ProseMirror-separator {
     const md2 = F.cosModellAn() ? F.cosModulDran(p2) : null, dran = md2 ? b.mods.find((m2) => m2.id === md2.id) : b.mods.find((m2) => m2.offen.length);
     const auf2 = F.cosModOffen(p2), offene = b.mods.filter((m2) => !m2.fertig), fertige = b.mods.filter((m2) => m2.fertig), alle2 = b.mods.filter((o) => !o.allg);
     const fAuf = !!Z$1.auf.modFertig || fertige.some((m2) => auf2.indexOf(m2.id) >= 0);
-    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe, alle: alle2 }, m2.id);
+    const ziehen = F.cosModellAn() && offene.filter((m2) => !m2.allg).length > 1, dn = pjm.dranNeu;
+    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe, alle: alle2, ziehen }, m2.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pj-module", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(ModulFrage, { pid: p2.id }),
       !b.mods.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "pj-leer", children: "Noch kein Modul." }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-mod-l", children: offene.map(zeile) }),
+      dn && dn.pid === p2.id ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-dran-neu", role: "status", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Jetzt dran: " + dn.name + ". Neue Schritte landen hier." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosDranZurueck(), children: "Rückgängig" })
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-mod-l", "data-pid": p2.id, children: offene.map(zeile) }),
       fertige.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-mod-fertige", onClick: () => F.cosKlappen("modFertig"), "aria-expanded": String(fAuf), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: fertige.length === 1 ? "1 fertiges Modul" : fertige.length + " fertige Module" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-pf" + (fAuf ? " auf" : ""), children: PFEIL })
@@ -43131,8 +43174,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612101211';
-const PWA_NAME = "V184 Fokus-Zahl zählt laufende Sitzung mit";
+const PWA_VERSION = '202612101221';
+const PWA_NAME = "V185 Module umsortieren";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
