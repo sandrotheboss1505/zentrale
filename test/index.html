@@ -169,6 +169,7 @@
   /* Köö: Fokus und Kopf grau, nur Körper in Farbe */
   body.koeansicht .ringe-svg [data-spur="0"], body.koeansicht .ringe-svg [data-spur="2"] { stroke: var(--kreis); opacity: .28; }
   body.koeansicht .ringe-svg .ring[data-ring="0"], body.koeansicht .ringe-svg .ring[data-ring="2"] { stroke: var(--kreis); }
+  body.koeansicht .ringe-svg .saeule-name:not([data-name="1"]) { fill: var(--kreis); opacity: .55; }
   body.koeansicht .ringe-leg span:not(:nth-child(2)) { opacity: .55; }
   body.koeansicht .ringe-leg span:not(:nth-child(2)) i { background: var(--kreis) !important; }
   body.koeansicht .ringe-leg span:nth-child(2) { color: var(--ring-koerper); }
@@ -535,6 +536,12 @@
   .ringe-kreis.mit .zahl, .ringe-kreis:has(svg) .zahl { justify-self: start; }   /* Säulen: Zahl links, Säulen rechts */
   .ringe-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .ringe-svg .ring { transition: stroke-dasharray .9s cubic-bezier(.2, .8, .2, 1), opacity .25s; }
+  /* Tag (11.12.2026, Drei Balken Stufe 1): Säulen mit Namen darunter. Spur leise; gestrichelt (offen) = noch drin, nie verfehlt */
+  #tagRinge.mit, #tagRinge:has(svg) { width: 200px; height: 112px; place-items: start; }
+  .ringe-svg [data-spur] { opacity: .18; }
+  .ringe-svg [data-spur].offen { opacity: .4; stroke-linecap: butt; stroke-dasharray: 3 4; }
+  .ringe-svg .saeule-name { font-size: var(--schrift-mini); font-weight: 600; }
+  .neben .schnitt b { background: transparent; padding: 0; color: var(--leise); font-weight: 600; }
   .ringe-leg { display: flex; gap: var(--abstand-5); font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ringe-leg span { display: inline-flex; align-items: center; gap: var(--abstand-2); }
   .ringe-leg i { width: 7px; height: 7px; border-radius: var(--radius-rund); display: inline-block; }
@@ -7868,6 +7875,8 @@ var ZentraleUI = function(exports) {
       if (typeof pktWiderstandenSetzen === "function") pktWiderstandenSetzen(iso, n2);
     },
     ringDash: (i2, anteil) => ringDash(i2, anteil),
+    saeuleOffen: (iso, anteil) => saeuleOffen(iso, anteil),
+    // 11.12.2026: Spur gestrichelt (noch nichts entschieden oder Tag läuft)
     get RING_R() {
       return RING_R;
     },
@@ -38668,16 +38677,19 @@ img.ProseMirror-separator {
   function RingeSvg({ stand: stand2 }) {
     if (!stand2) return null;
     const S2 = A$2.SAEULE;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "ringe-svg", viewBox: "0 36 168 96", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "14", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("line", { "data-spur": i2, x1: S2.x[i2], y1: S2.unten, x2: S2.x[i2], y2: S2.oben, stroke: r2[2], opacity: ".18" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: S2.x[i2], y1: S2.unten, x2: S2.x[i2], y2: S2.oben, stroke: r2[2], strokeDasharray: A$2.ringDash(i2, stand2.alt[i2]), style: stand2.alt[i2] > 4e-3 ? void 0 : { opacity: 0 } })
-    ] }, i2)) }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg", viewBox: "0 36 " + S2.breite + " " + (S2.name - 34), "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "14", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { "data-spur": i2, className: A$2.saeuleOffen(A$2.tagIso, stand2.teile[i2]) ? "offen" : void 0, x1: S2.x[i2], y1: S2.unten, x2: S2.x[i2], y2: S2.oben, stroke: r2[2] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: S2.x[i2], y1: S2.unten, x2: S2.x[i2], y2: S2.oben, stroke: r2[2], strokeDasharray: A$2.ringDash(i2, stand2.alt[i2]), style: (stand2.alt[i2] || 0) > 4e-3 ? void 0 : { opacity: 0 } })
+      ] }, i2)) }),
+      A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", "data-name": i2, x: S2.x[i2], y: S2.name, textAnchor: "middle", fill: r2[2], children: r2[1] }, "n" + i2))
+    ] });
   }
   function RingeLegende({ stand: stand2 }) {
     if (!stand2) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe-leg", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: r2[2] } }),
-      r2[1] + " " + Math.round(stand2.teile[i2] * 100) + "%"
+      r2[1] + " " + Math.round((stand2.teile[i2] || 0) * 100) + "%"
     ] }, i2)) });
   }
   function Zahl({ text, css }) {
@@ -38691,11 +38703,11 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref, id: "tagZahl" });
   }
   function Schnitt({ f: f2 }) {
-    const tage = [0, -1, -2, -3].map((n2) => A$2.wertVon(f2.spalte, A$2.tagPlus(A$2.tagIso, n2))).filter((x2) => typeof x2 === "number");
+    const tage = [-1, -2, -3, -4].map((n2) => A$2.wertVon(f2.spalte, A$2.tagPlus(A$2.tagIso, n2))).filter((x2) => typeof x2 === "number");
     const schnitt2 = tage.length ? Math.round(tage.reduce((x2, y2) => x2 + y2, 0) / tage.length * 10) / 10 : null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schnitt", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Ø 4 Tage" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { style: stil(schnitt2 == null ? "" : A$2.ton(f2, A$2.stufe(f2, schnitt2))), children: schnitt2 == null ? "–" : A$2.komma(schnitt2) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: schnitt2 == null ? "–" : A$2.komma(schnitt2) })
     ] });
   }
   function Oben({ o }) {
@@ -43207,7 +43219,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612111158';
+const PWA_VERSION = '202612111218';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -45036,10 +45048,13 @@ function bloeckeVon(iso) { return (P && P.bloecke && P.bloecke[iso]) || []; }
 function begonnen(iso, b) { const h = heute(); return iso < h || (iso === h && b.start <= jetztZeit()); }
 function dauerText(min) { return min >= 60 ? Math.floor(min / 60) + ':' + zwei(min % 60) + ' h' : min + ' min'; }
 
-/* ── Ringe (seit Säulen: drei Säulen neben der Tageszahl): Fokus, Körper, Kopf. Voll heißt: alles geholt, was der Bereich heute bringen kann ── */
-const RINGE = [['fokus', 'Fokus', stilWert('--ring-fokus')], ['koerper', 'Körper', stilWert('--ring-koerper')], ['kopf', 'Kopf', stilWert('--ring-kopf')]];   // V67 kräftiger, Stufe 2: Farben aus basis.css
+/* ── Säulen neben der Tageszahl. Seit 11.12.2026 (Drei Balken, Stufe 1, nur Anzeige): Körper links, Fokus Mitte, Sensi rechts, Name darunter.
+   Index bleibt 0 Fokus, 1 Körper, 2 Sensi (Köö und Tests lesen data-ring). Körper und Fokus kommen wie bisher aus dem Punktesystem,
+   Sensi ist die Tiefe heute auf der Skala 0 bis 10 wie im Sensi-Kopf und zählt nicht in die Tageszahl. Kopf (Vb, Energie, Konzentration) ist raus.
+   null = noch nichts entschieden: die Säule zeigt nur ihre gestrichelte Spur. Heute ist der Rest über der Füllung gestrichelt (noch drin). ── */
+const RINGE = [['fokus', 'Fokus', stilWert('--ring-fokus')], ['koerper', 'Körper', stilWert('--ring-koerper')], ['sensi', 'Sensi', stilWert('--ring-kopf')]];   // V67 kräftiger, Stufe 2: Farben aus basis.css
 const RING_R = [78, 67, 56];   // bis Säulen: Radien der Ringe, nur noch für alte Aufrufer
-const SAEULE = { x: [110, 132, 154], unten: 125, oben: 43 };   // Säulen rechts neben der Zahl (Skizze 15), so hoch wie ihre Scheibe (36 bis 132), wachsen von unten
+const SAEULE = { x: [146, 108, 184], unten: 125, oben: 43, breite: 200, name: 146 };   // x je Index: Fokus Mitte, Körper links, Sensi rechts. Platz für die Namen darunter
 let ringStand = { iso: null, teile: null, alt: null };   // zuletzt gezeigt, damit die Ringe vom alten Stand aus wachsen
 function ringTeile(iso) {
   if (typeof pktAn === 'function' && pktAn(iso)) {   // seit 26.11.: Säulen aus dem neuen Punktesystem, nur was heute schon entschieden ist
@@ -45049,15 +45064,38 @@ function ringTeile(iso) {
   }
   const aus = {}, x = tagWertRechnen(iso, iso === heute() && iso >= ZEIT_AB ? fokusTagMin(iso) : undefined, null, aus);
   if (x == null || !aus.fokus) return null;
-  return RINGE.map(([k]) => { const a = aus[k][0], b = aus[k][1]; return b > 0 ? Math.max(0, Math.min(1, a / b)) : 0; });
+  return ['fokus', 'koerper', 'kopf'].map(k => { const a = aus[k][0], b = aus[k][1]; return b > 0 ? Math.max(0, Math.min(1, a / b)) : 0; });
 }
-function ringDash(i, anteil) { const l = SAEULE.unten - SAEULE.oben; return (l * anteil).toFixed(1) + ' ' + (2 * l).toFixed(1); }
+/* Tiefe aus Sensi (SN, app/sensi/sensi.js) als Anteil 0 bis 1 (10 = voll). Heute 0 = noch offen (null), ohne Daten null */
+function sensiAnteil(iso) {
+  if (typeof SN === 'undefined' || !SN) return null;
+  let t = SN[iso] && SN[iso].tiefe;
+  if (t == null) Object.keys(SN).some(k => { const w = (SN[k] && SN[k].wocheTage || []).find(x => x.tag === iso); if (w && w.tiefe != null) { t = w.tiefe; return true; } return false; });
+  t = Number(t);
+  if (!isFinite(t) || (t <= 0 && iso >= heute())) return null;
+  return Math.max(0, Math.min(1, t / 10));
+}
+/* Was die Säulen zeigen: [Fokus, Körper, Sensi], je Anteil oder null. ringTeile bleibt die Zerlegung der Tageszahl (Server-Notiz, Tests) */
+function saeulenAnzeige(iso) {
+  if (typeof pktAn === 'function' && pktAn(iso)) {
+    const fest = pktFest(iso) && pktGespeichert(iso, 'saeulen');
+    if (Array.isArray(fest) && fest.length === 3) return [fest[0], fest[1], sensiAnteil(iso)];
+    const r = pktErgebnis(iso), tl = r.teile;
+    const q = (...b) => { let e = 0, m = 0; b.forEach(k => { if (tl[k]) { e += tl[k].erreicht; m += tl[k].moeglich; } }); return m > 0 ? Math.max(0, Math.min(1, e / m)) : null; };
+    const ab = r.posten.find(x => x.posten === 'arbeitBonus'), arbeit = q('Plan und Arbeit');
+    return [arbeit != null ? arbeit : (ab && ab.anteil > 0 ? ab.anteil : null), q('Schlaf', 'Verhalten', 'Körper'), sensiAnteil(iso)];
+  }
+  const t = ringTeile(iso);
+  return t ? [t[0], t[1], sensiAnteil(iso)] : null;
+}
+const saeuleOffen = (iso, anteil) => anteil == null || iso >= heute();   // Spur gestrichelt: noch nichts entschieden oder der Tag läuft noch
+function ringDash(i, anteil) { const l = SAEULE.unten - SAEULE.oben; return (l * (anteil || 0)).toFixed(1) + ' ' + (2 * l).toFixed(1); }
 /* Stand der Ringe für das Zeichnen (React, ui/src/tag/Ringe.jsx): teile = wie voll, alt = von wo sie wachsen. Merkt sich den Stand.
    null: keine Ringe (alter Tag ohne Fokus) */
 function ringeRechnen(iso) {
-  const t = ringTeile(iso);
+  const t = saeulenAnzeige(iso);
   if (!t) { ringStand = { iso: iso, teile: null, alt: null }; return null; }
-  const alt = ringStand.iso === iso && ringStand.teile ? ringStand.teile : t.map(() => 0);
+  const alt = ringStand.iso === iso && ringStand.teile ? ringStand.teile : t.map(() => 0);   // null zählt beim Wachsen als 0
   ringStand = { iso: iso, teile: t, alt: alt };
   return { teile: t, alt: alt };
 }
@@ -45069,13 +45107,14 @@ function ringeSetzen() {
   document.querySelectorAll('#tagRinge .ring').forEach(el => {
     const i = Number(el.dataset.ring);
     el.style.strokeDasharray = ringDash(i, st.teile[i]);
-    el.style.opacity = st.teile[i] > 0.004 ? 1 : 0;
+    el.style.opacity = (st.teile[i] || 0) > 0.004 ? 1 : 0;
   });
+  document.querySelectorAll('#tagRinge [data-spur]').forEach(el => el.classList.toggle('offen', saeuleOffen(st.iso, st.teile[Number(el.dataset.spur)])));
   const leg = document.querySelectorAll('.ringe-leg span');
-  leg.forEach((el, i) => { el.lastChild.textContent = RINGE[i][1] + ' ' + Math.round(st.teile[i] * 100) + '%'; });
+  leg.forEach((el, i) => { el.lastChild.textContent = RINGE[i][1] + ' ' + Math.round((st.teile[i] || 0) * 100) + '%'; });
   const kl = document.body.classList.contains('koeansicht') && leg[1];   // Köö: Körper in der Legende springt bei Änderung
   if (kl) {
-    const neu = Math.round(st.teile[1] * 100);
+    const neu = Math.round((st.teile[1] || 0) * 100);
     if (koeLegStand.iso === st.iso && koeLegStand.w != null && koeLegStand.w !== neu) { kl.classList.remove('pop'); void kl.offsetWidth; kl.classList.add('pop'); }
     koeLegStand = { iso: st.iso, w: neu };
   }
@@ -45089,7 +45128,7 @@ function nachTag() {
 }
 function ringeNeu() {
   if (ringStand.iso !== tagIso || !$('tagRinge')) return;
-  const t = ringTeile(tagIso);
+  const t = saeulenAnzeige(tagIso);
   if (!t) return;
   ringStand = { iso: tagIso, teile: t, alt: null };
   ringeSetzen();
@@ -46717,7 +46756,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 11:58</div>
+<div id="testband">TEST 12:18</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
