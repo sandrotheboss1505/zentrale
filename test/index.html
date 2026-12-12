@@ -43227,7 +43227,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612121115';
+const PWA_VERSION = '202612121125';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44372,6 +44372,7 @@ function abfragen(erzwingen) {
 function uebernehmen(d) {
   if (!d || !d.werte) return;
   P = d;
+  if (typeof tasksErledigteRaus === 'function') tasksErledigteRaus();   // 12.12.2026: auf anderem Gerät abgehakt, hier nicht mehr offen
   try { localStorage.setItem(SPEICHER, JSON.stringify(d)); } catch (e) { /* kein Speicher, egal */ }
   const a = document.activeElement;
   if (a && (a.tagName === 'TEXTAREA' || a.isContentEditable || a.type === 'text' || a.type === 'time')) { spaeterZeichnen = true; return; }   // isContentEditable: Notiz (Tiptap)
@@ -45370,7 +45371,7 @@ let heuteFlagge = true;
 function heuteWill() { if (!heuteFlagge) return false; heuteFlagge = false; heuteGeladen = Date.now(); return true; }
 function heuteNochmal() { heuteFlagge = true; heuteGeladen = 0; }
 function heuteBeimWiederkommen() { if (Date.now() - heuteGeladen >= 120000) heuteFlagge = true; }
-function heuteVonAbfrage(l) { heuteTasks = l || []; heuteNeu(); }
+function heuteVonAbfrage(l) { heuteTasks = ohneErledigte(l || []); heuteNeu(); }
 /* 07.12.2026: eigener Aufruf parallel zu appAlles, damit die Tasks nicht auf Paket und Chief warten. Läuft nach offenen Änderungen
    (taskKette), sonst überschreibt ein alter Stand, was gerade gespeichert wird. Kennt der Server ihn nicht (alter Stand), wieder über appAlles */
 let tasksPaketFehlt = false, tasksMorgen = null;
@@ -45380,8 +45381,9 @@ function tasksPaketLaden(n) {
     if (!r) return;
     // 08.12.2026: inzwischen abgehakt oder gespeichert? Dann ist die Antwort alt und würde Erledigtes zurückholen. Gleich nochmal fragen
     if (vorher !== geschrieben || offen > 0) { if ((n || 0) < 3) setTimeout(() => tasksPaketLaden((n || 0) + 1), 1500); return; }
-    heuteTasks = r.t || [];
-    dringendTasks = r.d || [];
+    heuteTasks = ohneErledigte(r.t || []);
+    dringendTasks = ohneErledigte(r.d || []);
+    if (r.lg) r.lg = ohneErledigte(r.lg);
     if (r.m) tasksMorgen = { tag: r.mt || tagPlus(heute(), 1), t: r.m };   // Für morgen, damit das erste Öffnen morgen sofort Für heute zeigt
     if (typeof liegenVonAbfrage === 'function') liegenVonAbfrage(r.lg); else heuteNeu();
   }).catch(e => {
@@ -45425,7 +45427,7 @@ function tasksJetztGemerkt() {
 function heuteLaden(erzwingen) {
   if (!erzwingen && Date.now() - heuteGeladen < 120000) return;
   heuteGeladen = Date.now();
-  server('appHeuteTasks').then(l => { heuteTasks = l || []; heuteNeu(); }).catch(() => { /* nicht schlimm */ });
+  server('appHeuteTasks').then(l => { heuteTasks = ohneErledigte(l || []); heuteNeu(); }).catch(() => { /* nicht schlimm */ });
 }
 function heuteAbhaken(i) {
   const t = (heuteTasks || [])[i];
@@ -45460,8 +45462,32 @@ function heuteAbhaken(i) {
 /* ── Dringend (seit 29.11.2026): bis zu 5 Tasks, tagesunabhängig, immer über den Tasks für heute. Rang in t.d ── */
 const DRINGEND_MAX = 5, TASK_LISTEN_AUF = 'zentrale_task_listen_auf';
 let dringendTasks = null;   // offene dringende nach Rang (appAlles d), null: noch nicht da oder alter Server
-{ const g = tasksJetztGemerkt(); if (g) { if (g.t) heuteTasks = g.t; if (g.d) dringendTasks = g.d; } }   // 07.12.2026: sofort vom Handy
-function dringendVonAbfrage(l) { dringendTasks = l || []; heuteNeu(); }
+/* 12.12.2026: was heute schon abgehakt ist (Erledigt im Tag), steht nie zusätzlich offen da. Eine Liste von Server, Handy-Speicher
+   oder einem anderen Gerät kann älter sein als das Abhaken (Google und der Cache hinken hinterher), das Paket mit Erledigt ist dann schon neu */
+function tasksHeuteErledigt() {
+  const h = heute(), s = new Set();
+  if (typeof P === 'undefined' || !P) return s;
+  ((P.fokTasks || {})[h] || []).forEach(r => { if (r) s.add(r); });
+  const tf = P.felder && P.felder.find(x => x.typ === 'tasks'), w = P.werte && P.werte[h], x = tf && w && w[tf.spalte];
+  ((x && x.tasks) || []).forEach(t => { if (t.ref && !t.angefangen) s.add(t.ref); });
+  return s;
+}
+function ohneErledigte(l) {
+  if (!l) return l;
+  const s = tasksHeuteErledigt();
+  return s.size ? l.filter(t => !s.has(t.ref)) : l;
+}
+/* Nach neuem Paket (anderes Gerät hat abgehakt): offene Listen bereinigen. true, wenn etwas rausfiel */
+function tasksErledigteRaus() {
+  let weg = false;
+  const raus = l => { const n = ohneErledigte(l); if (n && l && n.length !== l.length) weg = true; return n; };
+  heuteTasks = raus(heuteTasks); dringendTasks = raus(dringendTasks);
+  if (typeof liegenTasks !== 'undefined') liegenTasks = raus(liegenTasks);
+  if (weg) tasksJetztMerken();
+  return weg;
+}
+{ const g = tasksJetztGemerkt(); if (g) { if (g.t) heuteTasks = g.t; if (g.d) dringendTasks = g.d; } }   // 07.12.2026: sofort vom Handy (gefiltert in tasksErledigteRaus, sobald das Paket da ist)
+function dringendVonAbfrage(l) { dringendTasks = ohneErledigte(l || []); heuteNeu(); }
 /* In der Karte nur, was nicht schon für heute vorgemerkt ist (das steht unten mit Flamme) */
 function dringendSichtbar() {
   if (!dringendTasks) return null;
@@ -45842,7 +45868,7 @@ let tasksAufHeute = '';    // Tag, an dem die Karte vor dem ersten Kästchen von
 try { tasksAufHeute = localStorage.getItem(TASKS_AUF) || ''; } catch (e) { tasksAufHeute = ''; }
 let taskBonusGemeldet = '';
 
-function liegenVonAbfrage(l) { liegenTasks = (l || []).filter(t => !(heuteTasks || []).some(x => x.ref === t.ref)); heuteNeu(); }
+function liegenVonAbfrage(l) { liegenTasks = ohneErledigte(l || []).filter(t => !(heuteTasks || []).some(x => x.ref === t.ref)); heuteNeu(); }
 /* Muss bald zählt mit: 5 Plätze minus sichtbare Muss bald (die schon für heute vorgemerkten stecken in den 5) */
 function dringendMax() { return typeof taskRuhe === 'function' && taskRuhe() ? 3 : DRINGEND_MAX; }
 function heuteMax() {
@@ -46755,6 +46781,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
     abfragen();
   } else {
     try { const s = localStorage.getItem(SPEICHER); if (s) P = JSON.parse(s); } catch (e) { P = null; }
+    if (P && typeof tasksErledigteRaus === 'function') tasksErledigteRaus();   // 12.12.2026: gemerkte Tasks ohne heute schon Abgehakte
     if (P) zeichnen();
     ausgangNachsenden();   // Eingaben, die beim letzten Schließen noch unterwegs waren
     abfragen();   // mit dem gespeicherten Stand: ist er noch aktuell, kommt nur "gleich" zurück
@@ -46764,7 +46791,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 11:15</div>
+<div id="testband">TEST 11:25</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
