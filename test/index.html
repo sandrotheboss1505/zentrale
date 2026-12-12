@@ -140,6 +140,8 @@
   .notiz-ed > h2:first-child, .notiz-text > h3:first-child { margin-top: 0; }
   .notiz-ed ul, .notiz-text ul { margin: 0; padding-left: var(--abstand-8); }
   .notiz-text h3 { font-size: var(--schrift-text); }
+  /* 12.12.2026: Buch und Gedanken im Tag mit größerem Text (Sandro), Handy und Mac */
+  .tag-notiz .notiz-ed, .tag-notiz .notiz-text { font-size: var(--schrift-gross); }
   .loeschen { font-size: var(--schrift-klein); color: var(--leise); margin-left: var(--abstand-3); }
   .jetzt { padding: var(--abstand-4) var(--abstand-7); border-radius: var(--radius-gross); font-weight: 600; color: var(--weiss); }
   .unter { font-size: var(--schrift-klein); color: var(--leise); text-align: right; margin-top: var(--abstand-2); }
@@ -511,14 +513,27 @@
   body.mac main { max-width: 1600px; padding: var(--abstand-2) var(--abstand-9) var(--abstand-9); }
   body.mac.wochenansicht main { max-width: 1200px; }
   body.mac .tageszahl { padding: var(--abstand-2) 0 var(--abstand-8); }
-  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-8); align-items: start; }
+  /* 12.12.2026 Gestaltung Mac (CLAUDE.md): Spalten immer gleich breit, ein Abstand (--abstand-9) zwischen Spalten und Karten */
+  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-9); align-items: start; }
   body.mac3 .mac-spalten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* V86 Tag am Mac: Fokus links breiter */
-  .mac-spalten.tag-spalten { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--abstand-9); }
-  body.mac3 .mac-spalten.tag-spalten { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.05fr) minmax(0, 1fr); }
   body.mac .tag-spalten textarea { min-height: 220px; }
   .mac-spalte { min-width: 0; }
-  body.mac .karte { margin-bottom: var(--abstand-8); padding: var(--abstand-7) var(--abstand-7); }
+  body.mac .karte { margin-bottom: var(--abstand-9); padding: var(--abstand-7); }
+  /* Fokus und Heute stehen in einer Hülle ohne eigene Fläche; Notizen ohne Fläche: Kopf auf der Linie der Kartenköpfe */
+  body.mac .karte:has(#heuteBox) { padding: 0; }
+  body.mac .karte.notiz-karte { padding: 0 0 var(--abstand-7); }
+  body.mac .sen-raster { gap: var(--abstand-9); }
+  body.mac3 .wb-mac-z { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--abstand-9); }
+  body.mac .wb-rechts { gap: var(--abstand-9); }
+  /* Ein Kartenkopf: Punkt in der Bereichsfarbe, Name in Versalien klein und kräftig, Farbe nur im Punkt */
+  body.mac .tg-kopf h2, body.mac .hk-k button > span:first-child, body.mac .wb-band-k .wb-kw > b, body.mac .notiz-kopf .name, body.mac .cos-ab.gold, body.mac .cos-ab.dringend {
+    font-size: var(--schrift-klein); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--titel, var(--leise)); }
+  body.mac .hk-k { font-size: var(--schrift-klein); }
+  body.mac .cos-ab.gold, body.mac .cos-ab.dringend { display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  body.mac .tg-kopf h2::before, body.mac .hk-k button > span:first-child::before, body.mac .cos-ab.gold::before, body.mac .cos-ab.dringend::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--ring-fokus); margin-right: var(--abstand-4); vertical-align: middle; position: relative; top: -1px; }
+  body.mac .cos-ab.gold::before { background: var(--gold); margin-right: 0; }
+  body.mac .cos-ab.dringend::before { background: var(--dringend); margin-right: 0; }
   body.mac nav { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); width: 320px; padding: var(--abstand-2);
     border: 1px solid var(--linie); border-radius: var(--radius-rund); box-shadow: 0 6px 24px var(--schatten-leiste); }
   body.mac nav button { padding: var(--abstand-4) 0; border-radius: var(--radius-rund); }
@@ -43227,7 +43242,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612121125';
+const PWA_VERSION = '202612121230';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46791,7 +46806,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 11:25</div>
+<div id="testband">TEST 12:30</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
