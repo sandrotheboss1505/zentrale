@@ -3176,6 +3176,11 @@ function cosTagPlan(ohneJetzt, ohnePlan) {
     if (r > 0) offenP[p.name] = r; else if (r < 0) bonusP[p.name] = -r;
     for (let i = 0; i < r; i++) vorschlaege.push({ p: p, s: null, k: 1, grund: 'frei' });
   });
+  const pzH = planP ? cosPlanzahl(h) : null;   // 12.12.: nie mehr freie Plätze, als die Planzahl noch hergibt (pt kann größer sein)
+  if (pzH !== null) {
+    let platz = pzH - aktiv.reduce((n, p) => n + (p.bereich === 'System' ? 0 : Math.min(Math.max(0, Number(planP[p.id]) || 0), Number(jt[p.id]) || 0) + (cosSpontan(h, planP, p.id) ? 0 : projK[p.name] || 0)), 0);
+    for (let i = 0; i < vorschlaege.length; i++) if (vorschlaege[i].grund === 'frei' && platz-- <= 0) vorschlaege.splice(i--, 1);
+  }
   let frei = planP ? 0 : n - belegtK;
   if (frei > 0 && aktiv.length) {
     const rot = p => (ueber[p.name] || 0) > 0, idx = p => aktiv.indexOf(p);
@@ -3223,7 +3228,7 @@ function cosLaeuftEtwas() { const jm = jetztMin(); return bloeckeVon(heute()).so
 /* ── U2 Weiter vergessen: ein gestarteter Block ohne Fertig über seinem Ende. Gilt nur heute im Tag mit Plan, bis Fertig beantwortet ist.
    Gibt die Minuten über dem Ende zurück (0: nicht drüber) ── */
 function cosDrueber(b) {
-  if (!b || !b.gestartet || b.beendet || b.status || b.nach || tagIso !== heute() || !cosTagNeuAn()) return 0;
+  if (!b || !b.gestartet || b.beendet || b.status || b.nach || tagIso !== heute() || !cosTagAn()) return 0;   // 12.12.: auch ohne pt (Samstag ohne Plan läuft weiter)
   if (bloeckeVon(heute()).indexOf(b) < 0 || dranVon(b.key).fertig) return 0;
   // 29.11. (kaputt): eine später gestartete Sitzung beendet die ältere an ihrem Blockende, sonst läuft z. B. ein Block von vor dem Vornehmen rückwirkend Stunden weiter
   if (bloeckeVon(heute()).some(y => y !== b && y.gestartet && minVon(y.gestartet) > minVon(b.gestartet))) return 0;
@@ -3238,15 +3243,15 @@ function cosTagDaten() {
   const h = heute(), jm = jetztMin(), tp = cosTagPlan(true), pt = tp.planP || {}, jt = tp.jt || {}, proj = cosRasProjekte(), geplant = [], zahl = {};
   let balkenMin = 0;   // B4: genaue Fokusminuten fertiger Blöcke plus mit Dran bestätigte des laufenden, nur Raster (System zählt nicht)
   const sysProj = C.projekte.filter(p => p.status === 'aktiv' && p.bereich === 'System');   // 05.12.: System (z. B. Tasks) nur fürs Plus im Balken
-  proj.concat(sysProj).forEach(p => { zahl[p.id] = { dMin: 0, lMin: 0, o: 0, dL: [], lL: [], bMin: 0, wart: 0 }; });   // Ac: bMin Balkenminuten, wart seit letztem Dran
+  proj.concat(sysProj).forEach(p => { zahl[p.id] = { dMin: 0, lMin: 0, o: 0, dL: [], lL: [], bMin: 0, wart: 0, lauf: -1, letzt: null }; });   // 12.12.: lauf Minuten seit Los, letzt letzte fertige Sitzung   // Ac: bMin Balkenminuten, wart seit letztem Dran
   cosHeuteBloecke().forEach(x => {
     const b = x.b, p = x.s && cosNachName(x.s.projekt), z = p && zahl[p.id];
     const fertig = !!b.status || (!!b.gestartet && (!!b.beendet || (minVon(b.ende) <= jm && !cosDrueber(b)))), laeuft = !fertig && !!b.gestartet;
     if (!fertig && !laeuft && minVon(b.ende) <= jm) return;   // vorbei ohne Los zählt nicht, Nachtragen geht im Plus
     const sys = !!p && p.bereich === 'System';   // 05.12.: Blöcke im Bereich System zählen sonst nicht (zaehlt), für das Plus im Balken trotzdem
     if (z && (zaehlt(b) || sys)) {   // System zählt nicht für balkenMin (Anteil der Menge)
-      if (fertig) { const m = fokusMin(h, b); z.dMin += m; z.dL.push(m); if (!sys) balkenMin += m; z.bMin += m; }
-      else if (laeuft) { const dm = cosDranMin(h, b); if (!sys) balkenMin += dm; z.bMin += dm; z.wart = Math.max(0, cosLaufMin(b) - dm); const m = fokusMin(h, b) + Math.max(0, minVon(b.ende) - jm); z.lMin += m; z.lL.push(m); } else z.o += x.k;
+      if (fertig) { const m = fokusMin(h, b); z.dMin += m; z.dL.push(m); if (!sys) balkenMin += m; z.bMin += m; if (!z.letzt || tagMin(b.beendet || b.ende, h) >= z.letzt.e) z.letzt = { m: m, e: tagMin(b.beendet || b.ende, h) }; }
+      else if (laeuft) { const dm = cosDranMin(h, b); z.lauf = Math.max(fokusMin(h, b), cosDrueber(b) ? cosLaufMin(b) : 0); if (!sys) balkenMin += dm; z.bMin += dm; z.wart = Math.max(0, cosLaufMin(b) - dm); const m = fokusMin(h, b) + Math.max(0, minVon(b.ende) - jm); z.lMin += m; z.lL.push(m); } else z.o += x.k;
     }
     geplant.push({ art: 'block', t: minVon(b.gestartet || b.start), x: x, p: p, status: fertig ? 'fertig' : laeuft ? 'laeuft' : 'offen' });
   });
@@ -3263,7 +3268,7 @@ function cosTagDaten() {
     const belegt = d + l + z.o + t + j;
     fertigN += d + j; gesamtN += Math.max(m, belegt); summe += m; menge += m - j; ist += d;
     // V104: v verplant (Block offen oder Inhalt ohne Uhrzeit), f frei (ohne Inhalt); o bleibt für ältere Aufrufer
-    chips.push({ p: p, m: m, j: j, d: d, l: l, lv: Math.floor(Math.max(0, z.bMin - z.dMin) / COS_MIN), bMin: z.bMin, wart: z.wart, o: z.o + t, v: z.o + t - f, f: f, bonus: Math.max(0, belegt - m), ok: m > 0 && !!(g.proP[p.id] && g.proP[p.id].ok) });
+    chips.push(cosEinsFelder(h, z, { p: p, m: m, j: j, d: d, l: l, lv: 0, bMin: z.bMin, wart: z.wart, o: z.o + t, v: z.o + t - f, f: f, bonus: Math.max(0, belegt - m), ok: m > 0 && !!(g.proP[p.id] && g.proP[p.id].ok) }));
   });
   const sysChips = cosSysChips(h, sysProj, zahl, ix, dM, lM);   // 05.12.: System Kästchen (Task zu Kästchen) als Plus, rechnen_woche.js
   const los = geplant.find(r => r.art === 'block' && r.status === 'offen' && zaehlt(r.x.b)), erstTodo = todo[0] || null;
@@ -3275,7 +3280,7 @@ function cosTagDaten() {
    laufend, geplant und Aufgaben). Nur Anzeige, n von Menge wie im Kopf (geschafft gegen Menge ohne Joker) ── */
 function cosTodoGruppen(d) {
   return d.chips.map(c => {
-    const aufgaben = d.todo.filter(o => o.s && o.p.id === c.p.id), menge = c.m - c.j;
+    const aufgaben = d.todo.filter(o => o.s && o.p.id === c.p.id), menge = cosPlanPlaetze(d).pro[c.p.id] || 0;
     return { p: c.p, aufgaben: aufgaben, frei: c.f, n: c.d, menge: menge, bonus: c.d > menge, leer: !aufgaben.length && !c.f };
   }).filter(g => g.menge > 0 || g.aufgaben.length || g.frei);
 }
@@ -3285,15 +3290,13 @@ function cosHalbeChips(jm) { const a = Math.ceil(jm / 30) * 30; return [0, 30, 6
 /* Zustand des Kopfs: leer (keine Menge aus dem Chief), vor (vor dem Start, bis 10 Minuten danach), vorbei (Start vorbei, noch nichts), sonst normal */
 function cosKopf(d) {
   const st = cosStartVon(d.h), g = d.g, nichts = g.erster === null && d.ist === 0 && !cosLaeuftEtwas();
-  const anteil = cosBalkenAnteil(d.balkenMin, d.menge), z = cosKopfZahl(d), ueber = z.voll && z.plus > 0;   // 27.11. über erst, wenn jedes Projekt voll ist
+  const anteil = cosKopfAnteil(d), z = cosKopfZahl(d), ueber = z.voll && z.plus > 0;   // 27.11. über erst, wenn jedes Projekt voll ist
   let art = 'normal', angefangen = (d.chips || []).concat(d.sysChips || []).some(c => c.bMin > 0);   // 06.12.: Sitzung unter 15 Min bleibt nach Pause als angefangenes Feld
   if (d.pz != null ? !d.menge && !z.plus && !cosLaeuftEtwas() && !angefangen : !d.summe) art = 'leer';   // ab 01.12.: Planzahl 0 und nichts geschafft
   else if (st && nichts && d.jm <= st + COS_START_TOL) art = 'vor';
   else if (st && nichts) art = 'vorbei';
   return { art: art, st: st, minBis: Math.max(0, st - d.jm), minDrueber: Math.max(0, d.jm - st), anteil: Math.min(1, anteil), ueber: ueber };
 }
-/* B4: Balkenwert aus genauen Minuten (Menge in Kästchen). Die Zahl daneben bleibt in gerundeten Kästchen */
-function cosBalkenAnteil(min, menge) { return menge > 0 ? Math.max(0, Number(min) || 0) / (menge * COS_MIN) : 0; }
 /* Minuten des laufenden Blocks bis zum letzten Dran (nur lokal gemerkt), höchstens die bisherige Fokuszeit */
 function cosDranMin(iso, b) {
   const z = dranVon(b.key).zuletzt;
@@ -3314,60 +3317,7 @@ function cosBalkenStil(anteil, ueber) {
   const t = (a - 0.45) / 0.55;
   return { '--bf': bf, '--gb': Math.round((4 + 12 * t) * 10) / 10 + 'px', '--gs': '0px', '--ga': pz(0.15 + 0.5 * t) };
 }
-/* ── Ac Balken (entwuerfe/neu/TagAc): ein Feld pro Kästchen der Menge, nach Projekten in Rangfolge. m = Minuten im Feld (fertig plus bis zum
-   letzten Dran), g = Minuten seit dem letzten Dran (schraffiert, nur das laufende Projekt), ab = Minute im Projekt, an der das Feld beginnt.
-   q = Anteil der Menge (gekappt pro Projekt), kante = Füllkante des laufenden Projekts (0 bis 1 über alle Felder, für die Funken).
-   Über der Menge (27.11.): Plusfelder hinten dran, eine Gruppe pro Projekt, ganz nur, wenn jedes Projekt seine Menge hat ── */
-function cosBalkenFelder(d) {
-  const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, felder = [], plus = [];
-  let n = 0, voll = 0, kante = null, planVoll = 0, plusVoll = 0, lpUeber = false;
-  const feld = (c, ab, mehr) => {
-    const m = Math.max(0, Math.min(COS_MIN, c.bMin - ab));
-    return { m: m, g: Math.max(0, Math.min(COS_MIN, c.bMin + mehr - ab)) - m, ab: ab, lauf: false };
-  };
-  const alleC = (d.chips || []).concat(d.sysChips || []);   // 05.12.: System Kästchen nur als Plus (m = 0)
-  alleC.forEach(c => {
-    const k = Math.max(0, c.m - c.j), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];   // 03.12.: jedes Projekt bekommt so viele Felder wie verteilt, Bonus kommt als Plus dazu
-    for (let j = 0; j < k; j++) { const z = feld(c, COS_MIN * j, mehr); voll += z.m; if (z.m >= COS_MIN) planVoll++; gruppe.push(z); }
-    const drueber = Math.max(hier && !k ? 1 : 0, c.bMin + mehr - k * COS_MIN), pg = [];   // 02.12.: spontan laufend steht ab Los da
-    for (let j = 0; j < Math.ceil(drueber / COS_MIN); j++) { const z = feld(c, (k + j) * COS_MIN, mehr); if (z.m >= COS_MIN) plusVoll++; pg.push(z); }
-    if (hier) {
-      const alle = gruppe.concat(pg), jl = Math.min(alle.length - 1, Math.floor(c.bMin / COS_MIN));
-      if (jl >= 0) alle[jl].lauf = true;
-      lpUeber = k > 0 ? c.bMin >= k * COS_MIN : pg.length > 0;
-    }
-    if (k) felder.push({ p: c.p, farbe: cosProjektFarbe(c.p), felder: gruppe });
-    if (pg.length) plus.push({ p: c.p, farbe: cosProjektFarbe(c.p), felder: pg, plus: true, k: k });
-    n += k;
-  });
-  // Füllkante in Feldern über Plan und Plus, damit die Funken auch im Plus an der richtigen Stelle sitzen
-  const nPlus = plus.reduce((a, g) => a + g.felder.length, 0), alle = n + nPlus;
-  if (lp) {
-    const c = alleC.find(x => x.p.id === lp.id), pg = plus.find(g => g.p.id === lp.id);
-    let vor = 0;
-    felder.concat(plus).forEach(g => {
-      if (kante !== null) return;
-      if (g.p.id === lp.id && (g === pg ? true : !pg)) kante = vor + Math.min(g.felder.length, Math.max(0, c.bMin - (g.plus ? g.k * COS_MIN : 0)) / COS_MIN);
-      else vor += g.felder.length;
-    });
-  }
-  const q = n ? voll / (n * COS_MIN) : 0;
-  return { gruppen: felder, plus: plus, n: n, nPlus: nPlus, q: q, ganz: n > 0 && voll >= n * COS_MIN, planVoll: planVoll, plusVoll: plusVoll, lpUeber: lpUeber,
-    kante: kante === null || !alle ? null : kante / alle };
-}
-/* Zahl im Kopf wie der Punkt Plan gehalten: geschaffte Kästchen pro Projekt höchstens bis zur Menge, der Rest als Plus */
-function cosKopfZahl(d) {
-  if (d.pz != null) {   // ab 01.12.: alle geschafften Kästchen gegen die Planzahl (minus Joker), der Rest ist Plus
-    // 09.12.: volle Felder der laufenden Sitzung (bis zum letzten Dran) zählen schon mit, wie im Balken, nicht erst nach Pause
-    const sp = c => cosSpontan(d.h, d.tp && d.tp.planP, c.p.id), n = (l, f) => l.filter(f).reduce((a, c) => a + c.d + (c.lv || 0), 0);   // 02.12.: spontane sind nur Plus
-    const alle = n(d.chips || [], c => !sp(c)), g = Math.min(alle, d.menge);
-    return { gehalten: g, plus: alle - g + n(d.chips || [], sp) + n(d.sysChips || [], () => true), voll: d.menge > 0 && g >= d.menge };   // 05.12.: System nur Plus
-  }
-  let gehalten = 0, plus = 0;
-  (d.chips || []).forEach(c => { const k = Math.max(0, c.m - c.j), dd = c.d + (c.lv || 0); gehalten += Math.min(dd, k); plus += Math.max(0, dd - k); });
-  (d.sysChips || []).forEach(c => { plus += c.d + (c.lv || 0); });
-  return { gehalten: gehalten, plus: plus, voll: d.menge > 0 && gehalten >= d.menge };
-}
+/* Ac Balken (cosBalkenFelder) und Zahl im Kopf (cosKopfZahl) stehen seit 12.12. in rechnen_woche.js (eine Rechnung für beide) */
 /* Ac Jetzt, wenn nichts läuft: zuerst das Projekt der letzten Sitzung, wenn es noch übrig hat (nach Pause), sonst die erste To Do Zeile */
 function cosAlsNaechstes(d) {
   if (cosLaufendX()) return null;
@@ -3492,10 +3442,10 @@ function cosGehalten(iso) {
 /* ── T1 To Do neu: eine Zeile pro Projekt mit Menge heute (Raster minus Joker), geschafften Kästchen und übrig = Menge minus geschafft.
    Dazu das Modul, das dran ist, und seine offenen Schritte (nächster zuerst). Fertige Projekte fallen raus, außer es läuft gerade etwas davon ── */
 function cosTodoZeilen(d) {
-  const lauf = cosLaufendX(), out = [];
+  const lauf = cosLaufendX(), out = [], pl = cosPlanPlaetze(d);
   d.chips.forEach(c => {
     // Ein angefangenes Kästchen zählt gerundet schon als geschafft (20 Min = 1), der Balken aber nicht: bis er voll ist, bleibt es zum Weitermachen
-    const menge = Math.max(0, c.m - c.j), n = c.d, angefangen = c.bMin > 0 && c.bMin < menge * COS_MIN ? 1 : 0;
+    const menge = pl.pro[c.p.id] || 0, n = c.d, angefangen = (d.h >= COS_EINS_AB ? c.rest > 0 : c.bMin > 0 && c.bMin < menge * COS_MIN) && n < menge ? 1 : 0;   // 12.12.: Plätze wie im Balken (Planzahl nach pt verteilt), angefangen = Feld nicht voll
     // 29.11.: Für heute gemerkt (Wann = heute, ohne Uhrzeit) steht im To Do, auch ohne Menge. Nur Anzeige, zählt nicht für gehalten
     const fest = d.tp && d.tp.ohneZeit ? d.tp.ohneZeit.filter(o => o.p.id === c.p.id).length : 0, gew = cosTodoGewaehlt(d, c.p);   // 01.12.: per Plus gewählt
     const uebrig = Math.max(angefangen, menge - n, fest, gew.length), laeuft = !!(lauf && lauf.s && lauf.s.projekt === c.p.name);
@@ -3803,7 +3753,7 @@ function cosSysChips(h, sysProj, zahl, ix, dM, lM) {
   const out = [];
   sysProj.forEach(p => {
     const z = zahl[p.id], d = cosKqVon(h, z.dL), l = cosKqVon(h, z.dL.concat(z.lL)) - d;   // nicht aus dem Modell (cosTagProjektKq), das lässt System Blöcke weg
-    if (d || l || z.lL.length || z.bMin > 0) out.push({ p: p, m: 0, j: 0, d: d, l: l, lv: Math.floor(Math.max(0, z.bMin - z.dMin) / COS_MIN), bMin: z.bMin, wart: z.wart, o: 0, v: 0, f: 0, bonus: d + l, ok: false, sys: true });
+    if (d || l || z.lL.length || z.bMin > 0) out.push(cosEinsFelder(h, z, { p: p, m: 0, j: 0, d: d, l: l, lv: 0, bMin: z.bMin, wart: z.wart, o: 0, v: 0, f: 0, bonus: d + l, ok: false, sys: true }));
   });
   return out;
 }
@@ -3862,6 +3812,160 @@ function cosKopfPlan(o) {
     r.ab = rest / tage.length;
   }
   return r;
+}
+/* ── Fokus eins (12.12.2026, Prüfung Technik 1 bis 7 + Skeptiker 17): Zahl im Kopf und Balken aus einer Rechnung.
+   Ein Feld ist ein Kästchen nach cosKq (R5). Fertige Sitzungen pro Block, die laufende ab Los mit derselben Regel (nicht erst bis Dran),
+   darum zeigen alle Geräte dasselbe und die Zahl springt bei Pause nicht. Dran ändert nur die Schraffur im laufenden Feld.
+   Planfelder: ab Planzahl genau die Menge (Planzahl minus Joker), nach pt in Rangfolge verteilt, was pt zu viel hat fällt weg,
+   was fehlt, sind freie Felder. Ab Planzahl zählen Projekte nicht einzeln: Überschuss füllt freie und leere Felder anderer Projekte, wie cosKopfZahl ── */
+/* Ab diesem Tag gilt die neue Rechnung. Tage davor (Vortage, Tests mit alter Uhr) bleiben genau wie vorher (cosBalkenFelderAlt) */
+const COS_EINS_AB = '2026-12-12';
+/* lv (Kästchen der laufenden Sitzung) und rest (wachsendes Feld) an einen Chip. Vorher: lv = volle Felder bis Dran, kein rest */
+function cosEinsFelder(h, z, c) {
+  if (h >= COS_EINS_AB) { c.lv = cosLaufKq(h, z); c.rest = cosFeldRest(h, z); } else c.lv = Math.floor(Math.max(0, z.bMin - z.dMin) / COS_MIN);
+  return c;
+}
+/* Projekt hat seine Felder voll (Jetzt-Kasten: Dran pulsiert nicht mehr) */
+function cosProjektVoll(d, c) {
+  if (!c) return false;
+  if (!(d.h >= COS_EINS_AB)) return c.m - c.j > 0 && c.bMin + c.wart >= (c.m - c.j) * COS_MIN;
+  const k = cosPlanPlaetze(d).pro[c.p.id] || 0;
+  return k > 0 && cosChipK(c) >= k;
+}
+/* Kästchen der laufenden Sitzung (z aus cosTagDaten: lauf = Minuten seit Los, -1 ohne) */
+function cosLaufKq(iso, z) { return z && z.lauf >= 0 ? cosKq(iso, z.lauf) : 0; }
+/* Füllung des Felds, das gerade wächst, in Minuten 0 bis 30: bis 15 Minuten doppelt (dann zählt es), danach 30 Minuten pro Feld.
+   Ohne laufende Sitzung: die letzte fertige, wenn sie unter 15 Minuten blieb (angefangenes Feld, 06.12.) */
+function cosFeldRest(iso, z) {
+  if (!z) return 0;
+  const teil = m => { const k = cosKq(iso, m); return k ? m - (k * COS_MIN - COS_MIN / 2) : m * 2; };
+  if (z.lauf >= 0) return Math.max(0.01, Math.min(COS_MIN - 0.01, teil(z.lauf)));   // läuft: immer ein Feld, auch in Minute 0
+  return z.letzt && !cosKq(iso, z.letzt.m) && z.letzt.m > 0 ? Math.min(COS_MIN - 0.01, teil(z.letzt.m)) : 0;
+}
+function cosChipK(c) { return Math.max(0, (Number(c.d) || 0) + (Number(c.lv) || 0)); }
+function cosChipSpontan(d, c) { return cosSpontan(d.h, (d.tp && d.tp.planP) || d.pt || null, c.p.id); }
+/* Planfelder: wie viele, wie viele pro Projekt, wie viele frei */
+function cosPlanPlaetze(d) {
+  const ch = d.chips || [], n = d.pz != null ? Math.max(0, Number(d.menge) || 0) : ch.reduce((a, c) => a + Math.max(0, c.m - c.j), 0), pro = {};
+  let platz = n;
+  ch.forEach(c => { const k = Math.min(platz, Math.max(0, c.m - c.j)); pro[c.p.id] = k; platz -= k; });
+  return { n: n, pro: pro, frei: Math.max(0, platz) };
+}
+/* Zahl im Kopf wie der Punkt Plan gehalten. Ab Planzahl: alle Kästchen (ohne spontane und System) gegen die Menge, der Rest ist Plus.
+   Davor pro Projekt gekappt. Kästchen = cosChipK (fertig plus laufend ab Los) */
+function cosKopfZahl(d) {
+  const ch = d.chips || [], sys = (d.sysChips || []).reduce((a, c) => a + cosChipK(c), 0);
+  if (d.pz != null) {
+    const alle = ch.filter(c => !cosChipSpontan(d, c)).reduce((a, c) => a + cosChipK(c), 0), g = Math.min(alle, d.menge);
+    return { gehalten: g, plus: alle - g + ch.filter(c => cosChipSpontan(d, c)).reduce((a, c) => a + cosChipK(c), 0) + sys, voll: d.menge > 0 && g >= d.menge };
+  }
+  let gehalten = 0, plus = sys;
+  ch.forEach(c => { const k = Math.max(0, c.m - c.j), dd = cosChipK(c); gehalten += Math.min(dd, k); plus += Math.max(0, dd - k); });
+  return { gehalten: gehalten, plus: plus, voll: d.menge > 0 && gehalten >= d.menge };
+}
+/* Glühen im Kopf: Anteil der Menge in Feldern (volle Kästchen plus das wachsende Feld), wie der Balken */
+function cosKopfAnteil(d) {
+  if (!(d.menge > 0)) return 0;
+  if (!(d.h >= COS_EINS_AB)) return cosBalkenAnteil(d.balkenMin, d.menge);
+  const ch = (d.chips || []).filter(c => d.pz == null || !cosChipSpontan(d, c));
+  return ch.reduce((a, c) => a + cosChipK(c) * COS_MIN + (c.rest || 0), 0) / (d.menge * COS_MIN);
+}
+function cosBalkenAnteil(min, menge) { return menge > 0 ? Math.max(0, Number(min) || 0) / (menge * COS_MIN) : 0; }
+/* Felder: gruppen (Plan, je Projekt, dann frei), plus (je Projekt). Feld { m gefüllt, g schraffiert seit Dran, ab, lauf, pid, farbe }.
+   planVoll = volle Planfelder = Zahl im Kopf, q Anteil der Planfelder, kante Füllkante des laufenden Felds über alle Felder, summe für die Animation */
+function cosBalkenFelder(d) {
+  if (!(d.h >= COS_EINS_AB)) return cosBalkenFelderAlt(d);
+  const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, pl = cosPlanPlaetze(d), mitPz = d.pz != null;
+  const ch = d.chips || [], alleC = ch.concat(d.sysChips || []), slots = [], gruppen = [];
+  ch.forEach(c => {
+    const k = pl.pro[c.p.id] || 0;
+    if (!k) return;
+    const g = { p: c.p, farbe: cosProjektFarbe(c.p), felder: [] };
+    for (let j = 0; j < k; j++) { const f = { m: 0, g: 0, ab: j * COS_MIN, lauf: false, pid: c.p.id, eigen: c.p.id }; g.felder.push(f); slots.push(f); }
+    gruppen.push(g);
+  });
+  if (pl.frei) {
+    const g = { p: { id: 'frei', name: 'frei' }, farbe: 'var(--tg-grau)', felder: [], frei: true };
+    for (let j = 0; j < pl.frei; j++) { const f = { m: 0, g: 0, ab: 0, lauf: false, pid: null, eigen: null }; g.felder.push(f); slots.push(f); }
+    gruppen.push(g);
+  }
+  const st = {};
+  alleC.forEach(c => { st[c.p.id] = { k: cosChipK(c), r: c.rest > 0 ? c.rest : 0, u: 0 }; });
+  const setze = (f, c, m) => { const s = st[c.p.id]; f.m = m; f.pid = c.p.id; f.ab = s.u * COS_MIN; f.c = c; if (f.eigen !== c.p.id) f.farbe = cosProjektFarbe(c.p); };
+  // 1. volle Kästchen in die eigenen Felder, 2. ab Planzahl Überschuss in freie, dann leere Felder anderer Projekte
+  ch.forEach(c => { const s = st[c.p.id]; slots.forEach(f => { if (s.k > 0 && f.eigen === c.p.id && !f.c) { setze(f, c, COS_MIN); s.u++; s.k--; } }); });
+  if (mitPz) {
+    const ziele = slots.filter(f => f.eigen === null).concat(slots.filter(f => f.eigen !== null));
+    ch.filter(c => !cosChipSpontan(d, c)).forEach(c => { const s = st[c.p.id]; ziele.forEach(f => { if (s.k > 0 && !f.c) { setze(f, c, COS_MIN); s.u++; s.k--; } }); });
+  }
+  // 3. das wachsende Feld: eigenes leeres Feld, ab Planzahl sonst ein leeres, sonst Plus
+  ch.forEach(c => {
+    const s = st[c.p.id];
+    if (!s.r || s.k > 0) return;
+    const f = slots.find(x => !x.c && x.eigen === c.p.id) || (mitPz && !cosChipSpontan(d, c) ? slots.find(x => !x.c) : null);
+    if (f) { setze(f, c, s.r); f.teil = true; s.r = 0; }
+  });
+  // 4. Rest als Plus, eine Gruppe pro Projekt
+  const plus = [];
+  alleC.forEach(c => {
+    const s = st[c.p.id], felder = [];
+    for (; s.k > 0; s.k--) { felder.push({ m: COS_MIN, g: 0, ab: s.u * COS_MIN, lauf: false, pid: c.p.id }); s.u++; }
+    if (s.r) { felder.push({ m: s.r, g: 0, ab: s.u * COS_MIN, lauf: false, pid: c.p.id, teil: true, c: c }); s.r = 0; }
+    if (felder.length) plus.push({ p: c.p, farbe: cosProjektFarbe(c.p), felder: felder, plus: true, k: pl.pro[c.p.id] || 0 });
+  });
+  // laufendes Feld markieren, Schraffur seit Dran (nur Anzeige, das Gerät merkt Dran selbst)
+  let lf = null;
+  if (lp) gruppen.concat(plus).forEach(g => g.felder.forEach(f => { if (f.teil && f.pid === lp.id) lf = f; }));
+  if (lf) {
+    lf.lauf = true;
+    const c = alleC.find(x => x.p.id === lp.id), w = c && c.wart > 0 ? c.wart * (cosChipK(c) ? 1 : 2) : 0;
+    lf.g = Math.min(lf.m, w); lf.m -= lf.g;
+  }
+  const alle = gruppen.concat(plus).reduce((a, g) => a.concat(g.felder), []), voll = f => f.m + f.g >= COS_MIN;
+  const planVoll = slots.filter(voll).length, plusVoll = plus.reduce((a, g) => a + g.felder.filter(voll).length, 0);
+  const ix = lf ? alle.indexOf(lf) : -1;
+  alle.forEach(f => { delete f.c; delete f.eigen; });
+  return { gruppen: gruppen, plus: plus, n: slots.length, nPlus: alle.length - slots.length, q: slots.length ? slots.reduce((a, f) => a + f.m + f.g, 0) / (slots.length * COS_MIN) : 0,
+    ganz: slots.length > 0 && planVoll >= slots.length, planVoll: planVoll, plusVoll: plusVoll, lpUeber: !!lf && plus.some(g => g.felder.indexOf(lf) >= 0),
+    kante: ix < 0 || !alle.length ? null : (ix + (lf.m + lf.g) / COS_MIN) / alle.length, summe: alle.reduce((a, f) => a + f.m + f.g, 0) };
+}
+/* Balken bis 11.12. (Ac, 25.11. bis 11.12.): Felder aus pt, gefüllt mit genauen Minuten bis zum letzten Dran. Nur für Tage vor COS_EINS_AB */
+function cosBalkenFelderAlt(d) {
+  const lauf = cosLaufendX(), lp = lauf && lauf.s ? cosNachName(lauf.s.projekt) : null, felder = [], plus = [];
+  let n = 0, voll = 0, kante = null, planVoll = 0, plusVoll = 0, lpUeber = false;
+  const feld = (c, ab, mehr) => {
+    const m = Math.max(0, Math.min(COS_MIN, c.bMin - ab));
+    return { m: m, g: Math.max(0, Math.min(COS_MIN, c.bMin + mehr - ab)) - m, ab: ab, lauf: false };
+  };
+  const alleC = (d.chips || []).concat(d.sysChips || []);   // 05.12.: System Kästchen nur als Plus (m = 0)
+  alleC.forEach(c => {
+    const k = Math.max(0, c.m - c.j), hier = !!lp && lp.id === c.p.id, mehr = hier ? c.wart || 0 : 0, gruppe = [];   // 03.12.: jedes Projekt bekommt so viele Felder wie verteilt, Bonus kommt als Plus dazu
+    for (let j = 0; j < k; j++) { const z = feld(c, COS_MIN * j, mehr); voll += z.m; if (z.m >= COS_MIN) planVoll++; gruppe.push(z); }
+    const drueber = Math.max(hier && !k ? 1 : 0, c.bMin + mehr - k * COS_MIN), pg = [];   // 02.12.: spontan laufend steht ab Los da
+    for (let j = 0; j < Math.ceil(drueber / COS_MIN); j++) { const z = feld(c, (k + j) * COS_MIN, mehr); if (z.m >= COS_MIN) plusVoll++; pg.push(z); }
+    if (hier) {
+      const alle = gruppe.concat(pg), jl = Math.min(alle.length - 1, Math.floor(c.bMin / COS_MIN));
+      if (jl >= 0) alle[jl].lauf = true;
+      lpUeber = k > 0 ? c.bMin >= k * COS_MIN : pg.length > 0;
+    }
+    if (k) felder.push({ p: c.p, farbe: cosProjektFarbe(c.p), felder: gruppe });
+    if (pg.length) plus.push({ p: c.p, farbe: cosProjektFarbe(c.p), felder: pg, plus: true, k: k });
+    n += k;
+  });
+  // Füllkante in Feldern über Plan und Plus, damit die Funken auch im Plus an der richtigen Stelle sitzen
+  const nPlus = plus.reduce((a, g) => a + g.felder.length, 0), alle = n + nPlus;
+  if (lp) {
+    const c = alleC.find(x => x.p.id === lp.id), pg = plus.find(g => g.p.id === lp.id);
+    let vor = 0;
+    felder.concat(plus).forEach(g => {
+      if (kante !== null) return;
+      if (g.p.id === lp.id && (g === pg ? true : !pg)) kante = vor + Math.min(g.felder.length, Math.max(0, c.bMin - (g.plus ? g.k * COS_MIN : 0)) / COS_MIN);
+      else vor += g.felder.length;
+    });
+  }
+  const q = n ? voll / (n * COS_MIN) : 0;
+  return { gruppen: felder, plus: plus, n: n, nPlus: nPlus, q: q, ganz: n > 0 && voll >= n * COS_MIN, planVoll: planVoll, plusVoll: plusVoll, lpUeber: lpUeber,
+    kante: kante === null || !alle ? null : kante / alle, summe: d.balkenMin || 0, alt: true };
 }
 /* ── Ac Heute Karte (entwuerfe/neu/TagAc): Kalender in einer Spalte, gestaucht. Nur Rechnen, gezeichnet in ui/src/fokus/HeuteKarte.jsx.
    Maßstab 64 px pro Stunde. Wo etwas liegt (Termin, Fokus Block, Jetzt bis voll), läuft die Zeit maßstäblich, mit 6 Minuten Rand.
@@ -4317,7 +4421,8 @@ function cosListeBeginn() {
     if (!q) return;
     const alt = cosPlanLesen(q);
     pt = {};
-    cosRasProjekte().forEach(p => { const n = Math.max(0, Number(alt[p.id]) || 0); if (n) pt[p.id] = n; });
+    let platz = cosPlanzahl(h);   // 12.12.: die Kopie hat nie mehr Kästchen als die Planzahl von heute (sonst 9 Felder bei "von 5")
+    cosRasProjekte().forEach(p => { const n = Math.min(platz, Math.max(0, Number(alt[p.id]) || 0)); if (n) { pt[p.id] = n; platz -= n; } });
   }
   let reihe = cosMorgenReiheVon(h);
   if (!Array.isArray(cosMerk('pr|' + h))) {   // Reihenfolge fehlt: die der Quelle, Projekte mit Unfertigem nach vorn
@@ -5594,6 +5699,10 @@ function cosMerkSetzen(k, wert, ohneVerlauf) {
   cosNach('appChiefMerken', k, wert === undefined ? null : wert).then(m => {
     cosAusstehend--;
     if (m && C && cosAusstehend === 0) { C.merk = m; cosSpeichern(); }
+    else if (!m && C && C.merk && JSON.stringify(C.merk[k] === undefined ? null : C.merk[k]) === JSON.stringify(wert === undefined ? null : wert)) {   // 12.12.: nicht gespeichert, nicht still behalten
+      if (alt === undefined || alt === null) delete C.merk[k]; else C.merk[k] = alt;
+      cosSpeichern(); zeichnen();
+    }
   });
 }
 
@@ -5773,9 +5882,7 @@ function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Min
     const k = Math.max(1, cosKq(h, min)), alt = { min: b.min, ende: b.ende };
     const vorher = { beendet: b.beendet, status: b.status, min: b.min, ende: b.ende, punkte: b.punkte }, erwartet = cosErwartet(b);
     cosDavorAuf = false;
-    const zuPlan = cosPlusZuPlan(h, b, cosKq(h, min));   // 07.12.: Bonus wird bei Pause Plan (pt und Planzahl von heute)
     cosGruppe('Pause', () => {   // 04.12.: Ende und gemacht schreibt nur appChiefSitzungEnde, nachdem der Server den Stand geprüft hat
-      if (zuPlan) zuPlan.schreiben();
       blockFertig(i, true);
       if (genau) { b.beendet = cosUhr(jm); fokusLokal(h); }
       const j = bloeckeVon(h).findIndex(x => x.key === key);
@@ -5786,10 +5893,10 @@ function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Min
     b.min = k * COS_MIN; b.ende = cosUhr(minVon(b.start) + k * COS_MIN);
     cosLaufFx = null;
     const kq = cosBlockKq(h, b);
-    melden((vorne || 'Pause') + ' · ' + dauerText(min) + (kq ? ', ' + kq + ' Kästchen' : ', zählt als Fokuszeit') + (zuPlan ? ', zählt als Plan' : ''));
+    melden((vorne || 'Pause') + ' · ' + dauerText(min) + (kq ? ', ' + kq + ' Kästchen' : ', zählt als Fokuszeit'));
     const t0 = new Date(); t0.setHours(0, jm, 0, 0);
     cosNach('appChiefSitzungEnde', key, genau ? t0.getTime() : Date.now(), erwartet).then(d => {
-      if (d && d.ok === false) cosAbgelehnt(d, eintrag, () => { Object.assign(b, vorher); const dr = dranVon(key); dr.fertig = false; dranSpeichern(key, dr); fokusLokal(h); if (zuPlan) zuPlan.zurueck(); });
+      if (d && d.ok === false) cosAbgelehnt(d, eintrag, () => { Object.assign(b, vorher); const dr = dranVon(key); dr.fertig = false; dranSpeichern(key, dr); fokusLokal(h); });
       else if (d && offen === 0) abfragen();
     });
     zeichnen();
@@ -5805,39 +5912,7 @@ function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Min
   melden((vorne || 'Fertig') + ' · ' + dauerText(min) + (kq ? ', ' + kq + (kq === 1 ? ' Kästchen' : ' Kästchen') : ', zählt als Fokuszeit'));
   zeichnen();
 }
-/* 07.12.2026 (Sandro): Kästchen, die bei Pause Bonus wären, werden Plan. Das Projekt bekommt im pt von heute so viele Kästchen, wie es geschafft hat
-   (spontan wird geplant) und die Planzahl steigt. Was schon im Plan Platz hat, bleibt wie es ist. System (Tasks, Zentrale) bleibt Plus. Die Sperre der Planzahl am Tag gilt hier nicht.
-   kq: Kästchen der Sitzung, die gerade endet. null, wenn nichts Bonus wäre */
-/* 12.12.2026 (Sandro): abgeschaltet. "Alles über Plan ist Bonus": Pause schreibt weder pt noch Planzahl, es entstehen keine neuen Plan-Plätze.
-   Vorher setzte die Pause an einem Tag ohne Plan (Samstag) die Planzahl hoch, danach legte cosListeBeginn eine Liste mit leeren Plätzen an */
-const COS_PLUS_ZU_PLAN = false;
-function cosPlusZuPlan(h, b, kq) {
-  if (!COS_PLUS_ZU_PLAN) return null;
-  const pz = cosPlanzahl(h), p = cosBlockProjekt(b);
-  if (pz === null || !kq || !p || p.bereich === 'System' || !zaehlt(b)) return null;
-  const d = cosTagDaten(), c = d.chips.find(x => x.p.id === p.id), dp = (c ? c.d : 0) + kq, pt0 = cosPlanLesen(h), pt1 = Object.assign({}, pt0 || {});
-  let pzNeu = pz;
-  if (cosSpontan(h, pt0, p.id)) {   // ohne Anteil im Plan: das Projekt wird geplant, die Planzahl steigt bis zur Summe des pt (geplante Arbeit bleibt Pflicht)
-    pt1[p.id] = dp;
-    pzNeu = Math.max(pz, Object.keys(pt1).reduce((n, id) => { const q = cosPid(id); return n + (q && q.bereich !== 'System' ? Math.max(0, Number(pt1[id]) || 0) : 0); }, 0));
-  } else {   // im Plan: nur was über die Planzahl hinausgeht, kommt dazu (wie cosKopfZahl)
-    const neu = d.chips.filter(x => x.p.id !== p.id && !cosSpontan(h, pt0, x.p.id)).reduce((n, x) => n + x.d, 0) + dp, soll = d.g.soll;
-    const bonus = Math.max(0, neu - soll) - Math.max(0, neu - kq - soll);
-    if (!bonus) return null;
-    pzNeu = pz + bonus;
-    if (pt0) pt1[p.id] = (Number(pt0[p.id]) || 0) + bonus;
-  }
-  const ptNeu = !!pt0 && (Number(pt1[p.id]) || 0) !== (Number(pt0[p.id]) || 0);   // ohne pt (nicht vorgenommen) nur die Planzahl
-  if (pzNeu === pz && !ptNeu) return null;
-  const alt = { pt: cosMerk('pt|' + h), pz: cosMerk('pz|' + h) };
-  return {
-    schreiben() {
-      if (ptNeu) cosMerkSetzen('pt|' + h, pt1);
-      if (pzNeu !== pz) cosMerkSetzen('pz|' + h, pzNeu === cosPlanzahlStandard(h) ? null : pzNeu);
-    },
-    zurueck() { cosMerkSetzen('pt|' + h, alt.pt === undefined ? null : alt.pt, true); cosMerkSetzen('pz|' + h, alt.pz === undefined ? null : alt.pz, true); }
-  };
-}
+/* 07.12. bis 12.12.2026: "Plus wird Plan" (cosPlusZuPlan) gelöscht. Sandro 12.12.: alles über Plan ist Bonus, Pause schreibt weder pt noch Planzahl */
 /* ── Modell im Tag (entwuerfe/modell/MODELL.md): Los (R11 sofort, nie mit fester Länge), erster Schritt (S2), Schritt davor (S4),
    Modul fertig im laufenden Block (R7), Fertig fragt nichts (R11). Ohne Modell (alter Server) wie V120 ── */
 let cosTodoErst = null;   // Projekt ID, dessen leeres Modul gerade nach dem ersten Schritt fragt (S2)
@@ -15494,11 +15569,11 @@ var ZentraleUI = function(exports) {
   let bahnAlt = null, bahnFx = null, fxGesehen = 0;
   const pz$1 = (a) => Math.round(Math.max(0, Math.min(1, a)) * 1e3) / 10 + "%";
   function bahnFxVon(d, k2, B2) {
-    const m2 = d.balkenMin || 0, jetzt = Date.now(), lf2 = Z$1.laufFx, proj = {};
+    const m2 = B2.summe || 0, jetzt = Date.now(), lf2 = Z$1.laufFx, proj = {};
     const dran = lf2 && (lf2.art === "dran" || lf2.art === "nach") && lf2.t !== fxGesehen && jetzt - lf2.t < BAHN_MS;
     if (dran) fxGesehen = lf2.t;
     (d.chips || []).concat(d.sysChips || []).forEach((c) => {
-      proj[c.p.id] = c.bMin;
+      proj[c.p.id] = B2.alt ? c.bMin : ((Number(c.d) || 0) + (Number(c.lv) || 0)) * 30 + (c.rest || 0);
     });
     const alt = bahnAlt && bahnAlt.tag === d.h ? bahnAlt : null;
     bahnAlt = { tag: d.h, m: m2, proj };
@@ -15506,7 +15581,7 @@ var ZentraleUI = function(exports) {
     let fx = null;
     if (m2 > alt.m + 0.5) {
       const v0 = Math.floor(alt.m / 30), v1 = Math.floor(m2 / 30);
-      fx = { wachs: true, proj: alt.proj, text: dran && v1 <= v0 ? "+" + Math.round(m2 - alt.m) + " Min" : B2.lpUeber ? "+" + B2.plusVoll + " drüber" : B2.planVoll + " von " + d.menge };
+      fx = { wachs: true, proj: alt.proj, text: dran && v1 <= v0 ? B2.alt ? "+" + Math.round(m2 - alt.m) + " Min" : lf2.text || "dran " + F.cosUhr(F.jetztMin()) : B2.lpUeber ? "+" + B2.plusVoll + " drüber" : B2.planVoll + " von " + d.menge };
     } else if (dran) fx = { wachs: false, proj: alt.proj, text: lf2.art === "dran" ? lf2.text : "dran " + F.cosUhr(F.jetztMin()) };
     if (fx) {
       fx.t = jetzt;
@@ -15544,13 +15619,13 @@ var ZentraleUI = function(exports) {
     let i2 = 0;
     const zellen = [];
     B2.gruppen.concat(B2.plus).forEach((gr, gi2) => gr.felder.forEach((z2, j) => {
-      const alt = fx && fx.wachs && fx.proj ? Math.max(0, Math.min(30, (fx.proj[gr.p.id] || 0) - z2.ab)) : z2.m, waechst = alt !== z2.m;
+      const alt = fx && fx.wachs && fx.proj ? Math.max(0, Math.min(30, (fx.proj[z2.pid || gr.p.id] || 0) - z2.ab)) : z2.m, waechst = alt !== z2.m;
       const erstPlus = gr.plus && gi2 === B2.gruppen.length && B2.n > 0;
       const kl2 = "tg-fz" + (gr.plus ? " plus" : "") + (j === 0 ? " erst" : "") + (j === gr.felder.length - 1 ? " letzt" : "") + (j === 0 && gi2 > 0 ? erstPlus ? " luecke" : " gruppe" : "") + (z2.lauf && !still ? " lauf" : "");
       const fs = { width: pz$1(z2.m / 30), "--i": (i2 * 0.1).toFixed(2) + "s" };
       if (waechst) fs["--von"] = pz$1(alt / 30);
       zellen.push(
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: kl2, style: { "--pf": gr.farbe }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: kl2 + (gr.frei ? " frei" : ""), style: { "--pf": z2.farbe || gr.farbe }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-ffuell" + (z2.m > 0 ? " an" : "") + (waechst ? " wachs" : ""), style: fs, children: B2.q >= 0.5 && z2.m > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "tg-fglanz" }) : null }, waechst ? "w" + fx.t : "f"),
           z2.g > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-fwart", style: { left: pz$1(z2.m / 30), width: pz$1(z2.g / 30) } }) : null
         ] }, (gr.plus ? "p" : "") + gr.p.id + j)
@@ -15756,7 +15831,7 @@ var ZentraleUI = function(exports) {
     }, []);
     const li2 = F.cosLaufInfo(b), s = x2.s, p2 = li2.p || s && F.cosNachName(s.projekt), farbe = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
     const oben = li2.s, seit = F.cosSeitDran(b), warm = seit >= WARM;
-    const c = p2 && d ? d.chips.find((y2) => y2.p.id === p2.id) : null, voll2 = !!c && c.m - c.j > 0 && c.bMin + c.wart >= (c.m - c.j) * 30;
+    const c = p2 && d ? d.chips.find((y2) => y2.p.id === p2.id) : null, voll2 = F.cosProjektVoll(d, c);
     const i2 = F.bloeckeVon(A$2.heute()).indexOf(b), name = p2 ? p2.name : b.bereich;
     const hak = hakFx && performance.now() - hakFx.t < HAK_MS ? hakFx : null, hakStil = hak ? { "--hd": -Math.round(performance.now() - hak.t) + "ms" } : null;
     const haken = (s2) => {
@@ -43251,8 +43326,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612121702';
-const PWA_NAME = "V189 Mac ruhig, Tasks nicht doppelt, alles über Plan ist Bonus";
+const PWA_VERSION = '202612121810';
+const PWA_NAME = "V190 Fokus eins: Zahl und Balken aus einer Rechnung";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -44094,9 +44169,12 @@ function pktMelden(iso) {
   // 01.12. Planzahl: mit heute auch gestern und vorgestern (wie der Takt des Servers) nach den neuen Regeln, wenn der Tag im Paket ist
   if (iso === h && typeof COS_PZ_AB !== 'undefined') [1, 2].forEach(n => { const v = tagPlus(h, -n); if (v >= COS_PZ_AB && P && Array.isArray(P.tage) && P.tage.indexOf(v) >= 0) pktMelden(v); });
   if (!pktChief() || typeof cosMerkSetzen !== 'function' || (iso !== h && iso !== tagPlus(h, -1) && !(typeof COS_PZ_AB !== 'undefined' && iso >= COS_PZ_AB && iso === tagPlus(h, -2)))) return;
-  const g = cosGehalten(iso);
-  if (!(g.soll + g.joker > 0)) return;
-  const w = { s: g.soll, i: g.ist, j: g.joker }, k = 'pg|' + iso, text = JSON.stringify(w);
+  const g = cosGehalten(iso), k = 'pg|' + iso;
+  if (!(g.soll + g.joker > 0)) {   // 12.12.: Tag ohne Plan (mehr): ein alter Stand muss weg, sonst rechnet der Server ihn weiter als Plantag (PunkteServer pg zuerst)
+    if (C && C.merk && C.merk[k] != null && pktGemeldet[k] !== 'null') { pktGemeldet[k] = 'null'; setTimeout(() => cosMerkSetzen(k, null, true), 0); }
+    return;
+  }
+  const w = { s: g.soll, i: g.ist, j: g.joker }, text = JSON.stringify(w);
   if (pktGemeldet[k] === text || JSON.stringify((C.merk || {})[k] || null) === text) return;
   pktGemeldet[k] = text;
   setTimeout(() => cosMerkSetzen(k, w, true), 0);
