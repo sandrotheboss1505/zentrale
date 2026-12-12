@@ -40428,7 +40428,6 @@ img.ProseMirror-separator {
       ] }, "o"));
     }
     const text = b.z ? b.g + " von " + b.z + " Kästchen gemacht" + (hg2 ? ", " + hg2 + " heute" : "") : b.kq + " Kästchen, ohne Zahl";
-    const ueber = b.mods.filter((m2) => !m2.fertig && m2.zahl && m2.kq > m2.zahl);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-zahl", children: [
         b.z ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
@@ -40446,7 +40445,6 @@ img.ProseMirror-separator {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-reihe", role: "img", "aria-label": text, children: reihe }),
       t2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Satz, { t: t2, offen: offen2, hg: hg2 }) : null,
-      ueber.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-ueber", children: m2.name + ": " + m2.kq + " statt " + m2.zahl + " gebraucht" + (m2.offen && m2.offen.length ? ", noch " + m2.offen.length + (m2.offen.length === 1 ? " Schritt offen" : " Schritte offen") : "") + " · Schätzung im Modul anpassen" }, m2.id)),
       b.ohne ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-ueber", children: b.ohne + (b.ohne === 1 ? " Modul ohne Schätzung" : " Module ohne Schätzung") }) : null
     ] });
   }
@@ -43222,7 +43220,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612111246';
+const PWA_VERSION = '202612121102';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46759,7 +46757,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:46</div>
+<div id="testband">TEST 11:02</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
