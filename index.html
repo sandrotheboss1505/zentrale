@@ -140,6 +140,8 @@
   .notiz-ed > h2:first-child, .notiz-text > h3:first-child { margin-top: 0; }
   .notiz-ed ul, .notiz-text ul { margin: 0; padding-left: var(--abstand-8); }
   .notiz-text h3 { font-size: var(--schrift-text); }
+  /* 12.12.2026: Buch und Gedanken im Tag mit größerem Text (Sandro), Handy und Mac */
+  .tag-notiz .notiz-ed, .tag-notiz .notiz-text { font-size: var(--schrift-gross); }
   .loeschen { font-size: var(--schrift-klein); color: var(--leise); margin-left: var(--abstand-3); }
   .jetzt { padding: var(--abstand-4) var(--abstand-7); border-radius: var(--radius-gross); font-weight: 600; color: var(--weiss); }
   .unter { font-size: var(--schrift-klein); color: var(--leise); text-align: right; margin-top: var(--abstand-2); }
@@ -511,14 +513,27 @@
   body.mac main { max-width: 1600px; padding: var(--abstand-2) var(--abstand-9) var(--abstand-9); }
   body.mac.wochenansicht main { max-width: 1200px; }
   body.mac .tageszahl { padding: var(--abstand-2) 0 var(--abstand-8); }
-  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-8); align-items: start; }
+  /* 12.12.2026 Gestaltung Mac (CLAUDE.md): Spalten immer gleich breit, ein Abstand (--abstand-9) zwischen Spalten und Karten */
+  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-9); align-items: start; }
   body.mac3 .mac-spalten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* V86 Tag am Mac: Fokus links breiter */
-  .mac-spalten.tag-spalten { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--abstand-9); }
-  body.mac3 .mac-spalten.tag-spalten { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.05fr) minmax(0, 1fr); }
   body.mac .tag-spalten textarea { min-height: 220px; }
   .mac-spalte { min-width: 0; }
-  body.mac .karte { margin-bottom: var(--abstand-8); padding: var(--abstand-7) var(--abstand-7); }
+  body.mac .karte { margin-bottom: var(--abstand-9); padding: var(--abstand-7); }
+  /* Fokus und Heute stehen in einer Hülle ohne eigene Fläche; Notizen ohne Fläche: Kopf auf der Linie der Kartenköpfe */
+  body.mac .karte:has(#heuteBox) { padding: 0; }
+  body.mac .karte.notiz-karte { padding: 0 0 var(--abstand-7); }
+  body.mac .sen-raster { gap: var(--abstand-9); }
+  body.mac3 .wb-mac-z { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--abstand-9); }
+  body.mac .wb-rechts { gap: var(--abstand-9); }
+  /* Ein Kartenkopf: Punkt in der Bereichsfarbe, Name in Versalien klein und kräftig, Farbe nur im Punkt */
+  body.mac .tg-kopf h2, body.mac .hk-k button > span:first-child, body.mac .wb-band-k .wb-kw > b, body.mac .notiz-kopf .name, body.mac .cos-ab.gold, body.mac .cos-ab.dringend {
+    font-size: var(--schrift-klein); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--titel, var(--leise)); }
+  body.mac .hk-k { font-size: var(--schrift-klein); }
+  body.mac .cos-ab.gold, body.mac .cos-ab.dringend { display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  body.mac .tg-kopf h2::before, body.mac .hk-k button > span:first-child::before, body.mac .cos-ab.gold::before, body.mac .cos-ab.dringend::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--ring-fokus); margin-right: var(--abstand-4); vertical-align: middle; position: relative; top: -1px; }
+  body.mac .cos-ab.gold::before { background: var(--gold); margin-right: 0; }
+  body.mac .cos-ab.dringend::before { background: var(--dringend); margin-right: 0; }
   body.mac nav { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); width: 320px; padding: var(--abstand-2);
     border: 1px solid var(--linie); border-radius: var(--radius-rund); box-shadow: 0 6px 24px var(--schatten-leiste); }
   body.mac nav button { padding: var(--abstand-4) 0; border-radius: var(--radius-rund); }
@@ -533,6 +548,11 @@
   #inhalt.wechsel > :nth-child(3), #inhalt.wechsel .mac-spalte > :nth-child(3), #inhalt.wechsel .cos-zwei > div > :nth-child(3) { animation-delay: .1s; }
   #inhalt.wechsel > :nth-child(n+4), #inhalt.wechsel .mac-spalte > :nth-child(n+4), #inhalt.wechsel .cos-zwei > div > :nth-child(n+4) { animation-delay: .15s; }
   @media (prefers-reduced-motion: reduce) { #inhalt.wechsel * { animation: none !important; } }
+  /* 12.12.2026 Kopf im Tag am Mac kompakt (Sandro): kleinere Zahlenknöpfe, Status mini, weniger Luft */
+  body.mac .tag-spalten .karte:has(.skala) .feld { padding: var(--abstand-3) 0; }
+  body.mac .tag-spalten .karte:has(.skala) .zeile { min-height: 24px; }
+  body.mac .tag-spalten .karte:has(.skala) .skala button { height: 28px; font-size: var(--schrift-klein); }
+  body.mac .tag-spalten .karte:has(.skala) .ci-status { font-size: var(--schrift-mini); }
   .ringe { display: flex; flex-direction: column; align-items: center; gap: var(--abstand-3); }
   .ringe-kreis { position: relative; display: grid; place-items: center; }
   .ringe-kreis.mit, .ringe-kreis:has(svg) { width: 168px; height: 96px; }   /* Säulen: so hoch wie die Zahl */
@@ -5788,7 +5808,11 @@ function cosSitzungFertig(key, minuten, vorne) {   // minuten: Ende so viele Min
 /* 07.12.2026 (Sandro): Kästchen, die bei Pause Bonus wären, werden Plan. Das Projekt bekommt im pt von heute so viele Kästchen, wie es geschafft hat
    (spontan wird geplant) und die Planzahl steigt. Was schon im Plan Platz hat, bleibt wie es ist. System (Tasks, Zentrale) bleibt Plus. Die Sperre der Planzahl am Tag gilt hier nicht.
    kq: Kästchen der Sitzung, die gerade endet. null, wenn nichts Bonus wäre */
+/* 12.12.2026 (Sandro): abgeschaltet. "Alles über Plan ist Bonus": Pause schreibt weder pt noch Planzahl, es entstehen keine neuen Plan-Plätze.
+   Vorher setzte die Pause an einem Tag ohne Plan (Samstag) die Planzahl hoch, danach legte cosListeBeginn eine Liste mit leeren Plätzen an */
+const COS_PLUS_ZU_PLAN = false;
 function cosPlusZuPlan(h, b, kq) {
+  if (!COS_PLUS_ZU_PLAN) return null;
   const pz = cosPlanzahl(h), p = cosBlockProjekt(b);
   if (pz === null || !kq || !p || p.bereich === 'System' || !zaehlt(b)) return null;
   const d = cosTagDaten(), c = d.chips.find(x => x.p.id === p.id), dp = (c ? c.d : 0) + kq, pt0 = cosPlanLesen(h), pt1 = Object.assign({}, pt0 || {});
@@ -43227,8 +43251,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612121116';
-const PWA_NAME = "V188 Sprung, Überzug unten, Notizen durchsichtig, Plan erst nach Passt";
+const PWA_VERSION = '202612121702';
+const PWA_NAME = "V189 Mac ruhig, Tasks nicht doppelt, alles über Plan ist Bonus";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -43493,6 +43517,7 @@ function abfragen(erzwingen) {
 function uebernehmen(d) {
   if (!d || !d.werte) return;
   P = d;
+  if (typeof tasksErledigteRaus === 'function') tasksErledigteRaus();   // 12.12.2026: auf anderem Gerät abgehakt, hier nicht mehr offen
   try { localStorage.setItem(SPEICHER, JSON.stringify(d)); } catch (e) { /* kein Speicher, egal */ }
   const a = document.activeElement;
   if (a && (a.tagName === 'TEXTAREA' || a.isContentEditable || a.type === 'text' || a.type === 'time')) { spaeterZeichnen = true; return; }   // isContentEditable: Notiz (Tiptap)
@@ -44491,7 +44516,7 @@ let heuteFlagge = true;
 function heuteWill() { if (!heuteFlagge) return false; heuteFlagge = false; heuteGeladen = Date.now(); return true; }
 function heuteNochmal() { heuteFlagge = true; heuteGeladen = 0; }
 function heuteBeimWiederkommen() { if (Date.now() - heuteGeladen >= 120000) heuteFlagge = true; }
-function heuteVonAbfrage(l) { heuteTasks = l || []; heuteNeu(); }
+function heuteVonAbfrage(l) { heuteTasks = ohneErledigte(l || []); heuteNeu(); }
 /* 07.12.2026: eigener Aufruf parallel zu appAlles, damit die Tasks nicht auf Paket und Chief warten. Läuft nach offenen Änderungen
    (taskKette), sonst überschreibt ein alter Stand, was gerade gespeichert wird. Kennt der Server ihn nicht (alter Stand), wieder über appAlles */
 let tasksPaketFehlt = false, tasksMorgen = null;
@@ -44501,8 +44526,9 @@ function tasksPaketLaden(n) {
     if (!r) return;
     // 08.12.2026: inzwischen abgehakt oder gespeichert? Dann ist die Antwort alt und würde Erledigtes zurückholen. Gleich nochmal fragen
     if (vorher !== geschrieben || offen > 0) { if ((n || 0) < 3) setTimeout(() => tasksPaketLaden((n || 0) + 1), 1500); return; }
-    heuteTasks = r.t || [];
-    dringendTasks = r.d || [];
+    heuteTasks = ohneErledigte(r.t || []);
+    dringendTasks = ohneErledigte(r.d || []);
+    if (r.lg) r.lg = ohneErledigte(r.lg);
     if (r.m) tasksMorgen = { tag: r.mt || tagPlus(heute(), 1), t: r.m };   // Für morgen, damit das erste Öffnen morgen sofort Für heute zeigt
     if (typeof liegenVonAbfrage === 'function') liegenVonAbfrage(r.lg); else heuteNeu();
   }).catch(e => {
@@ -44546,7 +44572,7 @@ function tasksJetztGemerkt() {
 function heuteLaden(erzwingen) {
   if (!erzwingen && Date.now() - heuteGeladen < 120000) return;
   heuteGeladen = Date.now();
-  server('appHeuteTasks').then(l => { heuteTasks = l || []; heuteNeu(); }).catch(() => { /* nicht schlimm */ });
+  server('appHeuteTasks').then(l => { heuteTasks = ohneErledigte(l || []); heuteNeu(); }).catch(() => { /* nicht schlimm */ });
 }
 function heuteAbhaken(i) {
   const t = (heuteTasks || [])[i];
@@ -44581,8 +44607,32 @@ function heuteAbhaken(i) {
 /* ── Dringend (seit 29.11.2026): bis zu 5 Tasks, tagesunabhängig, immer über den Tasks für heute. Rang in t.d ── */
 const DRINGEND_MAX = 5, TASK_LISTEN_AUF = 'zentrale_task_listen_auf';
 let dringendTasks = null;   // offene dringende nach Rang (appAlles d), null: noch nicht da oder alter Server
-{ const g = tasksJetztGemerkt(); if (g) { if (g.t) heuteTasks = g.t; if (g.d) dringendTasks = g.d; } }   // 07.12.2026: sofort vom Handy
-function dringendVonAbfrage(l) { dringendTasks = l || []; heuteNeu(); }
+/* 12.12.2026: was heute schon abgehakt ist (Erledigt im Tag), steht nie zusätzlich offen da. Eine Liste von Server, Handy-Speicher
+   oder einem anderen Gerät kann älter sein als das Abhaken (Google und der Cache hinken hinterher), das Paket mit Erledigt ist dann schon neu */
+function tasksHeuteErledigt() {
+  const h = heute(), s = new Set();
+  if (typeof P === 'undefined' || !P) return s;
+  ((P.fokTasks || {})[h] || []).forEach(r => { if (r) s.add(r); });
+  const tf = P.felder && P.felder.find(x => x.typ === 'tasks'), w = P.werte && P.werte[h], x = tf && w && w[tf.spalte];
+  ((x && x.tasks) || []).forEach(t => { if (t.ref && !t.angefangen) s.add(t.ref); });
+  return s;
+}
+function ohneErledigte(l) {
+  if (!l) return l;
+  const s = tasksHeuteErledigt();
+  return s.size ? l.filter(t => !s.has(t.ref)) : l;
+}
+/* Nach neuem Paket (anderes Gerät hat abgehakt): offene Listen bereinigen. true, wenn etwas rausfiel */
+function tasksErledigteRaus() {
+  let weg = false;
+  const raus = l => { const n = ohneErledigte(l); if (n && l && n.length !== l.length) weg = true; return n; };
+  heuteTasks = raus(heuteTasks); dringendTasks = raus(dringendTasks);
+  if (typeof liegenTasks !== 'undefined') liegenTasks = raus(liegenTasks);
+  if (weg) tasksJetztMerken();
+  return weg;
+}
+{ const g = tasksJetztGemerkt(); if (g) { if (g.t) heuteTasks = g.t; if (g.d) dringendTasks = g.d; } }   // 07.12.2026: sofort vom Handy (gefiltert in tasksErledigteRaus, sobald das Paket da ist)
+function dringendVonAbfrage(l) { dringendTasks = ohneErledigte(l || []); heuteNeu(); }
 /* In der Karte nur, was nicht schon für heute vorgemerkt ist (das steht unten mit Flamme) */
 function dringendSichtbar() {
   if (!dringendTasks) return null;
@@ -44963,7 +45013,7 @@ let tasksAufHeute = '';    // Tag, an dem die Karte vor dem ersten Kästchen von
 try { tasksAufHeute = localStorage.getItem(TASKS_AUF) || ''; } catch (e) { tasksAufHeute = ''; }
 let taskBonusGemeldet = '';
 
-function liegenVonAbfrage(l) { liegenTasks = (l || []).filter(t => !(heuteTasks || []).some(x => x.ref === t.ref)); heuteNeu(); }
+function liegenVonAbfrage(l) { liegenTasks = ohneErledigte(l || []).filter(t => !(heuteTasks || []).some(x => x.ref === t.ref)); heuteNeu(); }
 /* Muss bald zählt mit: 5 Plätze minus sichtbare Muss bald (die schon für heute vorgemerkten stecken in den 5) */
 function dringendMax() { return typeof taskRuhe === 'function' && taskRuhe() ? 3 : DRINGEND_MAX; }
 function heuteMax() {
@@ -45876,6 +45926,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
     abfragen();
   } else {
     try { const s = localStorage.getItem(SPEICHER); if (s) P = JSON.parse(s); } catch (e) { P = null; }
+    if (P && typeof tasksErledigteRaus === 'function') tasksErledigteRaus();   // 12.12.2026: gemerkte Tasks ohne heute schon Abgehakte
     if (P) zeichnen();
     ausgangNachsenden();   // Eingaben, die beim letzten Schließen noch unterwegs waren
     abfragen();   // mit dem gespeicherten Stand: ist er noch aktuell, kommt nur "gleich" zurück
