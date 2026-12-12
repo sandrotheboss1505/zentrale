@@ -87,6 +87,8 @@
 
   .feld { padding: var(--abstand-5) 0; border-top: 1px solid var(--linie); }
   .bereich + .feld, .karte > .tag-notiz:first-child { border-top: 0; }
+  /* 11.12.2026: Buch und Gedanken im Tag ohne Karte, direkt auf dem Hintergrund wie die Notiz im Chief (Sandro) */
+  .karte.notiz-karte { background: none; box-shadow: none; padding: 0 0 var(--abstand-4); }
   .zeile { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-6); min-height: 28px; }
   .name { font-size: var(--schrift-text); }
   .name small { color: var(--leise); font-size: var(--schrift-klein); margin-left: var(--abstand-3); }
@@ -129,7 +131,8 @@
   .notiz-k { width: 30px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-mittel); background: var(--chip); color: var(--leise); font-size: var(--schrift-klein); }
   .notiz-k.an { background: var(--akzent); color: var(--weiss); }
   .notiz-h { font-weight: 800; }
-  .notiz-ed { padding: var(--abstand-5) var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); line-height: 1.45; color: var(--text); outline: none; overflow-wrap: anywhere; }
+  /* 11.12.2026: alle Notizen ohne Fläche, durchsichtig wie die Notiz im Chief (Sandro) */
+  .notiz-ed { padding: var(--abstand-5) 0; background: none; line-height: 1.45; color: var(--text); outline: none; overflow-wrap: anywhere; }
   .notiz-ed:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
   .notiz-ed p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--leise); pointer-events: none; }
   .notiz-ed p, .notiz-text p { margin: 0; }
@@ -1995,7 +1998,6 @@
   .pj-status .pj-link { min-height: 0; }
 
   /* Notiz */
-  .pj-notiz .notiz-ed { background: var(--pj-notiz); }
   .pj-notiz textarea { display: block; width: 100%; min-height: 104px; margin-top: var(--abstand-4); padding: var(--abstand-5) var(--abstand-6); border: 0; border-radius: var(--radius-gross);
     background: var(--pj-notiz); font: inherit; font-size: var(--schrift-text); line-height: 1.45; color: var(--text); resize: none; }
   .pj-notiz textarea:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
@@ -2189,7 +2191,6 @@
   .pj-blatt .pj-notiz { padding-bottom: var(--abstand-4); }
   /* Notiz: große Fläche, auch leer (05.12.2026) */
   .pj-notiz .notiz-ed { min-height: 260px; }
-  .pj-blatt .pj-notiz .notiz-ed { background: var(--pj-notiz); }
   .pj-rechts .pj-notiz .notiz-ed { min-height: 120px; }   /* 10.12.: so hoch wie der Text, Verlauf rückt hoch */
   .pj-notiz .pj-sichern:disabled { visibility: hidden; }
   .pj-klapp { width: 100%; min-height: 36px; align-items: center; text-align: left; }
@@ -2229,7 +2230,6 @@
   .pj-links .cos-runde { display: block; height: auto; margin: var(--abstand-9) 0 0; padding: 0 var(--abstand-4); border: 0; border-radius: 0; background: none; font-size: var(--schrift-klein); }
   .pj-rechts .pj-ab { border-top: 0; padding-top: 0; }
   .pj-rechts .pj-notiz { margin-bottom: var(--abstand-9); }
-  .pj-rechts .pj-notiz .notiz-ed { background: none; box-shadow: none; padding-left: 0; padding-right: 0; }   /* 10.12.: Notiz ohne helle Karte, leiser */
   .pj-rechts .pj-verlauf { border-top: 1px solid var(--linie); padding-top: var(--abstand-4); }
   body:not(.mac) .cos-mac-um button { min-width: 84px; }
   @media (prefers-reduced-motion: reduce) { .pj-wahl, .pj-vl { animation: none; } }
@@ -3375,7 +3375,7 @@ function cosPlanVorschlag() {
   return out;
 }
 function cosPlanAktuell() {
-  const pl = cosPlanLesen(heute()), v = pl ? null : cosPlanVorschlag(), out = {};
+  const pl = cosPlanLesen(heute()), v = pl ? null : (typeof cosPlanEntwurfVon === 'function' && cosPlanEntwurfVon(heute())) || cosPlanVorschlag(), out = {};
   C.projekte.filter(p => p.status === 'aktiv').forEach(p => { out[p.id] = Math.max(0, Number((pl || v)[p.id]) || 0); });
   return out;
 }
@@ -6010,14 +6010,20 @@ function cosRueckModell(a) {
   return false;
 }
 /* ── V62 Heute vornehmen: pro Projekt Kästchen, Vorschlag vom Chief, ein Tipp auf Passt. Im Chief immer, im Fokus bis bestätigt ── */
+/* 12.12.2026: Ohne Plan für heute ist Plus und Minus nur ein Entwurf auf diesem Gerät (cosPlanEntwurf). Erst Passt schreibt pt|heute.
+   Vorher setzte schon ein Tipp auf Plus den ganzen Vorschlag als Plan (Samstag 12.12. ohne Passt). Steht der Plan schon, wie bisher direkt */
+let cosPlanEntwurf = null;   // { iso, pl } bis Passt, nur auf dieser Seite
+function cosPlanEntwurfVon(iso) { return cosPlanEntwurf && cosPlanEntwurf.iso === iso && !cosPlanLesen(iso) ? cosPlanEntwurf.pl : null; }
 function cosPlanSetzen(pid, d) {
+  const h = heute(), fest = !!cosPlanLesen(h);
   const pl = cosPlanAktuell();
   const vor = pl[pid] || 0;
   pl[pid] = Math.max(0, Math.min(8, vor + d));
   if (pl[pid] === vor) return;
   cosPlanPop = { pid: pid, t: Date.now() };
   haptik(); cosWannAuf = null;
-  cosMerkSetzen('pt|' + heute(), pl);
+  if (fest) cosMerkSetzen('pt|' + h, pl);
+  else cosPlanEntwurf = { iso: h, pl: pl };
   if (ansicht === 'tag') heuteNeu(); else zeichnen();
 }
 function cosPlanPasst() {
@@ -6030,6 +6036,7 @@ function cosPlanPasstJetzt() {
   cosReinT = Date.now();
   haptik(); cosWannAuf = null;
   cosMerkSetzen('pt|' + heute(), pl);
+  cosPlanEntwurf = null;
   const n = Object.keys(pl).reduce((x, id) => x + (pl[id] || 0), 0);
   melden(n ? n + (n === 1 ? ' Kästchen' : ' Kästchen') + ' vorgenommen. Los geht’s.' : 'Heute ohne Kästchen.');
   if (ansicht === 'tag') heuteNeu(); else zeichnen();
@@ -38749,7 +38756,7 @@ img.ProseMirror-separator {
     const offen2 = b.bloecke ? 0 : A$2.ernKarteOffen(b.felder);
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : ""), children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : "") + (ohneKopf ? " notiz-karte" : ""), children: [
       b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
       b.felder.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2 }),
@@ -43220,7 +43227,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612121102';
+const PWA_VERSION = '202612121115';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46757,7 +46764,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 11:02</div>
+<div id="testband">TEST 11:15</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
