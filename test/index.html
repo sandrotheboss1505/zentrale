@@ -4479,7 +4479,7 @@ function cosUeberStreichen(sid) {
 }
 /* ── Teil 3 Runde 2 (01.12.2026): Notiz für einen künftigen Tag vorschreiben (Mac, Wochenkalender). nt|Datum = Markdown wie die Buch Notiz,
    in cos_merk (Server unverändert, eine Zeile in Tage gibt es erst am Tag). Sobald die Zeile des Tages da ist, steht der Text oben in seiner
-   Notiz (Spalte Notiz, im Tag "Buch") und der Merkwert geht weg. Schon Gleiches in der Notiz wird nicht doppelt geschrieben.
+   Notiz (Spalte Notiz, im Tag "whatudo") und der Merkwert geht weg. Schon Gleiches in der Notiz wird nicht doppelt geschrieben.
    Seit 01.12.2026 (Wochenplan mehr): Ziel ist das Feld Gedanken (Spalte Gedanken, freier Text), ohne die Spalte wie bisher die Notiz ── */
 const COS_NT_MAX = 600;
 function cosNotizVorher(iso) { const v = cosMerk('nt|' + iso); return typeof v === 'string' ? v : ''; }
@@ -38588,7 +38588,7 @@ img.ProseMirror-separator {
     ] });
   }
   const ART = {
-    Notiz: { name: "Buch", id: "tagNotiz", platz: "Was machst du gerade?", liste: true },
+    Notiz: { name: "whatudo", id: "tagNotiz", platz: "Was machst du gerade?", liste: true },
     Gedanken: { name: "Gedanken", id: "tagGedanken", platz: "Was geht dir durch den Kopf?" }
   };
   function Notiz$2({ f: f2, id: id2, w: w2 }) {
@@ -39442,20 +39442,21 @@ img.ProseMirror-separator {
     const name = (b) => String(b.name || "").toLowerCase();
     const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => (name(a) === "geld" ? 0 : 1) - (name(b) === "geld" ? 0 : 1));
     const woche = /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte$1, {}, "woche");
+    const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
+    const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
     const n2 = spalten();
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       listen,
       fokus.map(teil),
+      notizK.map(teil),
       woche,
-      karten.map(teil),
+      karten.filter((b) => notizK.indexOf(b) === -1).map(teil),
       unten.map(teil),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
     ] });
     const sp = Array.from({ length: n2 }, () => []);
-    const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
-    const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
     if (n2 === 3) {
       sp[0].push(...fokus.map(teil));
       sp[1].push(...notizK.map(teil), woche, ...listen, ...unten.map(teil));
@@ -43327,7 +43328,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612121834';
+const PWA_VERSION = '202612131652';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46894,7 +46895,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 18:34</div>
+<div id="testband">TEST 16:52</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
