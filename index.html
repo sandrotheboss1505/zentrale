@@ -2154,6 +2154,8 @@
   /* Modell: fertige Module mit Haken unter den offenen, Bearbeiten mit Name, abschließen, Schritt in ein anderes Modul */
   .pj-mod.fertig .pj-mod-o b { color: var(--leise); font-weight: 600; }
   .pj-mod.fertig .pj-kreis { width: 18px; height: 18px; margin-right: var(--abstand-3); }
+  .pj-sz.erl .pj-sz-t { color: var(--leise); }
+  .pj-sz.erl .pj-kreis { margin-right: 0; }
   .pj-mod-e { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-5); padding: var(--abstand-4) 0; }
   .pj-link.rot { color: var(--rosa); }
   .pj-mod-e .pj-mod-name { flex: 1 1 100%; }
@@ -2453,7 +2455,7 @@ function cosNach(fn, ...args) {
   let erg = null;
   kette = kette.then(() => server(fn, ...args)
     .then(d => { erg = d; offen--; geschrieben++; })
-    .catch(e => { offen--; erg = null; melden(e.message || String(e)); }));
+    .catch(e => { offen--; erg = null; nichtGespeichert(e); }));   // 14.12.2026 (1d): Meldung bleibt stehen bis zum nächsten Tippen
   return kette.then(() => erg);
 }
 
@@ -2527,21 +2529,36 @@ function cosAendern(ops, zurueck, name) {
   if (cosServerAlt()) { melden('Der Server ist noch alt. Einmal ./bereitstellen.sh server'); return; }
   // 07.12.2026 Fix: der Server löscht nur Schritte, die dieses Gerät kannte. Was ein anderes Gerät (oder Claude) inzwischen angelegt hat, bleibt
   ops.forEach(o => { if (o.op === 'schritte' && !o.bekannt) { const p = cosPid(o.pid); if (p) o.bekannt = cosListe(p).map(s => s.id); } });
+  // 14.12.2026 (Code-Prüfung 1b): dazu die Fassung, die dieses Gerät vorher kannte. Der Server übernimmt je Feld nur, was hier geändert wurde,
+  // damit ein Gerät mit altem Stand keinen Haken, kein neues Modul und keine Umbenennung des anderen Geräts zurückdreht
+  ops.forEach(o => {
+    if (o.op === 'schritte' && !o.basis) { const p = cosPid(o.pid); if (p) o.basis = cosListe(p).map(cosBasisS); }
+    else if (o.op === 'module' && !o.basis && C.module) o.basis = C.module.filter(m => m.pid === o.pid).map(m => ({ id: m.id, name: m.name, zahl: m.zahl, status: m.status }));
+  });
   cosAnwenden(ops);
-  if (zurueck) merken({ art: 'cosAend', tag: tagIso, ops: zurueck, name: name || 'Änderung' });
+  let eintrag = null;
+  if (zurueck) { eintrag = { art: 'cosAend', tag: tagIso, ops: zurueck, name: name || 'Änderung' }; merken(eintrag); }
   cosSpeichern();
   cosAenderung = Date.now();
   zeichnen();
-  cosSenden(ops);
+  cosSenden(ops, eintrag);
 }
-function cosSenden(ops) {
+function cosSenden(ops, eintrag) {
   cosAusstehend++;
   cosNach('appChiefAendern', ops).then(d => {
     cosAusstehend--;
+    if (!d) cosFehlschlag(eintrag);   // null kommt nur bei Fehler (cosNach)
     if (cosAusstehend > 0) return;
     if (d && d.projekte) cosUebernehmen(d);
-    else cosLaden(true);   // ging schief: Stand vom Server holen
+    else cosLaden(true);   // ging schief: Stand vom Server holen, die Änderung geht sichtbar zurück
   });
+}
+/* 14.12.2026 (Code-Prüfung 1d): eine Änderung kam nicht beim Server an. Gemerkter Stand gilt nicht mehr (sonst zeigte das Gerät
+   nach dem Neuladen weiter, was nie gespeichert war), Rückgängig-Eintrag fällt weg. Die Meldung "Nicht gespeichert" kommt aus cosNach */
+function cosFehlschlag(eintrag) {
+  if (eintrag && typeof vergessen === 'function') vergessen(eintrag);
+  try { localStorage.removeItem(COS_SPEICHER); } catch (e) { /* egal */ }
+  cosGeladen = 0;
 }
 /* Rückgängig (aus rueckgaengig in AppSeite) */
 function cosRueck(a) {
@@ -2572,6 +2589,10 @@ function cosPaket(s) {
   return { id: s.id, abschnitt: s.abschnitt || '', titel: s.titel, k: s.k, fertigWenn: s.fertigWenn || '', status: s.status,
     weiterBei: s.weiterBei || '', wann: s.wann || '', verschoben: s.verschoben || 0, min: s.min || 0, bl: Object.assign({}, s.bl || {}),
     modul: s.modul || '', abgehakt: s.abgehakt || '' };
+}
+function cosBasisS(s) {
+  return { id: s.id, abschnitt: s.abschnitt || '', titel: s.titel, k: s.k, fertigWenn: s.fertigWenn || '', status: s.status,
+    weiterBei: s.weiterBei || '', wann: s.wann || '', verschoben: s.verschoben || 0, modul: s.modul || '' };
 }
 function cosOrdnen(liste) {
   const reihen = [], idx = {}, park = [];
@@ -2850,7 +2871,7 @@ function cosStart(id, k) {
     }
     zeichnen();
     cosLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
   });
 }
 
@@ -2863,7 +2884,8 @@ function cosHaken(id) {
 function cosHakenSetzen(id, neu, ohneVerlauf) {
   const s = C && C.schritte.find(x => x.id === id);
   if (!s) return;
-  if (!ohneVerlauf) merken({ art: 'cosHaken', tag: tagIso, id: id, alt: s.status, name: s.titel });
+  const vorher = s.status, eintrag = ohneVerlauf ? null : { art: 'cosHaken', tag: tagIso, id: id, alt: s.status, name: s.titel };
+  if (eintrag) merken(eintrag);
   s.status = neu;
   if (neu === 'fertig') { haptik(); if (cosWahl === id) cosWahl = null; }
   cosSpeichern();
@@ -2874,7 +2896,15 @@ function cosHakenSetzen(id, neu, ohneVerlauf) {
     melden(rest ? 'Schritt fertig. Noch ' + rest + (rest === 1 ? ' Schritt' : ' Schritte') + ' in ' + s.projekt + '.' : s.projekt + ': alle Schritte fertig.');
   }
   cosAusstehend++;
-  cosNach('appChiefHaken', id, neu === 'fertig').then(() => { cosAusstehend--; cosGeladen = 0; });
+  // 14.12.2026 (Code-Prüfung 1d): wertet die Antwort aus wie cosSenden. Ging der Haken nicht durch, springt er hier sofort zurück
+  cosNach('appChiefHaken', id, neu === 'fertig').then(d => {
+    cosAusstehend--; cosGeladen = 0;
+    if (d) return;   // null kommt nur bei Fehler (cosNach)
+    if (s.status === neu) s.status = vorher;
+    if (typeof cosFehlschlag === 'function') cosFehlschlag(eintrag);
+    cosSpeichern();
+    cosNeuZeichnen();
+  });
 }
 
 /* ── U1+B3: Fertig fragt "Aufgabe ganz erledigt?", die erledigte Zeile öffnet Nachtragen.
@@ -3589,10 +3619,15 @@ function cosKq(iso, min) { const m = Math.max(0, Number(min) || 0); return iso >
 /* R5b (Sandro 13.12.2026, ab COS_KETTE_AB): eine Sitzung unter 15 Minuten ist ein angefangenes Kästchen. Ihre Minuten gehen in die nächste
    Sitzung desselben Projekts am selben Tag (auch mehrere hintereinander), bis zusammen 15 Minuten erreicht sind. Liste = Minuten in Zeitfolge */
 const COS_KETTE_AB = '2026-12-13';
+/* R5c (Sandro 13.12., ab 14.12.): eine Kette pro Projekt und Tag. Alle Minuten laufen zusammen wie eine Sitzung, Kästchen = cosKq(Summe).
+   Pause ändert nichts, das wachsende Feld wartet und wächst beim nächsten Los weiter. ueber = Minuten der Kette (R5b: nur Rest unter 15) */
+const COS_TAGKETTE_AB = '2026-12-14';
 function cosKette(iso, liste) {
-  let ueber = 0;
+  let ueber = 0, kSum = 0;
   const k = (liste || []).map(m0 => {
-    const m = Math.max(0, Number(m0) || 0) + (iso >= COS_KETTE_AB ? ueber : 0), n = cosKq(iso, m);
+    const m0n = Math.max(0, Number(m0) || 0);
+    if (iso >= COS_TAGKETTE_AB) { ueber += m0n; const n = cosKq(iso, ueber) - kSum; kSum += n; return n; }
+    const m = m0n + (iso >= COS_KETTE_AB ? ueber : 0), n = cosKq(iso, m);
     ueber = n || !(iso >= COS_KETTE_AB) ? 0 : m;
     return n;
   });
@@ -3620,7 +3655,17 @@ function cosModellAn() { return cosKann('modul') && !!(C && Array.isArray(C.modu
 function cosModulId(id) { return (C && C.module && C.module.find(m => m.id === id)) || null; }
 /* Alle Teile aller Module mit Minuten und Kästchen, live aus den Blöcken im Paket (der laufende zählt mit), sonst der Stand vom Server.
    Blöcke am Schritt, die in keinem Modul stehen (alte App), gehören dem Modul des Schritts. Ein Block, den Los gerade anlegt, trägt b.modul */
+/* 14.12.2026 (Code-Prüfung 1c): während React zeichnet, wird der Index einmal gebaut und von allen Teilen geteilt (vorher 7 bis 9 mal pro Zeichnen).
+   Außerhalb des Zeichnens (Tippen, Rechnen in der alten App) immer frisch */
+let cosIxImZeichnen = false, cosIxGemerkt = null;
+function cosIxZeichnen(an) { cosIxImZeichnen = !!an; cosIxGemerkt = null; }
 function cosModellIndex() {
+  if (cosIxImZeichnen && cosIxGemerkt) return cosIxGemerkt;
+  const ix = cosModellIndexNeu();
+  if (cosIxImZeichnen) cosIxGemerkt = ix;
+  return ix;
+}
+function cosModellIndexNeu() {
   const bl = {}, proModul = {}, proEv = {}, gesehen = {}, mods = {};
   Object.keys((P && P.bloecke) || {}).forEach(iso => P.bloecke[iso].forEach(b => { bl[cosEvVon(b.key)] = { iso: iso, b: b }; }));
   ((C && C.module) || []).forEach(m => { mods[m.id] = m; proModul[m.id] = []; });
@@ -3858,7 +3903,7 @@ function cosProjektVoll(d, c) {
   return k > 0 && cosChipK(c) >= k;
 }
 /* Kästchen der laufenden Sitzung (z aus cosTagDaten: lauf = Minuten seit Los, -1 ohne) */
-function cosLaufKq(iso, z) { return z && z.lauf >= 0 ? cosKq(iso, z.lauf + (z.ueber || 0)) : 0; }
+function cosLaufKq(iso, z) { return z && z.lauf >= 0 ? cosKq(iso, z.lauf + (z.ueber || 0)) - cosKq(iso, z.ueber || 0) : 0; }
 /* Füllung des Felds, das gerade wächst, in Minuten 0 bis 30: bis 15 Minuten doppelt (dann zählt es), danach 30 Minuten pro Feld.
    Nur die laufende Sitzung. Fertige Sitzungen unter 15 Minuten stehen in cosAngefangen */
 function cosFeldTeil(iso, m) { const k = cosKq(iso, m); return k ? m - (k * COS_MIN - COS_MIN / 2) : m * 2; }
@@ -3870,7 +3915,7 @@ function cosFeldRest(iso, z) {
    (13.12.: vorher verschwand es beim nächsten Los). Tage davor: jede Sitzung unter 15 Minuten ein eigenes Feld */
 function cosAngefangen(iso, z) {
   if (!z) return [];
-  if (iso >= COS_KETTE_AB) return z.lauf >= 0 || !(z.ueber > 0) ? [] : [Math.min(COS_MIN - 0.01, cosFeldTeil(iso, z.ueber))];   // R5b: ein Feld, das weiterwächst
+  if (iso >= COS_KETTE_AB) { const t = z.ueber > 0 ? cosFeldTeil(iso, z.ueber) : 0; return z.lauf >= 0 || !(t > 0) ? [] : [Math.min(COS_MIN - 0.01, t)]; }   // R5b/R5c: ein Feld, das weiterwächst
   return (z.dL || []).filter(m => m > 0 && !cosKq(iso, m)).map(m => Math.min(COS_MIN - 0.01, cosFeldTeil(iso, m)));
 }
 function cosChipAn(c) { return (c && c.an) || []; }
@@ -4636,10 +4681,14 @@ function pjNotizSenden(pid, t, sichern, basis) {
   cosAenderung = Date.now();
   cosNach('appChiefNotiz', pid, t, !!sichern, basis == null ? null : String(basis).trim()).then(d => {
     cosAusstehend--;
+    // 14.12.2026 (Code-Prüfung 1e): ging die Notiz nicht durch, bleibt der Text als Entwurf stehen und geht beim nächsten Verlassen wieder raus
+    if (!d && !sichern) { cosNotizEntwurf[pid] = t; cosNotizBasis[pid] = basis == null ? '' : basis; cosNotizGeaendert[pid] = true; }
     if (cosAusstehend > 0) return;
     if (d && d.projekte) cosUebernehmen(d); else cosLaden(true);
   });
 }
+/* 14.12.2026 (Code-Prüfung 1e): App geht in den Hintergrund (Wischen, Sperren): offene Notizen sofort senden, sonst lagen sie nur im Arbeitsspeicher */
+function pjNotizAlleRaus() { Object.keys(cosNotizGeaendert).forEach(pid => { if (cosNotizGeaendert[pid]) pjNotizRaus(pid); }); }
 function pjArchivKlappen() { cosArchivAuf = !cosArchivAuf; haptik(); zeichnen(); }
 
 /* ── Offen: konkrete Schritte nach Seit, älteste oben. Darunter frei (Spalte G) und grob ── */
@@ -4719,6 +4768,18 @@ function cosModAufZu(pid, mid) {
   const l = cosModOffen(p), zu = l.indexOf(mid) >= 0;
   cosModAuf[pid] = zu ? l.filter(x => x !== mid) : l.concat([mid]);
   if (zu && cosModSort === mid) cosModSort = null;
+  haptik(); zeichnen();
+}
+/* 14.12.: Zeile "n fertige Module" auf und zu. Zu schließt auch die darin offenen fertigen Module */
+function cosFertigeKlappen(pid, an) {
+  const p = cosPid(pid);
+  if (!p) return;
+  if (!an) {
+    const fertig = cosModule(p).filter(m => m.fertig).map(m => m.id);
+    cosModAuf[pid] = cosModOffen(p).filter(x => fertig.indexOf(x) < 0);
+    if (fertig.indexOf(cosModSort) >= 0) cosModSort = null;
+  }
+  cosAuf.modFertig = !!an;
   haptik(); zeichnen();
 }
 function cosModSortZu(mid) { cosModSort = cosModSort === mid ? null : mid; cosModWeg = null; haptik(); zeichnen(); }
@@ -4849,13 +4910,16 @@ function cosErledigtSchritte(p) {
 }
 /* Zeit: Kästchen pro Tag (fertige Blöcke des Projekts), neueste oben */
 function cosZeitTage(p, alle) {
-  if (cosModellAn()) {   // Modell R6: Zeit pro Tag aus den Blöcken der Module (Teile pro Tag), der laufende zählt erst nach Fertig
-    const ix = cosModellIndex(), t = {}, h = heute();
+  if (cosModellAn()) {   // Modell R6: Zeit pro Tag aus den Blöcken der Module (Teile pro Tag)
+    // 14.12.2026 (Code-Prüfung 1c): summiert die Kästchen aus dem Index, statt neu zu runden. Dann zeigen Verlauf, Modul und Kopf
+    // dieselbe Zahl (R5: Summen addieren, nie neu runden; die Kette R5b läuft dort schon in Zeitfolge). Die laufende Sitzung zählt
+    // wie im Modul und bei "gemacht" schon mit
+    const ix = cosModellIndex(), t = {};
     cosModulRoh(p).forEach(m => (ix.proModul[m.id] || []).forEach(x => {
-      if (x.b && (!zaehlt(x.b) || (x.iso === h && cosBlockArt(h, x.b) === 'laeuft'))) return;
-      (t[x.iso] = t[x.iso] || []).push(x.min);
+      if (x.b && !zaehlt(x.b)) return;
+      t[x.iso] = (t[x.iso] || 0) + x.k;
     }));
-    return Object.keys(t).sort().reverse().map(iso => ({ iso: iso, n: cosKqTag(iso, t[iso]) })).filter(x => x.n > 0);
+    return Object.keys(t).sort().reverse().map(iso => ({ iso: iso, n: t[iso] })).filter(x => x.n > 0);
   }
   alle = alle || cosAlleBloecke();
   const h = heute(), tage = {};
@@ -6085,7 +6149,7 @@ function cosModStart(p, mid, sid, text) {
     }
     zeichnen();
     cosLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
   });
 }
 /* S4 Schritt davor: steht oben im laufenden Modul, die Zeit läuft weiter */
@@ -6191,7 +6255,7 @@ async function cosVergessenNach(iso, key) {
     if (d && d.key) merken({ art: 'cosNachV', tag: tagIso, iso: iso, neu: d.key, alt: cosKopie(b), titel: s ? s.titel : (b.titel || ''), sid: s ? s.id : '', name: 'Nachgetragen' });
     melden(d && d.meldung ? d.meldung : 'Nachgetragen, zählt halb.');
     planSchliessen();
-    abfragen(true);
+    abfragen();
     if (C) cosLaden(true);
   } catch (e) {
     if (plan) { plan.sendet = false; planZeichnen(); }
@@ -6207,7 +6271,7 @@ async function cosVergessenZurueck(a) {
     const d = await server('appBlockPlanen', { tag: a.iso, min: b.min, start: b.start, bereich: b.bereich, titel: a.titel, schritt: '', taskRef: '', taskTitel: '' });
     if (a.sid && chief && d && d.key) await server('appChiefZuordnen', d.key, a.sid);
   } catch (e) { melden(e.message || String(e)); }
-  abfragen(true);
+  abfragen();
   if (C) cosLaden(true);
 }
 function cosWannAufZu(id) { cosWannAuf = cosWannAuf === id ? null : id; haptik(); heuteNeu(); }
@@ -6259,7 +6323,7 @@ function cosEinplanen(liste, ohneVerlauf) {
     zeichnen();
     cosLaden(true);
     cosBelegtLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
   });
 }
 /* U1+B3: ende (Minuten) setzt bei Nachtragen das Ende von Fertig mit, '' nimmt es weg, undefined lässt es */
@@ -6290,7 +6354,7 @@ function cosVerschieben(key, startMin, k, ohneVerlauf, danach, ende) {
     zeichnen();
     cosLaden(true);
     cosBelegtLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
   });
 }
 function cosAusplanen(key, ohneVerlauf) {
@@ -6302,7 +6366,7 @@ function cosAusplanen(key, ohneVerlauf) {
   P.bloecke[h] = l.filter(x => x !== b);
   haptik();
   zeichnen();
-  cosNach('appChiefAusplanen', key).then(() => { cosLaden(true); cosBelegtLaden(true); if (offen === 0) abfragen(true); });
+  cosNach('appChiefAusplanen', key).then(() => { cosLaden(true); cosBelegtLaden(true); if (offen === 0) abfragen(); });
 }
 function cosZuordnen(key, sid, ohneVerlauf) {
   const b = bloeckeVon(heute()).find(x => x.key === key), s = sid ? C.schritte.find(x => x.id === sid) : null;
@@ -6334,7 +6398,7 @@ function cosRueckTag(a) {
   if (a.art === 'cosPlanWeg') {
     const b = a.b, k = Math.max(1, Math.round((b.min || COS_MIN) / COS_MIN));
     if (a.sid) cosEinplanen([{ id: a.sid, start: b.start, k: Math.min(COS_SITZUNG, k) }], true);
-    else cosNach('appBlockPlanen', { tag: heute(), min: b.min, bereich: b.bereich, titel: titelTeile(b).was || b.titel || b.bereich, start: b.start }).then(() => { if (offen === 0) abfragen(true); });
+    else cosNach('appBlockPlanen', { tag: heute(), min: b.min, bereich: b.bereich, titel: titelTeile(b).was || b.titel || b.bereich, start: b.start }).then(() => { if (offen === 0) abfragen(); });
     return true;
   }
   return false;
@@ -6434,7 +6498,7 @@ function cosKaestchenLoeschen(key, alt) {   // alt: aus der Frage nach einem alt
     }
     eintrag.weg = d && d.weg ? d.weg : null;
     cosLaden(true); cosBelegtLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
   });
   merken(eintrag);
   haptik();
@@ -6456,7 +6520,7 @@ function cosDochNichtZurueck(a) {
       a.b.key = d.key;
     }
     cosLaden(true); cosBelegtLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
     zeichnen();
   });
 }
@@ -6481,7 +6545,7 @@ function cosAbgelehnt(d, eintrag, zurueck) {
   haptik();
   melden(cosAbgelehntText(d));
   zeichnen();
-  abfragen(true);
+  abfragen();
 }
 /* ── Blatt: Plus. Kästchen aus dem Chief, aus allen Projekten oder ohne Projekt. Tasks und Nachtragen wie bisher ── */
 function cosEinplanenOeffnen() {
@@ -6556,7 +6620,7 @@ function cosBlockFrei(b, bereich, was) {
       melden(b.jetzt ? 'Läuft.' : d.meldung || 'Eingeplant.');
     }
     cosBelegtLaden(true);
-    if (offen === 0) abfragen(true);
+    if (offen === 0) abfragen();
   });
 }
 
@@ -6989,6 +7053,7 @@ function chiefOeffnen() { ansicht = 'chief'; cosProjekt = null; zeichnen(); cosL
     if (document.visibilityState !== 'visible' || typeof ansicht === 'undefined' || ansicht !== 'chief' || !P || cosZieh) return;
     const a = document.activeElement;
     if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.isContentEditable)) return;
+    if (!(typeof cosLaufBlock === 'function' && cosLaufBlock())) return;   // 14.12.2026 (1f): nur wenn ein Kästchen läuft, sonst ändert sich nichts
     zeichnen();
   }, 30000);
 })();
@@ -7247,6 +7312,154 @@ function cosMorgenNot() {
   .sen-blatt textarea { display: block; margin: 0; padding: var(--abstand-5) var(--abstand-6); font-size: var(--schrift-text); }
   .sen-blatt input[type=time] { width: 100%; height: 46px; font-size: var(--schrift-text); }
   @media (prefers-reduced-motion: reduce) { .sen-kopf .ring, .sen-kopf .zahl, .sen-uhr, .sen-gang, .sen-zeile.neu, .sen-blatt.neu .sen-blatt-in, .sen-punkt { animation: none; } }
+  /* ── Sensi Themen (seit 09.12.2026): Karte mit höchstens drei Themen, Was bleibt?, Blätter. Ohne Zahl, ohne Rot ── */
+  .sen-th-park { margin-left: auto; min-height: 32px; padding: 0 var(--abstand-2); font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); text-transform: none; letter-spacing: 0; }
+  .sen-th-reihe { display: grid; gap: var(--abstand-4); margin-top: var(--abstand-4); }
+  body.mac .sen-th-reihe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6); align-items: stretch; }
+  .sen-th { display: flex; flex-direction: column; gap: var(--abstand-4); width: 100%; min-height: 44px; padding: var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
+  .sen-th-kopf { display: flex; flex-direction: column; gap: var(--abstand-2); text-align: left; min-height: 44px; }
+  .sen-th b { font-size: var(--schrift-gross); line-height: 1.2; }
+  .sen-th b em { margin-left: var(--abstand-4); padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); background: var(--sen-hell); color: var(--sen); font-style: normal; font-weight: 600; font-size: var(--schrift-mini); vertical-align: middle; }
+  .sen-th i { font-size: var(--schrift-klein); color: var(--leise); line-height: 1.35; }
+  .sen-th q, .sen-th-lose q, .sen-th-satz q { display: block; font-size: var(--schrift-text); line-height: 1.4; quotes: '„' '“'; }
+  .sen-th q { margin-top: var(--abstand-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .sen-th q.neu { animation: ciein .4s ease-out; }
+  .sen-th > small { font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-th-weiter { margin-top: auto; padding-top: var(--abstand-3); font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); }
+  .sen-th-weiter.an { align-self: flex-start; margin-top: var(--abstand-3); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-rund); background: var(--sen); color: var(--sen-auf); }
+  .sen-th.leer { align-items: center; justify-content: center; background: none; border: 1px dashed var(--linie); color: var(--sen); font-weight: 600; font-size: var(--schrift-klein); }
+  .sen-th-cover { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-2); }
+  .sen-th-cover.gross { flex-wrap: wrap; margin-top: 0; }
+  .sen-th-offen { margin-top: var(--abstand-7); }
+  .sen-th-offen > small { display: block; font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); margin-bottom: var(--abstand-2); }
+  .sen-th-pfeil { padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-rund); background: var(--sen-hell); color: var(--sen); font-weight: 600; font-size: var(--schrift-klein); }
+  .sen-th-zeile { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: var(--abstand-5); align-items: center; width: 100%; min-height: 44px; text-align: left; padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); font-size: var(--schrift-klein); }
+  .sen-th-zeile .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sen-th-zeile .t small { display: block; color: var(--leise); }
+  .sen-th-lose { padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
+  .sen-th-lose .sen-chips { margin-top: var(--abstand-4); }
+  .sen-chips button.weg { flex: 0 0 auto; background: none; color: var(--leise); }
+  .sen-th-unten { margin-top: var(--abstand-7); }
+  .sen-th-unten.sen-chips.klein button { flex: 1 1 auto; height: 44px; background: var(--sen-hell); color: var(--sen); }
+  .sen-th-satz { padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
+  .sen-th-satz:first-of-type { border-top: 0; }
+  .sen-th-satz small { display: block; margin-top: var(--abstand-1); font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-th-pz { min-height: 44px; }
+  .sen-satz-werk { margin-top: var(--abstand-2); border-top: 0; }
+  .sen-blatt .sen-leise { padding-top: var(--abstand-7); }
+  /* Liste je Thema (seit 13.12.2026): oben die eine Sache, Fertig laut, Nicht jetzt leise, Spur nur hoch */
+  .sen-th-oben { display: flex; flex-direction: column; gap: var(--abstand-4); }
+  .sen-th-sache { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--abstand-5); align-items: center; text-align: left; min-height: 44px; }
+  .sen-th-sache .t { min-width: 0; font-size: var(--schrift-text); font-weight: 600; line-height: 1.3; }
+  .sen-th-sache .t small { display: block; margin-top: var(--abstand-1); font-size: var(--schrift-klein); font-weight: 400; color: var(--leise); }
+  .sen-th-knoepfe { display: flex; gap: var(--abstand-3); }
+  .sen-th-knoepfe button { flex: 1 1 auto; height: 44px; padding: 0 var(--abstand-5); border-radius: var(--radius-rund); font-size: var(--schrift-klein); font-weight: 600; background: none; color: var(--leise); }
+  .sen-th-knoepfe button.an { background: var(--sen); color: var(--sen-auf); }
+  .sen-th-rein { margin-top: auto; min-height: 44px; border-radius: var(--radius-gross); border: 1px dashed var(--linie); color: var(--sen); font-size: var(--schrift-klein); font-weight: 600; }
+  .sen-th-spur { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); min-height: 44px; text-align: left; }
+  .sen-th-spur .sen-th-cover { margin-top: 0; }
+  .sen-th-spur small { font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-th-cover .neu { animation: ciein .4s ease-out; }
+  .sen-th.leer.zu { cursor: default; border-style: dotted; color: var(--leise); font-weight: 400; }
+  .sen-th.leer.zu small { color: var(--leise); }
+  .sen-th-plus { margin-top: var(--abstand-4); }
+  .sen-th-zwischen { display: block; margin: var(--abstand-6) 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-th-zeile button.t { text-align: left; min-height: 44px; }
+  .sen-th-zeile .sen-chips.klein { flex-wrap: nowrap; }
+  .sen-th-alt { grid-template-columns: 34px minmax(0, 1fr); }
+  .sen-th-alt .sen-drei { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
+  /* Schmale Zeile unter den Themen: Handy, Gehen, Bildschirm, ein Tipp klappt auf */
+  .sen-klein { display: flex; gap: var(--abstand-4); margin: 0 0 var(--abstand-7); overflow-x: auto; }
+  .sen-klein button { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--abstand-1); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
+  .sen-klein button b { font-size: var(--schrift-mini); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
+  .sen-klein button span { font-size: var(--schrift-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .sen-klein button.an { background: var(--sen-hell); }
+  .sen-klein button.an b { color: var(--sen); }
+  body.mac .sen-klein { gap: var(--abstand-9); margin-bottom: var(--abstand-9); }
+  @media (prefers-reduced-motion: reduce) { .sen-th q.neu, .sen-th-cover .neu { animation: none; } }
+  /* ── Gestaltung A Ruhe (seit 13.12.2026, Sandros Wahl, runde4): jedes Thema eine eigene Karte, leicht getönt in seiner Farbe ──
+     Ausnahme von "Farbe nur im Punkt" (CLAUDE.md Gestaltung Mac), nur für die Themenkarten: Sandro 13.12. "ganze Karte leicht getönt".
+     Vier ruhige Töne zu Sensi: Rosé, Salbei, Schiefer, Ocker. --f Akzent (Punkt, Pille, Text), --f-flaeche Karte, --f-pille Pille */
+  :root {
+    --sen-f1: #8B2A2A; --sen-f1-flaeche: #FBF3F2; --sen-f1-pille: #F1DEDB;
+    --sen-f2: #46653F; --sen-f2-flaeche: #F3F7F1; --sen-f2-pille: #DDE8D9;
+    --sen-f3: #3A5574; --sen-f3-flaeche: #F2F5F9; --sen-f3-pille: #DCE4EE;
+    --sen-f4: #805A1C; --sen-f4-flaeche: #FAF5EC; --sen-f4-pille: #EFE3CC;
+  }
+  @media (prefers-color-scheme: dark) { :root {
+    --sen-f1: #E0928A; --sen-f1-flaeche: #2A2120; --sen-f1-pille: #3E2B29;
+    --sen-f2: #A3C399; --sen-f2-flaeche: #212620; --sen-f2-pille: #2E392B;
+    --sen-f3: #9DB6D6; --sen-f3-flaeche: #20242A; --sen-f3-pille: #2C3442;
+    --sen-f4: #DDB878; --sen-f4-flaeche: #28241D; --sen-f4-pille: #3C3325;
+  } }
+  .sen-f1 { --f: var(--sen-f1); --f-flaeche: var(--sen-f1-flaeche); --f-pille: var(--sen-f1-pille); }
+  .sen-f2 { --f: var(--sen-f2); --f-flaeche: var(--sen-f2-flaeche); --f-pille: var(--sen-f2-pille); }
+  .sen-f3 { --f: var(--sen-f3); --f-flaeche: var(--sen-f3-flaeche); --f-pille: var(--sen-f3-pille); }
+  .sen-f4 { --f: var(--sen-f4); --f-flaeche: var(--sen-f4-flaeche); --f-pille: var(--sen-f4-pille); }
+
+  .sen-thks { display: grid; gap: 0; }
+  body.mac .sen-thks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-9); align-items: stretch; margin-bottom: var(--abstand-9); }
+  body.mac .sen-thks > * { margin-bottom: 0; }
+  .sen-thk { display: flex; flex-direction: column; gap: var(--abstand-5); background: var(--f-flaeche); }
+  .sen-thk .bereich .punkt { background: var(--f); }
+  .sen-thk > .bereich { margin-bottom: 0; }
+  .sen-thk-name { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; min-height: 32px; }
+  .sen-thk-rechts { margin-left: auto; min-height: 32px; font-size: var(--schrift-klein); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--f); }
+  .sen-thk-frage { margin-top: calc(-1 * var(--abstand-4)); text-align: left; font-size: var(--schrift-klein); line-height: 1.35; color: var(--leise); }
+  .sen-thk-sache { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--abstand-6); align-items: center; text-align: left; min-height: 44px; }
+  .sen-thk-sache .sen-cover { width: 72px; height: 104px; background: var(--f-pille); color: var(--f); }
+  .sen-thk-sache .t { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-1); }
+  .sen-thk-sache .t b { font-size: var(--schrift-gross); font-weight: 700; line-height: 1.25; }
+  .sen-thk-sache .t small { font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-thk-unten { display: flex; align-items: center; gap: var(--abstand-5); margin-top: auto; min-height: 44px; }
+  .sen-thk-pille { height: 44px; padding: 0 var(--abstand-6); border-radius: var(--radius-rund); background: var(--f-pille); color: var(--f); font-size: var(--schrift-klein); font-weight: 700; white-space: nowrap; }
+  .sen-thk-leise { min-height: 44px; padding: 0 var(--abstand-2); font-size: var(--schrift-klein); color: var(--leise); white-space: nowrap; }
+  .sen-thk-spur { margin-left: auto; display: flex; gap: var(--abstand-2); min-height: 44px; align-items: center; }
+  .sen-thk-spur .sen-cover.klein { width: 26px; height: 38px; background: var(--f-pille); color: var(--f); font-size: var(--schrift-mini); }
+  .sen-thk-spur .neu { animation: ciein .4s ease-out; }
+  .sen-thk-rein { min-height: 52px; border-radius: var(--radius-gross); border: 1px dashed var(--f); color: var(--f); font-size: var(--schrift-klein); font-weight: 600; }
+  .sen-thk-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--abstand-1); min-height: 64px; margin-bottom: var(--abstand-6);
+    border-radius: var(--radius-karte); border: 1px dashed var(--linie); color: var(--sen); font-size: var(--schrift-klein); font-weight: 600; }
+  .sen-thk-leer.zu { border-style: dotted; color: var(--leise); font-weight: 400; }
+  .sen-thk-leer small { color: var(--leise); }
+
+  /* Leiste ohne Fläche: Was bleibt? links, drei leise Wege rechts */
+  .sen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-7); margin: 0 0 var(--abstand-6); padding: 0 var(--abstand-2); }
+  body.mac .sen-leiste { margin-bottom: var(--abstand-9); padding: 0; }
+  .sen-leiste-offen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-5); min-width: 0; }
+  .sen-leiste-offen > small { font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-leiste-werk { display: inline-flex; align-items: center; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); }
+  .sen-leiste-werk .sen-cover.klein { width: 26px; height: 38px; font-size: var(--schrift-mini); }
+  .sen-leiste-werk em { font-style: normal; font-weight: 700; color: var(--sen); }
+  .sen-leiste-wege { display: flex; gap: var(--abstand-6); margin-left: auto; }
+  .sen-leiste-wege button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); }
+  .sen-leiste .sen-th-lose { flex: 1 1 100%; }
+
+  /* Schmale Zeile Handy, Gehen, Bildschirm auf weißer Fläche, die Karte klappt darunter auf (Mac: in ihrer Spalte) */
+  .sen-klein button { background: var(--karte); box-shadow: var(--schatten); }
+  .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-9); overflow: visible; }
+  .sen-klein-sp { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-9); }
+  .sen-klein-sp > button { width: 100%; }
+  .sen-klein-sp > .karte { margin: 0; }
+
+  /* Themenblatt: Kopf in der Farbe des Themas, Leitfrage als Satz, leise Wege */
+  .sen-thb-kopf { display: flex; align-items: flex-start; gap: var(--abstand-4); margin: var(--abstand-4) 0 var(--abstand-2); padding: var(--abstand-6); border-radius: var(--radius-gross); background: var(--f-flaeche); }
+  .sen-thb-kopf .punkt { flex: 0 0 auto; width: 8px; height: 8px; margin-top: var(--abstand-3); border-radius: var(--radius-rund); background: var(--f); }
+  .sen-thb-kopf .t { flex: 1; font-size: var(--schrift-gross); line-height: 1.35; color: var(--text); }
+  .sen-thb-kopf .t small { display: block; margin-top: var(--abstand-1); font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-thb-kopf button { min-height: 32px; font-size: var(--schrift-klein); font-weight: 700; color: var(--f); }
+  .sen-thb-zeile { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .sen-thb-wege { display: flex; align-items: center; gap: var(--abstand-2); }
+  .sen-thb-wege button { min-width: 44px; min-height: 44px; padding: 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-thb-wege button.pfeil { font-size: var(--schrift-text); color: var(--sen); }
+  .sen-thb-spaeter, .sen-thb-dazu { display: block; min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); text-align: left; }
+  .sen-thb-farbe .sen-cover { background: var(--f-pille); color: var(--f); }
+  .sen-thb-farbe .sen-thb-wege button.pfeil, .sen-thb-farbe .sen-thb-dazu, .sen-thb-farbe .sen-thb-zurueck button { color: var(--f); }
+  .sen-thb-zurueck { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-thb-zurueck button { min-height: 44px; font-weight: 700; color: var(--sen); }
+  .sen-thb-spaeter { width: 100%; border-top: 1px solid var(--linie); color: var(--leise); font-weight: 600; }
+  .sen-feld input + input { margin-top: var(--abstand-3); }
+  @media (prefers-reduced-motion: reduce) { .sen-thk-spur .neu { animation: none; } }
 </style>
 <div id="senBlatt" class="sen-blatt"></div>
 <script>
@@ -7297,9 +7510,10 @@ function senUhrSetzenL(u) {
 function senNach(fn, ...args) {
   offen++; senAusstehend++; senLetzte = Date.now();
   let erg = null;
-  kette = kette.then(() => server(fn, ...args)
+  // Ein Satz (appSensiSatz) geht über den Ausgang: ohne Netz bleibt er liegen und geht später raus
+  kette = kette.then(() => (NOCHMAL_FN.has(fn) ? serverSicher : server)(fn, ...args)
     .then(d => { erg = d; })
-    .catch(e => { erg = null; melden(e.message || String(e)); }))
+    .catch(e => { erg = null; melden(e && e.bleibt ? 'Kein Netz. Das geht raus, sobald es wieder da ist.' : (e.message || String(e))); }))
     .then(() => {
       offen--; geschrieben++; senAusstehend--;
       if (erg && erg.paket && senAusstehend === 0) senUebernehmen(erg.paket);
@@ -7313,7 +7527,7 @@ function senP() { const d = SN[tagIso]; return (d && d.punkte) || { lesen: { je:
 function senLesenPkt(min) { const L = senP().lesen; return min >= L.ab ? Math.floor(min / L.je) * L.punkte : 0; }
 /* Seiten (Knopf +): 1 Punkt je 10, erst ab dem Stichtag des Servers */
 function senSeitenPkt(n, iso) { const S = senP().seiten; return S && iso >= S.seit ? Math.floor(n / S.je) * S.punkte : 0; }
-function senFilmPkt(f) { const F = senP().film; if (f.art === 'Serie') return senP().serie || 0; return f.ganz ? F.ganz + (f.handyWeg || f.ort === 'Kino' ? F.handyWeg : 0) : F.nichtGanz; }
+function senFilmPkt(f) { const F = senP().film; if (f.art === 'Serie') return senP().serie || 0; if (f.art === 'Podcast') return 0; return f.ganz ? F.ganz + (f.handyWeg || f.ort === 'Kino' ? F.handyWeg : 0) : F.nichtGanz; }
 function senZahl(x) { return String(Math.round((Number(x) || 0) * 10) / 10).replace('.', ','); }
 function senKopie(x) { return JSON.parse(JSON.stringify(x)); }
 function senMin() { return senUhrL ? Math.max(0, Math.round((Date.now() - senUhrL.start) / 60000)) : 0; }
@@ -7382,6 +7596,8 @@ function senSeiteSenden() {
   if (fertig) senGewinn(iso, senP().buch.fertig, titel + ' beendet', { art: 'buch', text: titel + ' beendet', punkte: senP().buch.fertig });
   zeichnen();
   senNach('appSensiSeite', werkId, seite, fertig).then(r => { if (r && r.schluessel) eintrag.schluessel = r.schluessel; else if (!r) { eintrag.kaputt = true; } });
+  // Buch zu Ende gelesen: die eine Frage danach (app/sensi/themen.js)
+  if (fertig && b && typeof senSatzBlatt === 'function' && senThemenL()) senSatzBlatt({ id: b.id, titel: titel, art: 'Buch', cover: b.cover || '', thema: b.thema || '' });
 }
 
 /* ── Lesen mit Uhr (bis 24.11.2026): nur noch Stopp für eine Uhr, die auf einem Gerät noch läuft ── */
@@ -7457,6 +7673,8 @@ function senRueck(a) {
     senNach('appSensiZurueck', a.schluessel);
   } else if (a.art.indexOf('senGang') === 0) {   // Spazieren (app/sensi/blaetter.js)
     senGangRueck(a);
+  } else if (a.art === 'senThema') {   // Themen und Sätze (app/sensi/themen.js)
+    if (senThemaRueck(a) === false) return;
   } else if (a.art === 'senWerk') {
     if (!a.zurueck) { verlauf.push(a); kopfSetzen({ undoAus: false }); melden('Einen Moment, das wird noch gespeichert. Dann geht Rückgängig.'); return; }
     if (a.vorher) SN[a.iso] = a.vorher;
@@ -7583,6 +7801,7 @@ function senBuchEnde(status) {
   if (status === 'fertig') senGewinn(iso, senP().buch.fertig, b.titel + ' beendet', { text: b.titel + ' beendet', punkte: senP().buch.fertig });
   else melden('„' + b.titel + '“ abgebrochen. Auch gut.');
   zeichnen();
+  if (status === 'fertig' && senThemenL()) senSatzBlatt({ id: b.id, titel: b.titel, art: 'Buch', cover: b.cover || '', thema: b.thema || '' });
 }
 function senBuchWeg() {
   const b = senB.b;
@@ -7593,10 +7812,10 @@ function senBuchWeg() {
 }
 
 /* Film eintragen */
-function senFilmNeu() { senBlattAuf({ art: 'film', f: { art: 'Film', titel: '', link: '', ganz: true, handyWeg: false, ort: '', bewertung: 0 }, fokus: 'senFTitel' }); }
+function senFilmNeu(art) { senBlattAuf({ art: 'film', f: { art: art === 'Podcast' ? 'Podcast' : 'Film', titel: '', von: '', link: '', ganz: true, handyWeg: false, ort: '', bewertung: 0 }, fokus: 'senFTitel' }); }
 function senFilmSetzen(k, v) {
   const f = senB.f;
-  f.titel = senLies('senFTitel'); f.link = senLies('senFLink');
+  f.titel = senLies('senFTitel'); f.link = senLies('senFLink'); if ($('senFVon')) f.von = senLies('senFVon');
   if (k === 'bewertung' && f.bewertung === v) v = 0;
   if (k === 'ort' && f.ort === v) v = '';
   f[k] = v;
@@ -7605,14 +7824,20 @@ function senFilmSetzen(k, v) {
 }
 function senFilmSichern() {
   const f = Object.assign({}, senB.f, { titel: senLies('senFTitel').trim(), link: senLies('senFLink').trim() });
+  if ($('senFVon')) f.von = senLies('senFVon').trim();
   if (!f.titel) { melden('Titel fehlt.'); const el = $('senFTitel'); if (el) el.focus(); return; }
   if (f.ort === 'Kino') f.handyWeg = true;
-  const iso = tagIso, p = senFilmPkt(f);
+  const iso = tagIso, pod = f.art === 'Podcast', p = senFilmPkt(f);
+  if (pod) { f.ort = ''; f.handyWeg = false; f.ganz = true; }
   senBlattZu(); haptik();
-  const tmp = Object.assign({ id: 'neu' + Date.now(), punkte: p, quelle: 'MUBI' }, f);
-  senWerk('neu', f, (f.art === 'Serie' ? 'Serie: ' : 'Film: ') + f.titel, d => { d.filme = (d.filme || []).concat([tmp]); });
-  senGewinn(iso, p, '„' + f.titel + '“ eingetragen', { text: (f.art === 'Serie' ? 'Serie ' : 'Film ') + f.titel, punkte: p });
+  const tmp = Object.assign({ id: 'neu' + Date.now(), punkte: p, quelle: pod ? 'Podcast' : 'MUBI' }, f);
+  // Podcast (seit 09.12.2026): nur Spur am Thema, keine Punkte, steht nicht bei den Filmen des Tages
+  const wartet = senWerk('neu', f, (pod ? 'Podcast: ' : f.art === 'Serie' ? 'Serie: ' : 'Film: ') + f.titel, d => { if (!pod) d.filme = (d.filme || []).concat([tmp]); });
+  if (pod) melden('„' + f.titel + '“ eingetragen.');
+  else senGewinn(iso, p, '„' + f.titel + '“ eingetragen', { text: (f.art === 'Serie' ? 'Serie ' : 'Film ') + f.titel, punkte: p });
   zeichnen();
+  // Danach die eine Frage: Was bleibt? (nur mit Themen vom Server, das Werk bekommt seine ID mit der Antwort)
+  if (senThemenL()) senSatzBlatt({ id: tmp.id, titel: f.titel, art: f.art, cover: '', thema: '' }, '', wartet);
 }
 function senFilmAnsicht(id) {
   const d = SN[tagIso], f = d && (d.filme || []).find(x => x.id === id);
@@ -7688,13 +7913,16 @@ function senGangWegLokal(e, b, min) {
   }
 }
 /* Das Blatt baut bei jedem Zeichnen neu: Eingetipptes vorher übernehmen, Fokus und Cursor danach halten (Diktat, Tastatur) */
-function senGangLesen(b) { [['senGNotiz', 'notiz'], ['senGKm', 'km'], ['senGMin', 'min'], ['senGZeit', 'zeit'], ['senGOrt', 'ortNeu']].forEach(([id, k]) => { const el = $(id); if (el) b[k] = el.value; }); }
-function senGangZeichnen(b) {
+const SEN_GANG_FELDER = [['senGNotiz', 'notiz'], ['senGKm', 'km'], ['senGMin', 'min'], ['senGZeit', 'zeit'], ['senGOrt', 'ortNeu']];
+function senFelderLesen(b, felder) { felder.forEach(([id, k]) => { const el = $(id); if (el) b[k] = el.value; }); }
+function senFelderZeichnen(b, felder) {
   const a = document.activeElement, id = a && a.id, pos = a && typeof a.selectionStart === 'number' ? a.selectionStart : null;
-  senGangLesen(b); senBlattZeichnen();
+  senFelderLesen(b, felder); senBlattZeichnen();
   const el = id && $(id);
   if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) { /* time, number */ } }
 }
+function senGangLesen(b) { senFelderLesen(b, SEN_GANG_FELDER); }
+function senGangZeichnen(b) { senFelderZeichnen(b, SEN_GANG_FELDER); }
 function senGangSetzen(k, v) {
   const b = senB;
   if (!b) return;
@@ -7858,6 +8086,331 @@ function sensiOeffnen() { if (senB) senBlattZu(); ansicht = 'sensi'; zeichnen();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ansicht === 'sensi') senLaden(tagIso, true); });
   document.addEventListener('keydown', e => { if (senB && e.key === 'Escape') { e.preventDefault(); senBlattZu(); } });
 })();
+/* ── Sensi Themen (seit 09.12.2026): womit beschäftige ich mich gerade ──
+   Höchstens drei aktive Themen mit Leitfrage und einem nächsten Schritt, dazu der Parkplatz. Nach jedem Werk ein Satz aus dem Kopf
+   (Blatt Was bleibt?), nach sechs Wochen ein Rückblick. Seit 13.12.2026 je Thema eine Liste (app/sensi/liste.js), Punkte pro Thema und Tag.
+   Daten: d.themen aus appSensi (SensiThemen.js). Gezeichnet in React (ui/src/sensi/Themen.jsx, ThemaBlatt.jsx). */
+const SEN_SATZ_FELDER = [['senSatz', 'satz'], ['senSSchritt', 'schritt']];
+const SEN_THEMA_FELDER = [['senTName', 'name'], ['senTFrage', 'leitfrage'], ['senTSchritt', 'schritt'], ['senTIdee', 'idee']];
+const SEN_RUECK_FELDER = [['senRSatz', 'satz'], ['senRErgebnis', 'ergebnis']];
+
+function senThemenL() { const d = SN[tagIso]; return (d && d.themen) || null; }
+function senThemaL(id) { const t = senThemenL(); return (t && t.aktiv.find(x => x.id === id)) || null; }
+function senSchluesselNeu(vor) { return vor + '|' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+
+/* Thema oder Satz ändern: sofort hier, dann beim Server. Der Server gibt den Gegenschritt für Rückgängig (wie senWerk) */
+function senThemaRuf(fn, op, daten, name, lokal) {
+  const iso = tagIso, d = SN[iso];
+  const eintrag = { art: 'senThema', fn: fn, tag: iso, iso: iso, vorher: d ? senKopie(d) : null, zurueck: null, name: name };
+  if (d && d.themen && lokal) lokal(d.themen);
+  merken(eintrag);
+  zeichnen();
+  return senNach(fn, op, Object.assign({ tag: iso }, daten)).then(r => {
+    if (r && r.zurueck) eintrag.zurueck = r.zurueck;
+    else { const i = verlauf.indexOf(eintrag); if (i >= 0) verlauf.splice(i, 1); kopfSetzen({ undoAus: !verlauf.length }); }
+    return r;
+  });
+}
+/* Rückgängig (aus senRueck). false: der Server hat noch nicht geantwortet, der Eintrag bleibt liegen */
+function senThemaRueck(a) {
+  if (!a.zurueck) { verlauf.push(a); kopfSetzen({ undoAus: false }); melden('Einen Moment, das wird noch gespeichert. Dann geht Rückgängig.'); return false; }
+  if (a.vorher) SN[a.iso] = a.vorher;
+  zeichnen();
+  senNach(a.fn, a.zurueck.op, Object.assign({ tag: a.iso }, a.zurueck.daten));
+  return true;
+}
+
+/* ── Blatt Was bleibt?: ein Satz aus dem Kopf, mit einem Tipp einem Thema zugeordnet, frei der nächste Schritt ──
+   werk: { id, titel, art, cover, thema } oder nichts (Satz ohne Werk). wartet: Antwort vom Anlegen, wenn das Werk seine ID noch nicht hat */
+function senSatzBlatt(werk, thema, wartet) {
+  const t = senThemenL();
+  if (!t) return;
+  const vor = thema || (werk && werk.thema) || '';
+  senBlattAuf({ art: 'satz', werk: werk || null, wartet: wartet || null, thema: t.aktiv.some(x => x.id === vor) ? vor : '', satz: '', schritt: '', fokus: 'senSatz' });
+}
+function senSatzOffen(id) { const t = senThemenL(), w = t && t.offen.find(x => x.id === id); if (w) senSatzBlatt(w); }
+function senSatzThema(id) {
+  const b = senB;
+  if (!b || b.art !== 'satz') return;
+  b.thema = b.thema === id ? '' : id;
+  haptik(); senFelderZeichnen(b, SEN_SATZ_FELDER);
+}
+function senSatzSichern() {
+  const b = senB;
+  if (!b || b.art !== 'satz') return;
+  senFelderLesen(b, SEN_SATZ_FELDER);
+  const satz = String(b.satz || '').replace(/\s+/g, ' ').trim(), schritt = String(b.schritt || '').trim();
+  if (!satz) { melden('Ein Satz fehlt noch.'); const el = $('senSatz'); if (el) el.focus(); return; }
+  const key = senSchluesselNeu('satz'), w = b.werk, th = senThemaL(b.thema), jetzt = Date.now();
+  const eintrag = { schluessel: key, zeit: jetzt, tag: tagIso, art: 'satz', thema: th ? th.id : '', werk: w ? w.id : '', werkTitel: w ? w.titel : '', satz: satz, schritt: th ? schritt : '', ergebnis: '' };
+  const lokal = t => {
+    if (w) t.offen = t.offen.filter(x => x.id !== w.id);
+    const ziel = th && t.aktiv.find(x => x.id === th.id);
+    if (!ziel) { t.lose.unshift(eintrag); return; }
+    ziel.spur.unshift(eintrag);
+    if (schritt) ziel.schritt = schritt;
+    if (w && w.id && !ziel.werke.some(x => x.id === w.id)) ziel.werke.unshift(Object.assign({}, w, { thema: ziel.id }));
+  };
+  senBlattZu(); haptik();
+  senNeuBis = Date.now() + 1500;
+  melden(th ? 'Notiert bei „' + th.name + '“.' : 'Notiert.');
+  const senden = id => senThemaRuf('appSensiSatz', 'neu', { schluessel: key, satz: satz, thema: th ? th.id : '', werk: id || '', werkTitel: w ? w.titel : '', schritt: th ? schritt : '' }, 'Satz notiert', lokal);
+  // Gerade erst eingetragen (Film, Podcast): die ID kommt mit der Antwort vom Anlegen
+  if (b.wartet) b.wartet.then(r => senden(r && r.werk ? r.werk.id : ''));
+  else senden(w ? w.id : '');
+}
+/* Satz ohne Thema später zuordnen: ein Tipp auf das Thema */
+function senSatzZuordnen(schluessel, themaId) {
+  const th = senThemaL(themaId);
+  if (!th) return;
+  haptik(); melden('Bei „' + th.name + '“.');
+  senThemaRuf('appSensiSatz', 'aendern', { schluessel: schluessel, thema: themaId }, 'Satz zugeordnet', t => {
+    const s = t.lose.find(x => x.schluessel === schluessel);
+    if (!s) return;
+    t.lose = t.lose.filter(x => x !== s);
+    const ziel = t.aktiv.find(x => x.id === themaId);
+    if (ziel) ziel.spur.unshift(Object.assign(s, { thema: themaId }));
+  });
+}
+function senSatzWeg(schluessel) {
+  if (senB) senBlattZu();
+  melden('Satz entfernt.');
+  senThemaRuf('appSensiSatz', 'weg', { schluessel: schluessel }, 'Satz entfernt', t => {
+    t.lose = t.lose.filter(x => x.schluessel !== schluessel);
+    t.aktiv.forEach(x => { x.spur = x.spur.filter(s => s.schluessel !== schluessel); });
+  });
+}
+
+/* ── Thema: neu, ansehen und ändern, Parkplatz ── */
+function senThemaNeu(name) {
+  const t = senThemenL();
+  if (!t) return;
+  const frei = t.aktiv.length + (t.gesperrt || []).length < t.max;
+  senBlattAuf({ art: 'themaneu', name: name || '', leitfrage: '', status: frei ? 'aktiv' : 'parkplatz', leicht: false, frei: frei, fokus: 'senTName' });
+}
+function senThemaSetzen(k, v) {
+  const b = senB;
+  if (!b) return;
+  b[k] = v;
+  haptik(); senFelderZeichnen(b, b.art === 'rueckblick' ? SEN_RUECK_FELDER : SEN_THEMA_FELDER);
+}
+function senThemaAnlegen() {
+  const b = senB;
+  if (!b || b.art !== 'themaneu') return;
+  senFelderLesen(b, SEN_THEMA_FELDER);
+  const name = String(b.name || '').trim(), frage = String(b.leitfrage || '').trim(), aktiv = b.status === 'aktiv' && b.frei;
+  if (!name) { melden('Name fehlt.'); const el = $('senTName'); if (el) el.focus(); return; }
+  const tmp = { id: 'neu' + Date.now(), name: name, leitfrage: frage, leicht: aktiv && b.leicht, schritt: '', saisonAb: tagIso, saisonBis: '', rueckblick: false, spur: [], werke: [], liste: senListeLeer() };
+  senBlattZu(); haptik();
+  melden(aktiv ? '„' + name + '“ ist jetzt ein Thema.' : '„' + name + '“ steht auf dem Parkplatz.');
+  senThemaRuf('appSensiThema', 'neu', { name: name, leitfrage: frage, status: aktiv ? 'aktiv' : 'parkplatz', leicht: aktiv && b.leicht }, 'Thema: ' + name,
+    t => { if (aktiv) t.aktiv.push(tmp); else t.parkplatz.push({ id: tmp.id, name: name, leitfrage: frage }); });
+}
+function senThemaBlatt(id) {
+  const t = senThemaL(id);
+  if (!t || String(id).indexOf('neu') === 0) return;
+  senBlattAuf({ art: 'thema', id: id, name: t.name, leitfrage: t.leitfrage, schritt: t.schritt, leicht: t.leicht });
+}
+function senThemaSichern() {
+  const b = senB, t = b && senThemaL(b.id);
+  if (!b || b.art !== 'thema' || !t) return;
+  senFelderLesen(b, SEN_THEMA_FELDER);
+  const neu = { name: String(b.name || '').trim() || t.name, leitfrage: String(b.leitfrage || '').trim(), schritt: String(b.schritt || '').trim(), leicht: !!b.leicht };
+  senBlattZu();
+  if (neu.name === t.name && neu.leitfrage === t.leitfrage && neu.schritt === t.schritt && neu.leicht === t.leicht) return;
+  haptik(); melden('Gespeichert.');
+  senThemaRuf('appSensiThema', 'aendern', Object.assign({ id: t.id }, neu), 'Thema geändert', x => {
+    if (neu.leicht) x.aktiv.forEach(y => { y.leicht = false; });
+    Object.assign(x.aktiv.find(y => y.id === t.id) || {}, neu);
+  });
+}
+/* Status: aktiv (vom Parkplatz, nur wenn ein Platz frei ist), parkplatz, weg. Ruhen geht über den Rückblick */
+function senThemaStatus(id, status) {
+  const t = senThemenL();
+  if (!t) return;
+  const alle = t.aktiv.concat(t.parkplatz, t.ruht), x = alle.find(y => y.id === id);
+  if (!x) return;
+  const zu = (t.gesperrt || []).filter(y => y.id !== id).length;
+  if (status === 'aktiv' && t.aktiv.length + zu >= t.max) { melden(t.aktiv.length >= t.max ? 'Drei Themen laufen schon. Tauschen geht im Rückblick.' : 'Der Platz bleibt bis zum Rückblick frei.'); return; }
+  const warAktiv = t.aktiv.find(y => y.id === id);
+  const offen = senB && senB.art === 'parkplatz' ? senB : null;
+  if (senB && !offen) senBlattZu();
+  haptik();
+  melden('„' + x.name + '“ ' + ({ aktiv: 'ist jetzt ein Thema.', parkplatz: 'steht auf dem Parkplatz.', ruht: 'ruht. Der Platz bleibt bis zum Rückblick frei.', weg: 'entfernt.' })[status]);
+  senThemaRuf('appSensiThema', 'status', { id: id, status: status }, status === 'weg' ? 'Entfernt: ' + x.name : 'Thema: ' + x.name, th => {
+    th.aktiv = th.aktiv.filter(y => y.id !== id); th.parkplatz = th.parkplatz.filter(y => y.id !== id); th.ruht = th.ruht.filter(y => y.id !== id);
+    th.gesperrt = (th.gesperrt || []).filter(y => y.id !== id);
+    if (warAktiv && status !== 'aktiv' && warAktiv.saisonBis > tagIso) th.gesperrt.push({ id: id, name: x.name, bis: warAktiv.saisonBis });
+    if (status === 'ruht') th.ruht.push({ id: id, name: x.name, leitfrage: x.leitfrage || '' });
+    if (status === 'aktiv') th.aktiv.push({ id: id, name: x.name, leitfrage: x.leitfrage || '', leicht: false, schritt: '', saisonAb: tagIso, saisonBis: '', rueckblick: false, spur: [], werke: [], liste: senListeLeer() });
+    else if (status === 'parkplatz') th.parkplatz.push({ id: id, name: x.name, leitfrage: x.leitfrage || '' });
+  });
+  if (offen) senBlattZeichnen();
+}
+function senParkplatz() { if (senThemenL()) senBlattAuf({ art: 'parkplatz', idee: '' }); }
+function senParken() {
+  const b = senB;
+  if (!b || b.art !== 'parkplatz') return;
+  senFelderLesen(b, SEN_THEMA_FELDER);
+  const name = String(b.idee || '').trim();
+  if (!name) { const el = $('senTIdee'); if (el) el.focus(); return; }
+  b.idee = '';
+  haptik(); melden('„' + name + '“ steht auf dem Parkplatz.');
+  senThemaRuf('appSensiThema', 'neu', { name: name, status: 'parkplatz' }, 'Geparkt: ' + name, t => { t.parkplatz.push({ id: 'neu' + Date.now(), name: name, leitfrage: '' }); });
+  senBlattZeichnen();
+  const el = $('senTIdee'); if (el) el.focus();
+}
+
+/* ── Rückblick nach sechs Wochen: ein Satz aus dem Kopf, dann weiter, ruhen oder tauschen. Ein Ergebnis ist frei ── */
+function senRueckblick(id) {
+  const t = senThemaL(id);
+  if (t) senBlattAuf({ art: 'rueckblick', id: id, name: t.name, leitfrage: t.leitfrage, satz: '', ergebnis: '', entscheid: 'weiter', rein: '', fokus: 'senRSatz' });
+}
+function senRueckblickSenden() {
+  const b = senB, th = senThemenL(), t = b && senThemaL(b.id);
+  if (!b || b.art !== 'rueckblick' || !t) return;
+  senFelderLesen(b, SEN_RUECK_FELDER);
+  const wahl = b.entscheid, rein = th.parkplatz.concat(th.ruht).find(x => x.id === b.rein);
+  if (wahl === 'tausch' && !rein) { melden('Welches Thema kommt dafür rein?'); return; }
+  const satz = String(b.satz || '').replace(/\s+/g, ' ').trim(), ergebnis = String(b.ergebnis || '').trim(), key = senSchluesselNeu('rb');
+  senBlattZu(); haptik();
+  melden(wahl === 'weiter' ? '„' + t.name + '“ geht weiter.' : wahl === 'ruht' ? '„' + t.name + '“ ruht.' : '„' + rein.name + '“ ist jetzt dran.');
+  senThemaRuf('appSensiThema', 'rueckblick', { id: t.id, satz: satz, ergebnis: ergebnis, entscheid: wahl, rein: rein ? rein.id : '', schluessel: key }, 'Rückblick: ' + t.name, x => {
+    const ich = x.aktiv.find(y => y.id === t.id);
+    if (!ich) return;
+    if (wahl === 'weiter') { ich.rueckblick = false; ich.saisonAb = tagIso; if (satz || ergebnis) ich.spur.unshift({ schluessel: key, zeit: Date.now(), tag: tagIso, art: 'rueckblick', thema: t.id, satz: satz, ergebnis: ergebnis }); return; }
+    x.aktiv = x.aktiv.filter(y => y !== ich);
+    x.ruht.push({ id: ich.id, name: ich.name, leitfrage: ich.leitfrage });
+    if (rein) {
+      x.parkplatz = x.parkplatz.filter(y => y.id !== rein.id); x.ruht = x.ruht.filter(y => y.id !== rein.id);
+      x.aktiv.push({ id: rein.id, name: rein.name, leitfrage: rein.leitfrage || '', leicht: false, schritt: '', saisonAb: tagIso, saisonBis: '', rueckblick: false, spur: [], werke: [], liste: senListeLeer() });
+    }
+  });
+}
+
+/* ── Liste je Thema (seit 13.12.2026): oben eine Sache, Nicht jetzt, vorne fünf, Später, Kapitel, Spur der fertigen ──
+   Abhaken gibt 1 Punkt pro Thema und Tag (der Server rechnet, hier nur die Meldung). Fürs Hinzufügen nie Punkte */
+const SEN_LISTE_FELDER = [['senLTitel', 'titel'], ['senLLink', 'link'], ['senLKapitel', 'kapitel']];
+function senListeLeer() { return { oben: null, weitere: false, vorne: [], spaeter: [], fertig: [], anzahlFertig: 0, alt: [], heute: false }; }
+/* Nach einer Änderung hier: oben, vorne und Später aus den offenen Sachen neu legen (wie sthListePaket_) */
+function senListeOrdnen(l, offen) {
+  offen.sort((a, b) => a.rang - b.rang);
+  l.vorne = offen.slice(0, 5); l.spaeter = offen.slice(5);
+  l.oben = offen.find(x => x.nichtJetzt !== tagIso) || offen[0] || null;
+  l.weitere = offen.length > 1;
+}
+function senListeVon(themaId) { const t = senThemaL(themaId); return t ? (t.liste || (t.liste = senListeLeer())) : null; }
+function senSacheL(id) {
+  const t = senThemenL();
+  if (!t) return null;
+  for (const th of t.aktiv) {
+    const l = th.liste || senListeLeer(), x = l.vorne.concat(l.spaeter).find(y => y.id === id);
+    if (x) return { th: th, x: x };
+  }
+  return null;
+}
+function senListeRuf(op, daten, name, lokal) { return senThemaRuf('appSensiListe', op, daten, name, lokal); }
+/* Lokal ändern: f bekommt die offenen Sachen und die Sache, danach neu ordnen */
+function senSacheLokal(id, f) {
+  return t => {
+    const th = t.aktiv.find(y => (y.liste || senListeLeer()).vorne.concat(y.liste ? y.liste.spaeter : []).some(z => z.id === id));
+    if (!th) return;
+    const offen = th.liste.vorne.concat(th.liste.spaeter), x = offen.find(z => z.id === id);
+    f(offen, x, th.liste);
+    senListeOrdnen(th.liste, offen.filter(z => z.status === 'offen'));
+  };
+}
+
+/* Tipp auf die Sache: der Link öffnet die App dazu (Spotify, MUBI, Safari) */
+function senSacheOeffnen(id) {
+  const s = senSacheL(id);
+  if (s && s.x.link) window.open(s.x.link, '_blank', 'noopener');
+  else if (s) senThemaBlatt(s.th.id);
+}
+/* Abhaken: laut, ein Tipp. Buch mit Kapiteln: ein Kapitel. Fertig: Cover rutscht in die Spur und die Sache steht unter Was bleibt?.
+   Seit 13.12.2026 öffnet Fertig kein Blatt mehr: der Satz bleibt frei (Sandros Wahl, Entwurf A mit Teilen aus C) */
+function senSacheHaken(id, ganz) {
+  const s = senSacheL(id);
+  if (!s) return;
+  const x = s.x, kap = x.art === 'Buch' && x.kapitel > 0 && !ganz, fertig = !kap || x.kapFertig + 1 >= x.kapitel;
+  const erst = !s.th.liste.heute && senThemenL().punkte && tagIso >= senThemenL().punkte.seit;
+  const key = senSchluesselNeu('haken'), liste = senSacheLokal(id, (offen, y, l) => {
+    l.heute = true;
+    if (kap) y.kapFertig += 1;
+    if (!fertig) return;
+    y.status = 'fertig'; y.fertigAm = tagIso;
+    l.fertig.unshift(Object.assign({}, y)); l.anzahlFertig += 1;
+  });
+  haptik();
+  senNeuBis = Date.now() + 1500;
+  melden((kap && !fertig ? 'Kapitel ' + (x.kapFertig + 1) + ' geschafft' : '„' + x.titel + '“ geschafft') + (erst ? ' · +1 Tiefe' : '') + (fertig ? '. Ein Satz dazu geht unter Was bleibt?' : '.'));
+  senListeRuf('haken', { id: id, schluessel: key, ganz: !!ganz }, kap && !fertig ? 'Kapitel: ' + x.titel : 'Geschafft: ' + x.titel, t => {
+    liste(t);
+    if (fertig && !t.offen.some(w => w.id === x.id)) t.offen.unshift({ id: x.id, art: x.art, titel: x.titel, von: x.von, cover: x.cover, status: 'fertig', ende: tagIso, thema: s.th.id, liste: true });
+  });
+}
+function senSacheOp(op, id, text) {
+  const s = senSacheL(id);
+  if (!s) return;
+  haptik();
+  if (text) melden(text);
+  senListeRuf(op, { id: id }, text || op, senSacheLokal(id, (offen, x) => {
+    const i = offen.indexOf(x);
+    if (op === 'nichtjetzt') x.nichtJetzt = tagIso;
+    else if (op === 'hoch' && i > 0) { const r = offen[i - 1].rang; offen[i - 1].rang = x.rang; x.rang = r === x.rang ? r - 1 : r; }
+    else if (op === 'vorne') x.rang = Math.min.apply(null, offen.map(z => z.rang)) - 1;
+    else if (op === 'hinten') x.rang = Math.max.apply(null, offen.map(z => z.rang)) + 1;
+    else if (op === 'behalten') x.seit = tagIso;
+    else if (op === 'weg') x.status = 'weg';
+  }));
+  // Weg im Blatt Thema: das Blatt deckt den Rückgängig Knopf oben, deshalb steht er dann im Blatt (senWegZurueck)
+  if (senB && senB.art === 'thema') senB.weg = op === 'weg' ? s.x.titel : '';
+  if (senB) senBlattZeichnen();
+}
+function senWegZurueck() { if (senB) senB.weg = ''; rueckgaengig(); if (senB) senBlattZeichnen(); }
+function senNichtJetzt(id) { senSacheOp('nichtjetzt', id, 'Heute nicht. Morgen steht es wieder oben.'); }
+
+/* Plus: Art, Titel, Link frei, bei Buch Kapitel frei */
+/* + Dazu unter den Themen (ohne Thema): Wohin? als Knöpfe, vorgewählt das erste Thema. Aus einem Thema heraus: dieses Thema */
+function senSacheNeu(themaId) {
+  const t = senThemenL(), th = themaId ? senThemaL(themaId) : t && t.aktiv[0];
+  if (th) senBlattAuf({ art: 'sacheneu', thema: th.id, wohin: !themaId, sart: 'Podcast', titel: '', link: '', kapitel: '', fokus: 'senLTitel' });
+}
+function senSacheWohin(id) { const b = senB; if (!b || b.art !== 'sacheneu' || !senThemaL(id)) return; senFelderLesen(b, SEN_LISTE_FELDER); b.thema = id; haptik(); senBlattZeichnen(); }
+/* Farbe eines Themas (seit 13.12.2026, Sandro: Themen farblich unterscheiden, Karte leicht getönt): 1 bis 4, fest aus der ID.
+   Haben zwei aktive Themen dieselbe, bekommt das spätere die nächste freie. Variablen --sen-f1 bis --sen-f4 in themen.css */
+function senThemaFarbe(id) {
+  const t = senThemenL(), alle = t ? t.aktiv.map(x => x.id) : [], vergeben = {};
+  const roh = x => { let h = 0; String(x).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) % 9973; }); return h % 4; };
+  let erg = roh(id);
+  alle.some(x => {
+    let f = roh(x);
+    while (vergeben[f]) f = (f + 1) % 4;
+    vergeben[f] = true;
+    if (x === id) { erg = f; return true; }
+    return false;
+  });
+  return erg + 1;
+}
+function senSacheSetzen(k, v) { const b = senB; if (!b) return; b[k] = v; haptik(); senFelderZeichnen(b, SEN_LISTE_FELDER); }
+function senSacheAnlegen() {
+  const b = senB, th = b && senThemaL(b.thema);
+  if (!b || b.art !== 'sacheneu' || !th) return;
+  senFelderLesen(b, SEN_LISTE_FELDER);
+  const titel = String(b.titel || '').trim(), link = String(b.link || '').trim(), kapitel = b.sart === 'Buch' ? Math.max(0, Math.round(Number(b.kapitel) || 0)) : 0;
+  if (!titel && !/^https:\/\//i.test(link)) { melden('Titel oder Link fehlt.'); const el = $('senLTitel'); if (el) el.focus(); return; }
+  const l = senListeVon(th.id), offen = l.vorne.concat(l.spaeter);
+  const tmp = { id: 'neu' + Date.now(), thema: th.id, art: b.sart, titel: titel || link, von: '', link: /^https:\/\//i.test(link) ? link : '', cover: '',
+    rang: offen.reduce((a, z) => Math.max(a, z.rang), 0) + 1, status: 'offen', seit: tagIso, fertigAm: '', kapitel: kapitel, kapFertig: 0, nichtJetzt: '' };
+  senBlattZu(); haptik();
+  melden('„' + tmp.titel + '“ liegt bei ' + th.name + (offen.length >= 5 ? ', in Später.' : '.'));
+  senListeRuf('neu', { thema: th.id, art: b.sart, titel: titel, link: tmp.link, kapitel: kapitel }, 'Dazu: ' + tmp.titel, t => {
+    const z = t.aktiv.find(y => y.id === th.id);
+    if (!z) return;
+    z.liste = z.liste || senListeLeer();
+    senListeOrdnen(z.liste, z.liste.vorne.concat(z.liste.spaeter, [tmp]));
+  });
+}
 </script>
 
 
@@ -7942,6 +8495,7 @@ var ZentraleUI = function(exports) {
     tageListe: () => tageListe(),
     hm: (m2) => hm(m2),
     jetztMin: () => jetztMin(),
+    checkinMin: () => checkinMin(),
     minVon: (t2) => minVon(t2),
     zeitText: (x2) => zeitText(x2),
     /* Server über dieselbe Schnittstelle wie die alte App (fn und args) */
@@ -13601,14 +14155,14 @@ var ZentraleUI = function(exports) {
       V = b.return;
     }
   }
-  var lk = Math.ceil, mk = ua.ReactCurrentDispatcher, nk = ua.ReactCurrentOwner, ok = ua.ReactCurrentBatchConfig, K$2 = 0, Q = null, Y = null, Z$2 = 0, fj = 0, ej = Uf(0), T = 0, pk = null, rh = 0, qk = 0, rk = 0, sk = null, tk = null, fk = 0, Gj = Infinity, uk = null, Oi = false, Pi = null, Ri = null, vk = false, wk = null, xk = 0, yk = 0, zk = null, Ak = -1, Bk$2 = 0;
+  var lk = Math.ceil, mk = ua.ReactCurrentDispatcher, nk = ua.ReactCurrentOwner, ok = ua.ReactCurrentBatchConfig, K$2 = 0, Q = null, Y = null, Z$2 = 0, fj = 0, ej = Uf(0), T = 0, pk = null, rh = 0, qk = 0, rk = 0, sk = null, tk = null, fk = 0, Gj = Infinity, uk = null, Oi = false, Pi = null, Ri = null, vk = false, wk = null, xk = 0, yk = 0, zk = null, Ak = -1, Bk$3 = 0;
   function R() {
     return 0 !== (K$2 & 6) ? B() : -1 !== Ak ? Ak : Ak = B();
   }
   function yi(a) {
     if (0 === (a.mode & 1)) return 1;
     if (0 !== (K$2 & 2) && 0 !== Z$2) return Z$2 & -Z$2;
-    if (null !== Kg.transition) return 0 === Bk$2 && (Bk$2 = yc()), Bk$2;
+    if (null !== Kg.transition) return 0 === Bk$3 && (Bk$3 = yc()), Bk$3;
     a = C$1;
     if (0 !== a) return a;
     a = window.event;
@@ -13655,7 +14209,7 @@ var ZentraleUI = function(exports) {
   }
   function Gk(a, b) {
     Ak = -1;
-    Bk$2 = 0;
+    Bk$3 = 0;
     if (0 !== (K$2 & 6)) throw Error(p$1(327));
     var c = a.callbackNode;
     if (Hk() && a.callbackNode !== c) return null;
@@ -15076,12 +15630,13 @@ var ZentraleUI = function(exports) {
       wurzel$2 = createRoot(el2);
     }
     if (a.vorher && a.vorher() === false) return true;
-    const halten = a.neuBauen && name === zuletzt$1 ? window.scrollY : null;
+    const neu2 = typeof a.neuBauen === "function" ? !!a.neuBauen() : !!a.neuBauen;
+    const halten = neu2 && name === zuletzt$1 ? window.scrollY : null;
     zuletzt$1 = name;
     imZeichnen$1 = true;
     try {
       const n2 = ++zaehler;
-      reactDomExports.flushSync(() => wurzel$2.render(/* @__PURE__ */ jsxRuntimeExports.jsx(Fehlergrenze, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(a.Bauteil, { n: n2 }, a.neuBauen ? n2 : 0) }, name)));
+      reactDomExports.flushSync(() => wurzel$2.render(/* @__PURE__ */ jsxRuntimeExports.jsx(Fehlergrenze, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(a.Bauteil, { n: n2 }, neu2 ? n2 : 0) }, name)));
     } finally {
       imZeichnen$1 = false;
     }
@@ -15462,25 +16017,25 @@ var ZentraleUI = function(exports) {
     }, []);
     return /* @__PURE__ */ jsxRuntimeExports.jsx("input", { ref, ...rest });
   }
-  function Kq({ farbe, klasse, teil: teil2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kq" + (klasse ? " " + klasse : ""), style: { "--kf": farbe }, children: teil2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { height: Math.round(teil2 * 100) + "%" } }) : null });
+  function Kq({ farbe: farbe2, klasse, teil: teil2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kq" + (klasse ? " " + klasse : ""), style: { "--kf": farbe2 }, children: teil2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { height: Math.round(teil2 * 100) + "%" } }) : null });
   }
-  function viele(n2, farbe, klasse, max, vor) {
+  function viele(n2, farbe2, klasse, max, vor) {
     n2 = Math.max(0, Math.round(n2));
     max = max || 60;
     const out = [];
-    for (let i2 = 0; i2 < Math.min(n2, max); i2++) out.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe, klasse }, (vor || "") + i2));
+    for (let i2 = 0; i2 < Math.min(n2, max); i2++) out.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe: farbe2, klasse }, (vor || "") + i2));
     if (n2 > max) out.push(/* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kmehr", children: "+" + (n2 - max) }, (vor || "") + "m"));
     return out;
   }
-  function schrittKq(s, farbe, min2) {
+  function schrittKq(s, farbe2, min2) {
     const voll2 = Math.floor(min2 / K.MIN), teil2 = min2 % K.MIN / K.MIN, fertig = s.status === "fertig", gr = s.status === "grob" ? "gr" : "";
-    const out = viele(Math.min(voll2, s.k), farbe, "an", 12, "a");
+    const out = viele(Math.min(voll2, s.k), farbe2, "an", 12, "a");
     if (!fertig && voll2 < s.k) {
-      out.push(teil2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe, klasse: gr, teil: teil2 }, "t") : /* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe, klasse: gr }, "t"));
-      out.push(...viele(s.k - voll2 - 1, farbe, gr, 12, "o"));
+      out.push(teil2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe: farbe2, klasse: gr, teil: teil2 }, "t") : /* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe: farbe2, klasse: gr }, "t"));
+      out.push(...viele(s.k - voll2 - 1, farbe2, gr, 12, "o"));
     }
-    if (voll2 > s.k) out.push(...viele(voll2 - s.k, farbe, "aus", 6, "u"));
+    if (voll2 > s.k) out.push(...viele(voll2 - s.k, farbe2, "aus", 6, "u"));
     return out;
   }
   const PLAY = /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { width: "14", height: "14", viewBox: "0 0 24 24", fill: "#FFFFFF", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M7 4.5v15l12.5-7.5z" }) });
@@ -15865,7 +16420,7 @@ var ZentraleUI = function(exports) {
         { duration: 700, easing: "cubic-bezier(.34,1.4,.64,1)" }
       );
     }, []);
-    const li2 = F.cosLaufInfo(b), s = x2.s, p2 = li2.p || s && F.cosNachName(s.projekt), farbe = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
+    const li2 = F.cosLaufInfo(b), s = x2.s, p2 = li2.p || s && F.cosNachName(s.projekt), farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
     const oben = li2.s, seit = F.cosSeitDran(b), warm = seit >= WARM;
     const c = p2 && d ? d.chips.find((y2) => y2.p.id === p2.id) : null, voll2 = F.cosProjektVoll(d, c);
     const i2 = F.bloeckeVon(A$2.heute()).indexOf(b), name = p2 ? p2.name : b.bereich;
@@ -15879,7 +16434,7 @@ var ZentraleUI = function(exports) {
     };
     const heute2 = A$2.heute(), erl = p2 ? F.cosErledigtSchritte(p2).filter((e) => e.s.abgehakt === heute2).map((e) => e.s) : [];
     const prueft = da("pruefLaeuft") && F.pruefLaeuft();
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz" + (prueft ? " prueft" : ""), style: { "--pf": farbe }, ref, role: "group", "aria-label": "Läuft: " + name, "aria-busy": prueft ? "true" : void 0, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz" + (prueft ? " prueft" : ""), style: { "--pf": farbe2 }, ref, role: "group", "aria-label": "Läuft: " + name, "aria-busy": prueft ? "true" : void 0, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz-o", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-p", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "jz-punkt", "aria-hidden": "true" }),
@@ -15958,8 +16513,8 @@ var ZentraleUI = function(exports) {
   function AltFrage() {
     const a = Z$1.altFrage, b = a && F.bloeckeVon(A$2.heute()).find((x2) => x2.key === a.key);
     if (!b) return null;
-    const w2 = F.cosAltWahl(b), p2 = F.cosLaufInfo(b).p, farbe = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz jz-alt", style: { "--pf": farbe }, role: "group", "aria-label": "Der Block von " + b.gestartet + " läuft noch", children: [
+    const w2 = F.cosAltWahl(b), p2 = F.cosLaufInfo(b).p, farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz jz-alt", style: { "--pf": farbe2 }, role: "group", "aria-label": "Der Block von " + b.gestartet + " läuft noch", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz-o", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-p", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "jz-punkt", "aria-hidden": "true" }),
@@ -15979,8 +16534,8 @@ var ZentraleUI = function(exports) {
   function AlsNaechstes({ d }) {
     const n2 = F.cosAlsNaechstes(d);
     if (!n2) return F.cosKopfZahl(d).voll ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "jz-fertig", children: "Alles für heute geschafft." }) : null;
-    const p2 = n2.z.p, s = n2.z.schritte[0], farbe = F.cosProjektFarbe(p2);
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "jz-naechst", style: { "--pf": farbe }, onClick: () => F.cosTodoLos(p2.id), "aria-label": (n2.pause ? "Pause, weiter mit " : "Als Nächstes: ") + p2.name, children: [
+    const p2 = n2.z.p, s = n2.z.schritte[0], farbe2 = F.cosProjektFarbe(p2);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "jz-naechst", style: { "--pf": farbe2 }, onClick: () => F.cosTodoLos(p2.id), "aria-label": (n2.pause ? "Pause, weiter mit " : "Als Nächstes: ") + p2.name, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-nt", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-nv", children: (n2.pause ? "Pause · weiter mit" : "Als Nächstes") + " · " + p2.name }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: s ? s.titel : "ohne Schritt" })
@@ -15993,12 +16548,12 @@ var ZentraleUI = function(exports) {
     if (!f2 || pid && f2.pid !== pid) return null;
     const p2 = F.cosPid(f2.pid);
     if (!p2) return null;
-    const farbe = F.cosProjektFarbe(p2);
-    if (f2.art === "ja") return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf mf-ja", style: { "--pf": farbe }, role: "status", children: [
+    const farbe2 = F.cosProjektFarbe(p2);
+    if (f2.art === "ja") return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf mf-ja", style: { "--pf": farbe2 }, role: "status", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Modul " + f2.name + " fertig" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: f2.weiter ? "Jetzt dran: " + f2.weiter : "Im Chief das nächste Modul anlegen" })
     ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf", style: { "--pf": farbe }, role: "group", "aria-label": "Modul fertig?", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf", style: { "--pf": farbe2 }, role: "group", "aria-label": "Modul fertig?", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-k", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Modul fertig?" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p2.name + " · " + f2.name })
@@ -16033,9 +16588,9 @@ var ZentraleUI = function(exports) {
     return n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "td-ac-ueber", children: n2 + "× übernommen" }) : null;
   }
   function TodoZeile({ z: z2, busy, c }) {
-    const p2 = z2.p, farbe = F.cosProjektFarbe(p2), auf2 = Z$1.todoAuf === p2.id, name = p2.name, erst = Z$1.todoErst === p2.id;
+    const p2 = z2.p, farbe2 = F.cosProjektFarbe(p2), auf2 = Z$1.todoAuf === p2.id, name = p2.name, erst = Z$1.todoErst === p2.id;
     const drin = c ? Math.round(c.bMin) % K.MIN : 0, s0 = z2.schritte[0];
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac", "data-pid": p2.id, style: { "--pf": farbe }, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac", "data-pid": p2.id, style: { "--pf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac-o", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "td-ac-was", onClick: () => F.cosTodoAufZu(p2.id), "aria-expanded": String(auf2), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "td-ac-punkt", "aria-hidden": "true" }),
@@ -16132,9 +16687,9 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsx(HeuteKarte, { d, k: k2 })
     ] });
   }
-  function TrKq({ k: k2, farbe, klasse }) {
+  function TrKq({ k: k2, farbe: farbe2, klasse }) {
     const l2 = [];
-    for (let i2 = 0; i2 < Math.min(6, k2); i2++) l2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe, klasse }, i2));
+    for (let i2 = 0; i2 < Math.min(6, k2); i2++) l2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe: farbe2, klasse }, i2));
     return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr", children: l2 });
   }
   function Erledigt({ x: x2 }) {
@@ -16366,7 +16921,7 @@ var ZentraleUI = function(exports) {
     if (jetzt && A$2.minVon(jetzt.b.start) - jm <= 30) return null;
     const l2 = F.cosKandidatenJetzt();
     if (!l2.length) return null;
-    const x2 = l2[0], h2 = A$2.heute(), farbe = F.cosProjektFarbe(x2.p);
+    const x2 = l2[0], h2 = A$2.heute(), farbe2 = F.cosProjektFarbe(x2.p);
     let min2 = F.cosSitzung(x2.s, x2.min);
     if (F.cosTagAn()) {
       const tp = F.cosTagPlan(true), rest = x2.fest ? tp.n - tp.belegtK : tp.offenP[x2.p.name] || 0;
@@ -16378,7 +16933,7 @@ var ZentraleUI = function(exports) {
     if (F.cosTagAn()) {
       const nxId = "nx:" + x2.s.id, nxAuf = Z$1.wannAuf === nxId;
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-nx" + F.cosReinKl(), id: "cosNx", style: { "--pf": farbe }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-nx" + F.cosReinKl(), id: "cosNx", style: { "--pf": farbe2 }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-nx-in", onClick: () => F.cosWannAufZu(nxId), "aria-expanded": String(nxAuf), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-streif" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cos-nx-t", children: [
@@ -16402,12 +16957,12 @@ var ZentraleUI = function(exports) {
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hz-jetzt", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vor", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe } }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: x2.p.name + (x2.s.abschnitt ? " · " + x2.s.abschnitt : "") })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-gross", children: x2.s.titel }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-masse", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr gross", children: schrittKq(x2.s, farbe, x2.min) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr gross", children: schrittKq(x2.s, farbe2, x2.min) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: F.dauerText(min2) + (x2.s.status === "grob" ? " · noch grob" : "") + (x2.fest ? " · heute fest" : "") })
       ] }),
       x2.s.weiterBei ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hz-meta", children: "Weiter bei: " + x2.s.weiterBei }) : x2.p.wofuer ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hz-meta", children: x2.p.wofuer }) : null,
@@ -16602,8 +17157,8 @@ var ZentraleUI = function(exports) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "tg-h3", children: "Erledigt" }),
       d.zeilen.map((x2) => {
-        const b = x2.b, ok2 = x2.m > 0 && F.zaehlt(b), farbe = alt ? F.cosFarbe(x2.p ? x2.p.bereich : b.bereich) : F.cosTrFarbe(x2);
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-z fertig tg-erl", style: { "--pf": farbe }, children: [
+        const b = x2.b, ok2 = x2.m > 0 && F.zaehlt(b), farbe2 = alt ? F.cosFarbe(x2.p ? x2.p.bereich : b.bereich) : F.cosTrFarbe(x2);
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-z fertig tg-erl", style: { "--pf": farbe2 }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-zeit", children: b.gestartet || b.start }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-streif" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-was", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-titel", children: F.cosTrTitel(x2) }) }),
@@ -16865,7 +17420,7 @@ var ZentraleUI = function(exports) {
   }
   function Checkin({ f: f2, liste }) {
     if (A$2.tagIso !== A$2.heute()) return null;
-    const jm = A$2.jetztMin(), c = A$2.checkinFenster(liste).find((x2) => jm >= x2.von && jm < x2.bis);
+    const jm = A$2.checkinMin(), c = A$2.checkinFenster(liste).find((x2) => jm >= x2.von && jm < x2.bis);
     if (!c) return null;
     const neu2 = A$2.checkinNeu, frisch = neu2.spalte === f2.spalte && Date.now() - neu2.t < 1500;
     return c.wert != null ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ci-status drin" + (frisch ? " frisch" : ""), children: [
@@ -30252,7 +30807,7 @@ var ZentraleUI = function(exports) {
     }
     return true;
   };
-  const enter$1 = () => ({ commands }) => {
+  const enter$2 = () => ({ commands }) => {
     return commands.keyboardShortcut("Enter");
   };
   const exitCode$1 = () => ({ state, dispatch }) => {
@@ -32281,7 +32836,7 @@ var ZentraleUI = function(exports) {
     deleteNode: () => deleteNode,
     deleteRange: () => deleteRange,
     deleteSelection: () => deleteSelection,
-    enter: () => enter$1,
+    enter: () => enter$2,
     exitCode: () => exitCode$1,
     extendMarkRange: () => extendMarkRange,
     first: () => first,
@@ -38660,7 +39215,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pbetrag", children: p2.betrag + " €" })
     ] });
   }
-  function Liste$3({ f: f2 }) {
+  function Liste$4({ f: f2 }) {
     const l2 = (A$2.zelle(f2.spalte) || {}).liste || [];
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Einträge." });
     const mitZeit = l2.some((p2) => p2.zeit);
@@ -38710,7 +39265,7 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) })
         ] }),
-        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: f2 }) : null
+        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: f2 }) : null
       ] }),
       f2.spalte === "Ausgaben" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sieben, { f: f2 }) : null
     ] });
@@ -38812,8 +39367,8 @@ img.ProseMirror-separator {
     P2.felder.filter((f2) => f2.typ !== "gross" && f2.typ !== "oben" && f2.typ !== "termine" && A$2.koeFeld(f2) === koe && !A$2.sensiFeld(f2)).forEach((f2) => {
       const name = f2.typ === "mac" ? "Bildschirm" : koe ? A$2.koeKarte(f2) : f2.bereich;
       let b = bereiche.find((x2) => x2.name === name);
-      const farbe = (P2.felder.find((x2) => x2.bereich === name) || (koe && name === "Bewegung" ? { farbe: A$2.RINGE[1][2] } : f2)).farbe;
-      if (!b) bereiche.push(b = { name, farbe, felder: [] });
+      const farbe2 = (P2.felder.find((x2) => x2.bereich === name) || (koe && name === "Bewegung" ? { farbe: A$2.RINGE[1][2] } : f2)).farbe;
+      if (!b) bereiche.push(b = { name, farbe: farbe2, felder: [] });
       b.felder.push(f2);
     });
     return bereiche.filter((b) => b.felder.some((f2) => f2.typ === "bloecke") || b.felder.some((f2) => !feldLeer(f2))).map((b) => Object.assign(b, { bloecke: b.felder.some((f2) => f2.typ === "bloecke"), unten: b.felder.some((f2) => f2.typ === "mac") }));
@@ -38880,9 +39435,9 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Bereich({ farbe, name, children }) {
+  function Bereich({ farbe: farbe2, name, children }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe } }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
       name,
       children
     ] });
@@ -38916,7 +39471,7 @@ img.ProseMirror-separator {
   function ListenKarte({ o }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte klappbar auf", onClick: () => A$2.umklappen(A$2.P.felder.indexOf(o)), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: o.farbe, name: o.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: o })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: o })
     ] });
   }
   function Zeiten$1({ a }) {
@@ -39367,18 +39922,18 @@ img.ProseMirror-separator {
     const fertig = tage.filter((t2) => !t2.heute && t2.wert != null).map((t2) => t2.wert);
     return { f: f2, tage, schnitt: schnitt(fertig), nFertig: tage.length - 1, zahlen: zahlen(h2), leiste: leiste(h2) };
   }
-  function Stat({ name, zahl: zahl2, einheit, farbe }) {
+  function Stat({ name, zahl: zahl2, einheit, farbe: farbe2 }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-stat", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: farbe || void 0, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe || void 0, children: zahl2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: farbe2 || void 0, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe2 || void 0, children: zahl2 }),
         zahl2 !== "" && einheit ? " " : "",
         einheit
       ] })
     ] });
   }
   const Zahlen = ({ l: l2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen wk-vier", children: l2.map(([n2, z2, e, f2]) => /* @__PURE__ */ jsxRuntimeExports.jsx(Stat, { name: n2, zahl: z2, einheit: e, farbe: f2 }, n2)) });
-  function Leiste$3({ l: l2 }) {
+  function Leiste$4({ l: l2 }) {
     const breite = 100 / 30;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste-wrap", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste", children: [
@@ -39436,7 +39991,7 @@ img.ProseMirror-separator {
             l2.laengste === 1 ? " Tag" : " Tage"
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { l: l2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$4, { l: l2 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { l: w2.zahlen.ott })
       ] })
     ] });
@@ -39978,7 +40533,7 @@ img.ProseMirror-separator {
       }
     );
   }
-  function Leiste$2({ iso, s }) {
+  function Leiste$3({ iso, s }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-zl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pm", onClick: () => F.cosWbZeit(iso, s.id, s.a - 15, -1), "aria-label": "15 Minuten früher", children: "−" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "zt", children: [
@@ -40022,7 +40577,7 @@ img.ProseMirror-separator {
     });
     if (zieh) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zieh-zeit", style: { top: y2(zieh.t) + (eng ? 18 : 22) }, children: uhr$1(zieh.t) }, "zz"));
     const gw = kann && !zieh && ZB.wahl ? r2.slots.find((s) => s.id === ZB.wahl) : null;
-    if (gw && !eng) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zl-pop", style: { top: gw.a > 17 * 60 ? y2(gw.a) - 60 : y2(gw.a) + 48 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { iso, s: gw }) }, "zl"));
+    if (gw && !eng) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zl-pop", style: { top: gw.a > 17 * 60 ? y2(gw.a) - 60 : y2(gw.a) + 48 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { iso, s: gw }) }, "zl"));
     if (pl2.art === "heute") {
       const j = A$2.jetztMin();
       if (j > von && j < BIS$1) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-jetzt", style: { top: y2(j) } }, "j"));
@@ -40101,7 +40656,7 @@ img.ProseMirror-separator {
           ] }),
           offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-ag-z wb-ag-zl", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { iso, s })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { iso, s })
           ] }) : null
         ] }, s.id) });
         i2++;
@@ -40382,9 +40937,9 @@ img.ProseMirror-separator {
     ] });
   }
   function ProjektZeile({ p: p2 }) {
-    const z2 = F.pjZahlen(p2, F.cosAlleBloecke()), farbe = F.cosProjektFarbe(p2), anteil = z2.gesamt ? Math.round(z2.geschafft / z2.gesamt * 100) : 0;
+    const z2 = F.pjZahlen(p2, F.cosAlleBloecke()), farbe2 = F.cosProjektFarbe(p2), anteil = z2.gesamt ? Math.round(z2.geschafft / z2.gesamt * 100) : 0;
     const unter = z2.geschafft + " von " + z2.gesamt + " · " + (z2.nKonkret ? z2.nKonkret + " konkret" : "noch nichts konkret") + (z2.frei ? ", " + z2.frei + " frei" : "");
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pz", "data-zieh": "p", "data-id": p2.id, style: { "--kf": farbe }, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pz", "data-zieh": "p", "data-id": p2.id, style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff cos-pz-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Rang von " + p2.name + " ändern. Ziehen oder Pfeiltasten", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-pz-in", onClick: () => F.cosOeffnenId(p2.id), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
@@ -40474,7 +41029,7 @@ img.ProseMirror-separator {
   }
   const PFEIL$1 = /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M6 9l6 6 6-6" }) });
   const TAGE = 5;
-  function Verlauf({ p: p2, farbe, alle: alle2, offen: offen2 }) {
+  function Verlauf({ p: p2, farbe: farbe2, alle: alle2, offen: offen2 }) {
     const tage = F.cosVerlaufTage(p2, alle2), auf2 = offen2 || !!Z$1.auf.verlauf, mehr = cosZeitAlle, zeigen2 = mehr ? tage : tage.slice(0, TAGE);
     const kq2 = tage.reduce((n2, t2) => n2 + t2.n, 0), erl = tage.reduce((n2, t2) => n2 + t2.schritte.length, 0);
     const summe = tage.length ? kq2 + " Kästchen · " + erl + (erl === 1 ? " Schritt abgehakt" : " Schritte abgehakt") : "noch nichts";
@@ -40488,7 +41043,7 @@ img.ProseMirror-separator {
         tage.length ? zeigen2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-vt", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-vt-d", children: t2.iso ? F.pjDatum(t2.iso) : "ohne Datum" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "pj-vt-r", children: [
-            t2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr pj-zeit", role: "img", "aria-label": t2.n + " Kästchen", children: viele(t2.n, farbe, "an", 12, "z") }) : null,
+            t2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr pj-zeit", role: "img", "aria-label": t2.n + " Kästchen", children: viele(t2.n, farbe2, "an", 12, "z") }) : null,
             t2.schritte.map((e) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "pj-vt-s", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis an", onClick: () => F.cosModWiederOffen(e.s.id), "aria-label": "wieder öffnen: " + e.s.titel, title: "wieder öffnen", children: HAKEN }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: e.s.titel }) })
@@ -40512,7 +41067,7 @@ img.ProseMirror-separator {
     return new Date(Date.UTC(t2[0], t2[1] - 1, t2[2] + 1)).toISOString().slice(0, 10);
   };
   const etwa = (x2) => x2 >= 2 ? String(Math.round(x2)) : String(Math.round(x2 * 10) / 10).replace(".", ",");
-  function Satz({ t: t2, offen: offen2, hg: hg2 }) {
+  function Satz$1({ t: t2, offen: offen2, hg: hg2 }) {
     const pl2 = t2.plan, h2 = A$2.heute();
     if (t2.vorbei) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-satz", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Deadline vorbei, noch " + offen2 + " offen." }) });
     if (!offen2) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-satz", children: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Alles Geschätzte geschafft." }) });
@@ -40587,7 +41142,7 @@ img.ProseMirror-separator {
         ] }) : null
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-reihe", role: "img", "aria-label": text, children: reihe }),
-      t2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Satz, { t: t2, offen: offen2, hg: hg2 }) : null,
+      t2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Satz$1, { t: t2, offen: offen2, hg: hg2 }) : null,
       b.ohne ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-ueber", children: b.ohne + (b.ohne === 1 ? " Modul ohne Schätzung" : " Module ohne Schätzung") }) : null
     ] });
   }
@@ -40681,7 +41236,7 @@ img.ProseMirror-separator {
       ] }, i2)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-leise", children: "Noch nichts gesichert." }) }) : null
     ] });
   }
-  function Modul({ p: p2, m: m2, dran, auf: auf2, farbe, alle: alle2, ziehen }) {
+  function Modul({ p: p2, m: m2, dran, auf: auf2, farbe: farbe2, alle: alle2, ziehen }) {
     const modell = F.cosModellAn(), t2 = F.cosModulText(m2), sort = pjm.sort === m2.id, kurz = pjm.hakKurz, alleSchritte = m2.offen.slice();
     if (kurz && Date.now() - kurz.t < 4e3) {
       const s = Z$1.C.schritte.find((x2) => x2.id === kurz.sid);
@@ -40690,7 +41245,7 @@ img.ProseMirror-separator {
     const [feld, setFeld] = React$2.useState(false);
     const zu = !auf2 && !m2.fertig ? t2.o ? t2.o + (t2.o === 1 ? " Schritt" : " Schritte") : "noch kein Schritt" : "";
     const ueber = !m2.fertig && t2.z && t2.g > t2.z, bal = m2.fertig ? 1 : ueber ? 1 : t2.z ? Math.min(1, t2.g / t2.z) : 0;
-    const balStil = { "--kf": farbe, "--bal": Math.round(bal * 1e3) / 10 + "%", "--strich": ueber ? Math.round(t2.z / t2.g * 1e3) / 10 + "%" : "100%" };
+    const balStil = { "--kf": farbe2, "--bal": Math.round(bal * 1e3) / 10 + "%", "--strich": ueber ? Math.round(t2.z / t2.g * 1e3) / 10 + "%" : "100%" };
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod" + (dran ? " dran" : "") + (auf2 ? " auf" : "") + (m2.fertig ? " fertig" : "") + (ueber ? " ueber" : "") + (bal ? " bal" : ""), style: balStil, ...modell && !m2.fertig && !m2.allg ? { "data-zieh": "m", "data-id": m2.id } : {}, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-k", children: [
         sort && ziehen && !m2.fertig && !m2.allg ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff pj-mod-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Reihenfolge von Modul " + m2.name + " ändern. Ziehen oder Pfeiltasten", children: GRIFF }) : null,
@@ -40742,7 +41297,14 @@ img.ProseMirror-separator {
             /* @__PURE__ */ jsxRuntimeExports.jsx("select", { className: "pj-sz-wohin", value: m2.id, onChange: (e) => F.cosSchrittModul(x2.id, e.target.value), "aria-label": "Modul für " + x2.titel, children: alle2.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: o.id, children: o.name }, o.id)) })
           ) : null
         ] }, x2.id)),
-        dran || feld || sort ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz pj-sz-neu", children: [
+        m2.fertig && !sort ? m2.erledigt.map((x2) => (
+          /* 14.12.: fertiges Modul aufgeklappt zeigt seine erledigten Schritte (vorher leer, wirkte wie nicht aufklappbar) */
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz erl", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-kreis an", children: HAKEN }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.titel })
+          ] }, "e" + x2.id)
+        )) : null,
+        m2.fertig && !sort ? null : dran || feld || sort ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz pj-sz-neu", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onPointerDown: (e) => e.preventDefault(), onClick: () => F.cosModSchrittNeu(p2.id, m2.id), "aria-label": "Schritt unten anfügen", children: "+" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "input",
@@ -40777,7 +41339,8 @@ img.ProseMirror-separator {
                 onKeyDown: (e) => {
                   if (e.key === "Enter") e.target.blur();
                 }
-              }
+              },
+              "mn" + m2.id + m2.name
             ),
             m2.fertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulAuf(m2.id), children: "Wieder öffnen" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModulZu(m2.id), children: "Modul abschließen" }),
             pjm.weg !== m2.id ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link rot", onClick: () => F.cosModulWegFrage(m2.id), children: "Löschen" }) : null
@@ -40830,12 +41393,12 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Module({ p: p2, b, farbe }) {
+  function Module({ p: p2, b, farbe: farbe2 }) {
     const md2 = F.cosModellAn() ? F.cosModulDran(p2) : null, dran = md2 ? b.mods.find((m2) => m2.id === md2.id) : b.mods.find((m2) => m2.offen.length);
     const auf2 = F.cosModOffen(p2), offene = b.mods.filter((m2) => !m2.fertig), fertige = b.mods.filter((m2) => m2.fertig), alle2 = b.mods.filter((o) => !o.allg);
-    const fAuf = !!Z$1.auf.modFertig || fertige.some((m2) => auf2.indexOf(m2.id) >= 0);
+    const fAuf = Z$1.auf.modFertig === void 0 ? fertige.some((m2) => auf2.indexOf(m2.id) >= 0) : !!Z$1.auf.modFertig;
     const ziehen = F.cosModellAn() && offene.filter((m2) => !m2.allg).length > 1, dn = pjm.dranNeu;
-    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe, alle: alle2, ziehen }, m2.id);
+    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe: farbe2, alle: alle2, ziehen }, m2.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pj-module", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(ModulFrage, { pid: p2.id }),
       !b.mods.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "pj-leer", children: "Noch kein Modul." }) : null,
@@ -40844,7 +41407,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosDranZurueck(), children: "Rückgängig" })
       ] }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-mod-l", "data-pid": p2.id, children: offene.map(zeile) }),
-      fertige.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-mod-fertige", onClick: () => F.cosKlappen("modFertig"), "aria-expanded": String(fAuf), children: [
+      fertige.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-mod-fertige", onClick: () => F.cosFertigeKlappen(p2.id, !fAuf), "aria-expanded": String(fAuf), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: fertige.length === 1 ? "1 fertiges Modul" : fertige.length + " fertige Module" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-pf" + (fAuf ? " auf" : ""), children: PFEIL })
       ] }) : null,
@@ -40853,19 +41416,19 @@ img.ProseMirror-separator {
     ] });
   }
   function Projekt({ p: p2, spalten: spalten2, ueber }) {
-    const alle2 = F.cosAlleBloecke(), farbe = F.cosProjektFarbe(p2), b = F.cosProjektBalken(p2, alle2), mac2 = spalten2 >= 2, drei = spalten2 >= 3;
-    const notiz = /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$1, { p: p2 }), verlauf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Verlauf, { p: p2, farbe, alle: alle2, offen: drei });
+    const alle2 = F.cosAlleBloecke(), farbe2 = F.cosProjektFarbe(p2), b = F.cosProjektBalken(p2), mac2 = spalten2 >= 2, drei = spalten2 >= 3;
+    const notiz = /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$1, { p: p2 }), verlauf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Verlauf, { p: p2, farbe: farbe2, alle: alle2, offen: drei });
     const blatt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "karte pj-blatt", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$4, { p: p2, b, wahl: !mac2, tempo: F.cosProjektTempo(p2, b, alle2) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Module, { p: p2, b, farbe }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Module, { p: p2, b, farbe: farbe2 }),
       drei ? null : notiz,
       drei ? null : verlauf2
     ] });
-    if (!mac2) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj", style: { "--kf": farbe }, children: [
+    if (!mac2) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj", style: { "--kf": farbe2 }, children: [
       ueber,
       blatt2
     ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj mac " + (drei ? "pj-drei" : "pj-zwei"), style: { "--kf": farbe }, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj mac " + (drei ? "pj-drei" : "pj-zwei"), style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "pj-links", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(ProjektListe, { offenP: p2, seitlich: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(RundeLink, {})
@@ -40893,6 +41456,9 @@ img.ProseMirror-separator {
     A$2.kopf({ titel: "Chief of Staff", datum: "KW " + F.cosKw() });
     return true;
   }
+  function chiefWoche() {
+    return Z$1.macAnsicht === "woche";
+  }
   const Woche$1 = ({ mac: mac2 }) => F.cosRasterAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx(WocheBand, { mac: mac2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte, {});
   function Chief() {
     const C2 = Z$1.C;
@@ -40912,7 +41478,7 @@ img.ProseMirror-separator {
       Z$1.projekt = offenP ? offenP.id : null;
     }
     const spalten2 = A$2.macSpalten();
-    const seite = offenP ? /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt, { p: offenP, spalten: spalten2, ueber: /* @__PURE__ */ jsxRuntimeExports.jsx(UeberKarte, {}) }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
+    const seite = offenP ? /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt, { p: offenP, spalten: spalten2, ueber: /* @__PURE__ */ jsxRuntimeExports.jsx(UeberKarte, {}) }, offenP.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Noch kein Projekt." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Leg dein erstes an." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link pj-neu", onClick: () => F.cosProjektNeu(), children: "+ Projekt" })
@@ -40937,6 +41503,7 @@ img.ProseMirror-separator {
       an === "woche" ? woche : seite
     ] });
   }
+  const auf$1 = {};
   const S = {
     get SN() {
       return SN;
@@ -40985,7 +41552,7 @@ img.ProseMirror-separator {
     seiteSichern: () => senSeiteSichern(),
     buchEnde: (s) => senBuchEnde(s),
     buchWeg: () => senBuchWeg(),
-    filmNeu: () => senFilmNeu(),
+    filmNeu: (art) => senFilmNeu(art),
     filmSetzen: (k2, v2) => senFilmSetzen(k2, v2),
     filmSichern: () => senFilmSichern(),
     filmAnsicht: (id2) => senFilmAnsicht(id2),
@@ -41006,7 +41573,43 @@ img.ProseMirror-separator {
     gangNachSenden: () => senGangNachSenden(),
     gangBlatt: (k2) => senGangBlatt(k2),
     gangSichern: () => senGangSichern(),
-    gangWeg: () => senGangWeg()
+    gangWeg: () => senGangWeg(),
+    // Themen (seit 09.12.2026, app/sensi/themen.js)
+    themen: () => senThemenL(),
+    thema: (id2) => senThemaL(id2),
+    satzBlatt: (werk, thema) => senSatzBlatt(werk, thema),
+    satzOffen: (id2) => senSatzOffen(id2),
+    satzThema: (id2) => senSatzThema(id2),
+    satzSichern: () => senSatzSichern(),
+    satzZuordnen: (k2, id2) => senSatzZuordnen(k2, id2),
+    satzWeg: (k2) => senSatzWeg(k2),
+    themaNeu: (name) => senThemaNeu(name),
+    themaSetzen: (k2, v2) => senThemaSetzen(k2, v2),
+    themaAnlegen: () => senThemaAnlegen(),
+    themaBlatt: (id2) => senThemaBlatt(id2),
+    themaSichern: () => senThemaSichern(),
+    themaStatus: (id2, s) => senThemaStatus(id2, s),
+    parkplatz: () => senParkplatz(),
+    parken: () => senParken(),
+    rueckblick: (id2) => senRueckblick(id2),
+    rueckblickSenden: () => senRueckblickSenden(),
+    // Liste je Thema (seit 13.12.2026, app/sensi/themen.js)
+    sacheOeffnen: (id2) => senSacheOeffnen(id2),
+    sacheHaken: (id2, ganz) => senSacheHaken(id2, ganz),
+    sacheOp: (op, id2, text) => senSacheOp(op, id2, text),
+    wegZurueck: () => senWegZurueck(),
+    nichtJetzt: (id2) => senNichtJetzt(id2),
+    sacheNeu: (th2) => senSacheNeu(th2),
+    sacheWohin: (id2) => senSacheWohin(id2),
+    farbe: (id2) => senThemaFarbe(id2),
+    sacheSetzen: (k2, v2) => senSacheSetzen(k2, v2),
+    sacheAnlegen: () => senSacheAnlegen(),
+    // Schmale Zeile: Handy, Bildschirm, Gehen aufklappen
+    auf: (id2) => !!auf$1[id2],
+    klappen: (id2) => {
+      auf$1[id2] = !auf$1[id2];
+      zeichnen();
+    }
   };
   const QUELLE = { lesen: 0, buch: 0, album: 0, film: 0, serie: 0, gang: 1, handyfrei: 2 };
   const QUELLEN = [["Lesen", "var(--q-lesen)"], ["Gehen", "var(--q-gehen)"], ["Handy", "var(--q-handy)"]];
@@ -41075,7 +41678,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: QUELLEN[i2][1] } }),
       name,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-tiefe" + (p2 ? " voll" : ""), children: "+" + S.zahl(p2) })
+      p2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-tiefe voll", children: "+" + S.zahl(p2) }) : null
     ] });
   }
   function Gross({ wert, zusatz, onClick, label: label2 }) {
@@ -41085,13 +41688,13 @@ img.ProseMirror-separator {
     ] });
     return onClick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-gross", onClick, "aria-label": label2, children: inhalt2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-gross", children: inhalt2 });
   }
-  function Meta({ links, rechts, anteil, farbe }) {
+  function Meta({ links, rechts, anteil, farbe: farbe2 }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-meta", children: [
         links,
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: rechts })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-fort", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: Math.max(0, Math.min(100, anteil || 0)) + "%", background: farbe } }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-fort", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: Math.max(0, Math.min(100, anteil || 0)) + "%", background: farbe2 } }) })
     ] });
   }
   function Quelle({ children, unten }) {
@@ -41139,7 +41742,7 @@ img.ProseMirror-separator {
     const pr = haupt && haupt.umfang ? Math.min(100, Math.round(haupt.seite / haupt.umfang * 100)) : 0;
     const unten = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       haupt ? laeuft ? /* @__PURE__ */ jsxRuntimeExports.jsx(Uhr, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-knopf", onClick: () => S.seiteBlatt(haupt.id), "aria-label": "Gelesene Seiten eintragen", children: "+ Seiten" }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-link", onClick: () => S.buchNeu(), children: "Buch hinzufügen" })
+      haupt ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-link", onClick: () => S.buchNeu(), children: "Buch hinzufügen" })
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(Quelle, { unten, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(QuellKopf, { i: 0, name: "Lesen", punkte: quellen(d)[0] }),
@@ -41210,6 +41813,93 @@ img.ProseMirror-separator {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-pkt" + (g.punkte ? "" : " null"), children: g.punkte ? "+" + S.zahl(g.punkte) : "0" })
       ] }, g.schluessel)) }) : null
+    ] });
+  }
+  function Cover({ w: w2, klein }) {
+    const b = String(w2.titel || "?").trim().charAt(0).toUpperCase();
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-cover" + (klein ? " klein" : ""), children: [
+      b,
+      w2.cover ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: w2.cover, alt: "", loading: "lazy", onError: (e) => e.currentTarget.remove() }) : null
+    ] });
+  }
+  const themenDa = (d) => !!d.themen;
+  const datum$1 = (iso) => {
+    const t2 = String(iso || "").split("-");
+    return t2.length === 3 ? Number(t2[2]) + "." + Number(t2[1]) + "." : "";
+  };
+  const farbe = (id2) => "sen-f" + S.farbe(id2);
+  function Sache$1({ x: x2 }) {
+    const kap = x2.art === "Buch" && x2.kapitel > 0;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-thk-sache", onClick: () => S.sacheOeffnen(x2.id), "aria-label": "Öffnen: " + x2.titel, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [x2.art, x2.von].filter(Boolean).join(" · ") }),
+        kap ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Kapitel " + Math.min(x2.kapFertig + 1, x2.kapitel) + " von " + x2.kapitel }) : null
+      ] })
+    ] });
+  }
+  function Thema$1({ t: t2 }) {
+    const l2 = t2.liste || { oben: null, fertig: [], anzahlFertig: 0 }, x2 = l2.oben, neu2 = Date.now() < S.neuBis;
+    const kap = x2 && x2.art === "Buch" && x2.kapitel > 0, verb = !x2 ? "" : kap ? "Kapitel " + (x2.kapFertig + 1) + " fertig" : x2.art === "Film" ? "Gesehen" : x2.art === "Podcast" ? "Gehört" : x2.art === "Buch" || x2.art === "Artikel" ? "Gelesen" : "Fertig";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-thk " + farbe(t2.id), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-name", onClick: () => S.themaBlatt(t2.id), "aria-label": "Thema " + t2.name, children: t2.name }),
+        t2.rueckblick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rechts", onClick: () => S.rueckblick(t2.id), children: "Rückblick" }) : null
+      ] }),
+      t2.leitfrage || t2.leicht ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-frage", onClick: () => S.themaBlatt(t2.id), children: [t2.leitfrage, t2.leicht ? "leicht" : ""].filter(Boolean).join(" · ") }) : null,
+      x2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sache$1, { x: x2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rein", onClick: () => S.sacheNeu(t2.id), children: "+ Leg etwas rein" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-unten", children: [
+        x2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-pille", onClick: () => S.sacheHaken(x2.id), children: verb }) : null,
+        x2 && l2.weitere ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leise", onClick: () => S.nichtJetzt(x2.id), children: "Nicht jetzt" }) : null,
+        l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: y2, klein: true }) }, y2.id)) }) : null
+      ] })
+    ] });
+  }
+  function Leiste$2({ t: t2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste", children: [
+      t2.offen.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste-offen", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was bleibt?" }),
+        t2.offen.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-leiste-werk", onClick: () => S.satzOffen(w2.id), "aria-label": "Ein Satz zu " + w2.titel, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: w2, klein: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2.titel }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "Satz" })
+        ] }, w2.id))
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste-wege", children: [
+        t2.aktiv.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheNeu(), children: "+ Dazu" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzBlatt(), children: "Ein Satz" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.parkplatz(), children: "Parkplatz" })
+      ] }),
+      t2.lose.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-lose", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips klein", children: [
+          t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzZuordnen(s.schluessel, x2.id), children: x2.name }, x2.id)),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.satzWeg(s.schluessel), "aria-label": "Satz entfernen", children: "Entfernen" })
+        ] })
+      ] }, s.schluessel))
+    ] });
+  }
+  function Themen({ d }) {
+    const t2 = d.themen, zu = t2.gesperrt || [], frei = t2.aktiv.length + zu.length < t2.max;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-themen", id: "senThemen", children: [
+      t2.aktiv.length || zu.length ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
+          "Themen"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Womit beschäftigst du dich gerade? Höchstens drei Themen, alles andere wartet auf dem Parkplatz." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thks", children: [
+        t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Thema$1, { t: x2 }, x2.id)),
+        zu.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-leer zu", children: [
+          "Platz frei ab " + datum$1(x2.bis),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.name + " ruht" })
+        ] }, x2.id)),
+        frei ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leer", onClick: () => S.themaNeu(), children: "+ Thema" }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { t: t2 })
     ] });
   }
   const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
@@ -41389,14 +42079,37 @@ img.ProseMirror-separator {
     ] });
   }
   const BildschirmK = ({ d }) => /* @__PURE__ */ jsxRuntimeExports.jsx(Bildschirm, { hd: d.handy || {} });
+  const dauer = (m2) => {
+    m2 = Math.round(Number(m2) || 0);
+    return m2 >= 60 ? Math.floor(m2 / 60) + " h" + (m2 % 60 ? " " + m2 % 60 + " min" : "") : m2 + " min";
+  };
+  const KLEIN = [
+    { id: "handy", name: "Handy", text: (d) => d.handy && d.handy.frei ? dauer(d.handy.frei.min) + " frei" : "noch nichts", B: Handy },
+    { id: "gang", name: "Gehen", text: (d) => gangDa(d) && d.gang.length ? dauer(d.gang.reduce((a, x2) => a + (x2.min || 0), 0)) : "noch nicht", da: gangDa, B: Gang },
+    { id: "bildschirm", name: "Bildschirm", text: (d) => d.handy && d.handy.zeit != null ? dauer(d.handy.zeit) + " iPhone" : "ansehen", B: BildschirmK }
+  ];
+  function Klein({ d }) {
+    const da2 = KLEIN.filter((k2) => !k2.da || k2.da(d)), mac2 = A$2.macSpalten() >= 3;
+    const knopf = (k2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: S.auf(k2.id) ? "an" : "", onClick: () => S.klappen(k2.id), "aria-expanded": S.auf(k2.id), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2.name }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: k2.text(d) })
+    ] }, k2.id);
+    if (mac2) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein mac", id: "senKlein", children: da2.map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-klein-sp", children: [
+      knopf(k2),
+      S.auf(k2.id) ? /* @__PURE__ */ jsxRuntimeExports.jsx(k2.B, { d }) : null
+    ] }, k2.id)) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { id: "senKlein", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein", children: da2.map(knopf) }),
+      da2.filter((k2) => S.auf(k2.id)).map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(k2.B, { d }, k2.id))
+    ] });
+  }
   const ABSCHNITTE = [
     { id: "kopf", breit: true, B: Kopf$3 },
+    { id: "themen", breit: true, B: Themen, da: themenDa },
+    { id: "klein", breit: true, B: Klein },
     { id: "lesen", B: Lesen, mac: 0 },
-    { id: "gang", B: Gang, da: gangDa, mac: 1 },
-    { id: "handy", B: Handy, mac: 2 },
-    { id: "bildschirm", B: BildschirmK, mac: 5 },
-    { id: "audio", B: Audio, da: audioDa, mac: 3 },
-    { id: "woche", B: Woche, da: wocheDa, mac: 4 }
+    { id: "audio", B: Audio, da: audioDa, mac: 1 },
+    { id: "woche", B: Woche, da: wocheDa, mac: 2 }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
@@ -41433,7 +42146,7 @@ img.ProseMirror-separator {
       const plaetze = rest.slice().sort((a, b) => a.a.mac - b.a.mac);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         kopf2,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: x2.a.mac % 3 + 1, gridRow: x2.a.mac < 3 ? 1 : 2 }, children: x2.el }, x2.a.id)) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) })
       ] });
     }
     const sp = Array.from({ length: n2 }, () => []);
@@ -41471,11 +42184,232 @@ img.ProseMirror-separator {
       platz2
     );
   }
-  function Cover({ w: w2, klein }) {
-    const b = String(w2.titel || "?").trim().charAt(0).toUpperCase();
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-cover" + (klein ? " klein" : ""), children: [
-      b,
-      w2.cover ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: w2.cover, alt: "", loading: "lazy", onError: (e) => e.currentTarget.remove() }) : null
+  const enter$1 = (fn) => (e) => {
+    if (e.key === "Enter") fn();
+  };
+  const chip$1 = (an, text, fn, key, aus) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: an ? "an" : "", onClick: fn, disabled: !!aus, children: text }, key);
+  const datum = (iso) => {
+    const t2 = String(iso || "").split("-");
+    return t2.length === 3 ? Number(t2[2]) + "." + Number(t2[1]) + "." : "";
+  };
+  function Bk$2({ titel, rechts, fn, links }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-bk", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.blattZu(), children: links || "Abbrechen" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: titel }),
+      rechts ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: fn, children: rechts }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
+    ] });
+  }
+  function Satz(b) {
+    const t2 = S.themen(), th2 = t2.aktiv.find((x2) => x2.id === b.thema);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Was bleibt?", rechts: "Sichern", fn: () => S.satzSichern(), links: b.werk ? "Später" : "Abbrechen" }),
+      b.werk ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-satz-werk", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: b.werk, klein: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+          b.werk.titel,
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.werk.art })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld", children: /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { id: "senSatz", rows: 3, placeholder: "Ein Satz aus dem Kopf, ohne nachzuschauen. Diktieren geht auch.", defaultValue: b.satz || "" }) }),
+      t2.aktiv.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Gehört zu (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: t2.aktiv.map((x2) => chip$1(b.thema === x2.id, x2.name, () => S.satzThema(x2.id), x2.id)) })
+      ] }) : null,
+      th2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Nächster Schritt (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senSSchritt", type: "text", autoComplete: "off", placeholder: th2.schritt || "Was kommt als Nächstes?", defaultValue: b.schritt || "", onKeyDown: enter$1(() => S.satzSichern()) })
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Ein Satz am Tag gibt +1 Tiefe. Er bleibt am Thema stehen." })
+    ] });
+  }
+  function ThemaNeu(b) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Neues Thema", rechts: "Dazu", fn: () => S.themaAnlegen() }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Name" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTName", type: "text", autoComplete: "off", placeholder: "Zum Beispiel Stille im Film", defaultValue: b.name || "" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Leitfrage (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTFrage", type: "text", autoComplete: "off", placeholder: "Welche Frage zieht dich rein?", defaultValue: b.leitfrage || "", onKeyDown: enter$1(() => S.themaAnlegen()) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld sen-chips", children: [
+        chip$1(b.status === "aktiv", "Jetzt", () => S.themaSetzen("status", "aktiv"), "a", !b.frei),
+        chip$1(b.status !== "aktiv", "Parkplatz", () => S.themaSetzen("status", "parkplatz"), "p")
+      ] }),
+      b.status === "aktiv" ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld sen-chips", children: chip$1(b.leicht, "Das leichte Thema", () => S.themaSetzen("leicht", !b.leicht), "l") }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: b.frei ? "Höchstens drei Themen laufen gleichzeitig, eins davon darf leicht sein." : "Drei Themen laufen schon. Neue Ideen warten auf dem Parkplatz." })
+    ] });
+  }
+  function Sache({ x: x2, i: i2, spaeter }) {
+    const kap = x2.art === "Buch" && x2.kapitel > 0 ? " · Kapitel " + x2.kapFertig + " von " + x2.kapitel : "";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-thb-zeile", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2, klein: true }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.sacheOeffnen(x2.id), children: [
+        x2.titel,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: (i2 === 0 && !spaeter ? "jetzt dran · " : "") + x2.art + kap })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-thb-wege", children: [
+        spaeter ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("vorne", x2.id, "Nach vorne."), children: "Nach vorne" }) : i2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pfeil", onClick: () => S.sacheOp("hoch", x2.id), "aria-label": "Nach oben: " + x2.titel, children: "↑" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.sacheOp("weg", x2.id, "„" + x2.titel + "“ entfernt."), "aria-label": "Entfernen: " + x2.titel, children: "Weg" })
+      ] })
+    ] });
+  }
+  function Liste$3({ t: t2, b }) {
+    const l2 = t2.liste;
+    if (!l2) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Als Nächstes" }),
+      l2.vorne.length ? l2.vorne.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Sache, { x: x2, i: i2 }, x2.id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Noch leer." }),
+      b.weg ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-zurueck", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "„" + b.weg + "“ entfernt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.wegZurueck(), children: "Rückgängig" })
+      ] }) : null,
+      l2.spaeter.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-spaeter", onClick: () => S.themaSetzen("spaeter", !b.spaeter), children: b.spaeter ? "Später zuklappen" : "Später" }) : null,
+      b.spaeter ? l2.spaeter.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Sache, { x: x2, spaeter: true }, x2.id)) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.sacheNeu(t2.id), children: "+ Dazu legen" })
+    ] });
+  }
+  function Spur({ t: t2 }) {
+    const l2 = t2.liste || { fertig: [] }, da2 = {}, alle2 = l2.fertig.concat(t2.werke).filter((x2) => !da2[x2.titel] && (da2[x2.titel] = true));
+    return alle2.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Spur" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-th-cover gross", children: alle2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { title: x2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2, klein: true }) }, x2.id)) })
+    ] }) : null;
+  }
+  function SacheNeu(b) {
+    const t2 = S.thema(b.thema), arten = ["Podcast", "Film", "Buch", "Artikel", "Sonst"];
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: t2 ? "Zu " + String(t2.name).slice(0, 22) : "Dazu legen", rechts: "Dazu", fn: () => S.sacheAnlegen() }),
+      b.wohin && S.themen().aktiv.length > 1 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wohin?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: S.themen().aktiv.map((x2) => chip$1(b.thema === x2.id, x2.name, () => S.sacheWohin(x2.id), x2.id)) })
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld sen-chips", children: arten.map((a) => chip$1(b.sart === a, a, () => S.sacheSetzen("sart", a), a)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Titel" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLTitel", type: "text", autoComplete: "off", placeholder: "Zum Beispiel eine Folge, ein Film, ein Buch", defaultValue: b.titel || "", onKeyDown: enter$1(() => S.sacheAnlegen()) })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Link (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLLink", type: "url", autoComplete: "off", placeholder: "https://", defaultValue: b.link || "" })
+      ] }),
+      b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Kapitel (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLKapitel", type: "number", inputMode: "numeric", min: "0", defaultValue: b.kapitel || "" })
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Neues kommt hinten an. Fürs Reinlegen gibt es keine Punkte, fürs Schaffen schon." }),
+      b.sart === "Film" || b.sart === "Podcast" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.filmNeu(b.sart), children: b.sart === "Film" ? "Schon gesehen? Gleich eintragen" : "Schon gehört? Gleich eintragen" }) : null
+    ] });
+  }
+  function Thema(b) {
+    const t2 = S.thema(b.id);
+    if (!t2) return /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Thema" });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: String(t2.name).slice(0, 28), rechts: "Sichern", fn: () => S.themaSichern(), links: "Zurück" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-kopf sen-f" + S.farbe(t2.id), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+          t2.leitfrage || "Noch keine Leitfrage.",
+          t2.leicht ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "leicht" }) : null
+        ] }),
+        t2.rueckblick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.rueckblick(t2.id), children: "Rückblick" }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-farbe sen-f" + S.farbe(t2.id), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { t: t2, b }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Spur, { t: t2 })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was bleibt" }),
+        t2.spur.length ? t2.spur.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-satz", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz || s.ergebnis }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [datum(s.tag), s.art === "rueckblick" ? "Rückblick" : s.werkTitel, s.art === "rueckblick" && s.satz && s.ergebnis ? "Ergebnis: " + s.ergebnis : ""].filter(Boolean).join(" · ") })
+        ] }, s.schluessel)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Noch kein Satz." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.satzBlatt(null, t2.id), children: "+ Ein Satz dazu" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Frage und Name ändern" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTFrage", type: "text", autoComplete: "off", placeholder: "Welche Frage zieht dich rein?", defaultValue: b.leitfrage || "" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTName", type: "text", autoComplete: "off", defaultValue: b.name || "", "aria-label": "Name" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: chip$1(b.leicht, "Das leichte Thema", () => S.themaSetzen("leicht", !b.leicht), "l") })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.themaStatus(t2.id, "ruht"), children: "Ruhen lassen" }) }),
+      t2.rueckblick ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Die Saison läuft bis " + datum(t2.saisonBis) + ". Dann kommt der Rückblick: weiter, ruhen oder tauschen. Ruht es vorher, bleibt der Platz bis dahin frei." })
+    ] });
+  }
+  function Parkplatz(b) {
+    const t2 = S.themen(), frei = t2.aktiv.length < t2.max;
+    const zeile = (x2, ruht) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zeile sen-th-pz", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+        x2.name,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: ruht ? "ruht" : x2.leitfrage || "wartet" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-chips klein", children: [
+        frei ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.themaStatus(x2.id, "aktiv"), children: "Jetzt" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.themaStatus(x2.id, "weg"), "aria-label": "Entfernen: " + x2.name, children: "Weg" })
+      ] })
+    ] }, x2.id);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Parkplatz", links: "Fertig" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld sen-such", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTIdee", type: "text", autoComplete: "off", placeholder: "Neue Idee parken", defaultValue: b.idee || "", onKeyDown: enter$1(() => S.parken()) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.parken(), children: "Parken" })
+      ] }),
+      t2.parkplatz.length || t2.ruht.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-liste", children: [
+        t2.parkplatz.map((x2) => zeile(x2, false)),
+        t2.ruht.map((x2) => zeile(x2, true))
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Noch leer. Hier wartet alles, was dich auch interessiert, ohne zu drängen." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: frei ? "Ein Platz ist frei: mit Jetzt wird eine Idee zum Thema." : "Drei Themen laufen. Getauscht wird im Rückblick nach sechs Wochen." })
+    ] });
+  }
+  function Rueckblick(b) {
+    const t2 = S.themen(), andere = t2.parkplatz.concat(t2.ruht), ich = S.thema(b.id), alt = ich && ich.liste ? ich.liste.alt : [];
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Rückblick", rechts: "Fertig", fn: () => S.rueckblickSenden() }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vorschau", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: b.name }),
+        b.leitfrage ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
+          b.leitfrage
+        ] }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was weißt du jetzt, das du vor sechs Wochen nicht wusstest?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("textarea", { id: "senRSatz", rows: 3, placeholder: "Ein Satz aus dem Kopf reicht.", defaultValue: b.satz || "" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wie weiter?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips", children: [
+          chip$1(b.entscheid === "weiter", "Weiter", () => S.themaSetzen("entscheid", "weiter"), "w"),
+          chip$1(b.entscheid === "ruht", "Ruhen", () => S.themaSetzen("entscheid", "ruht"), "r"),
+          chip$1(b.entscheid === "tausch", "Tauschen", () => S.themaSetzen("entscheid", "tausch"), "t", !andere.length)
+        ] })
+      ] }),
+      b.entscheid === "tausch" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was kommt dafür rein?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips klein", children: andere.map((x2) => chip$1(b.rein === x2.id, x2.name, () => S.themaSetzen("rein", x2.id), x2.id)) })
+      ] }) : null,
+      alt.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Liegt seit sechs Wochen. Noch Lust?" }),
+        alt.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-th-alt", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2, klein: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+            x2.titel,
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.art })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-chips klein sen-drei", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("behalten", x2.id, "Bleibt."), children: "Behalten" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("hinten", x2.id, "Nach Später."), children: "Später" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("weg", x2.id, "„" + x2.titel + "“ entfernt."), children: "Weg" })
+          ] })
+        ] }, x2.id))
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Ist etwas entstanden? (frei)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senRErgebnis", type: "text", autoComplete: "off", placeholder: "Ein Text, eine Liste, ein Gespräch. Oder nichts.", defaultValue: b.ergebnis || "" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Ruhen heißt nicht aufgeben. Das Thema bleibt mit allen Sätzen erhalten." })
     ] });
   }
   const enter = (fn) => (e) => {
@@ -41572,9 +42506,9 @@ img.ProseMirror-separator {
     const f2 = b.f, p2 = S.filmPkt(f2), d = S.SN[A$2.tagIso];
     const O2 = d && d.orte || ["Kino", "Beamer", "Laptop", "Handy"];
     const chip2 = (an, text, fn, aus, key) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: an ? "an" : "", onClick: fn, disabled: !!aus, children: text }, key);
-    const setzen2 = (k2, v2) => () => S.filmSetzen(k2, v2);
+    const setzen2 = (k2, v2) => () => S.filmSetzen(k2, v2), pod = f2.art === "Podcast";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$1, { titel: f2.art === "Serie" ? "Serie eintragen" : "Film eintragen", rechts: "Sichern", fn: () => S.filmSichern() }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$1, { titel: pod ? "Podcast eintragen" : f2.art === "Serie" ? "Serie eintragen" : "Film eintragen", rechts: "Sichern", fn: () => S.filmSichern() }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Titel" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senFTitel", type: "text", defaultValue: f2.titel, autoComplete: "off", onInput: (e) => {
@@ -41583,40 +42517,55 @@ img.ProseMirror-separator {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld sen-chips", children: [
         chip2(f2.art === "Film", "Film", setzen2("art", "Film")),
-        chip2(f2.art === "Serie", "Serie", setzen2("art", "Serie"))
+        chip2(f2.art === "Serie", "Serie", setzen2("art", "Serie")),
+        chip2(pod, "Podcast", setzen2("art", "Podcast"))
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wo" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: O2.map((o) => chip2(f2.ort === o, o, setzen2("ort", o), false, o)) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Ganz gesehen" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips", children: [
-          chip2(f2.ganz, "Ja", setzen2("ganz", true)),
-          chip2(!f2.ganz, "Nein", setzen2("ganz", false))
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Handy weg" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips", children: [
-          chip2(f2.handyWeg || f2.ort === "Kino", "Ja", setzen2("handyWeg", true)),
-          chip2(!f2.handyWeg && f2.ort !== "Kino", "Nein", setzen2("handyWeg", false), f2.ort === "Kino")
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Bewertung (frei)" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips sen-sterne", children: [1, 2, 3, 4, 5].map((n2) => chip2(f2.bewertung >= n2, "★", setzen2("bewertung", n2), false, n2)) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "MUBI Link (frei)" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senFLink", type: "url", inputMode: "url", placeholder: "https://mubi.com/…", defaultValue: f2.link, onInput: (e) => {
-          f2.link = e.target.value;
-        } })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-vorschau", children: p2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + S.zahl(p2) }),
-        " Tiefe"
-      ] }) : f2.art === "Serie" ? "Serien stehen nur da, ohne Punkte." : "Nicht ganz gesehen gibt keine Punkte, steht aber da." })
+      pod ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Von (frei)" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senFVon", type: "text", autoComplete: "off", placeholder: "Name der Sendung", defaultValue: f2.von || "" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Link (frei)" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senFLink", type: "url", inputMode: "url", placeholder: "https://…", defaultValue: f2.link, onInput: (e) => {
+            f2.link = e.target.value;
+          } })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-vorschau", children: "Podcasts stehen am Thema, ohne Punkte." })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wo" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: O2.map((o) => chip2(f2.ort === o, o, setzen2("ort", o), false, o)) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Ganz gesehen" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips", children: [
+            chip2(f2.ganz, "Ja", setzen2("ganz", true)),
+            chip2(!f2.ganz, "Nein", setzen2("ganz", false))
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Handy weg" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips", children: [
+            chip2(f2.handyWeg || f2.ort === "Kino", "Ja", setzen2("handyWeg", true)),
+            chip2(!f2.handyWeg && f2.ort !== "Kino", "Nein", setzen2("handyWeg", false), f2.ort === "Kino")
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Bewertung (frei)" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips sen-sterne", children: [1, 2, 3, 4, 5].map((n2) => chip2(f2.bewertung >= n2, "★", setzen2("bewertung", n2), false, n2)) })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "MUBI Link (frei)" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senFLink", type: "url", inputMode: "url", placeholder: "https://mubi.com/…", defaultValue: f2.link, onInput: (e) => {
+            f2.link = e.target.value;
+          } })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-vorschau", children: p2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + S.zahl(p2) }),
+          " Tiefe"
+        ] }) : f2.art === "Serie" ? "Serien stehen nur da, ohne Punkte." : "Nicht ganz gesehen gibt keine Punkte, steht aber da." })
+      ] })
     ] });
   }
   function FilmAnsicht(b) {
@@ -41726,7 +42675,22 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.gangWeg(), children: "Entfernen" }) })
     ] });
   }
-  const ARTEN$1 = { stopp: Stopp, seite: Seite, buchneu: BuchNeu, buch: Buch, film: Film, gangende: GangEnde, gangnach: GangNach, gang: GangEintrag };
+  const ARTEN$1 = {
+    stopp: Stopp,
+    seite: Seite,
+    buchneu: BuchNeu,
+    buch: Buch,
+    film: Film,
+    gangende: GangEnde,
+    gangnach: GangNach,
+    gang: GangEintrag,
+    satz: Satz,
+    themaneu: ThemaNeu,
+    thema: Thema,
+    parkplatz: Parkplatz,
+    rueckblick: Rueckblick,
+    sacheneu: SacheNeu
+  };
   function SensiBlattInhalt({ b }) {
     return (ARTEN$1[b.art] || FilmAnsicht)(b);
   }
@@ -41742,12 +42706,12 @@ img.ProseMirror-separator {
       fertig === null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: () => F.cosBlattFertig(), children: fertig || "Fertig" })
     ] });
   }
-  function Picker({ n: n2, wahl, an, farbe, fn, klasse, lang }) {
+  function Picker({ n: n2, wahl, an, farbe: farbe2, fn, klasse, lang }) {
     const k2 = [];
     for (let i2 = 1; i2 <= n2; i2++) {
       k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: (i2 <= an ? "an" : i2 <= wahl ? "wahl" : "") + (lang && i2 <= wahl && i2 > K.SITZUNG ? " lang" : ""), onClick: () => fn(i2), "aria-label": i2 + " Kästchen", "aria-pressed": String(i2 === wahl), children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }, i2));
     }
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-picker" + (klasse ? " " + klasse : ""), style: { "--kf": farbe }, children: k2 });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-picker" + (klasse ? " " + klasse : ""), style: { "--kf": farbe2 }, children: k2 });
   }
   function Zeiten({ b, starts, mitOhne }) {
     const chip2 = b.start != null && !b.ohne && (b.jetzt || starts.some((x2) => x2.s === b.start && !x2.jetzt));
@@ -41770,7 +42734,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Schritt", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Den Schritt gibt es nicht mehr." })
     ] });
-    const h2 = A$2.heute(), morgen2 = A$2.tagPlus(h2, 1), farbe = F.cosProjektFarbe(p2), done = Math.floor(F.cosMin(s) / K.MIN);
+    const h2 = A$2.heute(), morgen2 = A$2.tagPlus(h2, 1), farbe2 = F.cosProjektFarbe(p2), done = Math.floor(F.cosMin(s) / K.MIN);
     const modus = !d.wann ? "chief" : d.wann === h2 && !b.datum ? "heute" : d.wann === morgen2 && !b.datum ? "morgen" : "datum";
     const gruppen = F.cosEtappen(F.cosListe(p2)).map((g) => g.name);
     if (gruppen.indexOf(d.abschnitt) < 0) gruppen.push(d.abschnitt);
@@ -41790,7 +42754,7 @@ img.ProseMirror-separator {
             " · " + F.dauerText(d.k * K.MIN) + (done ? " · " + done + " geschafft" : "")
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Picker, { n: Math.min(12, Math.max(8, d.k + 2)), wahl: d.k, an: Math.min(done, d.k), farbe, fn: (i2) => F.cosBlattK(i2), klasse: "", lang: d.status !== "grob" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Picker, { n: Math.min(12, Math.max(8, d.k + 2)), wahl: d.k, an: Math.min(done, d.k), farbe: farbe2, fn: (i2) => F.cosBlattK(i2), klasse: "", lang: d.status !== "grob" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: d.k > K.SITZUNG && d.status !== "grob" ? "Mehr als 3 am Stück? Lieber zerlegen." : d.status === "grob" ? "Grob geschätzt. Zerlegt wird, wenn der Schritt dran ist." : "Antippen setzt die Zahl. Ein Kästchen sind 30 Minuten." })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
@@ -41916,10 +42880,10 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Zerlegen", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Den Schritt gibt es nicht mehr." })
     ] });
-    const farbe = F.cosProjektFarbe(p2), done = Math.floor(F.cosMin(s) / K.MIN), orig = s.k;
+    const farbe2 = F.cosProjektFarbe(p2), done = Math.floor(F.cosMin(s) / K.MIN), orig = s.k;
     const summe = b.teile.reduce((n22, t2) => n22 + t2.k, 0), mitText = b.teile.filter((t2) => t2.t.trim()).length;
     const n2 = Math.min(Math.max(summe, orig), 30), bil = [];
-    for (let i2 = 0; i2 < n2; i2++) bil.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe, klasse: i2 < Math.min(summe, orig) ? "" : i2 < orig ? "gr" : "aus" }, i2));
+    for (let i2 = 0; i2 < n2; i2++) bil.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe: farbe2, klasse: i2 < Math.min(summe, orig) ? "" : i2 < orig ? "gr" : "aus" }, i2));
     const text = summe < orig ? summe + " von " + orig + " verteilt" : summe === orig ? "Genau " + orig + " verteilt" : summe + " Kästchen, " + (summe - orig) + " mehr als geschätzt";
     const tipp = summe < orig ? orig - summe + " bleiben grob als Rest in der Etappe. Den zerlegst du später." : summe === orig ? "Die Schätzung bleibt, wie sie war." : "Normal: zerlegt schätzt man ehrlicher. Das Projekt wächst um " + (summe - orig) + ".";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -41950,7 +42914,7 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTeilWeg(i2), "aria-label": "Teil " + (i2 + 1) + " entfernen", children: "✕" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-teil-u", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Picker, { n: 6, wahl: t2.k, an: 0, farbe, fn: (k2) => F.cosTeilK(i2, k2), klasse: "klein", lang: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Picker, { n: 6, wahl: t2.k, an: 0, farbe: farbe2, fn: (k2) => F.cosTeilK(i2, k2), klasse: "klein", lang: true }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { marginLeft: "var(--abstand-3)" }, children: F.dauerText(t2.k * K.MIN) }),
           t2.k > K.SITZUNG ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-chip gold", style: { marginLeft: "var(--abstand-4)" }, children: "länger als eine Sitzung" }) : null
         ] })
@@ -42007,7 +42971,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Wann?", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Das gibt es nicht mehr." })
     ] });
-    const farbe = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(bl2.bereich);
+    const farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(bl2.bereich);
     const titel = s ? s.titel : F.titelTeile(bl2).was || bl2.bereich;
     const unter = s && p2 ? p2.name + " · " + F.cosGrund(p2, F.cosUeber(F.cosAlleBloecke())) : bl2.bereich === "Sonstiges" ? "Aus dem Kalender" : bl2.bereich + " · aus dem Kalender";
     const geaendert = !b.key || b.start !== b.alt || b.k !== b.altK || b.jetzt || !!b.zuordnen;
@@ -42015,7 +42979,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Wann?", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vor", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe } }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: unter })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-gross", style: { marginBottom: 0 }, children: titel })
@@ -42028,7 +42992,7 @@ img.ProseMirror-separator {
             " · " + F.dauerText(b.k * K.MIN)
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Picker, { n: K.SITZUNG, wahl: b.k, an: 0, farbe, fn: (i2) => F.cosSitzK(i2), klasse: "gross" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Picker, { n: K.SITZUNG, wahl: b.k, an: 0, farbe: farbe2, fn: (i2) => F.cosSitzK(i2), klasse: "gross" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Eine Sitzung hat höchstens 3 Kästchen. Danach Pause." })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
@@ -42206,13 +43170,13 @@ img.ProseMirror-separator {
     ] });
   }
   function Wie({ b }) {
-    const frei = b.modus === "frei", farbe = frei ? "var(--bereich-ohne)" : b.sid || b.pid ? F.cosEinplanenFarbe(b.sid, b.pid) : "var(--bereich-ohne)";
+    const frei = b.modus === "frei", farbe2 = frei ? "var(--bereich-ohne)" : b.sid || b.pid ? F.cosEinplanenFarbe(b.sid, b.pid) : "var(--bereich-ohne)";
     const starts = F.cosStarts(b.k * K.MIN, null, 3);
     const chip2 = b.start != null && !b.ohne && (b.jetzt || starts.some((x2) => x2.s === b.start && !x2.jetzt));
     const andere = b.start != null && !b.ohne && !chip2;
     const q2 = [];
     for (let i2 = 1; i2 <= K.SITZUNG; i2++) q2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: i2 <= b.k ? "an" : "", onClick: () => F.cosSitzK(i2), "aria-label": i2 + " Kästchen", "aria-pressed": String(i2 === b.k), children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }, i2));
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-wie", style: { "--kf": farbe }, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-wie", style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ep-dauer", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Kästchen" }),
@@ -42276,7 +43240,7 @@ img.ProseMirror-separator {
     ] });
   }
   function TaskK({ b }) {
-    const alle2 = F.cosTaskKProjekte(), p2 = alle2.find((x2) => x2.id === b.pid), farbe = p2 ? F.cosProjektFarbe(p2) : "var(--gold)";
+    const alle2 = F.cosTaskKProjekte(), p2 = alle2.find((x2) => x2.id === b.pid), farbe2 = p2 ? F.cosProjektFarbe(p2) : "var(--gold)";
     const projekte = b.andere ? alle2 : alle2.filter((x2, i2) => i2 === 0 || x2.id === b.pid);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Kästchen draus", fertig: null }),
@@ -42313,7 +43277,7 @@ img.ProseMirror-separator {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten, { b, starts: F.cosStarts(K.MIN, null, 4), mitOhne: true })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-unten", style: { "--kf": farbe }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-unten", style: { "--kf": farbe2 }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf$1, { className: "cos-primaer", onClick: () => F.cosTaskKFertig(), aus: F.cosTaskKAus(b), children: F.cosKnopfText(b, false) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Punkte gibt es, wenn das Kästchen fertig ist." })
       ] })
@@ -42591,8 +43555,8 @@ img.ProseMirror-separator {
     ] });
   }
   function Leiste() {
-    const leg = (farbe, txt) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: farbe } }),
+    const leg = (farbe2, txt) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: farbe2 } }),
       txt
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -42952,9 +43916,9 @@ img.ProseMirror-separator {
     };
     const tagKl = (iso, i2) => "ras-tag" + (diese && iso === h2 ? " heute" : i2 > 4 ? " we" : "");
     const zeilen = [/* @__PURE__ */ jsxRuntimeExports.jsx("span", {}, "leer"), ...tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: tagKl(iso, i2), children: K.RAS_KURZ[i2] }, "t" + i2))];
-    const zeile = (key, name, farbe, zellen, titel) => {
+    const zeile = (key, name, farbe2, zellen, titel) => {
       zeilen.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ras-name", title: titel || void 0, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: farbe } }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: farbe2 } }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: name })
       ] }, "n" + key), ...zellen);
     };
@@ -43226,7 +44190,7 @@ img.ProseMirror-separator {
     "notiz:text": () => /* @__PURE__ */ jsxRuntimeExports.jsx(NotizText, { wert: NOTIZ_PROBE }),
     "geld:posten": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
-      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: g }) : null;
+      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: g }) : null;
     },
     "geld:sieben": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
@@ -43323,7 +44287,7 @@ img.ProseMirror-separator {
   anmelden("tag", Tag, vorTag, () => A$2.nachTag());
   anmelden("sensi", Sensi, vorSensi, null, true);
   anmelden("woche", Woche$2, vorWoche, null, true);
-  anmelden("chief", Chief, vorChief, null, true);
+  anmelden("chief", Chief, vorChief, null, () => A$2.ansicht !== "chief" || chiefWoche());
   blattAnmelden("sen", SensiBlatt);
   blattAnmelden("cos", ChiefBlatt);
   blattAnmelden("planen", Planen);
@@ -43363,8 +44327,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612131658';
-const PWA_NAME = "V191 Angefangene Kästchen zählen zusammen, whatudo oben, Notiz-Überschrift";
+const PWA_VERSION = '202612151406';
+const PWA_NAME = "V192 Tageskette, Sensi Themen, fertige Module zu, Chief Stufe 1, Prüf-Fixes, Supabase-Code (aus)";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -43451,6 +44415,18 @@ function label(iso) {
 }
 function jetztZeit() { if (tagAlsAn()) return '23:59'; const d = new Date(); return zwei(d.getHours()) + ':' + zwei(d.getMinutes()); }
 
+/* ── Supabase Stufe 1 (seit 15.12.2026): Adresse der Edge Function. Leer = alles wie vorher über Apps Script.
+   Zurück zu Apps Script ohne neue Version: in der Konsole localStorage.setItem('zentrale_supa', 'aus'), dann neu laden ── */
+const ZENTRALE_SUPA = '';
+const SUPA_FN = new Set(['appChief', 'appChiefNotiz', 'appChiefAnker', 'appChiefAendern', 'appChiefStart', 'appChiefHaken', 'appChiefEinplanen',
+  'appChiefVerschieben', 'appChiefAusplanen', 'appChiefZuordnen', 'appChiefMerken', 'appChiefLos', 'appChiefModulFertig', 'appChiefSitzungEnde',
+  'appChiefKaestchenWeg', 'appChiefKaestchenZurueck']);   // gleich wie UMGEZOGEN in supabase/functions/_shared/laufzeit/tuer.js
+function supaZiel(fn) {
+  if (!ZENTRALE_SUPA || !SUPA_FN.has(fn) || typeof ZENTRALE_API !== 'string' || ZENTRALE_API === 'spielwelt') return null;
+  try { if (localStorage.getItem('zentrale_supa') === 'aus') return null; } catch (e) { /* kein Speicher: Supabase */ }
+  return ZENTRALE_SUPA;
+}
+
 /* ── Server: in der alten Web App über google.script.run, in der PWA (ZENTRALE_API aus web/bauen.py) über die Schnittstelle doPost ── */
 function server(fn, ...args) {
   if (typeof ZENTRALE_API !== 'string') {
@@ -43461,9 +44437,13 @@ function server(fn, ...args) {
   // text/plain, damit der Browser keine Vorabfrage schickt (Apps Script kann darauf nicht antworten)
   // keepalive (seit 29.11.2026, A3): eine Eingabe kommt auch an, wenn die App direkt danach zugeht. Nur für kleine Aufrufe, die schreiben
   const body = JSON.stringify({ k: schluessel(), fn: fn, args: args });
-  return fetch(ZENTRALE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+  const senden = ziel => fetch(ziel, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: body, keepalive: !NUR_LESEN.has(fn) && body.length < 15000 })
-    .then(r => { if (!r.ok) throw new Error('Server antwortet nicht (' + r.status + ')'); return r.json(); })
+    .then(r => { if (!r.ok) throw new Error('Server antwortet nicht (' + r.status + ')'); return r.json(); });
+  // Weiche (Supabase Stufe 1): umgezogene Funktionen gehen an die Edge Function. Nur Lesen (appChief) fällt bei Ausfall auf Apps Script zurück,
+  // das mit gesetztem SUPA_URL dieselben Daten aus Supabase liest. Schreiben nie doppelt: kam die Antwort nicht, war die Änderung vielleicht schon da
+  const supa = supaZiel(fn);
+  return (supa ? senden(supa).catch(e => { if (!NUR_LESEN.has(fn)) throw e; console.warn('Supabase: ' + e.message + ', lese über Apps Script'); return senden(ZENTRALE_API); }) : senden(ZENTRALE_API))
     .then(d => {
       if (d && d.fehler) { if (/Schlüssel/.test(d.fehler)) schluesselFragen(true); throw new Error(d.fehler); }
       return d ? d.daten : null;
@@ -43472,7 +44452,7 @@ function server(fn, ...args) {
 }
 /* Schreibt der Server nicht (Sperre belegt, Netz weg), fragt die App noch zweimal nach, aber nur bei Aufrufen,
    die doppelt nichts doppelt machen: appSpeichern setzt einen Wert, appKoerperPlus erkennt seine Uhrzeit (Schlüssel). */
-const NOCHMAL_FN = new Set(['appSpeichern', 'appKoerperPlus']), NOCHMAL_MS = [1500, 4000];
+const NOCHMAL_FN = new Set(['appSpeichern', 'appKoerperPlus', 'appSensiSatz'])   /* appSensiSatz (09.12.2026): der Satz trägt seinen Schlüssel */, NOCHMAL_MS = [1500, 4000];
 function serverSicher(fn, ...args) { return ausgangSenden(ausgangRein(fn, args), fn, args); }
 
 /* ── Ausgang (seit 29.11.2026, A3): Eingaben, die doppelt nichts doppelt machen (NOCHMAL_FN), stehen im Handyspeicher, bis der Server
@@ -43556,6 +44536,7 @@ function teilNehmen() {
 }
 function nachAntwort(d) {
   offen--; geschrieben++;
+  if (d && d.paket && d.paket.datum && typeof senUebernehmen === 'function') senUebernehmen(d.paket);   // nachgesendeter Satz (appSensiSatz): Sensi zeigt den Stand vom Server
   if (d && d.werte) { teilPuffer = null; if (offen === 0) uebernehmen(d); return; }   // alter Weg: ganzes Paket
   teilMerken(d);
   if (offen === 0 && !teilNehmen()) abfragen(true);   // Server bestätigt nur (alter Server, anderes Gerät war dazwischen): einmal frisch holen
@@ -43599,6 +44580,12 @@ function abfragen(erzwingen) {
   const ab = Date.now(), t0 = performance.now();
   // Seit V153 (B1): ein Aufruf für Paket, Chief und beim Öffnen die Tasks von heute. Jeder Teil kommt nur, wenn sein Stand anders ist
   const will = { p: alt, c: typeof cosStandBekannt === 'function' ? cosStandBekannt() : null };
+  // Supabase (Prüfung A1-5): den Chief holt die Edge Function parallel und antwortet "gleich", wenn nichts neu ist. Apps Script lässt ihn weg
+  if (supaZiel('appChief') && typeof cosVonAbfrage === 'function') {
+    const bekannt = will.c;
+    will.c = 'aus';
+    server('appChief', bekannt).then(c => { if (c) cosVonAbfrage(c, ab); }).catch(e => console.warn('Chief: ' + e.message));
+  }
   const mitTasks = typeof heuteWill === 'function' && heuteWill();
   // 07.12.2026: Tasks als eigener Aufruf parallel (tasksPaketLaden), nur bei altem Server noch in appAlles
   const tasksExtra = mitTasks && typeof tasksPaketLaden === 'function' && tasksPaketGeht();
@@ -43725,7 +44712,10 @@ function zeichnen() {
   /* Stufe 3: Bereiche in React (ui/, window.ZentraleUI) zeichnet React, die anderen die alte App. Vorher gibt React #inhalt zurück */
   const ui = typeof ZentraleUI !== 'undefined' && ZentraleUI.hat(ansicht);
   if (!ui && typeof ZentraleUI !== 'undefined') ZentraleUI.loesen();
-  if (ui) ZentraleUI.zeigen(ansicht);
+  if (ui) {
+    if (typeof cosIxZeichnen === 'function') cosIxZeichnen(true);   // 14.12.: ein Index pro Zeichnen (Chief, rechnen_woche.js)
+    try { ZentraleUI.zeigen(ansicht); } finally { if (typeof cosIxZeichnen === 'function') cosIxZeichnen(false); }
+  }
   else $('inhalt').innerHTML = '<div class="karte">Der React Teil fehlt in dieser Seite (ui/, bauen.py).</div>';   // Tag und Köö gibt es nur noch in React
   if (neuAns) wechselAnim();
   if (typeof ernNachZeichnen === 'function') ernNachZeichnen();   // seit 05.12.2026: rote Zahl am App Symbol (tag/erinnern.js)
@@ -43819,10 +44809,13 @@ function macFarbe(b) { return MAC_FARBEN[b] || MAC_FARBEN.Sonstiges; }
 /* V93: auch Halsi und Migna in Köö (Karte Körper), gleicher Aufbau wie Stimmung */
 const CHECKIN_FELDER = ['Stimmung 1/10', 'Energie 1/10', 'Konzentration 1/10', 'Halsi 1/10', 'Migna 1/10'];
 const istCheckin = f => !!f && f.mehrfach && CHECKIN_FELDER.indexOf(f.spalte) !== -1;
-const CHECKIN = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 24 * 60]];
+// Abends reicht bis 4 Uhr nachts (Tageswechsel): Zeiten vor 4 Uhr zählen über tagMin als 24:00 bis 28:00 (Prüfung A2-1)
+const CHECKIN = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 28 * 60]];
+/* Minute für die Check in Fenster: nach Mitternacht (Tag läuft bis 4 Uhr) hinter 24:00, sonst ersetzte ein Check in um 1 Uhr den Morgenwert */
+function checkinMin() { return nachMitternacht() ? jetztMin() + 1440 : jetztMin(); }
 function checkinFenster(liste) {
   return CHECKIN.map(([name, von, bis]) => {
-    const drin = liste.filter(e => { const m = /^\d{1,2}:\d{2}$/.test(e.zeit) ? minVon(e.zeit) : -1; return m >= von && m < bis; });
+    const drin = liste.filter(e => { const m = /^\d{1,2}:\d{2}$/.test(e.zeit) ? tagMin(e.zeit) : -1; return m >= von && m < bis; });
     return { name: name, von: von, bis: bis, wert: drin.length ? drin[drin.length - 1].wert : null };
   });
 }
@@ -43831,7 +44824,7 @@ let checkinNeu = { spalte: '', t: 0 };
 /* Karte (Kopf, in Köö Körper): wie viele Check ins im laufenden Fenster noch fehlen. Ohne Liste: alle Felder */
 function checkinFehlt(f) {
   if (tagIso !== heute() || !istCheckin(f)) return false;
-  const jm = jetztMin(), c = CHECKIN.find(([, von, bis]) => jm >= von && jm < bis);
+  const jm = checkinMin(), c = CHECKIN.find(([, von, bis]) => jm >= von && jm < bis);
   if (!c) return false;
   return !checkinFenster((zelle(f.spalte) || {}).eintraege || []).some(x => x.name === c[0] && x.wert != null);
 }
@@ -45471,7 +46464,8 @@ function taskFertig(iso, i) {
  * Welche täglichen Einträge fehlen. Reine Rechnung ohne Google Aufrufe, eine Quelle für Server und App:
  * läuft im Apps Script (Erinnern.js), in der App (web/bauen.py bindet die Datei ein, app/tag/erinnern.js) und in Node (tests/server_erinnern.js).
  *
- * Fenster wie CHECKIN in app/tag/felder.js (der Test vergleicht beide): Morgens 0 bis 12, Mittags 12 bis 17, Abends 17 bis 24 Uhr.
+ * Fenster wie CHECKIN in app/tag/felder.js (der Test vergleicht beide): Morgens 0 bis 12, Mittags 12 bis 17, Abends 17 bis 4 Uhr nachts
+ * (Tageswechsel 4 Uhr: ein Check in vor 4 Uhr zählt als 24:00 bis 28:00 zu Abends, nicht zu Morgens; Prüfung A2-1, 15.12.2026).
  * Die Mitteilung kommt um 11, 16 und 21 Uhr (je höchstens bis zur vollen Stunde danach, seit 07.12.2026 abends 21 statt 23 Uhr:
  * keine Mitteilung im Einschlaffenster), Badge und Punkte schon ab Fensterbeginn bzw. Fälligkeit.
  *
@@ -45482,7 +46476,7 @@ function taskFertig(iso, i) {
  * Haken zählen nie.
  */
 const ERN = (function () {
-  const FENSTER = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 24 * 60]];
+  const FENSTER = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 28 * 60]];
   const ZEITEN = { Morgens: 11, Mittags: 16, Abends: 21 };   // Erinnerung (Stunde); abends 21 statt 23 Uhr (Entscheidung 06.12.2026)
   // Spalte, kurzer Name, Reiter (tag oder koe), Art, fällig ab (Minuten, nur für Art wert)
   const FELDER = [
@@ -45498,6 +46492,8 @@ const ERN = (function () {
   ];
 
   const minVon = t => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+  /* Minute im Tag für Einträge: vor 4 Uhr (Tageswechsel) hinter 24:00, wie tagMin in der App */
+  const tagMinVon = t => { const m = minVon(t); return m >= 0 && m < 4 * 60 ? m + 1440 : m; };
   function fenster(min) { const f = FENSTER.find(([, von, bis]) => min >= von && min < bis); return f ? f[0] : null; }
   /** Fenster, für das jetzt (Stunde 0 bis 23) die Mitteilung fällig ist, sonst null: 11:00 bis 11:59 Morgens, 16 Mittags, 21 Abends. Nach 22 Uhr keine. */
   function erinnerung(stunde) {
@@ -45520,7 +46516,7 @@ const ERN = (function () {
       let fehlt = false, tag = 'heute';
       if (art === 'checkin') {
         const fe = FENSTER.find(x => x[0] === f);
-        fehlt = !!fe && !((heute[spalte] || {}).eintraege || []).some(e => { const m = minVon(e.zeit); return m >= fe[1] && m < fe[2] && e.wert != null; });
+        fehlt = !!fe && !((heute[spalte] || {}).eintraege || []).some(e => { const m = tagMinVon(e.zeit); return m >= fe[1] && m < fe[2] && e.wert != null; });
       } else if (art === 'notiz') {
         fehlt = !!f && (o.notiz ? o.notiz.indexOf(f) === -1 : leer(heute[spalte]));
       } else if (art === 'gestern') {
@@ -45666,6 +46662,12 @@ function merken(a) {
   verlauf.push(a);
   if (verlauf.length > 30) verlauf.shift();
   kopfSetzen({ undoAus: false });
+}
+/* 14.12.2026 (Code-Prüfung 1d): ging eine Änderung nicht durch, fällt ihr Rückgängig-Eintrag weg (sonst nähme Rückgängig später etwas zurück, das nie gespeichert war) */
+function vergessen(a) {
+  const i = a ? verlauf.lastIndexOf(a) : -1;
+  if (i >= 0) verlauf.splice(i, 1);
+  kopfSetzen({ undoAus: !verlauf.length });
 }
 function rueckgaengig() {
   const a = verlauf.pop();
@@ -45849,10 +46851,10 @@ function eintragNeu(id, n) {
   // Check ins: pro Fenster (morgens, mittags, abends) nur ein Wert. Nochmal tippen ersetzt ihn
   let ersetzt = -1, fenster = null;
   if (istCheckin(f) && tagIso === heute()) {
-    const jm = jetztMin();
+    const jm = checkinMin();
     fenster = CHECKIN.find(([, von, bis]) => jm >= von && jm < bis);
     if (fenster) for (let i = liste.length - 1; i >= 0; i--) {
-      const m = /^\d{1,2}:\d{2}$/.test(liste[i].zeit) ? minVon(liste[i].zeit) : -1;
+      const m = /^\d{1,2}:\d{2}$/.test(liste[i].zeit) ? tagMin(liste[i].zeit) : -1;
       if (m >= fenster[1] && m < fenster[2]) { ersetzt = i; break; }
     }
   }
@@ -45968,7 +46970,14 @@ function starttag() {
 }
 let zuletztSichtbar = Date.now();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') { zuletztSichtbar = Date.now(); return; }
+  if (document.visibilityState !== 'visible') {
+    zuletztSichtbar = Date.now();
+    // A2-2 Code-Prüfung 15.12.: offenes Feld (Tag-Notiz whatudo, Gedanken, Text) verlassen, damit onBlur speichert, bevor die App weggewischt wird
+    const fokus = document.activeElement;
+    if (fokus && fokus !== document.body && typeof fokus.blur === 'function') fokus.blur();
+    if (typeof pjNotizAlleRaus === 'function') pjNotizAlleRaus();
+    return;
+  }
   if (tempoOffen == null) tempoOffen = performance.now();   // Messen: wieder geöffnet
   ausgangNachsenden();   // was beim letzten Mal liegen blieb (Netz weg), jetzt noch einmal
   // Nach längerer Pause wieder beim passenden Tag starten
