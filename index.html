@@ -121,7 +121,7 @@
   input[type=text] { width: 140px; text-align: right; }
   textarea { width: 100%; min-height: 84px; margin-top: var(--abstand-4); resize: vertical; }
   /* Notizfelder: genau so hoch wie der Inhalt, mindestens eine Zeile. Ohne field-sizing hilft notizHoehe() in hilfen.js */
-  textarea.notizfeld, body.mac .tag-spalten textarea.notizfeld, .pj-notiz textarea.notizfeld, .pj-notiz-r textarea.notizfeld { min-height: 0; field-sizing: content; overflow: hidden; resize: none; }
+  textarea.notizfeld, body.mac .tag-spalten textarea.notizfeld, .pj-notiz textarea.notizfeld { min-height: 0; field-sizing: content; overflow: hidden; resize: none; }
   /* Notiz (ui/src/notiz/): Tiptap Feld, Leiste mit drei Knöpfen nur beim Bearbeiten, Anzeige ohne Editor (.notiz-text) */
   .notiz { min-width: 0; }
   .notiz-kopf { display: flex; align-items: center; gap: var(--abstand-4); min-height: 28px; margin-bottom: var(--abstand-3); }
@@ -1035,7 +1035,6 @@
   .cos-fb-funken { position: absolute; inset: -16px 0; pointer-events: none; }
   .cos-fb-funken span { position: absolute; top: 50%; width: 5px; height: 5px; border-radius: var(--radius-rund); background: var(--gold-funken); opacity: 0;
     animation: cosfunke var(--d, 900ms) ease-out var(--w, 0ms) forwards; }
-  @keyframes cosatmen { 50% { filter: brightness(1.25); } }
   @keyframes cosglanz { to { background-position: -200% 0; } }
   @keyframes cosfunke { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }
   .cos-nx { display: flex; align-items: center; gap: var(--abstand-5); background: var(--chip); border-radius: var(--radius-gross); padding: var(--abstand-4) var(--abstand-4) var(--abstand-4) var(--abstand-6); margin-top: var(--abstand-5); }
@@ -1160,13 +1159,6 @@
   .cos-sekundaer.rot { color: var(--rosa); }
   .cos-picker.gross button { width: 52px; height: 52px; }
   .cos-picker.gross button span { width: 42px; height: 42px; border-radius: var(--radius-gross); }
-  .cos-blatt input.cos-such { width: 100%; }
-  .cos-wahlzeile { display: flex; align-items: center; gap: var(--abstand-5); width: 100%; min-height: 52px; padding: var(--abstand-3) var(--abstand-5); margin-bottom: var(--abstand-2); border-radius: var(--radius-gross); text-align: left; box-shadow: inset 0 0 0 1.5px var(--linie); }
-  .cos-wahlzeile.an { box-shadow: inset 0 0 0 2px var(--akzent); background: var(--akzent-hell); }
-  .cos-wahlzeile .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .cos-wahlzeile .t b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cos-wahlzeile .t small { font-size: var(--schrift-klein); color: var(--leise); }
-  .cos-wahlzeile .kr { flex: none; flex-wrap: nowrap; }
 
   .cos-paar .voll { background: var(--knopf-blau); color: var(--weiss); }
   @media (prefers-color-scheme: dark) { .cos-paar .voll, .cos-primaer, .cos-chips > button:first-child, .cos-zeiten button.an, .cos-andere.an { background: var(--knopf-blau-dunkel); } }
@@ -1265,7 +1257,6 @@
   .tg-kopf span.ueber b { color: var(--gold-glanz-1); }
   .tg-bahn { position: relative; height: 10px; margin-top: var(--abstand-6); border-radius: var(--radius-rund); background: var(--linie); }
   .tg-bahn.leer { background: none; box-sizing: border-box; border: 1.5px dashed var(--tg-strich); }
-  .tg-kerbe { position: absolute; top: 0; bottom: 0; width: 2px; transform: translateX(-50%); background: var(--karte); }
   .tg-fuell { height: 100%; border-radius: var(--radius-rund); background: var(--bf); box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--bf) var(--ga), transparent); }
   .tg-fuell.ueber { background: linear-gradient(90deg, var(--gold-glanz-1), var(--gold-glanz-2), var(--gold-glanz-1)); }
   /* B4 Balken Animation (FokusKopf.jsx): --vb = schon vergangene Zeit, damit neu Zeichnen die Animation fortsetzt, --ws = Stoß nach dem Reinfahren */
@@ -1275,15 +1266,6 @@
   @keyframes tgstoss { 0%, 100% { transform: scaleY(1); } 40% { transform: scaleY(1.7); } }
   @keyframes tgbreit { from { width: var(--von); } to { width: var(--bis); } }
   @keyframes tgfarbe { from { background-color: var(--bf0); box-shadow: 0 0 var(--gb0) var(--gs0) color-mix(in srgb, var(--bf0) var(--ga0), transparent); } }
-  .tg-neu { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-rund); transform-origin: left center; pointer-events: none;
-    background: linear-gradient(90deg, var(--gold-glanz-2), var(--gold-funken)); box-shadow: 0 0 12px 2px color-mix(in srgb, var(--gold-glanz-2) 75%, transparent);
-    animation: tgneu .75s cubic-bezier(.3, 1.4, .5, 1) calc(0ms - var(--vb)) both, tgweg .45s ease-in calc(800ms - var(--vb)) forwards; }
-  @keyframes tgneu { 0% { transform: scaleX(0); opacity: .5; } 60% { transform: scaleX(1.08); opacity: 1; } 80% { transform: scaleX(.97); } 100% { transform: scaleX(1); opacity: 1; } }
-  @keyframes tgweg { to { opacity: 0; } }
-  .tg-glanz { position: absolute; inset: 0; transform: translateX(-100%); pointer-events: none;
-    background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--gold-glanz-2) 85%, transparent) 50%, transparent 70%);
-    animation: tgglanzlauf .6s ease-out calc(950ms - var(--vb)) both; }
-  @keyframes tgglanzlauf { to { transform: translateX(100%); } }
   .tg-bkopf { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; }
   .tg-bkopf em, .tg-bkopf u { position: absolute; width: 12px; height: 12px; translate: -50% -50%; border-radius: var(--radius-rund); opacity: 0; }
   .tg-bkopf em { background: var(--gold-glanz-2); box-shadow: 0 0 10px 3px var(--gold-funken); animation: tgbkopf .7s ease-out calc(var(--ws) - var(--vb)) both; }
@@ -1298,7 +1280,7 @@
     opacity: 0; animation: tgbtext 1.1s ease-out calc(var(--ws) - var(--vb)) both; }
   .tg-bkopf.links b { left: auto; right: var(--abstand-3); }
   @keyframes tgbtext { 0% { transform: translateY(6px); opacity: 0; } 20% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .tg-bahn.stoss .tg-fuell, .tg-bahn.stoss .tg-fuell.wachs { animation: none; } .tg-neu, .tg-glanz, .tg-bkopf { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tg-bahn.stoss .tg-fuell, .tg-bahn.stoss .tg-fuell.wachs { animation: none; } .tg-bkopf { display: none; } }
   .tg-startk { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); width: 100%; min-height: 36px; margin: var(--abstand-2) 0; padding: 0; background: none; color: var(--leise); text-align: left; }
   button.tg-startk:active { transform: scale(.98); }
   .tg-start-l { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-text); white-space: nowrap; }
@@ -1341,13 +1323,10 @@
   .tg-z.fertig .tg-zeit { color: var(--tg-fertig-zeit); }
   .tg-streif { align-self: stretch; border-radius: var(--radius-rund); background: var(--pf, var(--linie)); }
   .tg-z.offen .tg-streif { opacity: .45; }
-  .tg-inhalt { display: flex; flex-direction: column; gap: var(--abstand-4); min-width: 0; }
-  .tg-oben { display: flex; justify-content: space-between; gap: var(--abstand-5); align-items: start; }
   .tg-was { min-width: 0; }
   .tg-titel { display: block; text-align: left; font-weight: 600; }
   .tg-z.fertig .tg-titel { color: var(--leise); }
   .tg-titel.frei { color: var(--leise); font-style: italic; font-weight: 500; }
-  .tg-unter { display: block; font-size: var(--schrift-text); color: var(--leise); margin-top: var(--abstand-1); }
   /* F1: erledigter Block in einer Zeile, Kästchen in Projektfarbe mit Goldrand und leichtem Glühen */
   .tg-z.tg-erl { grid-template-columns: 52px 4px minmax(0, 1fr) auto; align-items: center; min-height: 44px; padding: var(--abstand-2) 0; background: none; color: inherit; }
   .tg-erl .tg-zeit { font-weight: 400; padding-top: 0; color: var(--leise); }
@@ -1379,39 +1358,19 @@
   @media (prefers-color-scheme: dark) { .tg-feld .tg-antwort.haupt, .tg-ok { background: var(--knopf-blau-dunkel); } }
   @media (prefers-reduced-motion: reduce) { .tg-feld { animation: none; } }
   /* F1: Jetzt Linie in Geplant */
-  .tg-jetzt-l { display: flex; align-items: center; gap: var(--abstand-3); padding: var(--abstand-2) 0; font-size: var(--schrift-text); font-weight: 700; color: var(--jetzt-linie); font-variant-numeric: tabular-nums; }
-  .tg-jetzt-l::after { content: ""; flex: 1; height: 2px; border-radius: var(--radius-klein); background: var(--jetzt-linie); }
-  .tg-jetzt-l + .tg-z { border-top-color: transparent; }
   .tg-kn { display: flex; gap: var(--abstand-3); flex: none; }
-  .tg-los { width: 36px; height: 36px; border-radius: var(--radius-rund); background: var(--pf); display: grid; place-items: center; transition: transform .1s; }
-  .tg-los:active, .tg-wann:active { transform: scale(.94); }
+  .tg-wann:active { transform: scale(.94); }
   .tg-wann { height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; }
   .tg-puls { width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--pf); animation: tgpuls 1.6s ease-in-out infinite; }
   @keyframes tgpuls { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
   /* T2 laufendes Kästchen unter der Jetzt Linie (ersetzt U2 Lauf): Füllung von links, Projektfarbe zu Gold, Dran und Fertig klein rechts */
   .lk { position: relative; overflow: hidden; margin: var(--abstand-2) 0 var(--abstand-5); border-radius: var(--radius-karte); background: var(--karte); box-shadow: 0 0 0 1px var(--linie), var(--schatten); }
-  .lk-fuell { position: absolute; left: 0; top: 0; bottom: 0; width: var(--fb); background: var(--fg); opacity: var(--fo); transition: width .8s cubic-bezier(.2,.9,.3,1), background-color .8s ease; }
-  .lk.dran .lk-fuell { filter: brightness(1.5); box-shadow: 0 0 16px var(--pf); }
-  .lk-in { position: relative; display: flex; flex-direction: column; gap: var(--abstand-5); padding: var(--abstand-6); }
-  .lk-o { display: flex; justify-content: space-between; gap: var(--abstand-5); }
-  .lk-was { display: flex; flex-direction: column; gap: var(--abstand-1); min-width: 0; }
-  .lk-p { font-size: var(--schrift-klein); font-weight: 700; color: var(--pf); }
   .lk-t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lk-zeit { display: flex; flex-direction: column; align-items: flex-end; gap: var(--abstand-1); flex: none; }
-  .lk-zeit span { font-size: var(--schrift-klein); color: var(--leise); }
-  .lk-u { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-4); }
   .lk-kn { display: flex; gap: var(--abstand-3); }
-  .lk-dran, .lk-fertig { height: 36px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); font-weight: 600; }
-  .lk-dran { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--pf); background: color-mix(in srgb, var(--karte) 70%, transparent); }
+  .lk-fertig { height: 36px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); font-weight: 600; }
   .lk-fertig { background: var(--knopf-blau); color: var(--weiss); }
   @media (prefers-color-scheme: dark) { .lk-fertig { background: var(--knopf-blau-dunkel); } }
   .lk-fertig:disabled { opacity: .45; }
-  .lk-pause { font-size: var(--schrift-klein); color: var(--warnung); font-weight: 600; }
-  .lk-funke { position: absolute; left: var(--fb); top: 50%; width: 14px; height: 14px; translate: -50% 0; border-radius: var(--radius-rund); pointer-events: none;
-    background: radial-gradient(circle, var(--weiss), var(--gold-funken) 45%, transparent 70%); animation: lkfunke 1.2s ease-out forwards; }
-  @keyframes lkfunke { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-120px) scale(.4); opacity: 0; } }
-  .lk-plus { position: absolute; right: var(--abstand-6); top: var(--abstand-2); font-size: var(--schrift-klein); color: var(--gold-funken); pointer-events: none; animation: lkplus 1.2s ease-out forwards; }
-  @keyframes lkplus { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-28px); opacity: 0; } }
   /* T2 Modul fertig? */
   .mf { display: flex; flex-direction: column; gap: var(--abstand-5); margin: var(--abstand-5) 0; padding: var(--abstand-6); border-radius: var(--radius-gross); box-shadow: inset 0 0 0 1.5px var(--pf); animation: tgrein .3s ease-out; }
   .mf-k { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-4); }
@@ -1426,51 +1385,23 @@
   .mf-ja { background: var(--pf); color: var(--weiss); box-shadow: 0 0 24px color-mix(in srgb, var(--gold-funken) 55%, transparent); animation: tgrein .4s cubic-bezier(.34,1.56,.64,1); }
   .mf-ja b { font-size: var(--schrift-titel); }
   .mf-ja span { font-size: var(--schrift-klein); opacity: .9; }
-  @media (prefers-reduced-motion: reduce) { .lk-fuell { transition: none; } .lk-funke, .lk-plus, .mf, .mf-ja { animation: none; } .lk-funke { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .mf, .mf-ja { animation: none; } }
   .tg-z.termin .tg-zeit { color: var(--leise); font-weight: 600; }
   .tg-z.termin .tg-streif { width: 0; justify-self: center; background: none; border-left: 3px dotted var(--tg-grau); border-radius: 0; }
   .tg-z.termin .tg-titel { color: var(--leise); font-weight: 500; }
-  .tg-z.termin.flex .tg-unter { color: var(--akzent); }
   .tg-z.termin.vorbei { opacity: .5; }
   .tg .cos-tf { padding: 0 0 var(--abstand-6) 62px; }
   /* T1 To Do neu (ersetzt B2 gebündelt): Kopf mit n von Menge, eine Zeile pro Projekt mit Modul und Kästchen, Los klein, Schritte zum Aufklappen */
   .td { margin-top: var(--abstand-7); }
-  .td-k { display: flex; align-items: baseline; gap: var(--abstand-5); margin-bottom: var(--abstand-2); font-size: var(--schrift-klein); color: var(--leise); }
-  .td-k h3 { margin: 0; font-size: var(--schrift-klein); font-weight: 700; color: var(--titel); }
-  .td-k b { color: var(--text); }
-  .td-busy { margin-left: auto; }
   .td-z { border-top: 1px solid var(--linie); }
-  .td-o { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 0 var(--abstand-6); align-items: center; min-height: 56px; }
-  .td-o .tg-streif { margin: var(--abstand-5) 0; }
-  .td-was { display: flex; flex-direction: column; align-items: flex-start; gap: var(--abstand-2); min-width: 0; min-height: 48px; justify-content: center; text-align: left; }
-  .td-was:disabled { cursor: default; opacity: 1; }
-  .td-name { display: flex; align-items: baseline; gap: var(--abstand-3); min-width: 0; max-width: 100%; }
-  .td-name b { color: var(--pf); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .td-modul { flex: none; font-size: var(--schrift-klein); color: var(--leise); white-space: nowrap; }
   .td-kq { display: inline-flex; flex-wrap: wrap; gap: var(--abstand-1); }
   .td-kq i { width: 12px; height: 12px; border-radius: var(--radius-klein); box-shadow: inset 0 0 0 1.5px var(--pf); }
   .td-kq i.an { background: var(--pf); box-shadow: none; }
   .td-kq i.bonus { box-shadow: 0 0 0 1.5px var(--gold-funken); }
-  .td-frei { font-size: var(--schrift-klein); font-style: italic; color: var(--leise); }
-  .td-los { width: 32px; height: 32px; }
-  .td-los svg { width: 12px; height: 12px; }
-  .td-schritte { display: flex; flex-direction: column; padding: 0 0 var(--abstand-5) var(--abstand-7); animation: pjrein .2s ease-out; }
-  .td-s { display: flex; align-items: center; gap: var(--abstand-5); min-height: 40px; color: var(--leise); }
-  .td-s .pj-kreis { --kf: var(--pf); width: 18px; height: 18px; }
-  .td-s.naechst { color: var(--text); }
-  .td-abdruck { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin: var(--abstand-2) 0; padding: 0 var(--abstand-6); border: 1.5px dashed var(--linie); border-radius: var(--radius-gross); color: var(--leise); }
-  .td-abdruck span:last-child { font-size: var(--schrift-klein); }
-  .tg-heute-k { margin-top: var(--abstand-8); }
-  .tg-los.rand { background: none; box-shadow: inset 0 0 0 1.5px var(--pf); }
-  .tg-los.rand svg { fill: var(--pf); }
-  .tg-los:disabled { opacity: .35; }
-  @media (prefers-reduced-motion: reduce) { .td-schritte { animation: none; } }
   .tg-wahl.an { box-shadow: inset 0 0 0 2px var(--pf); }
   .tg-leer { padding: var(--abstand-6) 0; border-top: 1px solid var(--linie); font-size: var(--schrift-klein); color: var(--leise); }
   .tg-fuss { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-5); margin-top: var(--abstand-5); padding-top: var(--abstand-6); border-top: 1px solid var(--linie); }
   .tg-fuss.leer { justify-content: flex-end; margin-top: var(--abstand-2); padding-top: var(--abstand-1); }
-  .tg-joker { flex: none; white-space: nowrap; height: 40px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; }
-  .tg-joker:disabled { opacity: .45; }
   .tg-plus { font-size: var(--schrift-klein); color: var(--leise); text-align: right; padding: var(--abstand-4) 0; }
   .tg-plus.nur { min-width: 44px; min-height: 32px; padding: 0; text-align: center; font-size: var(--schrift-titel); line-height: 1; }
   .tg-blatt { display: flex; flex-direction: column; gap: var(--abstand-5); }
@@ -1493,7 +1424,6 @@
   .lk-hak .pj-kreis { margin-top: var(--abstand-1); animation: lkhakpop .4s cubic-bezier(.34,1.6,.64,1) var(--hd) both; }
   .lk-strich { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: linear-gradient(currentColor, currentColor) 0 55% / 0 var(--abstand-1) no-repeat; animation: lkstrich .3s ease-out calc(var(--hd) + .2s) forwards; }
   .lk-schritt.rein > .pj-kreis, .lk-schritt.rein > .lk-t { animation: lkrein .4s cubic-bezier(.2,.9,.3,1) calc(var(--hd) + .75s) both; }
-  .lk-plus-hak { animation-delay: calc(var(--hd) + .15s); }
   @keyframes lkhakpop { 0% { transform: scale(.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
   @keyframes lkstrich { to { background-size: 100% var(--abstand-1); opacity: .6; } }
   @keyframes lkhakweg { to { transform: translateY(calc(-1 * var(--abstand-7))); opacity: 0; } }
@@ -1501,12 +1431,9 @@
   @media (prefers-reduced-motion: reduce) { .lk-hak { display: none; } .lk-schritt.rein > .pj-kreis, .lk-schritt.rein > .lk-t { animation: none; } }
   .lk-schritt .pj-kreis { --kf: var(--pf); margin-top: var(--abstand-1); }
   .lk-schritt .lk-t { white-space: normal; overflow-wrap: anywhere; font-size: var(--schrift-gross); }
-  .lk-danach { font-size: var(--schrift-klein); color: var(--leise); }
   .lk-davor { height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--karte); color: var(--text); font-size: var(--schrift-klein); font-weight: 600; }
   .lk-davor:disabled { opacity: .45; }
   .lk-davor-feld { position: relative; margin-top: var(--abstand-4); }
-  .td-oben { display: flex; align-items: flex-start; gap: var(--abstand-5); padding: 0 0 var(--abstand-4) var(--abstand-7); font-size: var(--schrift-gross); font-weight: 600; overflow-wrap: anywhere; }
-  .td-oben .pj-kreis { --kf: var(--pf); margin-top: var(--abstand-1); }
   .td-erst { display: flex; flex-direction: column; gap: var(--abstand-3); padding: 0 0 var(--abstand-5) var(--abstand-7); }
   .td-ohne { align-self: flex-start; padding: var(--abstand-2) 0; font-size: var(--schrift-klein); color: var(--leise); text-decoration: underline; text-underline-offset: 3px; }
   /* ── Ac: Fokus Karte und Heute Karte im Tag (entwuerfe/neu/TagAc). Zwei Karten statt einer: die äußere Karte wird durchsichtig ── */
@@ -1657,8 +1584,6 @@
   .hk-kq { flex: none; display: inline-flex; gap: var(--abstand-2); padding-right: var(--abstand-1); }
   .hk-kq i { width: 10px; height: 10px; border-radius: var(--radius-klein); background: var(--pf); box-shadow: 0 0 0 1.5px var(--gold-funken); }
   .hk-min { flex: none; color: var(--leise); }
-  .hk-rest { position: absolute; left: 42%; right: 0; box-sizing: border-box; pointer-events: none; border-radius: var(--radius-klein);
-    background: color-mix(in srgb, var(--knopf-blau) 45%, var(--karte)); display: flex; align-items: center; justify-content: center; font-size: var(--schrift-mini); color: var(--leise); white-space: nowrap; }
   .hk-fe { position: absolute; left: calc(42% - var(--abstand-2)); right: calc(-1 * var(--abstand-2)); box-sizing: border-box; pointer-events: none;
     border: 1px dashed var(--kreis); border-radius: var(--radius-klein); }
   .hk-fe.vorbei { opacity: .55; }
@@ -2071,10 +1996,6 @@
   .pj-min { font-size: var(--schrift-klein); color: var(--leise); white-space: nowrap; }
 
   /* Mac: größer, Notiz mit Knopf daneben, frei und grob nebeneinander, Erledigt zwei Spalten */
-  .pj-notiz-r { display: flex; gap: var(--abstand-6); align-items: stretch; }
-  .pj-k + .pj-notiz-r { margin-top: var(--abstand-4); }
-  .pj-notiz-r .notiz-feld { flex: 1; min-width: 0; }
-  .pj-notiz-r textarea { flex: 1; min-height: 76px; margin: 0; }
   .pj.mac .pj-z { grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--abstand-6); }
   .pj.mac .pj-kaesten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6); }
   .pj.mac .pj-erl-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--abstand-9); }
@@ -2357,8 +2278,6 @@ function cosZweitFarbe(p) {
   });
   return best;
 }
-/* Modulfarbe: Modul 1, 3, … in der Hauptfarbe, 2, 4, … in der Zweitfarbe, jede mit eigenen Stufen (projekt.css) */
-function cosModulFarbe(p, i) { return i % 2 ? cosZweitFarbe(p) : cosProjektFarbe(p); }
 function cosUhr(min) { min = min % 1440; return zwei(Math.floor(min / 60)) + ':' + zwei(min % 60); }   // nach Mitternacht (tagMin) wieder 00:30
 function cosTageBis(von, bis) {
   const a = von.split('-').map(Number), b = bis.split('-').map(Number);
@@ -2760,48 +2679,11 @@ function cosSammelText(neu) {
   const h = heute(), zw = zuwachsText(tagZuwachs(h, neu * COS_MIN, Math.max(0, fokusTagMin(h) - neu * COS_MIN)));
   return (neu === 1 ? 'Kästchen voll.' : neu + ' Kästchen.') + (zw ? ' Tag ' + zw + '.' : '');
 }
-/* Antippen der Reihe, wenn kein Block mehr läuft */
-function cosSammeln() {
-  const neu = cosEinsammeln();
-  if (!neu) return;
-  haptik();
-  melden(cosSammelText(neu));
-  cosReiheNeu();
-  cosFliegen($('cosReihe'), null);
-}
-/* Ein Kästchen fliegt vom großen Kästchen in die Reihe unter der Tageszahl */
-function cosFliegen(von, farbe) {
-  const reihe = $('cosReihe');
-  if (!von || !reihe || !reihe.animate) return;
-  const ziel = reihe.querySelector('.kq.landet') || reihe;
-  const a = von.getBoundingClientRect(), b = ziel.getBoundingClientRect();
-  if (von === reihe || !a.width) return;
-  const el = document.createElement('div');
-  el.className = 'cos-flug';
-  el.style.background = farbe || 'var(--akzent)';
-  el.style.left = (a.left + a.width / 2 - 13) + 'px'; el.style.top = (a.top + a.height / 2 - 13) + 'px';
-  document.body.appendChild(el);
-  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-  const an = el.animate([
-    { transform: 'scale(1.6)', opacity: .95 },
-    { transform: 'translate(' + (dx * .5) + 'px,' + (dy * .5 - 30) + 'px) scale(1.2)', opacity: 1, offset: .5 },
-    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.5)', opacity: .9 }
-  ], { duration: 700, easing: 'cubic-bezier(.4,0,.6,1)' });
-  an.onfinish = () => el.remove();
-}
 /* Hängt in dranTippen: Dran sammelt volle Kästchen ein. Gibt den Text fürs Lob zurück oder nichts */
-let cosFlugFarbe = null;
 function cosBeiDran(b) {
   const neu = cosEinsammeln();
   if (!neu) return '';
-  cosFlugFarbe = cosBlockFarbe(b);
   return cosSammelText(neu);
-}
-function cosNachDran() {
-  if (!cosFlugFarbe) return;
-  const f = cosFlugFarbe; cosFlugFarbe = null;
-  cosReiheNeu();
-  requestAnimationFrame(() => cosFliegen($('cosBox'), f));
 }
 
 /* ── Block läuft: Fertig und Schritt fertig (gezeichnet in kaestchen.js) ── */
@@ -2951,59 +2833,6 @@ function cosWannFertig(jetzt) {
 }
 function cosJetztFertig() { cosWannFertig(true); }
 function cosPlanFertig() { cosWannFertig(false); }
-function cosFrageJa() {
-  const a = cosTagAuf;
-  if (!a || a.art !== 'frage') return;
-  cosTagAuf = null;
-  cosAufgabeSetzen(a.sid, true);
-  zeichnen();
-}
-/* Nein ist genau Weiter bei: der Satz wird mit Raster ein neuer Schritt im nächsten freien Platz, die Menge bleibt */
-function cosFrageNein() {
-  const a = cosTagAuf;
-  if (!a || a.art !== 'frage') return;
-  cosTagAuf = null;
-  haptik();
-  zeichnen();
-  cosWeiterOeffnen(a.sid, false);
-}
-function cosNachAufZu(key) {
-  if (cosTagAuf && cosTagAuf.art === 'nach' && cosTagAuf.key === key) { cosTagAuf = null; zeichnen(); return; }
-  const h = heute(), b = bloeckeVon(h).find(x => x.key === key);
-  if (!b) return;
-  const s = cosSchrittVon(b), k0 = Math.max(1, Math.round(fokusMin(h, b) / COS_MIN)), e0 = !!s && s.status === 'fertig';
-  cosTagAuf = { art: 'nach', key: key, sid: s ? s.id : '', k0: k0, k: k0, e0: e0, erledigt: e0 };
-  haptik();
-  zeichnen();
-}
-function cosNachDauer(d) {
-  const a = cosTagAuf;
-  if (!a || a.art !== 'nach') return;
-  a.k = Math.max(1, Math.min(Math.max(COS_SITZUNG, a.k0), a.k + d));
-  haptik();
-  zeichnen();
-}
-function cosNachErledigt(an) { const a = cosTagAuf; if (!a || a.art !== 'nach' || !a.sid) return; a.erledigt = !!an; zeichnen(); }
-/* Von und bis für das Feld: unverändert die echte Zeit, sonst Start plus Kästchen */
-function cosNachZeit(b) {
-  const a = cosTagAuf, von = b.gestartet || b.start;
-  const bis = !a || a.k === a.k0 ? (b.beendet || b.ende) : cosUhr(minVon(von) + a.k * COS_MIN);
-  return { von: von, bis: bis };
-}
-function cosNachOk() {
-  const a = cosTagAuf;
-  if (!a || a.art !== 'nach') return;
-  const b = bloeckeVon(heute()).find(x => x.key === a.key), dauer = a.k !== a.k0, status = !!a.sid && a.erledigt !== a.e0;
-  if (b && b.lokal && dauer) { melden('Einen Moment, der Block wird noch angelegt.'); return; }
-  cosTagAuf = null;
-  if (!b || (!dauer && !status)) { zeichnen(); return; }
-  cosGruppe('Nachgetragen', () => {
-    if (dauer) { const st = minVon(b.gestartet || b.start); cosVerschieben(b.key, st, a.k, false, null, b.gestartet ? st + a.k * COS_MIN : undefined); }
-    if (status) cosAufgabeSetzen(a.sid, a.erledigt);
-  });
-  if (dauer && !status) melden('Nachgetragen · ' + dauerText(a.k * COS_MIN));
-  zeichnen();
-}
 
 /* ── Module (D1, Modell entwuerfe/modell/MODELL.md): Projekt > Modul (Name, Zahl optional, Reihenfolge, offen oder fertig) > Schritte.
    Kästchen gehören dem Modul (Module!G, Teile bei Modulwechsel), nie dem Schritt. Dran (R2) = erstes Modul, das nicht fertig ist, auch leer.
@@ -4603,7 +4432,6 @@ const cosNotizEntwurf = {}, cosNotizBasis = {};
 const PJ_ERL = 6;               // so viele Erledigte, dann Ältere zeigen
 
 function pjDatum(iso) { return cosWt(iso) + ' ' + cosDatum(iso); }
-function pjSeitText(s) { const t = cosSeit(s); if (!t) return ''; const d = new Date(t); return zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '.'; }
 function pjSortiert(liste) { return liste.map((s, i) => ({ s: s, i: i })).sort((a, b) => (cosSeit(a.s) - cosSeit(b.s)) || a.i - b.i).map(x => x.s); }
 
 /* Zahlen der Seite: geschafft, offen konkret, offen grob, frei (Spalte G) */
@@ -4617,24 +4445,6 @@ function pjZahlen(p, alle) {
   });
   z.gesamt = z.geschafft + z.konkret + z.grob + z.frei;
   return z;
-}
-
-/* Erledigt: Blöcke am Projekt mit Fokuszeit, neueste oben */
-function pjErledigt(p, alle) {
-  const h = heute(), out = [];
-  alle.forEach(x => {
-    const s = cosSchrittVon(x.b);
-    if (!s || s.projekt !== p.name) return;
-    if (x.iso === h && x.b.gestartet && !x.b.beendet && !x.b.status) return;   // läuft noch
-    const m = fokusMin(x.iso, x.b);
-    if (m < 1) return;
-    out.push({ iso: x.iso, zeit: x.b.gestartet || x.b.start || '', titel: s.titel, m: m });
-  });
-  return out.sort((a, b) => b.iso.localeCompare(a.iso) || b.zeit.localeCompare(a.zeit));
-}
-function pjWocheKq(erl) {
-  const h = heute(), t = h.split('-').map(Number), wt = (new Date(Date.UTC(t[0], t[1] - 1, t[2])).getUTCDay() + 6) % 7, mo = tagPlus(h, -wt);
-  return Math.floor(erl.filter(e => e.iso >= mo).reduce((n, e) => n + e.m, 0) / COS_MIN);
 }
 
 /* ── Notiz: Feld speichert beim Verlassen still, Sichern und leeren schiebt den Text ins Archiv (Tab Notizen) ── */
@@ -4691,17 +4501,6 @@ function pjNotizSenden(pid, t, sichern, basis) {
 function pjNotizAlleRaus() { Object.keys(cosNotizGeaendert).forEach(pid => { if (cosNotizGeaendert[pid]) pjNotizRaus(pid); }); }
 function pjArchivKlappen() { cosArchivAuf = !cosArchivAuf; haptik(); zeichnen(); }
 
-/* ── Offen: konkrete Schritte nach Seit, älteste oben. Darunter frei (Spalte G) und grob ── */
-function pjFreiOeffnen(pid) {
-  cosFreiAuf = pid;
-  zeichnen();
-  const el = $('pjFreiIn');
-  if (el) el.focus();
-}
-function pjFreiTaste(e, pid) {
-  if (e.key === 'Enter') { e.preventDefault(); pjFreiSpeichern(pid); }
-  else if (e.key === 'Escape') { e.preventDefault(); cosFreiAuf = null; zeichnen(); }
-}
 /* Ein freies Kästchen bekommt Inhalt: neuer Schritt am Ende von Offen, Spalte G minus 1. Eine Änderung, ein Rückgängig */
 function pjFreiSpeichern(pid) {
   const p = cosPid(pid), el = $('pjFreiIn'), t = String(el ? el.value : '').replace(/\s+/g, ' ').trim();
@@ -4724,9 +4523,6 @@ function cosSchrittStatus(sid, status) {
   if (!p) return;
   cosSchritteAendern(p, cosListe(p).map(x => (x.id === sid ? Object.assign({}, x, { status: status }) : x)), status === 'park' ? 'Geparkt' : 'Zurückgeholt');
 }
-
-/* ── Erledigt ── */
-function pjErlKlappen() { cosErlAlle = !cosErlAlle; zeichnen(); }
 
 /* ── Mac: Reiter der aktiven Projekte. Klick öffnet, Ziehen mit der Maus ändert den Rang ── */
 function pjReitStart(e) { e.dataTransfer.setData('text/plain', 'pj:' + e.currentTarget.dataset.id); e.dataTransfer.effectAllowed = 'move'; e.currentTarget.classList.add('zieht2'); }
@@ -4943,7 +4739,6 @@ function cosVerlaufTage(p, alle) {
 /* Projektwahl (Liste statt Reiter): öffnet das Projekt und klappt die Wahl am Handy wieder zu */
 /* 10.12.: beim Projektwechsel klappen alle Module zurück, offen ist wieder nur das Modul, das dran ist */
 function pjWahl(pid) { cosAuf.wahl = false; Object.keys(cosModAuf).forEach(k => { delete cosModAuf[k]; }); haptik(); cosOeffnenId(pid); }
-function cosErlKlappen() { cosErlAlle = !cosErlAlle; zeichnen(); }
 function cosZeitKlappen() { cosZeitAlle = !cosZeitAlle; zeichnen(); }
 /* ── T2 Modul fertig? Ja: großer Moment, das nächste Modul ist dran. Nein: Feld für den nächsten Schritt im selben Modul ── */
 let cosModulFrage = null;   // { pid, mid, name, art: frage|nein|ja, t }
@@ -4963,7 +4758,6 @@ function cosModulFrageJa() {
   setTimeout(() => { if (cosModulFrage && cosModulFrage.art === 'ja' && Date.now() - cosModulFrage.t >= 3900) { cosModulFrage = null; zeichnen(); } }, 4000);
 }
 function cosModulFrageNein() { if (!cosModulFrage) return; cosModulFrage.art = 'nein'; haptik(); zeichnen(); setTimeout(() => { const el = $('modFrageIn'); if (el) el.focus(); }, 30); }
-function cosModulFrageZu() { cosModulFrage = null; zeichnen(); }
 function cosModulFrageSchritt() {
   const f = cosModulFrage, p = f && cosPid(f.pid), el = $('modFrageIn'), t = el ? String(el.value || '').replace(/\s+/g, ' ').trim() : '';
   if (!p) return;
@@ -5139,31 +4933,11 @@ function cosStandardSetzen(wt, d) {
    nachts ist "morgen" also schon der neue Kalendertag und frei änderbar. Die alte 3 Uhr Ausnahme braucht es nicht mehr */
 function cosNachtFrei() { return false; }
 function cosVornehmenIso() { const h = heute(); return cosNachtFrei(h) && cosArbeitstag(h) ? h : cosMorgenIso(); }
-/* Karte da, auch wenn im Tag gerade ein anderer Tag offen ist (nachts öffnet die App noch den Vortag) */
-function cosVornehmenAn() { return !!(P && C && !C.fehlt && C.merk && typeof C.merk === 'object' && !cosServerAlt()); }
 function cosVnMenge(iso, pid, d) { cosPlanPop = { pid: pid, t: Date.now() }; cosMengeSetzen(iso, pid, d); }
 /* Wochenplan ruhig (01.12.2026), Morgen vornehmen am Mac: ein offenes Kästchen (Schritt) für einen kommenden Tag wählen. Schreibt den Inhalt
    li|Tag (wie Blatt Morgen und Notversion, Reihenfolge = gewählt) und zählt pt|Tag des Projekts eins hoch (wie Plus), ein Rückgängig.
    Raus nimmt beides zurück, ist die Liste dann leer, fällt li|Tag weg (dann baut sie der Tagesbeginn wie bisher). Plätze ohne Inhalt bleiben frei */
 let cosVnNeu = null;   // zuletzt gewähltes Kästchen { sid, t }, federt oben in der Liste
-function cosVnInhalt(iso) { return (cosListeRoh(iso) || []).map(id => C.schritte.find(s => s.id === id)).filter(s => s && cosNachName(s.projekt)); }
-function cosVnNimm(iso, sid) {
-  const s = C && C.schritte.find(x => x.id === sid), p = s && cosNachName(s.projekt), l = cosListeRoh(iso) || [];
-  if (!p || !cosPlanzahlFrei(iso) || l.indexOf(sid) >= 0) return;
-  if (cosRasMenge(iso, p.id) >= 8) { haptik(); melden('Mehr als 8 Kästchen pro Projekt gehen nicht.'); return; }
-  cosVnNeu = { sid: sid, t: Date.now() };
-  cosGruppe('Kästchen gewählt', () => { cosMerkSetzen('li|' + iso, l.concat([sid]).slice(0, 40)); cosVnMenge(iso, p.id, 1); });
-}
-function cosVnRaus(iso, sid) {
-  const s = C && C.schritte.find(x => x.id === sid), p = s && cosNachName(s.projekt), l = cosListeRoh(iso) || [];
-  if (!cosPlanzahlFrei(iso) || l.indexOf(sid) < 0) return;
-  const rest = l.filter(id => id !== sid);
-  cosVnNeu = null;
-  cosGruppe('Kästchen raus', () => {
-    cosMerkSetzen('li|' + iso, rest.length ? rest : null);
-    if (p && cosRasMenge(iso, p.id) > 0) cosVnMenge(iso, p.id, -1); else { haptik(); zeichnen(); }
-  });
-}
 /* ── Woche "Band und Tag" (05.12.2026): Handlungen für einen kommenden Tag. Rechnen in rechnen_kal.js (cosWbEintraege, cosWbPlan).
    Antippen schreibt wie Morgen vornehmen: pt|Tag plus 1 (cosMengeSetzen), Schritt dazu in li|Tag, die Reihenfolge in wr|Tag. Ein Rückgängig je Handlung.
    Uhrzeiten über kp|Tag (Platz ID: Minute, fest mit Pin), Start über st|Tag. Freie Plätze bleiben frei ── */
@@ -5355,23 +5129,6 @@ function cosAnkerSetzen(iso) {
 }
 /* Chief verteilen: leere Arbeitstage der gezeigten Woche (ab morgen) aus dem Vorschlag füllen. Jeder kommende Arbeitstag ohne
    eigene Startzeit bekommt 09:30 und seinen Termin Start. Ein Rückgängig */
-function cosRasVerteilen() {
-  const tage = cosRasTage(cosRasWoche), h = heute(), leer = tage.filter((iso, i) => i < 5 && iso > h && !cosPlanLesen(iso));
-  if (!leer.length) return;
-  const plan = cosWochePlan(leer[0], true), proj = cosRasProjekte();
-  let n = 0;
-  cosGruppe('Chief verteilt', () => {
-    leer.forEach(iso => {
-      const t = plan.find(x => x.iso === iso), pt = Object.assign({}, cosPlanLesen(iso) || {});
-      proj.forEach(p => { pt[p.id] = t ? t.items.filter(x => x.p.id === p.id).reduce((a, x) => a + x.k, 0) : 0; n += pt[p.id]; });
-      cosMerkSetzen('pt|' + iso, pt);
-    });
-    tage.filter((iso, i) => i < 5 && iso > h && typeof cosMerk('st|' + iso) !== 'number').forEach(iso => { cosMerkSetzen('st|' + iso, COS_START); cosAnkerSetzen(iso); });
-  });
-  haptik();
-  melden(n ? 'Chief hat ' + n + ' Kästchen auf ' + leer.length + (leer.length === 1 ? ' Tag' : ' Tage') + ' verteilt. Oben geht Rückgängig.' : 'Nichts offen zum Verteilen.');
-  zeichnen();
-}
 
 /* ── V96 Joker: höchstens 2 pro Woche. jt|Tag = { ProjektID: n } senkt die Menge des Tages, jk|Jahr-Wkw zählt die Woche ── */
 const COS_JOKER_MAX = 2;
@@ -5452,13 +5209,6 @@ function cosBlattFertig() {
 }
 function cosWert(id) { const el = $(id); return el ? el.value : null; }
 
-/* Schritt bearbeiten */
-function cosSchrittOeffnen(sid) {
-  const s = C && C.schritte.find(x => x.id === sid);
-  if (!s) return;
-  cosBlattAuf({ art: 'schritt', titel: 'Schritt', sid: sid, d: cosPaket(s), neueEtappe: false,
-    datum: !!(s.wann && s.wann !== heute() && s.wann !== tagPlus(heute(), 1)) });
-}
 function cosBlattSetzen(k, v) { if (!cosBlatt) return; cosBlattLesen(); cosBlatt.d[k] = v; haptik(); cosBlattZeichnen(); }
 function cosBlattK(n) { cosBlattSetzen('k', n); }
 function cosBlattWann(m) {
@@ -5952,8 +5702,6 @@ function cosTodoLos(pid) {
 let cosFlugVon = null;   // { r: Lage der To Do Zeile, t }: das Kästchen gleitet von dort nach Heute
 const COS_PAUSE_AB = 90;
 function cosLaufMin(b) { return b && b.gestartet ? Math.max(0, jetztMin() - minVon(b.gestartet)) : 0; }
-/* Füllung des aktuellen Kästchens 0 bis 1 (genau auf der Grenze voll) */
-function cosLaufFuell(b) { const m = cosLaufMin(b); return m ? ((m % COS_MIN) / COS_MIN || 1) : 0; }
 function cosSeitDran(b) {
   const z = dranVon(b.key).zuletzt, m = cosLaufMin(b);
   if (!z) return m;
@@ -6565,17 +6313,10 @@ function cosEinplanenListe() {
 }
 function cosEinplanenFarbe(sid, pid) { if (!sid && pid) { const p = cosPid(pid); return p ? cosProjektFarbe(p) : 'var(--bereich-ohne)'; } const o = cosOffeneSchritte(true).find(x => x.s.id === sid); return o ? cosProjektFarbe(o.p) : 'var(--bereich-ohne)'; }
 function cosEinplanenAendern() { cosBlattLesen(); cosBlatt.gewaehlt = false; cosBlattZeichnen(); }
-function cosSuchen(v) {
-  cosBlatt.such = v;
-  cosBlattZeichnen();
-  const f = $('cbSuch');
-  if (f) { f.focus(); try { f.setSelectionRange(v.length, v.length); } catch (e) { /* egal */ } }
-}
 /* 05.12.2026: ganzes Projekt wählen, darunter optional eine neue Aufgabe (b.neu) */
 function cosEinplanenProjekt(pid) { cosBlattLesen(); const b = cosBlatt; b.pid = pid; b.sid = ''; b.k = 1; b.gewaehlt = true; b.such = ''; b.ohne = false; haptik(); cosBlattZeichnen(); }
 function cosEinplanenWahl(sid) { cosBlattLesen(); cosBlatt.pid = ''; cosBlatt.sid = sid; cosBlatt.k = cosVorschlagK(sid); cosBlatt.gewaehlt = true; cosBlatt.such = ''; haptik(); cosBlattZeichnen(); }
 function cosEinplanenModus(m) { cosBlattLesen(); cosBlatt.modus = m; cosBlatt.such = ''; cosBlatt.gewaehlt = false; cosBlatt.pid = ''; if (m === 'frei') cosBlatt.ohne = false; cosBlattZeichnen(); if (m === 'frei') { const f = $('cbWas'); if (f) f.focus(); } }
-function cosZuNach() { cosBlattZu(); planOeffnen(true); }
 function cosEinplanenFertig() {
   const b = cosBlatt, h = heute();
   cosBlattLesen();
@@ -6685,12 +6426,6 @@ function cosInhaltOeffnen(pid, key, sid, dann) {
   const platz = dann === 'platz' || dann === 'platzlos', los = dann === 'platzlos';
   cosBlattAuf({ art: 'inhalt', titel: 'Was kommt rein?', pid: pid, key: key || '', sid: sid || '', dann: platz ? '' : dann || '', text: '',
     platz: platz, wahl: '', k: 1, start: los ? jetztMin() : null, jetzt: los, ohne: false });
-}
-/* B2: freier Platz mit Uhrzeit aus den Zeitchips, das Blatt fragt nur noch den Inhalt */
-function cosPlatzUm(pid, start) {
-  if (!cosPid(pid)) return;
-  cosWannAuf = null;
-  cosBlattAuf({ art: 'inhalt', titel: 'Was kommt rein?', pid: pid, key: '', sid: '', dann: '', text: '', platz: true, wahl: '', k: 1, start: start, jetzt: false, ohne: false });
 }
 function cosInhaltListe(b) {
   const h = heute(), belegt = {};
@@ -6895,7 +6630,6 @@ function cosFbAnimieren() {
   setTimeout(() => melden('Voller Fokus.' + (t != null ? ' Tag ' + komma(t) : '')), 900);
 }
 
-
 /* ── Wochenkalender am Mac (01.12.2026): Termine pro Tag aus appWochenTermine (Kalender Privat, Arbeit, HFBK, nicht die Blöcke).
    Pro Woche einmal geladen, nach 5 Minuten wieder frisch. Ohne Antwort (alter Server, kein Netz) bleibt die Zeile weg ── */
 const COS_WT_FRISCH = 300000;
@@ -6911,26 +6645,8 @@ function cosWoTermineLaden(mo) {
 }
 /* Termine eines Tages [{ a, e, titel }], null solange die Woche nicht geladen ist */
 function cosWoTermineVon(iso) { const w = cosWoTermine[cosMontag(iso)]; return w && w.tage ? (w.tage[iso] || []) : null; }
-/* Wochensumme über dem Kalender: Ziel = Summe der Planzahlen, verteilt = Summe im Raster, geschafft = cosGehalten bis heute, Joker übrig */
-function cosWochenStand(tage) {
-  const h = heute(), ziel = tage.reduce((a, iso) => a + (cosPlanzahl(iso) || 0), 0), std = tage.reduce((a, iso) => a + (cosPlanzahl(iso) == null ? 0 : cosPlanzahlStandard(iso) || 0), 0);
-  let geschafft = null;
-  if (tage[0] <= h) { geschafft = 0; tage.forEach(iso => { if (iso <= h) { const g = cosGehalten(iso); if (g.pz != null) geschafft += g.ist; } }); }
-  return { ziel: ziel, std: std, verteilt: tage.reduce((a, iso) => a + cosRasSumme(iso), 0), geschafft: geschafft,
-    joker: Math.max(0, COS_JOKER_MAX - (Number(cosMerk(cosJokerKey(tage[0]))) || 0)) };
-}
 /* Tagesplan verschieben (01.12.2026): ein Kästchen oder ein Paar per Ziehen auf eine andere Uhrzeit. kp|Datum im Merkspeicher, Rückgängig über
    cosMerkSetzen. Nur kommende Tage, nur Vorschlag (kein Kalender, keine Punkte) */
-function cosKpSetzen(iso, ids, minute) {
-  if (!(iso > heute()) || !Array.isArray(ids) || !ids.length) return;
-  const m = Math.max(COS_TP.von, Math.min(COS_TP.bis - COS_TP.k * ids.length, Math.round(minute / COS_TP.raster) * COS_TP.raster));
-  const kp = Object.assign({}, cosKpLesen(iso));
-  ids.forEach((id, i) => { kp[id] = m + i * COS_TP.k; });
-  haptik();
-  cosMerkSetzen('kp|' + iso, kp);
-  melden((ids.length > 1 ? 'Paar' : 'Kästchen') + ' auf ' + cosUhr(m) + '. Der Rest ordnet sich darum.');
-  zeichnen();
-}
 function cosKpWeg(iso) {
   if (!Object.keys(cosKpLesen(iso)).length) return;
   haptik();
@@ -44327,8 +44043,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612161200';
-const PWA_NAME = "V196 Tag aus Supabase sofort zeigen, Geld von Google danach";
+const PWA_VERSION = '202612161254';
+const PWA_NAME = "V197 Toter Code raus";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -45525,7 +45241,6 @@ function dranTippen(i, ja) {
     text: ja ? (kq || (plus > 0 ? 'Stark. +' + dauerText(plus) + ' im Fokus' + (zw ? ' · Tag ' + zw : '') + '.' : 'Stark. Weiter so.'))
              : 'Passiert. ' + (s ? 'Zurück zu: ' + s : 'Kurz durchatmen, dann weiter.') };
   heuteNeu();
-  if (kq && typeof cosNachDran === 'function') cosNachDran();
 }
 /* Fertig: Endzeit in den Kalender, danach fragt die Karte, wie es lief. ohneServer (04.12., Pause im Modell): das Ende schreibt
    appChiefSitzungEnde, nach Prüfung des Stands (cosSitzungFertig) */
@@ -45580,7 +45295,6 @@ function heuteNeu() {
 function tagZahlNeu() {
   const el = $('tagZahl'), f = P && P.felder.find(x => x.typ === 'gross'), live = tagLive(tagIso);
   ringeNeu();
-  if (typeof cosReiheNeu === 'function') cosReiheNeu();
   if (!el || !f || live == null) return;
   zahlVergleich(live);
   const txt = live.toFixed(1).replace('.', ','), alt = parseFloat(String(el.textContent).replace(',', '.'));
