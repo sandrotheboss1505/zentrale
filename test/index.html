@@ -17,16 +17,19 @@
 <style>
   :root {
     --bg: #F4F3EF; --karte: #FFFFFF; --text: #232321; --leise: #67655F; --linie: #E6E4DE; --titel: #3A3935;
-    --akzent: #1155CC; --woche: #17797A; --chip: #F1EFEA; --schatten: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+    --akzent: #1155CC; --woche: #17797A; --chip: #F1EFEA; --schatten: none; --frei: rgba(120,112,96,.12);
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #151514; --karte: #1F1F1D; --text: #EDEBE6; --leise: #ABA9A2; --linie: #2E2E2B; --titel: #D6D3CC;
-            --akzent: #7BA4F0; --woche: #5CC2BC; --chip: #2A2A27; --schatten: none; }
+            --akzent: #7BA4F0; --woche: #5CC2BC; --chip: #2A2A27; --schatten: none; --frei: rgba(237,235,230,.07); }
   }
   /* Stufe 2: Skala. Neue Werte nur von hier (tests/stil_test.js prüft). Gleich in hell und dunkel */
   :root {
-    --schrift-mini: 11px; --schrift-klein: 13px; --schrift-text: 15px; --schrift-gross: 17px; --schrift-titel: 22px; --schrift-zahl: 30px;
-    --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 18px; --radius-rund: 999px;
+    --schrift-mini: 13px; --schrift-klein: 15px; --schrift-text: 17px; --schrift-gross: 17px; --schrift-titel: 22px; --schrift-zahl: 30px;
+    /* 16.12.2026 Stil B (Health): sieben Größen 34 seite, 30 zahl, 22 titel, 17 text und gross, 15 klein (Kartenkopf), 13 mini, 11 achse (nur Achsen in Grafiken) */
+    --schrift-achse: 11px; --schrift-seite: 34px;
+    --zahlschrift: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 20px; --radius-rund: 999px;
     --abstand-1: 2px; --abstand-2: 4px; --abstand-3: 6px; --abstand-4: 8px; --abstand-5: 10px; --abstand-6: 12px; --abstand-7: 16px; --abstand-8: 20px; --abstand-9: 24px; --abstand-10: 32px;
     /* Bereiche (COS_FARBEN, MAC_FARBEN lesen daraus) und Ringe (RINGE) */
     --bereich-fw: #B76185; --bereich-projekte: #A394CF; --bereich-hfbk: #7EA2AA; --bereich-admin: #DA9C41; --bereich-sport: #75A381; --bereich-system: #8C8C8C; --bereich-claude: #D97757; --bereich-ablenkung: #B3261E; --bereich-sonstiges: #CFCBC2; --bereich-ohne: #9A968C;
@@ -72,20 +75,22 @@
 
   main { padding: var(--abstand-2) var(--abstand-7) var(--abstand-7); max-width: 560px; margin: 0 auto; }
   .karte { background: var(--karte); border-radius: var(--radius-karte); box-shadow: var(--schatten); padding: var(--abstand-6) var(--abstand-7); margin-bottom: var(--abstand-6); }
-  .bereich { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-klein); font-weight: 800;
-    letter-spacing: .07em; text-transform: uppercase; color: var(--titel); margin-bottom: var(--abstand-4); }
+  /* 16.12.2026 Stil B: ein Kartenkopf überall, Punkt und Name in der Bereichsfarbe (--kf), klein 600, keine Versalien */
+  .bereich { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-klein); font-weight: 600;
+    color: var(--kf, var(--titel)); margin-bottom: var(--abstand-4); }
+  @media (prefers-color-scheme: dark) { .bereich, .cos-ab.dringend { color: color-mix(in srgb, var(--kf, var(--titel)) 72%, var(--weiss)); } .cos-ab.dringend { --kf: var(--dringend); } }
   .punkt { width: 8px; height: 8px; border-radius: var(--radius-rund); }
 
   .tageszahl { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-7); padding: var(--abstand-5) 0 var(--abstand-8); }
   .neben { display: flex; flex-direction: column; gap: var(--abstand-5); justify-self: start; }
   .neben.links { justify-self: end; text-align: right; }
-  .neben small { display: block; white-space: nowrap; font-size: var(--schrift-mini); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; margin-bottom: var(--abstand-1); }
-  .neben b { display: inline-block; font-size: var(--schrift-text); font-variant-numeric: tabular-nums; padding: var(--abstand-1) var(--abstand-5); border-radius: var(--radius-mittel); background: var(--chip); white-space: nowrap; }
+  .neben small { display: block; white-space: nowrap; font-size: var(--schrift-mini); line-height: 1.2; color: var(--leise); margin-bottom: var(--abstand-1); }
+  .neben b { display: inline-block; font-size: var(--schrift-klein); font-family: var(--zahlschrift); font-variant-numeric: tabular-nums; padding: var(--abstand-1) var(--abstand-5); border-radius: var(--radius-mittel); background: var(--chip); white-space: nowrap; }
   .tageszahl .zahl.pop { animation: hzpop .5s ease-out; }
   .tageszahl .zahl { width: 96px; height: 96px; border-radius: var(--radius-rund); display: grid; place-items: center;
-    font-size: var(--schrift-zahl); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    font-size: var(--schrift-zahl); font-family: var(--zahlschrift); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 
-  .feld { padding: var(--abstand-5) 0; border-top: 1px solid var(--linie); }
+  .feld { padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
   .bereich + .feld, .karte > .tag-notiz:first-child { border-top: 0; }
   /* 11.12.2026: Buch und Gedanken im Tag ohne Karte, direkt auf dem Hintergrund wie die Notiz im Chief (Sandro) */
   .karte.notiz-karte { background: none; box-shadow: none; padding: 0 0 var(--abstand-4); }
@@ -96,11 +101,11 @@
     min-width: 44px; text-align: center; background: var(--chip); }
   .leer { color: var(--leise); font-weight: 400; }
 
-  .skala { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--abstand-2); margin-top: var(--abstand-4); }
-  .skala button { height: 36px; border-radius: var(--radius-gross); background: var(--chip); font-weight: 700; font-variant-numeric: tabular-nums;
+  .skala { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--abstand-1); margin-top: var(--abstand-4); padding: var(--abstand-1); border-radius: var(--radius-gross); background: var(--chip); }
+  .skala button { height: 36px; border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; font-variant-numeric: tabular-nums;
     transition: transform .08s; }
   .skala button:active { transform: scale(.92); }
-  .skala.wahl { grid-template-columns: repeat(3, 1fr); }
+  .skala.wahl { grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); padding: 0; background: none; }
   .eintraege { display: flex; flex-wrap: wrap; gap: var(--abstand-3); margin-top: var(--abstand-4); }
   .eintraege button { font-size: var(--schrift-klein); padding: var(--abstand-2) var(--abstand-4); border-radius: var(--radius-mittel); background: var(--chip);
     font-variant-numeric: tabular-nums; color: var(--text); }
@@ -125,6 +130,7 @@
   /* Notiz (ui/src/notiz/): Tiptap Feld, Leiste mit drei Knöpfen nur beim Bearbeiten, Anzeige ohne Editor (.notiz-text) */
   .notiz { min-width: 0; }
   .notiz-kopf { display: flex; align-items: center; gap: var(--abstand-4); min-height: 28px; margin-bottom: var(--abstand-3); }
+  .notiz-kopf .name { font-size: var(--schrift-klein); font-weight: 600; color: var(--titel); }
   .notiz-rechts { margin-left: auto; }
   .notiz-leiste { display: flex; gap: var(--abstand-2); animation: notizrein .18s ease-out; }
   @keyframes notizrein { from { opacity: 0; transform: translateY(var(--abstand-2)); } }
@@ -134,7 +140,8 @@
   /* 11.12.2026: alle Notizen ohne Fläche, durchsichtig wie die Notiz im Chief (Sandro) */
   .notiz-ed { padding: var(--abstand-5) 0; background: none; line-height: 1.45; color: var(--text); outline: none; overflow-wrap: anywhere; }
   .notiz-ed:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
-  .notiz-ed p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--leise); pointer-events: none; }
+  .notiz-ed p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: color-mix(in srgb, var(--leise) 66%, transparent); pointer-events: none; }
+  ::placeholder { color: color-mix(in srgb, var(--leise) 66%, transparent); }
   .notiz-ed p, .notiz-text p { margin: 0; }
   .notiz-ed h2, .notiz-text h3 { margin: var(--abstand-4) 0 var(--abstand-1); font-size: var(--schrift-gross); font-weight: 700; }
   .notiz-ed > h2:first-child, .notiz-text > h3:first-child { margin-top: 0; }
@@ -187,6 +194,8 @@
   /* V93: Check ins (Halsi, Migna) in Köö grün wie der Körperring statt Kopf Rosa */
   body.koeansicht .ci-offen, body.koeansicht .ci-status.offen { color: var(--ring-koerper); }
   body.koeansicht .ci-punkt, body.koeansicht .ci-haken { background: var(--koe-checkin); }
+  /* 16.12.2026 Stil B: Zahlen in Kacheln rund */
+  .koe-zwei > div > b, .sen-handy b, .sen-kachel b { font-family: var(--zahlschrift); }
   /* Karte Woche im Tag, seit 10.12.2026 alles offen: hohe Balken mit Schlaf, Zahlen, Ott und Drinks in einer Leiste über 30 Tage */
   .woche-karte .bereich { margin-bottom: var(--abstand-5); }
   .woche-karte .bereich .punkt { background: var(--woche); }
@@ -242,9 +251,9 @@
   .mini span { font-size: var(--schrift-klein); padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-mittel); background: var(--chip); font-variant-numeric: tabular-nums; }
   /* Zahlen unter den Balken: Letzte 7 Tage (Alkohol, Sport, Kästchen) und Ott */
   .wk-gruppe { margin-top: var(--abstand-6); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
-  .wk-gruppe h4 { display: flex; justify-content: space-between; margin: 0 0 var(--abstand-3); font-size: var(--schrift-mini); font-weight: 700; color: var(--leise); text-transform: uppercase; letter-spacing: .06em; }
+  .wk-gruppe h4 { display: flex; justify-content: space-between; margin: 0 0 var(--abstand-3); font-size: var(--schrift-mini); font-weight: 600; color: var(--titel); }
   .wk-gruppe h4 span b { color: var(--text); font-weight: 700; }
-  .wk-gruppe h4 span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .wk-gruppe h4 span { font-weight: 400; color: var(--leise); }
   .wk-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); }
   .wk-zahlen.wk-vier { grid-template-columns: repeat(4, auto); justify-content: space-between; }
   .wk-stat { display: flex; flex-direction: column; gap: var(--abstand-1); min-width: 0; }
@@ -308,7 +317,7 @@
   .stat button.n.an { background: var(--stat-grau); color: var(--weiss); }
   .pkt { font-size: var(--schrift-klein); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; color: var(--leise); flex: none; white-space: nowrap; }
   .pkt.plus { color: var(--gruen-gut); }
-  .unterkopf { font-size: var(--schrift-mini); font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--titel); margin: var(--abstand-6) 0 0; }
+  .unterkopf { font-size: var(--schrift-mini); font-weight: 600; color: var(--titel); margin: var(--abstand-6) 0 0; }
   @keyframes hops { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
   .hops { animation: hops .4s ease-out; display: inline-block; }
   .balken { height: 6px; border-radius: var(--radius-klein); background: var(--linie); margin: var(--abstand-5) 0 var(--abstand-3); overflow: hidden; }
@@ -514,27 +523,19 @@
   body.mac main { max-width: 1600px; padding: var(--abstand-2) var(--abstand-9) var(--abstand-9); }
   body.mac.wochenansicht main { max-width: 1200px; }
   body.mac .tageszahl { padding: var(--abstand-2) 0 var(--abstand-8); }
-  /* 12.12.2026 Gestaltung Mac (CLAUDE.md): Spalten immer gleich breit, ein Abstand (--abstand-9) zwischen Spalten und Karten */
-  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-9); align-items: start; }
+  /* Gestaltung Mac (CLAUDE.md), seit 16.12.2026 Stil B: Spalten gleich breit, --abstand-10 zwischen Spalten, --abstand-6 zwischen Karten */
+  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-10); align-items: start; }
   body.mac3 .mac-spalten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body.mac .tag-spalten textarea { min-height: 220px; }
   .mac-spalte { min-width: 0; }
-  body.mac .karte { margin-bottom: var(--abstand-9); padding: var(--abstand-7); }
+  body.mac .karte { margin-bottom: var(--abstand-6); padding: var(--abstand-7); }
   /* Fokus und Heute stehen in einer Hülle ohne eigene Fläche; Notizen ohne Fläche: Kopf auf der Linie der Kartenköpfe */
   body.mac .karte:has(#heuteBox) { padding: 0; }
   body.mac .karte.notiz-karte { padding: 0 0 var(--abstand-7); }
-  body.mac .sen-raster { gap: var(--abstand-9); }
-  body.mac3 .wb-mac-z { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--abstand-9); }
-  body.mac .wb-rechts { gap: var(--abstand-9); }
-  /* Ein Kartenkopf: Punkt in der Bereichsfarbe, Name in Versalien klein und kräftig, Farbe nur im Punkt */
-  body.mac .tg-kopf h2, body.mac .hk-k button > span:first-child, body.mac .wb-band-k .wb-kw > b, body.mac .notiz-kopf .name, body.mac .cos-ab.gold, body.mac .cos-ab.dringend {
-    font-size: var(--schrift-klein); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--titel, var(--leise)); }
-  body.mac .hk-k { font-size: var(--schrift-klein); }
-  body.mac .cos-ab.gold, body.mac .cos-ab.dringend { display: inline-flex; align-items: center; gap: var(--abstand-4); }
-  body.mac .tg-kopf h2::before, body.mac .hk-k button > span:first-child::before, body.mac .cos-ab.gold::before, body.mac .cos-ab.dringend::before {
-    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--ring-fokus); margin-right: var(--abstand-4); vertical-align: middle; position: relative; top: -1px; }
-  body.mac .cos-ab.gold::before { background: var(--gold); margin-right: 0; }
-  body.mac .cos-ab.dringend::before { background: var(--dringend); margin-right: 0; }
+  body.mac .sen-raster { gap: var(--abstand-6) var(--abstand-10); }
+  body.mac3 .wb-mac-z { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--abstand-10); }
+  body.mac .wb-rechts { gap: var(--abstand-6); }
+  /* 16.12.2026 Stil B: der Kartenkopf (Punkt und Name in der Bereichsfarbe, klein 600) gilt jetzt auf Handy und Mac gleich, siehe .bereich, .cos-ab, .tg-kopf, .hk-k */
   body.mac nav { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); width: 320px; padding: var(--abstand-2);
     border: 1px solid var(--linie); border-radius: var(--radius-rund); box-shadow: 0 6px 24px var(--schatten-leiste); }
   body.mac nav button { padding: var(--abstand-4) 0; border-radius: var(--radius-rund); }
@@ -564,9 +565,9 @@
   #tagRinge.mit, #tagRinge:has(svg) { width: 200px; height: 112px; place-items: start; }
   .ringe-svg [data-spur] { opacity: .18; }
   .ringe-svg [data-spur].offen { opacity: .4; stroke-linecap: butt; stroke-dasharray: 3 4; }
-  .ringe-svg .saeule-name { font-size: var(--schrift-mini); font-weight: 600; }
+  .ringe-svg .saeule-name { font-size: var(--schrift-achse); font-weight: 600; }
   .neben .schnitt b { background: transparent; padding: 0; color: var(--leise); font-weight: 600; }
-  .ringe-leg { display: flex; gap: var(--abstand-5); font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ringe-leg { display: flex; gap: var(--abstand-5); font-size: var(--schrift-achse); font-weight: 600; color: var(--leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ringe-leg span { display: inline-flex; align-items: center; gap: var(--abstand-2); }
   .ringe-leg i { width: 7px; height: 7px; border-radius: var(--radius-rund); display: inline-block; }
   .er-kopf { display: flex; justify-content: space-between; align-items: baseline; margin: var(--abstand-8) 0 var(--abstand-4); }
@@ -603,7 +604,7 @@
   @keyframes pktpop { 0% { transform: scale(.6); } 50% { transform: scale(1.35); } 100% { transform: scale(1); } }
   @keyframes pktzaeh { 0% { transform: scale(.5) rotate(-14deg); } 35% { transform: scale(1.8) rotate(6deg); box-shadow: 0 0 0 12px var(--gold-hell); }
     70% { transform: scale(.92) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
-  .er-alt { font-size: var(--schrift-mini); font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .04em; }
+  .er-alt { font-size: var(--schrift-mini); font-weight: 700; color: var(--gold); }
   .stufen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); padding: var(--abstand-1) 0 var(--abstand-5) var(--abstand-9); animation: ciein .25s ease-out; }
   .stufen button { display: flex; flex-direction: column; align-items: center; gap: var(--abstand-1); padding: var(--abstand-4) var(--abstand-2); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; }
   .stufen button b { font-size: var(--schrift-mini); color: var(--gold); }
@@ -643,8 +644,8 @@
 .tw-grid {
     display: grid !important
 }
-.tw-grid-cols-\[1fr_1fr\] {
-    grid-template-columns: 1fr 1fr !important
+.tw-grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important
 }
 .tw-items-center {
     align-items: center !important
@@ -699,15 +700,9 @@
 .tw-font-semibold {
     font-weight: 600 !important
 }
-.tw-uppercase {
-    text-transform: uppercase !important
-}
 .tw-tabular-nums {
     --tw-numeric-spacing: tabular-nums !important;
     font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction) !important
-}
-.tw-tracking-\[\.04em\] {
-    letter-spacing: .04em !important
 }
 .tw-text-gruen-fertig {
     color: var(--gruen-fertig) !important
@@ -787,7 +782,7 @@
   .cos-hinweis span { flex: 1; }
   .cos-hinweis button { flex: none; height: 40px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--rosa); color: var(--karte); font-weight: 700; font-size: var(--schrift-klein); }
   .cos-hinweis.gold button { background: var(--gold); }
-  .cos-ab { font-size: var(--schrift-klein); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--titel, var(--leise)); }
+  .cos-ab { font-size: var(--schrift-klein); font-weight: 600; color: var(--titel, var(--leise)); }
   .cos-link { font-size: var(--schrift-klein); font-weight: 600; color: var(--akzent); padding: var(--abstand-4) var(--abstand-1); }
   .cos-woche-k { display: flex; align-items: baseline; margin-bottom: var(--abstand-5); }
   .cos-woche-k .cos-ab { flex: 1; }
@@ -827,7 +822,7 @@
   .cos-linie { position: fixed; z-index: 21; height: 3px; border-radius: var(--radius-klein); background: var(--akzent); pointer-events: none; }
 
   /* Mac zwei Spalten (V98, Entwurf Mac.dc.html): links 340 bis 400, rechts das Projekt */
-  .cos-zwei { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: var(--abstand-9); align-items: start; }
+  .cos-zwei { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: var(--abstand-10); align-items: start; }
   /* Teil 3 (01.12.2026): links breit Wochenkalender und Projekt, rechts eigener Platz Morgen vornehmen */
   .cos-zwei.cos-mac { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); }
   .cos-mac-k { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-5); margin-bottom: var(--abstand-6); }
@@ -1047,7 +1042,7 @@
   .cos-nx-los:active { transform: scale(.94); }
   .cos-lauf-m { font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-1); }
   .cos-vn-k { display: flex; justify-content: space-between; align-items: baseline; }
-  .cos-vn-k b { font-size: var(--schrift-titel); font-weight: 800; }
+  .cos-vn-k b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 800; }
   .cos-vn-t { font-size: var(--schrift-klein); color: var(--leise); }
   .cos-vg { display: flex; align-items: center; gap: var(--abstand-5); width: 100%; padding: var(--abstand-5) 0; border-top: 1px solid var(--linie); text-align: left; background: none; }
   .cos-vg-karte .bereich + .cos-vg { border-top: 0; }
@@ -1097,7 +1092,10 @@
 
   .cos-tasks-k { display: flex; align-items: center; gap: var(--abstand-4); }
   .cos-tasks-k .cos-ab { flex: 1; }
-  .cos-ab.gold { color: var(--gold); }
+  .cos-ab.gold { color: var(--gold); display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  /* 16.12.2026 Stil B: Punkt vor jedem farbigen Kartenkopf, Handy und Mac */
+  .cos-ab.gold::before, .cos-ab.dringend::before, .tg-kopf h2::before, .hk-k button > span:first-child::before {
+    content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-rund); background: currentColor; }
   .cos-task { display: flex; align-items: center; gap: var(--abstand-5); min-height: 48px; border-top: 1px solid var(--linie); }
   .cos-task:nth-child(2) { border-top: 0; }
   .cos-task .t { flex: 1; min-width: 0; font-size: var(--schrift-text); overflow: hidden; text-overflow: ellipsis; }
@@ -1111,7 +1109,7 @@
   .cos-task-p.auf .er-pkt { box-shadow: 0 0 0 2px var(--gold); }
   /* Dringend (seit 29.11.2026): Karte über den Tasks für heute, Flamme an Tasks */
   .flamme { flex: none; color: var(--dringend); vertical-align: -2px; }
-  .cos-ab.dringend { color: var(--dringend); display: inline-flex; align-items: center; gap: var(--abstand-2); }
+  .cos-ab.dringend { color: var(--dringend); display: inline-flex; align-items: center; gap: var(--abstand-4); }
   .cos-task .t .flamme { margin-left: var(--abstand-2); }
   .cos-task .t small { color: var(--leise); font-size: var(--schrift-klein); }
   .cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px var(--dringend); }
@@ -1250,13 +1248,13 @@
   .tg { font-variant-numeric: tabular-nums; }
   .tg [style*="--pf"] { --hell: color-mix(in srgb, var(--pf) 15%, var(--karte)); }
   .tg-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abstand-6); }
-  .tg-kopf h2 { margin: 0; font-size: var(--schrift-titel); font-weight: 800; }
+  .tg-kopf h2 { margin: 0; font-size: var(--schrift-klein); font-weight: 600; color: var(--ring-fokus); display: inline-flex; align-items: center; gap: var(--abstand-4); }
   .tg-kopf span { font-size: var(--schrift-klein); color: var(--leise); }
-  .tg-kopf b { color: var(--text); font-size: var(--schrift-gross); }
+  .tg-kopf b { color: var(--text); font-weight: 600; }
   /* V104 (T1) Kopf: ein Balken, Farbe und Glühen aus cosBalkenStil (--bf, --gb, --gs, --ga), Start als Knopf. Boards Tag · Fokus, Fokus · leer */
   .tg-kopf span.ueber b { color: var(--gold-glanz-1); }
   .tg-bahn { position: relative; height: 10px; margin-top: var(--abstand-6); border-radius: var(--radius-rund); background: var(--linie); }
-  .tg-bahn.leer { background: none; box-sizing: border-box; border: 1.5px dashed var(--tg-strich); }
+  .tg-bahn.leer { background: var(--frei); box-sizing: border-box; }
   .tg-fuell { height: 100%; border-radius: var(--radius-rund); background: var(--bf); box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--bf) var(--ga), transparent); }
   .tg-fuell.ueber { background: linear-gradient(90deg, var(--gold-glanz-1), var(--gold-glanz-2), var(--gold-glanz-1)); }
   /* B4 Balken Animation (FokusKopf.jsx): --vb = schon vergangene Zeit, damit neu Zeichnen die Animation fortsetzt, --ws = Stoß nach dem Reinfahren */
@@ -1551,8 +1549,9 @@
   .td-ac-ohne { font-size: var(--schrift-klein); font-style: italic; color: var(--leise); }
   .td-ac-gehalten { border-top: 1px solid var(--linie); padding-top: var(--abstand-5); font-size: var(--schrift-klein); font-weight: 600; color: var(--gruen); }
   /* Heute Karte: Kopf zum Auf und Zu, zugeklappt eine schlichte Liste, aufgeklappt Kalender (rechnen_kal.js, HeuteKarte.jsx) */
-  .hk-k { margin: 0; font-size: var(--schrift-titel); font-weight: 800; }
-  .hk-k button { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abstand-6); width: 100%; min-height: 32px; padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  .hk-k { margin: 0; font-size: var(--schrift-klein); font-weight: 600; }
+  .hk-k button > span:first-child { color: var(--ring-fokus); display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  .hk-k button { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-6); width: 100%; min-height: 28px; padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
   .hk-datum { font-size: var(--schrift-klein); font-weight: 400; color: var(--leise); }
   .hk .tg-startk { margin-top: var(--abstand-2); }
   .hk-liste { display: flex; flex-direction: column; width: 100%; margin-top: var(--abstand-3); padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
@@ -1675,7 +1674,7 @@
   .wb-band-k { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); padding: 0 var(--abstand-3) var(--abstand-4) var(--abstand-5); font-size: var(--schrift-klein); }
   .wb-band-k .leise b { color: var(--text); }
   .wb-kw { display: flex; align-items: center; gap: var(--abstand-1); }
-  .wb-kw b { margin-right: var(--abstand-2); }
+  .wb-kw b { margin-right: var(--abstand-2); font-size: var(--schrift-klein); font-weight: 600; color: var(--titel); }
   .wb-kw-k { width: 32px; height: 32px; border-radius: var(--radius-rund); color: var(--leise); font-size: var(--schrift-gross); line-height: 1; }
   .wb-kw-k:hover { background: var(--chip); color: var(--text); }
   .wb-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--abstand-1); }
@@ -1695,7 +1694,7 @@
   .wb-pegel i.k { background: var(--kf); }
   .wb-pegel i.k.offen { background: color-mix(in srgb, var(--kf) 45%, var(--karte)); }
   .wb-pegel.ruhe { opacity: .55; }
-  .wb-tg .zahl { font-size: var(--schrift-gross); font-weight: 700; line-height: 1; letter-spacing: -.01em; color: var(--text); }
+  .wb-tg .zahl { font-size: var(--schrift-gross); font-family: var(--zahlschrift); font-weight: 700; line-height: 1; letter-spacing: -.01em; color: var(--text); }
   .wb-tg .wort { font-size: var(--schrift-mini); color: var(--leise); margin-top: calc(-1 * var(--abstand-1)); white-space: nowrap; max-width: 100%; overflow: hidden; letter-spacing: -.03em; }
   .wb-tg.vorbei .zahl { font-weight: 600; }
   .wb-tg.frei-tag .zahl { font-size: var(--schrift-klein); font-weight: 600; }
@@ -1756,7 +1755,7 @@
   .wb-kb .x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-rund); color: var(--leise); font-size: var(--schrift-text); opacity: 0; transition: opacity .15s; cursor: pointer; }
   .wb-kb:hover .x { opacity: 1; }
   .wb-kb .x:hover { background: var(--chip); color: var(--text); }
-  .wb-kb.frei { color: var(--leise); outline: 1.5px dashed var(--wb-rahmen); outline-offset: -1.5px; }
+  .wb-kb.frei { color: var(--leise); background: var(--frei); }   /* 16.12.2026 Stil B: freie Plätze als leise Fläche statt gestrichelt */
   .wb-kb.plan { background: var(--kf-hell); box-shadow: inset 3px 0 0 var(--kf); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   button.wb-kb.plan { cursor: grab; }
   .wb-kb.plan .u, .wb-kb.plan small { color: color-mix(in srgb, var(--kf) 70%, var(--text)); }
@@ -1764,7 +1763,7 @@
   .wb-kb.plan.halten { background: var(--chip); color: var(--leise); box-shadow: inset 3px 0 0 var(--wb-halten); }
   .wb-kb .ganz { color: color-mix(in srgb, var(--kf) 70%, var(--text)); font-weight: 600; }
   .wb-kb .wohl { flex: none; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--schrift-mini); color: var(--leise); }
-  .wb-kb .eb { flex: none; font-style: normal; font-size: var(--schrift-mini); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-rund);
+  .wb-kb .eb { flex: none; font-style: normal; font-size: var(--schrift-mini); font-weight: 700; padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-rund);
     color: color-mix(in srgb, var(--kf) 70%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kf) 45%, transparent); }
   .wb-kb.fertig { background: var(--kf); color: var(--weiss); }
   .wb-kb.fertig .u { font-size: var(--schrift-text); }
@@ -1785,7 +1784,7 @@
   .wb-legende span { display: inline-flex; align-items: center; gap: var(--abstand-3); }
   .wb-legende i { width: 12px; height: 12px; border-radius: var(--radius-klein); display: inline-block; }
   .wb-legende .l-termin { background: var(--wb-termin); }
-  .wb-legende .l-frei { outline: 1.5px dashed var(--wb-rahmen); outline-offset: -1.5px; }
+  .wb-legende .l-frei { background: var(--frei); }
   .wb-legende .l-schritt { background: color-mix(in srgb, var(--projekt-rosa) 22%, var(--karte)); box-shadow: inset 0 0 0 1.5px var(--projekt-rosa); }
   .wb-legende .l-ebene { background: color-mix(in srgb, var(--projekt-rosa) 10%, var(--karte)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--projekt-rosa) 40%, transparent); }
   .wb-legende .l-fertig { background: var(--projekt-rosa); }
@@ -1817,9 +1816,9 @@
   .wb-ag-lauf { display: flex; flex-wrap: wrap; gap: var(--abstand-3) 0; }
   .wb-paar { display: flex; gap: var(--abstand-2); margin-right: var(--abstand-5); }
   .wb-kq { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-mittel); }
-  .wb-kq.frei { box-shadow: inset 0 0 0 1.5px var(--wb-rahmen); background: var(--karte); }
-  .wb-kq.frei::after { content: '+'; color: var(--wb-rahmen); font-size: var(--schrift-gross); line-height: 1; }
-  .wb-ag-mittag { min-height: 32px; display: flex; align-items: center; gap: var(--abstand-3); width: 100%; padding: 0 var(--abstand-5); border-radius: var(--radius-mittel); font-size: var(--schrift-mini); color: var(--leise); border: 1px dashed var(--linie); }
+  .wb-kq.frei { background: var(--frei); }
+  .wb-kq.frei::after { content: '+'; color: var(--leise); font-size: var(--schrift-gross); line-height: 1; }
+  .wb-ag-mittag { min-height: 32px; display: flex; align-items: center; gap: var(--abstand-3); width: 100%; padding: 0 var(--abstand-5); border-radius: var(--radius-mittel); font-size: var(--schrift-mini); color: var(--leise); background: var(--frei); }
   .wb-ag-mittag b { color: var(--text); font-weight: 600; }
   .wb-ag-zl { margin-top: var(--abstand-3); }
   .wb-ag-jetzt { position: relative; height: 14px; }
@@ -2169,7 +2168,7 @@
   .pj-liste .cos-park { padding: 0 var(--abstand-4); }
 
   /* Mac: Projektliste, Blatt, ab drei Spalten rechts Notiz und Verlauf */
-  .pj-zwei, .pj-drei { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: var(--abstand-9); align-items: start; }
+  .pj-zwei, .pj-drei { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: var(--abstand-10); align-items: start; }
   .pj-drei { grid-template-columns: 224px minmax(0, 1fr) 420px; }
   .pj-links .cos-runde { display: block; height: auto; margin: var(--abstand-9) 0 0; padding: 0 var(--abstand-4); border: 0; border-radius: 0; background: none; font-size: var(--schrift-klein); }
   .pj-rechts .pj-ab { border-top: 0; padding-top: 0; }
@@ -6881,7 +6880,7 @@ function cosMorgenNot() {
   .sen-kopf { position: relative; }   /* Legende sitzt im Abstand unter dem Kreis, damit die erste Karte so hoch steht wie im Tag */
   .sen-kopf .zahl { transition: background .6s; }
   .sen-kopf .ring { transition: stroke-dasharray .9s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-  .sen-legende { position: absolute; left: 0; right: 0; bottom: var(--abstand-1); display: flex; justify-content: center; gap: var(--abstand-7); line-height: 1; font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
+  .sen-legende { position: absolute; left: 0; right: 0; bottom: var(--abstand-1); display: flex; justify-content: center; gap: var(--abstand-7); line-height: 1; font-size: var(--schrift-achse); font-weight: 600; color: var(--leise); }
   .sen-legende span { display: inline-flex; align-items: center; gap: var(--abstand-3); }
   .sen-legende i { width: 8px; height: 8px; border-radius: var(--radius-rund); }
   .sen-legende b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -6907,7 +6906,7 @@ function cosMorgenNot() {
   .sen-band-skala { display: flex; justify-content: space-between; margin-top: var(--abstand-2); font-size: var(--schrift-mini); color: var(--leise); font-variant-numeric: tabular-nums; }
   .sen-zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--abstand-4); }
   .sen-kachel { border-radius: var(--radius-gross); background: var(--chip); text-align: center; padding: var(--abstand-4) var(--abstand-4) var(--abstand-2); line-height: 1.25; min-width: 0; }
-  .sen-kachel > small { display: block; font-size: var(--schrift-mini); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+  .sen-kachel > small { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-kachel > b { display: block; font-size: var(--schrift-gross); margin-top: var(--abstand-1); font-variant-numeric: tabular-nums; }
   .sen-kachel > span { display: block; min-height: 1.25em; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-kachel .feld { margin-top: var(--abstand-4); padding: var(--abstand-2) var(--abstand-1) var(--abstand-2) var(--abstand-3); border-top: 1px solid var(--linie); text-align: left; }
@@ -6968,7 +6967,7 @@ function cosMorgenNot() {
   .sen-handy { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); }
   .sen-frei { margin-top: var(--abstand-4); }
   .sen-handy > div { padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); line-height: 1.25; background: var(--chip); text-align: center; }
-  .sen-handy small { display: block; font-size: var(--schrift-mini); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+  .sen-handy small { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-handy b { font-size: var(--schrift-gross); font-variant-numeric: tabular-nums; }
   .sen-handy span { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-unruhe { height: 5px; border-radius: var(--radius-rund); background: var(--linie); overflow: hidden; margin: var(--abstand-4) var(--abstand-2) 0; }
@@ -7087,11 +7086,11 @@ function cosMorgenNot() {
   /* Schmale Zeile unter den Themen: Handy, Gehen, Bildschirm, ein Tipp klappt auf */
   .sen-klein { display: flex; gap: var(--abstand-4); margin: 0 0 var(--abstand-7); overflow-x: auto; }
   .sen-klein button { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--abstand-1); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
-  .sen-klein button b { font-size: var(--schrift-mini); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
+  .sen-klein button b { font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
   .sen-klein button span { font-size: var(--schrift-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .sen-klein button.an { background: var(--sen-hell); }
   .sen-klein button.an b { color: var(--sen); }
-  body.mac .sen-klein { gap: var(--abstand-9); margin-bottom: var(--abstand-9); }
+  body.mac .sen-klein { gap: var(--abstand-10); margin-bottom: var(--abstand-6); }
   @media (prefers-reduced-motion: reduce) { .sen-th q.neu, .sen-th-cover .neu { animation: none; } }
   /* ── Gestaltung A Ruhe (seit 13.12.2026, Sandros Wahl, runde4): jedes Thema eine eigene Karte, leicht getönt in seiner Farbe ──
      Ausnahme von "Farbe nur im Punkt" (CLAUDE.md Gestaltung Mac), nur für die Themenkarten: Sandro 13.12. "ganze Karte leicht getönt".
@@ -7114,7 +7113,7 @@ function cosMorgenNot() {
   .sen-f4 { --f: var(--sen-f4); --f-flaeche: var(--sen-f4-flaeche); --f-pille: var(--sen-f4-pille); }
 
   .sen-thks { display: grid; gap: 0; }
-  body.mac .sen-thks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-9); align-items: stretch; margin-bottom: var(--abstand-9); }
+  body.mac .sen-thks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); align-items: stretch; margin-bottom: var(--abstand-6); }
   body.mac .sen-thks > * { margin-bottom: 0; }
   .sen-thk { display: flex; flex-direction: column; gap: var(--abstand-5); background: var(--f-flaeche); }
   .sen-thk .bereich .punkt { background: var(--f); }
@@ -7141,7 +7140,7 @@ function cosMorgenNot() {
 
   /* Leiste ohne Fläche: Was bleibt? links, drei leise Wege rechts */
   .sen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-7); margin: 0 0 var(--abstand-6); padding: 0 var(--abstand-2); }
-  body.mac .sen-leiste { margin-bottom: var(--abstand-9); padding: 0; }
+  body.mac .sen-leiste { margin-bottom: var(--abstand-6); padding: 0; }
   .sen-leiste-offen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-5); min-width: 0; }
   .sen-leiste-offen > small { font-size: var(--schrift-klein); color: var(--leise); }
   .sen-leiste-werk { display: inline-flex; align-items: center; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); }
@@ -7153,9 +7152,9 @@ function cosMorgenNot() {
 
   /* Schmale Zeile Handy, Gehen, Bildschirm auf weißer Fläche, die Karte klappt darunter auf (Mac: in ihrer Spalte) */
   .sen-klein button { background: var(--karte); box-shadow: var(--schatten); }
-  .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-9); overflow: visible; }
-  .sen-klein-sp { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-9); }
-  .sen-klein-sp > button { width: 100%; }
+  .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); overflow: visible; }
+  .sen-klein-sp { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-6); }
+  .sen-klein-sp > button { width: 100%; flex: none; }
   .sen-klein-sp > .karte { margin: 0; }
 
   /* Themenblatt: Kopf in der Farbe des Themas, Leitfrage als Satz, leise Wege */
@@ -39152,7 +39151,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Bereich({ farbe: farbe2, name, children }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
       name,
       children
@@ -39196,13 +39195,13 @@ img.ProseMirror-separator {
   }
   function Kasten$1({ oben, gross, grossKlasse, unten }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-px-6 tw-py-5 tw-rounded-gross tw-bg-chip tw-text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-text-schrift-mini tw-text-leise tw-uppercase tw-tracking-[.04em]", children: oben }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-text-schrift-mini tw-text-leise", children: oben }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: grossKlasse, children: gross }),
       unten != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-block tw-text-schrift-klein tw-text-leise tw-mt-1 tw-truncate", children: unten }) : null
     ] });
   }
   function Kasten2({ klasse, abstand, children }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zwei tw-grid tw-grid-cols-[1fr_1fr] tw-gap-5 [&>div>b]:tw-text-schrift-titel [&>div>b]:tw-tabular-nums" + (abstand ? " tw-mt-5" : "") + (klasse ? " " + klasse : ""), children });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zwei tw-grid tw-grid-cols-2 tw-gap-5 [&>div>b]:tw-text-schrift-titel [&>div>b]:tw-tabular-nums" + (abstand ? " tw-mt-5" : "") + (klasse ? " " + klasse : ""), children });
   }
   function schritteDa() {
     if (A$2.P.felder.some((f2) => A$2.koeFeld(f2) && /^schritte/.test(A$2.kleinName(f2)))) return false;
@@ -44043,7 +44042,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612161205';
+const PWA_VERSION = '202612161258';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -47725,7 +47724,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:05</div>
+<div id="testband">TEST 12:58</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
