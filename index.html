@@ -44327,8 +44327,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612161143';
-const PWA_NAME = "V195 Supabase Stufe 2: Tag, Sensi, Köö über Supabase (Geld bleibt bei Google)";
+const PWA_VERSION = '202612161200';
+const PWA_NAME = "V196 Tag aus Supabase sofort zeigen, Geld von Google danach";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -44433,7 +44433,9 @@ function supaZiel(fn) {
   return null;
 }
 /* Stufe 2: was bei Google bleibt (Geld, Farben, Ziele, Regeln; appGoogle_ in Supa.js) ins Paket aus der Edge Function. Gleiche Regel wie appGoogleEinfuegen_ */
+const GOOGLE_SPEICHER = 'zentrale_google_1' + (typeof location !== 'undefined' ? location.pathname : '');
 let googleTeil = null;
+try { googleTeil = JSON.parse(localStorage.getItem(GOOGLE_SPEICHER) || 'null'); } catch (e) { googleTeil = null; }   // wie das Paket: beim Öffnen sofort mit Geld
 function googleEinfuegen(p) {
   const g = googleTeil;
   if (!p || !p.werte || !g) return p;
@@ -44609,7 +44611,14 @@ function abfragen(erzwingen) {
   let paketSupa = null;
   if (tagSupa) {
     will.p = 'aus'; will.g = googleTeil && !erzwingen ? googleTeil.stand : null;
-    paketSupa = server('appLaden', alt);
+    // Das Paket aus Supabase kommt nach 0,2 bis 0,5 s: sofort zeigen, mit dem bekannten Google Teil. Apps Script (2 bis 3 s) ergänzt danach nur
+    paketSupa = server('appLaden', alt).then(ps => {
+      if (ps && !ps.gleich && vorher === geschrieben && offen === 0) uebernehmen(googleEinfuegen(ps));
+      const jetzt = performance.now();
+      tempoMerken('tag', jetzt - t0);
+      if (tempoOffen != null) { tempoMerken('oeffnen', jetzt - tempoOffen); tempoOffen = null; }   // Öffnen: bis der Tag da ist
+      return ps;
+    }).catch(e => { console.warn('Paket: ' + e.message); return null; });
   }
   const mitTasks = typeof heuteWill === 'function' && heuteWill();
   // 07.12.2026: Tasks als eigener Aufruf parallel (tasksPaketLaden), nur bei altem Server noch in appAlles
@@ -44617,11 +44626,11 @@ function abfragen(erzwingen) {
   if (tasksExtra) tasksPaketLaden(); else if (mitTasks) will.t = true;
   return Promise.all([server('appAlles', will), paketSupa])
     .then(([r, ps]) => {
-      if (tagSupa && r && r.g && !r.g.fehler && !r.g.gleich) googleTeil = r.g;
       const gNeu = tagSupa && r && r.g && !r.g.gleich && !r.g.fehler;
-      let d = tagSupa ? (ps || { gleich: true }) : ((r && r.p) || { gleich: true });
-      if (tagSupa && d.gleich && gNeu && P) d = Object.assign({}, P);   // nur Geld oder Ziele neu: das bekannte Paket mit dem neuen Google Teil
-      if (tagSupa && !d.gleich) d = googleEinfuegen(d);
+      if (gNeu) { googleTeil = r.g; try { localStorage.setItem(GOOGLE_SPEICHER, JSON.stringify(r.g)); } catch (e) { /* egal */ } }
+      // Stufe 2: das Paket ist schon gezeigt (oben). Hier nur noch, wenn Geld, Ziele oder Farben neu sind: das bekannte Paket mit dem neuen Google Teil
+      let d = tagSupa ? (gNeu && P ? googleEinfuegen(Object.assign({}, P)) : { gleich: !ps || ps.gleich }) : ((r && r.p) || { gleich: true });
+      if (tagSupa && d.gleich === false && !d.werte) d = { gleich: true };
       const c = r && r.c;
       const jetzt = performance.now();
       if (tempoOffen != null) { tempoMerken('oeffnen', jetzt - tempoOffen); tempoOffen = null; }
@@ -44783,7 +44792,7 @@ if (!NOTIZ_CSS) {
 /* ── Tempo in der App (seit 29.11.2026, BERICHT_AKTUELL.md): wie lange es dauert, bis die Daten frisch sind. Je Gerät im
    Handyspeicher, geht nirgends hin. Lange auf Aktualisieren drücken zeigt die Mitte der letzten Messungen ── */
 const TEMPO_SPEICHER = 'zentrale_tempo_1' + (typeof location !== 'undefined' ? location.pathname : ''), TEMPO_MAX = 30;   // Pfad: Testseite (…/test/) mischt sich nicht mit live
-const TEMPO_NAMEN = { oeffnen: 'Öffnen', abfrage: 'Nachfragen', neu: 'Neues Paket', chief: 'Chief', aktualisieren: 'Aktualisieren' };
+const TEMPO_NAMEN = { oeffnen: 'Öffnen', abfrage: 'Nachfragen', neu: 'Neues Paket', tag: 'Tag aus Supabase', chief: 'Chief', aktualisieren: 'Aktualisieren' };
 let tempoOffen = performance.now();   // Seite geladen oder wieder sichtbar: bis zur ersten Antwort vom Server zählt es als Öffnen
 function tempoLesen() { try { return JSON.parse(localStorage.getItem(TEMPO_SPEICHER) || '{}') || {}; } catch (e) { return {}; } }
 function tempoMerken(art, ms) {
