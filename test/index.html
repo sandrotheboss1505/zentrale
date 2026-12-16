@@ -44252,7 +44252,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612170021';
+const PWA_VERSION = '202612170023';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -46993,7 +46993,7 @@ function fokusLokal(iso) {
 
 /* ── Tasks nach dem Psychologie Review (06.12.2026, Bericht in /mnt/project-files/zentrale/psychologie/TASKS-ZUSAMMENFASSUNG.md) ──
    1 Von gestern offen: Tasks mit Fälligkeit vor heute kommen morgens zurück (heute, später, Kästchen), nichts fällt still raus.
-   2 Eingang: schnell notieren, landet in der Liste "Eingang", nicht gleich für heute.
+   2 Neuer Task: schnell notieren, Liste "Eingang" und direkt für heute (16.12.2026, voll: nur Eingang).
    3 Karte zu bis zum ersten Kästchen des Tages (fester Task Moment), aufklappen geht immer.
    5 Verschoben: ab dem dritten Mal fragt die Karte (kleiner, fester Tag, streichen). Lüften im Fenster: die drei ältesten über 30 Tage.
    6 Angefangen: +1, der Task bleibt offen, einmal pro Tag.
@@ -47069,9 +47069,15 @@ function taskEingang(text) {
   if (!titel) return false;
   haptik();
   taskReihe('appTaskEingang', [titel]).then(d => {
-    if (tasksVorrat && tasksVorrat.tasks) { tasksVorrat.tasks.unshift({ ref: d.ref, titel: titel, liste: d.liste || 'Eingang', bereich: 'Sonstiges', unter: false, alt: 0, stufe: 1 }); tasksVorratSetzen(tasksVorrat); }
+    const t = { ref: d.ref, titel: titel, liste: d.liste || 'Eingang', bereich: 'Sonstiges', unter: false, alt: 0, stufe: 1 };
+    if (tasksVorrat && tasksVorrat.tasks) { tasksVorrat.tasks.unshift(t); tasksVorratSetzen(tasksVorrat); }
     merken({ art: 'taskneu', tag: tagIso, ref: d.ref, name: 'Neuer Task: ' + titel });
-    melden('Neuer Task: ' + titel);
+    // 16.12.2026 (Sandro): Neuer Task landet direkt in Für heute. Ist Für heute voll, bleibt er im Eingang.
+    if ((heuteTasks || []).length >= heuteMax()) { melden('Neuer Task im Eingang: ' + titel + '. Für heute ist voll.'); return; }
+    heuteTasks = (heuteTasks || []).concat([Object.assign({}, t, { v: 0 })]);
+    heuteNeu();
+    melden('Für heute: ' + titel);
+    taskReihe('appHeuteSetzen', [[d.ref], [], heute()]).then(l => { heuteTasks = l || heuteTasks; heuteNeu(); }).catch(e => melden(e.message || String(e)));
   }).catch(e => {   // 08.12.2026: bei Fehler kommt der Text zurück ins Feld, nichts geht verloren
     const el = typeof document !== 'undefined' && document.getElementById('cosEingang');
     if (el && !el.value) el.value = titel;
@@ -47983,7 +47989,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 00:21</div>
+<div id="testband">TEST 00:23</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
