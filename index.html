@@ -44327,8 +44327,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612151750';
-const PWA_NAME = "V194 Chief über Supabase";
+const PWA_VERSION = '202612161143';
+const PWA_NAME = "V195 Supabase Stufe 2: Tag, Sensi, Köö über Supabase (Geld bleibt bei Google)";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -44421,10 +44421,26 @@ const ZENTRALE_SUPA = 'https://icmufjjlgmkwxwzxvgke.supabase.co/functions/v1/zen
 const SUPA_FN = new Set(['appChief', 'appChiefNotiz', 'appChiefAnker', 'appChiefAendern', 'appChiefStart', 'appChiefHaken', 'appChiefEinplanen',
   'appChiefVerschieben', 'appChiefAusplanen', 'appChiefZuordnen', 'appChiefMerken', 'appChiefLos', 'appChiefModulFertig', 'appChiefSitzungEnde',
   'appChiefKaestchenWeg', 'appChiefKaestchenZurueck']);   // gleich wie UMGEZOGEN in supabase/functions/_shared/laufzeit/tuer.js
+/* Stufe 2 (Tag, Sensi, Köö ohne Geld): eigene Adresse, leer bis zum Umschalten (supaTagUmschalten in Supa.js). Zurück ohne neue Version:
+   localStorage.setItem('zentrale_supa_tag', 'aus'). Antwortet die Edge Function mit appsScript (Tag dort noch nicht an, Netz nötig), fragt die App Apps Script */
+const ZENTRALE_SUPA_TAG = 'https://icmufjjlgmkwxwzxvgke.supabase.co/functions/v1/zentrale';   // an seit 16.12.2026
+const SUPA_TAG_FN = new Set(['appLaden', 'appSpeichern', 'appEintrag', 'appSensi', 'appSensiSignal', 'appSensiZurueck', 'appSensiWerk', 'appSensiStart', 'appSensiStopp', 'appSensiSeite', 'appSensiGang', 'appSensiThema', 'appSensiSatz', 'appSensiKurz', 'appSensiListe', 'appSensiHandy', 'appKoerper', 'appKoerperPlus', 'appKoerperMinus']);   // gleich wie UMGEZOGEN_TAG in tuer.js
 function supaZiel(fn) {
-  if (!ZENTRALE_SUPA || !SUPA_FN.has(fn) || typeof ZENTRALE_API !== 'string' || ZENTRALE_API === 'spielwelt') return null;
-  try { if (localStorage.getItem('zentrale_supa') === 'aus') return null; } catch (e) { /* kein Speicher: Supabase */ }
-  return ZENTRALE_SUPA;
+  if (typeof ZENTRALE_API !== 'string' || ZENTRALE_API === 'spielwelt') return null;
+  const aus = k => { try { return localStorage.getItem(k) === 'aus'; } catch (e) { return false; } };
+  if (ZENTRALE_SUPA && SUPA_FN.has(fn)) return aus('zentrale_supa') ? null : ZENTRALE_SUPA;
+  if (ZENTRALE_SUPA_TAG && SUPA_TAG_FN.has(fn)) return aus('zentrale_supa_tag') ? null : ZENTRALE_SUPA_TAG;
+  return null;
+}
+/* Stufe 2: was bei Google bleibt (Geld, Farben, Ziele, Regeln; appGoogle_ in Supa.js) ins Paket aus der Edge Function. Gleiche Regel wie appGoogleEinfuegen_ */
+let googleTeil = null;
+function googleEinfuegen(p) {
+  const g = googleTeil;
+  if (!p || !p.werte || !g) return p;
+  Object.keys(g.geld || {}).forEach(iso => { if (p.werte[iso]) Object.assign(p.werte[iso], g.geld[iso]); });
+  (p.felder || []).forEach(f => { const t = g.farben && g.farben[f.spalte]; if (t) { f.toene = t; f.farbe = t[3].bg; } });
+  p.ziele = g.ziele; p.regeln = g.regeln;
+  return p;
 }
 
 /* ── Server: in der alten Web App über google.script.run, in der PWA (ZENTRALE_API aus web/bauen.py) über die Schnittstelle doPost ── */
@@ -44444,6 +44460,7 @@ function server(fn, ...args) {
   // das mit gesetztem SUPA_URL dieselben Daten aus Supabase liest. Schreiben nie doppelt: kam die Antwort nicht, war die Änderung vielleicht schon da
   const supa = supaZiel(fn);
   return (supa ? senden(supa).catch(e => { if (!NUR_LESEN.has(fn)) throw e; console.warn('Supabase: ' + e.message + ', lese über Apps Script'); return senden(ZENTRALE_API); }) : senden(ZENTRALE_API))
+    .then(d => (supa && d && d.appsScript ? senden(ZENTRALE_API) : d))   // Stufe 2: die Edge Function hat nichts geschrieben und schickt zu Apps Script
     .then(d => {
       if (d && d.fehler) { if (/Schlüssel/.test(d.fehler)) schluesselFragen(true); throw new Error(d.fehler); }
       return d ? d.daten : null;
@@ -44528,6 +44545,7 @@ function teilNehmen() {
   }
   if (t.fokTasks) P.fokTasks = t.fokTasks;
   if (t.tage) P.tage = t.tage;
+  googleEinfuegen(P);   // Stufe 2: Zeilen aus der Edge Function haben kein Geld
   P.stand = t.stand; P.erstellt = Date.now();
   uebernehmen(P);
   // Der Chief hat einen neuen Stand (Blöcke): im Hintergrund nachholen, der Tag steht schon
@@ -44586,13 +44604,25 @@ function abfragen(erzwingen) {
     will.c = 'aus';
     server('appChief', bekannt).then(c => { if (c) cosVonAbfrage(c, ab); }).catch(e => console.warn('Chief: ' + e.message));
   }
+  // Stufe 2: das Paket kommt aus der Edge Function (appLaden), Apps Script schickt nur den Google Teil (g) mit eigenem Stand
+  const tagSupa = !!supaZiel('appLaden');
+  let paketSupa = null;
+  if (tagSupa) {
+    will.p = 'aus'; will.g = googleTeil && !erzwingen ? googleTeil.stand : null;
+    paketSupa = server('appLaden', alt);
+  }
   const mitTasks = typeof heuteWill === 'function' && heuteWill();
   // 07.12.2026: Tasks als eigener Aufruf parallel (tasksPaketLaden), nur bei altem Server noch in appAlles
   const tasksExtra = mitTasks && typeof tasksPaketLaden === 'function' && tasksPaketGeht();
   if (tasksExtra) tasksPaketLaden(); else if (mitTasks) will.t = true;
-  return server('appAlles', will)
-    .then(r => {
-      const d = (r && r.p) || { gleich: true }, c = r && r.c;
+  return Promise.all([server('appAlles', will), paketSupa])
+    .then(([r, ps]) => {
+      if (tagSupa && r && r.g && !r.g.fehler && !r.g.gleich) googleTeil = r.g;
+      const gNeu = tagSupa && r && r.g && !r.g.gleich && !r.g.fehler;
+      let d = tagSupa ? (ps || { gleich: true }) : ((r && r.p) || { gleich: true });
+      if (tagSupa && d.gleich && gNeu && P) d = Object.assign({}, P);   // nur Geld oder Ziele neu: das bekannte Paket mit dem neuen Google Teil
+      if (tagSupa && !d.gleich) d = googleEinfuegen(d);
+      const c = r && r.c;
       const jetzt = performance.now();
       if (tempoOffen != null) { tempoMerken('oeffnen', jetzt - tempoOffen); tempoOffen = null; }
       tempoMerken(d.gleich && (!c || c.gleich) ? 'abfrage' : 'neu', jetzt - t0);
