@@ -6684,17 +6684,38 @@ function cosFbAnimieren() {
    Pro Woche einmal geladen, nach 5 Minuten wieder frisch. Ohne Antwort (alter Server, kein Netz) bleibt die Zeile weg ── */
 const COS_WT_FRISCH = 300000;
 const cosWoTermine = {};   // Montag: { t, tage } (tage null ohne Antwort) oder { laedt }
+/* 16.12.2026 (Handy ruckelt): ohne Termine war die Karte Morgen beim Öffnen des Chief zuerst kurz und wuchs nach der Antwort um 150 px.
+   Jetzt liegt der letzte Stand im Handyspeicher und wird gleich gezeichnet (t 0: wird trotzdem sofort frisch geholt) */
+const COS_WT_SPEICHER = 'zentrale_wotermine_1';
+let cosWtGelesen = false;
+function cosWtLesen() {
+  if (cosWtGelesen) return;
+  cosWtGelesen = true;   // erst beim ersten Gebrauch: die Testseite stellt den Speicher vorher auf ihre Namen um
+  try {
+    const s = JSON.parse(localStorage.getItem(COS_WT_SPEICHER) || '{}') || {};
+    Object.keys(s).forEach(mo => { if (!cosWoTermine[mo] && s[mo] && typeof s[mo] === 'object') cosWoTermine[mo] = { t: 0, tage: s[mo] }; });
+  } catch (e) { /* kein Speicher, egal */ }
+}
+function cosWtSpeichern() {
+  try {
+    const s = {};
+    Object.keys(cosWoTermine).filter(mo => cosWoTermine[mo].tage).sort().slice(-3).forEach(mo => { s[mo] = cosWoTermine[mo].tage; });
+    localStorage.setItem(COS_WT_SPEICHER, JSON.stringify(s));
+  } catch (e) { /* kein Speicher, egal */ }
+}
 function cosWoTermineLaden(mo) {
+  cosWtLesen();
   const w = cosWoTermine[mo];
   if (typeof server !== 'function' || (w && (w.laedt || Date.now() - w.t < COS_WT_FRISCH))) return;
   cosWoTermine[mo] = Object.assign({}, w, { laedt: true });
   server('appWochenTermine', mo, 7).then(d => {
     cosWoTermine[mo] = { t: Date.now(), tage: d && typeof d === 'object' && !Array.isArray(d) ? d : {} };
+    cosWtSpeichern();
   }).catch(() => { cosWoTermine[mo] = Object.assign({}, w, { t: Date.now(), tage: w && w.tage ? w.tage : null }); })
     .finally(() => { if (typeof ansicht !== 'undefined' && ansicht === 'chief' && !cosZieh) zeichnen(); });
 }
 /* Termine eines Tages [{ a, e, titel }], null solange die Woche nicht geladen ist */
-function cosWoTermineVon(iso) { const w = cosWoTermine[cosMontag(iso)]; return w && w.tage ? (w.tage[iso] || []) : null; }
+function cosWoTermineVon(iso) { cosWtLesen(); const w = cosWoTermine[cosMontag(iso)]; return w && w.tage ? (w.tage[iso] || []) : null; }
 /* Tagesplan verschieben (01.12.2026): ein Kästchen oder ein Paar per Ziehen auf eine andere Uhrzeit. kp|Datum im Merkspeicher, Rückgängig über
    cosMerkSetzen. Nur kommende Tage, nur Vorschlag (kein Kalender, keine Punkte) */
 function cosKpWeg(iso) {
@@ -7273,17 +7294,17 @@ function senLaden(iso, erzwingen) {
   if (!erzwingen && SN[iso] && Date.now() - (senGeladen[iso] || 0) < 60000) return;
   if (!erzwingen && senFehlt && Date.now() - (senGeladen[iso] || 0) < 300000) return;
   senLaedt[iso] = true;
-  const ab = Date.now();
+  const nr = senLetzte;
   server('appSensi', iso).then(d => {
     senGeladen[iso] = Date.now(); senFehlt = false;
-    if (!d || senAusstehend > 0 || ab < senLetzte) return;   // eine Änderung ist unterwegs, deren Antwort bringt den neuen Stand
+    if (!d || senAusstehend > 0 || nr !== senLetzte) return;   // eine Änderung kam dazwischen, deren Antwort bringt den neuen Stand
     senUebernehmen(d);
   }).catch(e => {
     senGeladen[iso] = Date.now();
     if (/Unbekannte Funktion/.test(String(e && e.message))) { senFehlt = true; if (ansicht === 'sensi') zeichnen(); }
   }).finally(() => { senLaedt[iso] = false; });
 }
-let senLetzte = 0;
+let senLetzte = 0;   // 16.12.2026: Zähler der Änderungen statt Uhrzeit (bei gleicher Millisekunde kam ein alter Stand durch, Spazieren sprang auf unterwegs zurück)
 function senUebernehmen(d) {
   if (!d || !d.datum) return;
   SN[d.datum] = d;
@@ -7300,7 +7321,7 @@ function senUhrSetzenL(u) {
 }
 /* Wie nacheinander, gibt die Antwort zurück. Kommt ein Paket mit, ersetzt es den Stand, sobald nichts mehr unterwegs ist */
 function senNach(fn, ...args) {
-  offen++; senAusstehend++; senLetzte = Date.now();
+  offen++; senAusstehend++; senLetzte++;
   let erg = null;
   // Ein Satz (appSensiSatz) geht über den Ausgang: ohne Netz bleibt er liegen und geht später raus
   kette = kette.then(() => (NOCHMAL_FN.has(fn) ? serverSicher : server)(fn, ...args)
@@ -15440,6 +15461,31 @@ var ZentraleUI = function(exports) {
   const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee klein", kaffeegross: "Kaffee groß" };
   const KO = {}, laedt = {}, geladen$1 = {};
   let ausstehend = 0, letzte = 0, zuletzt = 0;
+  const SPEICHER = "zentrale_koe_1" + (typeof location !== "undefined" ? location.pathname : "");
+  let gelesen = false;
+  function speicherLesen() {
+    if (gelesen) return;
+    gelesen = true;
+    try {
+      const s = JSON.parse(localStorage.getItem(SPEICHER) || "null");
+      if (!s) return;
+      Object.keys(s.ko || {}).forEach((iso) => {
+        if (s.ko[iso] && s.ko[iso].arten) KO[iso] = Object.assign({}, s.ko[iso], { leer: false });
+      });
+      if (s.sport) K$1.sport = s.sport;
+    } catch (e) {
+    }
+  }
+  function speichern() {
+    try {
+      const isos = Object.keys(KO).filter((i2) => !KO[i2].leer && !KO[i2].fehlt).sort().slice(-3), ko = {};
+      isos.forEach((i2) => {
+        ko[i2] = KO[i2];
+      });
+      localStorage.setItem(SPEICHER, JSON.stringify({ ko, sport: K$1.sportFehlt ? null : K$1.sport }));
+    } catch (e) {
+    }
+  }
   const K$1 = {
     fehlt: false,
     // alter Server ohne Koerper.js
@@ -15457,6 +15503,7 @@ var ZentraleUI = function(exports) {
     return { datum: iso, arten: a, leer: true };
   }
   function stand$1(iso) {
+    speicherLesen();
     const s = KO[iso] || (KO[iso] = leer(iso));
     ARTEN$2.forEach((k2) => {
       if (!s.arten[k2]) s.arten[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
@@ -15475,17 +15522,19 @@ var ZentraleUI = function(exports) {
     if (A$2.ansicht === "koe" && (iso == null || A$2.tagIso === iso)) A$2.zeichnen();
   };
   function laden(iso, erzwingen) {
+    speicherLesen();
     if (!iso || laedt[iso]) return;
     if (!erzwingen && KO[iso] && !KO[iso].leer && Date.now() - (geladen$1[iso] || 0) < 6e4) return;
     if (!erzwingen && K$1.fehlt && Date.now() - (geladen$1[iso] || 0) < 3e5) return;
     laedt[iso] = true;
-    const ab2 = Date.now();
+    const nr = letzte;
     A$2.server("appKoerper", iso).then((d) => {
       geladen$1[iso] = Date.now();
       K$1.fehlt = false;
-      if (!d || ausstehend > 0 || ab2 < letzte) return;
+      if (!d || ausstehend > 0 || nr !== letzte) return;
       KO[iso] = d.fehlt ? Object.assign(leer(iso), { leer: false, fehlt: true }) : d;
       if (!d.fehlt) bonusNehmen(d);
+      speichern();
       neuZeichnen(iso);
     }).catch((e) => {
       geladen$1[iso] = Date.now();
@@ -15498,6 +15547,7 @@ var ZentraleUI = function(exports) {
     });
   }
   function sportLaden(erzwingen) {
+    speicherLesen();
     if (K$1.sportLaedt) return;
     if (K$1.sportGeladen && Date.now() - K$1.sportGeladen < (K$1.sportFehlt ? 3e5 : 12e4)) return;
     K$1.sportLaedt = true;
@@ -15505,6 +15555,7 @@ var ZentraleUI = function(exports) {
       K$1.sportGeladen = Date.now();
       K$1.sportFehlt = false;
       K$1.sport = d || { letzte: null };
+      speichern();
       neuZeichnen();
     }).catch((e) => {
       K$1.sportGeladen = Date.now();
@@ -15517,10 +15568,19 @@ var ZentraleUI = function(exports) {
       K$1.sportLaedt = false;
     });
   }
+  const vorgeholt = {};
+  function vorladen(iso) {
+    if (!iso || vorgeholt[iso]) return;
+    vorgeholt[iso] = true;
+    setTimeout(() => {
+      if (!geladen$1[iso]) laden(iso, false);
+      if (!K$1.sportGeladen) sportLaden();
+    }, 1500);
+  }
   function nach(fn, ...args) {
     A$2.offen = A$2.offen + 1;
     ausstehend++;
-    letzte = Date.now();
+    letzte++;
     let erg = null;
     A$2.kette = A$2.kette.then(() => A$2.serverSicher(fn, ...args).then((d) => {
       erg = d;
@@ -15534,6 +15594,7 @@ var ZentraleUI = function(exports) {
       if (erg && erg.paket && ausstehend === 0) {
         KO[erg.paket.datum] = erg.paket;
         bonusNehmen(erg.paket);
+        speichern();
         neuZeichnen(erg.paket.datum);
       } else if (!erg && ausstehend === 0) laden(A$2.tagIso, true);
       if (!erg && A$2.offen === 0) A$2.abfragen(true);
@@ -39837,6 +39898,7 @@ img.ProseMirror-separator {
   }
   function vorTag() {
     A$2.tagKopf(false);
+    if (A$2.werteVon() && A$2.tagIso === A$2.heute()) vorladen(A$2.tagIso);
   }
   function teil(b, titel) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
@@ -44171,8 +44233,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612161520';
-const PWA_NAME = "V199 Stil B: kleine Symbole in den Kartenköpfen, Köö wie Entwurf B";
+const PWA_VERSION = '202612170021';
+const PWA_NAME = "V200 Prüf-Fixes: Spotify-Merker, Handänderungen nachholen, Spiegel mit Sperre, Sensi Audio; Köö ruhig";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -44682,7 +44744,7 @@ function tagKopf(koe) {
 }
 /* Stufe 3: Tag und Köö zeichnet React (ui/src/tag/Tag.jsx, ui/src/koeoe/Koeoe.jsx). Hier bleibt die Kopfleiste, die beide aufrufen. */
 /* V84: Karte Woche im Tag (React, ui/src/tag/WocheKarte.jsx), Antippen öffnet die Ansicht Letzte 14 Tage (ui/src/woche/Woche.jsx) */
-function wocheOeffnen() { ansicht = 'woche'; zeichnen(); window.scrollTo(0, 0); }
+function wocheOeffnen() { if (ansicht === 'tag') tagRollVorWoche = window.scrollY; ansicht = 'woche'; zeichnen(); window.scrollTo(0, 0); }
 /* Farbe der Stufe aus ton(), nur der Hintergrund */
 function stufeFarbe(f, w) { const m = String(ton(f, stufe(f, w)) || '').match(/background:\s*([^;]+)/); return m ? m[1].trim() : ''; }
 /* ── Felder: Logik, die die React Felder (ui/src/felder/) aufrufen. Farben am Mac, Check ins, Skala, Aufklappen ──
@@ -46489,7 +46551,8 @@ function ernSwGeben(t) {
   if (!t || ERN_SPIEL || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ art: 'ern', api: ZENTRALE_API, t: t }); }).catch(() => {});
 }
-function ernSetzen(z) { if (ernPush === z) return; ernPush = z; if (P) zeichnen(); }
+/* 16.12.2026: nur im Tag neu zeichnen (nur dort steht der Knopf). Sonst baute die Prüfung 1,2 s nach dem Start Sensi und Chief ganz neu */
+function ernSetzen(z) { if (ernPush === z) return; ernPush = z; if (P && ansicht === 'tag') zeichnen(); }
 /* Beim Start: Erlaubnis da und Abo da, dann Zeichen erneut an den Service Worker (fehlt es, einmal neu abonnieren) */
 function ernPushPruefen() {
   if (!ernPushGeht()) return;
@@ -46819,7 +46882,15 @@ $('planen').addEventListener('click', e => {
 });
 
 /* Knöpfe in Kopf und Leiste: React (ui/src/basis/gerust.jsx) ruft blaettern, aktualisieren, rueckgaengig, tagOeffnen, koeOeffnen */
-function tagOeffnen() { ansicht = 'tag'; zeichnen(); }
+/* 16.12.2026: Tag blieb auf der Scrollhöhe des vorigen Bereichs stehen (Köö unten, Tippen auf Tag: mitten im Tag). Jetzt wie Köö, Sensi, Chief
+   oben, aus der Woche zurück an die Stelle, an der die Woche aufging */
+let tagRollVorWoche = null;
+function tagOeffnen() {
+  const von = ansicht;
+  ansicht = 'tag'; zeichnen();
+  if (von === 'woche' && tagRollVorWoche != null) window.scrollTo(0, tagRollVorWoche);
+  else if (von !== 'tag') window.scrollTo(0, 0);
+}
 
 /* ── Ort: Standort für die Spalte Ort. Seit V155 fragt die App höchstens einmal am Tag:
    Erlaubnis im Browser gespeichert (granted): wie bisher höchstens einmal pro Stunde, der Browser fragt dann nicht.
