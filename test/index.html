@@ -7294,17 +7294,17 @@ function senLaden(iso, erzwingen) {
   if (!erzwingen && SN[iso] && Date.now() - (senGeladen[iso] || 0) < 60000) return;
   if (!erzwingen && senFehlt && Date.now() - (senGeladen[iso] || 0) < 300000) return;
   senLaedt[iso] = true;
-  const ab = Date.now();
+  const nr = senLetzte;
   server('appSensi', iso).then(d => {
     senGeladen[iso] = Date.now(); senFehlt = false;
-    if (!d || senAusstehend > 0 || ab < senLetzte) return;   // eine Änderung ist unterwegs, deren Antwort bringt den neuen Stand
+    if (!d || senAusstehend > 0 || nr !== senLetzte) return;   // eine Änderung kam dazwischen, deren Antwort bringt den neuen Stand
     senUebernehmen(d);
   }).catch(e => {
     senGeladen[iso] = Date.now();
     if (/Unbekannte Funktion/.test(String(e && e.message))) { senFehlt = true; if (ansicht === 'sensi') zeichnen(); }
   }).finally(() => { senLaedt[iso] = false; });
 }
-let senLetzte = 0;
+let senLetzte = 0;   // 16.12.2026: Zähler der Änderungen statt Uhrzeit (bei gleicher Millisekunde kam ein alter Stand durch, Spazieren sprang auf unterwegs zurück)
 function senUebernehmen(d) {
   if (!d || !d.datum) return;
   SN[d.datum] = d;
@@ -7321,7 +7321,7 @@ function senUhrSetzenL(u) {
 }
 /* Wie nacheinander, gibt die Antwort zurück. Kommt ein Paket mit, ersetzt es den Stand, sobald nichts mehr unterwegs ist */
 function senNach(fn, ...args) {
-  offen++; senAusstehend++; senLetzte = Date.now();
+  offen++; senAusstehend++; senLetzte++;
   let erg = null;
   // Ein Satz (appSensiSatz) geht über den Ausgang: ohne Netz bleibt er liegen und geht später raus
   kette = kette.then(() => (NOCHMAL_FN.has(fn) ? serverSicher : server)(fn, ...args)
@@ -15527,11 +15527,11 @@ var ZentraleUI = function(exports) {
     if (!erzwingen && KO[iso] && !KO[iso].leer && Date.now() - (geladen$1[iso] || 0) < 6e4) return;
     if (!erzwingen && K$1.fehlt && Date.now() - (geladen$1[iso] || 0) < 3e5) return;
     laedt[iso] = true;
-    const ab2 = Date.now();
+    const nr = letzte;
     A$2.server("appKoerper", iso).then((d) => {
       geladen$1[iso] = Date.now();
       K$1.fehlt = false;
-      if (!d || ausstehend > 0 || ab2 < letzte) return;
+      if (!d || ausstehend > 0 || nr !== letzte) return;
       KO[iso] = d.fehlt ? Object.assign(leer(iso), { leer: false, fehlt: true }) : d;
       if (!d.fehlt) bonusNehmen(d);
       speichern();
@@ -15580,7 +15580,7 @@ var ZentraleUI = function(exports) {
   function nach(fn, ...args) {
     A$2.offen = A$2.offen + 1;
     ausstehend++;
-    letzte = Date.now();
+    letzte++;
     let erg = null;
     A$2.kette = A$2.kette.then(() => A$2.serverSicher(fn, ...args).then((d) => {
       erg = d;
@@ -44233,7 +44233,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612162018';
+const PWA_VERSION = '202612162219';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -47463,7 +47463,8 @@ function ernSwGeben(t) {
   if (!t || ERN_SPIEL || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ art: 'ern', api: ZENTRALE_API, t: t }); }).catch(() => {});
 }
-function ernSetzen(z) { if (ernPush === z) return; ernPush = z; if (P) zeichnen(); }
+/* 16.12.2026: nur im Tag neu zeichnen (nur dort steht der Knopf). Sonst baute die Prüfung 1,2 s nach dem Start Sensi und Chief ganz neu */
+function ernSetzen(z) { if (ernPush === z) return; ernPush = z; if (P && ansicht === 'tag') zeichnen(); }
 /* Beim Start: Erlaubnis da und Abo da, dann Zeichen erneut an den Service Worker (fehlt es, einmal neu abonnieren) */
 function ernPushPruefen() {
   if (!ernPushGeht()) return;
@@ -47925,7 +47926,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 20:18</div>
+<div id="testband">TEST 22:19</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
