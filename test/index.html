@@ -288,7 +288,7 @@
   .wk-ott-punkt { display: inline-block; width: 6px; height: 6px; border-radius: var(--radius-rund); background: var(--leise); }
   .wk-ott-punkt.wk-gelb { background: var(--halb); }
   .wk-ott-punkt.wk-rot { background: var(--rot-loeschen); }
-  .wk-drink-zahl { margin-top: var(--abstand-1); font-size: var(--schrift-mini); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .wk-drink-zahl { margin-top: var(--abstand-1); font-size: var(--schrift-achse);   /* 16.12.: Beschriftung in der Grafik (achse), am Handy klebten die Zahlen sonst aneinander */ font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
   .wk-achse { display: flex; justify-content: space-between; align-items: center; margin-top: var(--abstand-3); font-size: var(--schrift-mini); color: var(--leise); }
   .wk-legende { display: flex; align-items: center; gap: var(--abstand-2); }
   .wk-legende .wk-ott-punkt { margin-left: var(--abstand-4); }
@@ -591,6 +591,7 @@
   body.mac nav button.aktiv { background: var(--akzent-hell); }
   /* Stil B: Tageszahl Karte mittig so breit wie eine Spalte */
   body.mac .tageszahl:has(#tagRinge, #senRinge) { max-width: 440px; margin: 0 auto var(--abstand-2); }
+  body.mac .mac-spalte > .tageszahl:first-child { max-width: none; margin: 0 0 var(--abstand-6); }   /* 16.12.: Tageszahl als erste Karte der mittleren Spalte (Tag, Köö) */
   body.mac #meldung { bottom: 76px; }
   body.mac #planen { background: var(--abdunkeln-mac); padding: 48px var(--abstand-8); }
   body.mac .planinnen { background: var(--bg); border-radius: var(--radius-karte); padding: var(--abstand-8) var(--abstand-9) var(--abstand-9); box-shadow: 0 24px 64px var(--schatten-blatt); }
@@ -706,11 +707,6 @@
 }
 .tw-gap-5 {
     gap: var(--abstand-5) !important
-}
-.tw-truncate {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important
 }
 .tw-rounded-gross {
     border-radius: var(--radius-gross) !important
@@ -7218,7 +7214,7 @@ function cosMorgenNot() {
 
   /* Leiste ohne Fläche: Was bleibt? links, drei leise Wege rechts */
   .sen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-7); margin: 0 0 var(--abstand-6); padding: 0 var(--abstand-2); }
-  body.mac .sen-leiste { margin-bottom: var(--abstand-6); padding: 0; }
+  body.mac .sen-leiste:not(.mit) { margin-bottom: var(--abstand-6); padding: 0; }   /* 16.12.: die Karte Was bleibt? (mit) behält ihren Innenabstand am Mac */
   .sen-leiste-offen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-5); min-width: 0; }
   .sen-leiste-offen > small { font-size: var(--schrift-klein); color: var(--leise); }
   .sen-leiste-werk { display: inline-flex; align-items: center; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); }
@@ -7241,6 +7237,7 @@ function cosMorgenNot() {
   .sen-klein button { background: var(--karte); box-shadow: var(--schatten); }
   /* Stil B (16.12.2026): Kacheln wie Apple Health, zwei Spalten am Handy, Name in Farbe, Wert groß */
   #senKlein > .sen-klein { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6); overflow: visible; }
+  #senKlein > .sen-klein > button:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* 16.12.: drei Kacheln, die dritte nicht allein links mit Loch daneben */
   .sen-klein button { justify-content: flex-start; padding: var(--abstand-6) var(--abstand-7); border-radius: var(--radius-karte); gap: var(--abstand-2); }
   .sen-klein button b { font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); }
   .sen-klein button span { font: 700 var(--schrift-titel)/1.15 var(--zahlschrift); white-space: normal; }
@@ -7326,7 +7323,7 @@ function senNach(fn, ...args) {
   // Ein Satz (appSensiSatz) geht über den Ausgang: ohne Netz bleibt er liegen und geht später raus
   kette = kette.then(() => (NOCHMAL_FN.has(fn) ? serverSicher : server)(fn, ...args)
     .then(d => { erg = d; })
-    .catch(e => { erg = null; melden(e && e.bleibt ? 'Kein Netz. Das geht raus, sobald es wieder da ist.' : (e.message || String(e))); }))
+    .catch(e => { erg = null; melden(e && e.bleibt ? 'Kein Netz. Das geht raus, sobald es wieder da ist.' : (typeof fehlerText === 'function' ? fehlerText(e) : (e.message || String(e)))); }))
     .then(() => {
       offen--; geschrieben++; senAusstehend--;
       if (erg && erg.paket && senAusstehend === 0) senUebernehmen(erg.paket);
@@ -7571,7 +7568,7 @@ function senSuchen() {
   server('appSensiWerk', 'suchen', { suche: q }).then(r => {
     if (!senB || senB.art !== 'buchneu') return;
     senB.sucht = false; senB.treffer = (r && r.treffer) || []; senBlattZeichnen();
-  }).catch(e => { if (senB) { senB.sucht = false; senB.treffer = []; senBlattZeichnen(); } melden(e.message || String(e)); });
+  }).catch(e => { if (senB) { senB.sucht = false; senB.treffer = []; senBlattZeichnen(); } melden(typeof fehlerText === 'function' ? fehlerText(e) : (e.message || String(e))); });
 }
 function senTrefferNehmen(i) {
   const t = senB && senB.treffer && senB.treffer[i];
@@ -8346,6 +8343,8 @@ var ZentraleUI = function(exports) {
     /* Eingaben (speichern, merken für Rückgängig, neu zeichnen) */
     setzen: (id2, w2) => setzen(id2, w2),
     zeitSetzen: (id2, v2) => zeitSetzen(id2, v2),
+    vorabendIso: () => vorabendIso(),
+    vorabendSetzen: (id2, v2) => vorabendSetzen(id2, v2),
     jetztSetzen: (id2) => jetztSetzen(id2),
     textSetzen: (id2, v2) => textSetzen(id2, v2),
     eintragNeu: (id2, n2) => eintragNeu(id2, n2),
@@ -17320,11 +17319,12 @@ var ZentraleUI = function(exports) {
     const an = w2 === true;
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schalter" + (an ? " an" : ""), style: an ? { background: f2.gutWenn === "leer" ? "var(--schalter-leer)" : f2.farbe } : void 0, onClick: () => A$2.setzen(id2, an ? false : true) }) });
   }
-  function Uhrzeit({ f: f2, id: id2, name, w: w2, s }) {
+  function Uhrzeit({ f: f2, id: id2, name, w: w2, s, vorabend }) {
     const t2 = A$2.zeitText(w2);
+    const setz = (v2) => vorabend ? A$2.vorabendSetzen(id2, v2) : A$2.zeitSetzen(id2, v2);
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", defaultValue: t2, style: stil(A$2.ton(f2, s)), beiAenderung: (v2) => A$2.zeitSetzen(id2, v2) }, t2),
-      w2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "loeschen", onClick: () => A$2.setzen(id2, ""), children: "✕" }) : null
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", defaultValue: t2, style: stil(A$2.ton(f2, s)), beiAenderung: setz }, t2),
+      w2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "loeschen", onClick: () => vorabend ? A$2.vorabendSetzen(id2, "") : A$2.setzen(id2, ""), children: "✕" }) : null
     ] }) });
   }
   function Jetzt({ f: f2, id: id2, name, w: w2, s }) {
@@ -39182,10 +39182,10 @@ img.ProseMirror-separator {
   function feldLeer(f2) {
     return f2.typ === "tasks" && A$2.P.felder.some((x2) => x2.typ === "bloecke");
   }
-  function Feld({ f: f2 }) {
+  function Feld({ f: f2, vorabend }) {
     if (feldLeer(f2)) return null;
-    const w2 = A$2.wertVon(f2.spalte), s = A$2.stufe(f2, w2), id2 = feldId(f2);
-    const p2 = { f: f2, id: id2, name: f2.spalte.replace(" 1/10", ""), w: w2, s };
+    const w2 = A$2.wertVon(f2.spalte, vorabend ? A$2.vorabendIso() : void 0), s = A$2.stufe(f2, w2), id2 = feldId(f2);
+    const p2 = { f: f2, id: id2, name: f2.spalte.replace(" 1/10", ""), w: w2, s, vorabend };
     switch (f2.typ) {
       case "skala":
         return f2.mehrfach ? /* @__PURE__ */ jsxRuntimeExports.jsx(Mehrfach, { ...p2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Skala, { ...p2 });
@@ -39321,14 +39321,14 @@ img.ProseMirror-separator {
       children
     ] });
   }
-  function Karte({ b, nachFeld, unten, titel }) {
+  function Karte({ b, nachFeld, unten, titel, vorabend }) {
     const offen2 = b.bloecke ? 0 : A$2.ernKarteOffen(b.felder);
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : "") + (ohneKopf ? " notiz-karte" : ""), children: [
       b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: titel || b.name, symbol: b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
       b.felder.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: vorabend ? vorabend(f2) : false }),
         nachFeld ? nachFeld(f2) : null
       ] }, f2.spalte)),
       unten
@@ -39353,15 +39353,21 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: o })
     ] });
   }
-  function Zeiten$1({ a }) {
-    if (!a || !a.zeiten.length) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zeiten tw-text-schrift-klein tw-text-leise tw-text-right tw-mt-2 tw-tabular-nums", children: a.zeiten.join(" · ") });
+  const GEHALTEN = /* @__PURE__ */ new Set();
+  function zeitenVergessen() {
+    GEHALTEN.clear();
+  }
+  function Zeiten$1({ a, k: k2 }) {
+    const da2 = !!(a && a.zeiten.length);
+    if (da2 && k2) GEHALTEN.add(k2);
+    if (!da2 && !(k2 && GEHALTEN.has(k2))) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zeiten tw-text-schrift-klein tw-text-leise tw-text-right tw-mt-2 tw-tabular-nums", children: da2 ? a.zeiten.join(" · ") : " " });
   }
   function Kasten$1({ oben, gross, grossKlasse, unten }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-px-6 tw-py-5 tw-rounded-gross tw-bg-chip tw-text-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-text-schrift-mini tw-text-leise", children: oben }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: grossKlasse, children: gross }),
-      unten != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-block tw-text-schrift-klein tw-text-leise tw-mt-1 tw-truncate", children: unten }) : null
+      unten != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-block tw-text-schrift-klein tw-text-leise tw-mt-1", children: unten }) : null
     ] });
   }
   function Kasten2({ klasse, abstand, children }) {
@@ -39443,7 +39449,7 @@ img.ProseMirror-separator {
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: d.leer && !a.n ? "" : String(a.n), leer: !a.n, onMinus: () => minus(art), onPlus: () => plus(art) })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten$1, { a })
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten$1, { a, k: A$2.tagIso + art })
         ] }, art);
       })
     ] });
@@ -39478,10 +39484,11 @@ img.ProseMirror-separator {
     if (A$2.kleinName(f2) !== "drinks") return null;
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      K$1.fehlt ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten$1, { a: stand$1(A$2.tagIso).arten.drink }),
+      K$1.fehlt ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten$1, { a: stand$1(A$2.tagIso).arten.drink, k: A$2.tagIso + "drink" }),
       null0
     ] });
   }
+  const einschlafVorabend = (f2) => f2.typ === "uhrzeit" && A$2.kleinName(f2).indexOf("einschlaf") === 0;
   function Koeoe() {
     if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
     const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
@@ -39500,7 +39507,7 @@ img.ProseMirror-separator {
     const wann = (b) => b.name === "Schlaf" ? "Letzte Nacht" : "Heute";
     const teile = karten.map((b) => {
       const bew = b.name === "Bewegung";
-      return ab2(b.name, /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: wann(b), nachFeld: drinkZeiten, unten: bew ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      return ab2(b.name, /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: wann(b), vorabend: b.name === "Schlaf" ? einschlafVorabend : null, nachFeld: drinkZeiten, unten: bew ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, { abstand: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: true })
       ] }) : null }));
@@ -39518,6 +39525,10 @@ img.ProseMirror-separator {
       sp[Math.min(j, n2 - 1)].push(t2);
     });
     sp[0].push(...listen);
+    if (n2 === 3) {
+      sp[1].unshift(...kopf2);
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp });
+    }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp })
@@ -39609,8 +39620,8 @@ img.ProseMirror-separator {
       if (F.taskEingang(i2.value)) i2.value = "";
     };
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "cos-eingang", onSubmit: los, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "cosEingang", type: "text", enterKeyHint: "done", autoComplete: "off", placeholder: "Kurz notieren, landet im Eingang", "aria-label": "Neuer Task in den Eingang" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", "aria-label": "In den Eingang", children: "+" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "cosEingang", type: "text", enterKeyHint: "done", autoComplete: "off", placeholder: "Neuer Task", "aria-label": "Neuer Task" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", "aria-label": "Neuen Task anlegen", children: "+" })
     ] });
   }
   function Innen$1() {
@@ -39945,6 +39956,13 @@ img.ProseMirror-separator {
       sp[0].push(...jetztT, ...notizT, ...listen, ...unten.map(teil));
       sp[1].push(...kopfK.map(mit), ab2("Woche"), woche, ...rest.map(mit));
     }
+    if (n2 === 3) {
+      sp[1].unshift(...kopf2);
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
+      ] });
+    }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
@@ -40050,7 +40068,7 @@ img.ProseMirror-separator {
       let zahl2, wort, kl2 = "";
       if (st.art === "vorbei") {
         zahl2 = st.fertig;
-        wort = "geschafft";
+        wort = mac2 ? "geschafft" : "fertig";
         kl2 = " vorbei";
       } else if (!st.aktiv) {
         zahl2 = "frei";
@@ -41564,7 +41582,7 @@ img.ProseMirror-separator {
   }
   function QuellKopf({ i: i2, name, punkte }) {
     const p2 = Number(punkte) || 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), style: { "--kf": QUELLEN[i2][1] }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: QUELLEN[i2][1] } }),
       name,
       p2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-tiefe voll", children: "+" + S.zahl(p2) }) : null
@@ -41778,7 +41796,7 @@ img.ProseMirror-separator {
     const t2 = d.themen, zu = t2.gesperrt || [], frei = t2.aktiv.length + zu.length < t2.max;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-themen", id: "senThemen", children: [
       t2.aktiv.length || zu.length ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": "var(--sen)" }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
           "Themen"
         ] }),
@@ -41795,7 +41813,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { t: t2 })
     ] });
   }
-  const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), children: [
+  const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), style: { "--kf": "var(--sen)" }, children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
     name,
     children
@@ -41931,7 +41949,7 @@ img.ProseMirror-separator {
     const mac2 = A$2.P.felder.filter((f2) => A$2.sensiFeld(f2) && f2.typ === "mac"), ip = hd2 && hd2.zeit != null;
     if (!mac2.length && !ip) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "bildschirm", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "bildschirm", style: { "--kf": "var(--q-handy)" }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--q-handy)" } }),
         "Bildschirm"
       ] }),
@@ -41943,7 +41961,7 @@ img.ProseMirror-separator {
     const sf2 = hakenFelder();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       sf2.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "handy", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "handy", style: { "--kf": "var(--q-handy)" }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--q-handy)" } }),
           "Ohne Handy"
         ] }),
@@ -41956,7 +41974,7 @@ img.ProseMirror-separator {
   function Woche({ d }) {
     const t2 = d.wocheTage, bis = t2.filter((x2) => x2.tag <= A$2.heute()), schnitt2 = bis.length ? bis.reduce((a, x2) => a + (x2.tiefe || 0), 0) / bis.length : 0;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "tageszahl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "tageszahl", style: { "--kf": "var(--sen)" }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
         "Woche"
       ] }),
@@ -41992,7 +42010,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2.name }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           w2,
-          u2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " " + u2 }) : null
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: u2 ? " " + u2 : " " })
         ] })
       ] }, k2.id);
     };
@@ -44199,6 +44217,7 @@ img.ProseMirror-separator {
   blattAnmelden("planen", Planen);
   gerust();
   window.koeOeffnen = () => {
+    zeitenVergessen();
     A$2.ansicht = "koe";
     A$2.zeichnen();
     window.scrollTo(0, 0);
@@ -45330,12 +45349,23 @@ function ausgangNachsenden() {
   dran.forEach(x => { offen++; kette = kette.then(() => ausgangSenden(x.id, x.fn, x.args).then(nachAntwort).catch(nachFehler)); });
   melden(dran.length === 1 ? 'Eine Eingabe von vorhin wird nachgesendet' : dran.length + ' Eingaben von vorhin werden nachgesendet');
 }
-if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => ausgangNachsenden());
+/* 16.12.2026: ging eine Eingabe ohne Ausgang verloren (Check-in, Notiz, Haken), zeigte die App den nicht gespeicherten Wert weiter, bis sie
+   irgendwann neu lud (die Abfrage direkt nach dem Fehler scheiterte ja auch). Kommt das Netz zurück, holt sie jetzt einmal den echten Stand */
+let nachFehlerHolen = false;
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => {
+  ausgangNachsenden();
+  if (nachFehlerHolen && offen === 0) { nachFehlerHolen = false; abfragen(true); }
+});
 
 /* Ging trotzdem nicht: Meldung bleibt stehen bis zum nächsten Tippen, statt nach drei Sekunden still zu verschwinden */
 function nichtGespeichert(e) {
   if (e && e.bleibt) melden('Kein Netz. Die Eingabe wird nachgesendet, sobald es wieder da ist.', true);
-  else melden('Nicht gespeichert: ' + (e && e.message ? e.message : String(e)), true);
+  else melden('Nicht gespeichert: ' + fehlerText(e), true);
+}
+/* 16.12.2026: Browserfehler bei wackligem Netz (Failed to fetch, Load failed in Safari) kamen englisch an */
+function fehlerText(e) {
+  const t = e && e.message ? e.message : String(e);
+  return e instanceof TypeError || /Failed to fetch|Load failed|NetworkError|network connection/i.test(t) ? 'keine Verbindung zum Server. Bitte nochmal.' : t;
 }
 
 /* ── Antwort auf Eingaben (seit 29.11.2026, A1): der Server schickt nur, was sich geändert hat, mit Stand davor (vor) und danach.
@@ -45379,7 +45409,7 @@ function nachAntwort(d) {
   teilMerken(d);
   if (offen === 0 && !teilNehmen()) abfragen(true);   // Server bestätigt nur (alter Server, anderes Gerät war dazwischen): einmal frisch holen
 }
-function nachFehler(e) { offen--; teilPuffer = { kaputt: true }; nichtGespeichert(e); if (offen === 0) { teilPuffer = null; abfragen(true); } }
+function nachFehler(e) { offen--; teilPuffer = { kaputt: true }; nachFehlerHolen = true; nichtGespeichert(e); if (offen === 0) { teilPuffer = null; abfragen(true); } }
 function nacheinander(fn, ...args) {
   offen++;
   kette = kette.then(() => serverSicher(fn, ...args).then(nachAntwort).catch(nachFehler));
@@ -47040,12 +47070,12 @@ function taskEingang(text) {
   haptik();
   taskReihe('appTaskEingang', [titel]).then(d => {
     if (tasksVorrat && tasksVorrat.tasks) { tasksVorrat.tasks.unshift({ ref: d.ref, titel: titel, liste: d.liste || 'Eingang', bereich: 'Sonstiges', unter: false, alt: 0, stufe: 1 }); tasksVorratSetzen(tasksVorrat); }
-    merken({ art: 'taskneu', tag: tagIso, ref: d.ref, name: 'Eingang: ' + titel });
-    melden('Im Eingang: ' + titel);
+    merken({ art: 'taskneu', tag: tagIso, ref: d.ref, name: 'Neuer Task: ' + titel });
+    melden('Neuer Task: ' + titel);
   }).catch(e => {   // 08.12.2026: bei Fehler kommt der Text zurück ins Feld, nichts geht verloren
     const el = typeof document !== 'undefined' && document.getElementById('cosEingang');
     if (el && !el.value) el.value = titel;
-    melden('Nicht gespeichert, der Text steht wieder im Feld. ' + (e.message || String(e)));
+    melden('Nicht gespeichert, der Text steht wieder im Feld. ' + (typeof fehlerText === 'function' ? fehlerText(e) : (e.message || String(e))));
   });
   return true;
 }
@@ -47735,6 +47765,21 @@ function zeitSetzen(id, txt) {
   const [h, m] = txt.split(':').map(Number);
   setzen(id, h / 24 + m / 1440);
 }
+/* Köö (16.12.2026, Sandro): unter Letzte Nacht steht die Einschlafzeit dieser Nacht. Sie liegt beim Vorabend (Health.js, seit 10.11.),
+   darum liest und schreibt das Feld dort die Zeile von gestern. Rückgängig öffnet dann den Vorabend. */
+function vorabendIso() { return tagPlus(tagIso, -1); }
+function vorabendSetzen(id, txt) {
+  const f = feldVon(id), vor = vorabendIso(), t = werteVon(vor);
+  if (!t) { melden('Den Vorabend gibt es noch nicht'); return; }
+  let wert = '';
+  if (txt) { const [h, m] = txt.split(':').map(Number); wert = h / 24 + m / 1440; }
+  const alt = wertVon(f.spalte, vor);
+  merken({ art: 'feld', tag: vor, id: id, alt: alt == null ? '' : alt, name: nameVon(f) + ' Vorabend' });
+  const x = t[f.spalte] || (t[f.spalte] = { wert: null, anzeige: '' });
+  x.wert = wert === '' ? null : wert; x.anzeige = wert === '' ? '' : zeitText(wert);
+  zeichnen();
+  nacheinander('appSpeichern', vor, f.spalte, wert, f.typ);
+}
 function textSetzen(id, txt) {
   const f = feldVon(id);
   const alt = wertVon(f.spalte);
@@ -47847,7 +47892,8 @@ document.addEventListener('visibilitychange', () => {
   if (tempoOffen == null) tempoOffen = performance.now();   // Messen: wieder geöffnet
   ausgangNachsenden();   // was beim letzten Mal liegen blieb (Netz weg), jetzt noch einmal
   // Nach längerer Pause wieder beim passenden Tag starten
-  if (Date.now() - zuletztSichtbar > 30 * 60000) { tagIso = starttag(); ansicht = 'tag'; zeichnen(); }
+  if (Date.now() - zuletztSichtbar > 30 * 60000) { tagIso = starttag(); letztesHeute = tagIso; ansicht = 'tag'; zeichnen(); }
+  else tagWechselPruefen();
   heuteBeimWiederkommen();   // Tasks von heute kommen mit der Abfrage
   pruefStarten();   // 04.12.: Pause und X kurz gesperrt, bis der frische Stand da ist
   abfragen();
@@ -47855,12 +47901,23 @@ document.addEventListener('visibilitychange', () => {
   heuteNeu();
   tasksVorladen(false);
 });
-setInterval(() => { if (document.visibilityState === 'visible') abfragen(); }, ABFRAGE_SEKUNDEN * 1000);
+/* 16.12.2026: blieb die App über 4 Uhr offen und sichtbar (Mac, Fenster immer da), stand sie morgens noch auf gestern. Stand sie auf dem
+   alten Heute, geht sie mit dem Tageswechsel mit. Wer gerade einen anderen Tag ansieht, bleibt dort */
+let letztesHeute = heute();
+function tagWechselPruefen() {
+  const h = heute();
+  if (h === letztesHeute) return;
+  const mit = tagIso === letztesHeute;
+  letztesHeute = h;
+  if (mit) { tagIso = h; zeichnen(); heuteNeu(); }
+}
+setInterval(() => { tagWechselPruefen(); if (document.visibilityState === 'visible') abfragen(); }, ABFRAGE_SEKUNDEN * 1000);
 /* Mac: zurück ins Fenster (ohne Tabwechsel kommt kein visibilitychange) und iOS: Seite aus dem Speicher zurück. Gleich nachfragen */
 let fokusZuletzt = 0;
 function zurueckGekommen() {
   if (Date.now() - fokusZuletzt < 5000) return;
   fokusZuletzt = Date.now();
+  tagWechselPruefen();
   pruefStarten();
   abfragen();   // bringt auch den Chief, wenn er sich geändert hat
 }
