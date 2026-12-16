@@ -53,6 +53,8 @@
   html, body { margin: 0; background: var(--bg); color: var(--text);
     font: var(--schrift-text)/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  /* 17.12.2026: nie seitlich rutschen (iPhone). clip statt hidden, damit sticky weiter geht; lange Wörter und Links brechen um */
+  html, body { overflow-x: clip; overflow-wrap: break-word; }
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 
   .logo { background: var(--bg); padding: calc(var(--abstand-4) + env(safe-area-inset-top)) var(--abstand-7) 0; text-align: center; }
@@ -255,7 +257,7 @@
   .wk-pfeil { width: 44px; height: 44px; margin: calc(var(--abstand-6) * -1) calc(var(--abstand-7) * -1) calc(var(--abstand-6) * -1) 0; display: grid; place-items: center; border-radius: var(--radius-rund); color: var(--leise); font-size: var(--schrift-gross); line-height: 1; text-transform: none; }
   .wk-pfeil:active { background: var(--chip); }
   .wk-balken { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .wk-tag { display: flex; flex-direction: column; align-items: center; padding: var(--abstand-2) 0 0; }
+  .wk-tag { display: flex; flex-direction: column; align-items: center; padding: var(--abstand-2) 0 0; min-width: 0; }
   .wk-wert { margin-bottom: var(--abstand-2); font-size: var(--schrift-mini); font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
   .wk-wert.leer, .wk-tag.heute .wk-wert { color: var(--leise); font-weight: 500; }
   .wk-bahn { position: relative; width: 100%; max-width: 30px; height: 104px; border-radius: var(--radius-mittel); background: var(--chip); overflow: hidden; }
@@ -264,7 +266,7 @@
   .wk-tag.heute .wk-bahn i { background: color-mix(in srgb, var(--woche) 35%, var(--karte)); }
   .wk-tag small { margin-top: var(--abstand-3); font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
   .wk-tag.heute small { color: var(--text); font-weight: 800; }
-  .wk-schlaf { margin-top: var(--abstand-2); font-size: var(--schrift-mini); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .wk-schlaf { max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; margin-top: var(--abstand-2); font-size: var(--schrift-mini); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
   .wk-schlaf.leer { color: var(--leise); font-weight: 400; }
   .wk-schlaf-name { margin-top: var(--abstand-2); font-size: var(--schrift-mini); color: var(--leise); }
   @media (hover: hover) { .wk-tag:hover:not(.heute) .wk-bahn { box-shadow: inset 0 0 0 1.5px var(--linie); } }
@@ -39758,6 +39760,10 @@ img.ProseMirror-separator {
   }
   const kaestchen = (iso) => da("cosTag") ? F.cosTag(iso).farben.length : null;
   const widerstanden = (iso) => iso >= A$2.OTT_AB && A$2.pktWiderstanden(iso) > 0 && !ja("Ott", iso);
+  function schlafText(iso) {
+    const a = A$2.anzeigeVon("Dauer", iso) || "", w2 = A$2.wertVon("Dauer", iso);
+    return typeof w2 === "number" && w2 > 0 && w2 < 1 && /^\d+[.,]\d{3,}$/.test(a) ? A$2.zeitText(w2) : a;
+  }
   function tagDaten(f2, iso, h2) {
     return {
       iso,
@@ -39765,7 +39771,7 @@ img.ProseMirror-separator {
       name: KURZ[wochentag(iso)] + " " + iso.slice(8, 10) + "." + iso.slice(5, 7) + ".",
       heute: iso === h2,
       wert: tageswert(f2, iso),
-      schlaf: A$2.anzeigeVon("Dauer", iso) || ""
+      schlaf: schlafText(iso)
     };
   }
   function zahlen(h2) {
@@ -44252,7 +44258,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612170023';
+const PWA_VERSION = '202612170038';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -47989,7 +47995,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 00:23</div>
+<div id="testband">TEST 00:38</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
