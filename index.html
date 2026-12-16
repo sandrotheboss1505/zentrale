@@ -209,6 +209,27 @@
   .skala:not(.wahl) button { height: 32px; border-radius: var(--radius-rund); font-size: var(--schrift-mini); font-weight: 600; }
   .skala:not(.wahl) button:not(.an) { background: var(--chip) !important; color: var(--text) !important; }
   .feld:has(.skala) .zeile > .pille:not(.leer) { background: none !important; color: var(--text) !important; padding: 0; font: 700 var(--schrift-titel)/1 var(--zahlschrift); }
+  /* ── 16.12.2026 Stil B: kleine Symbole in den Kartenköpfen (Tag, Köö, Sensi). Linie 2, Farbe des Kopfs über mask, Schlüssel data-s (ui/src/basis/symbol.js) ── */
+  [data-s="fokus"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/></svg>"); }
+  [data-s="termine"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4'/></svg>"); }
+  [data-s="mussbald"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>"); }
+  [data-s="tasks"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 12l3 3 5-6'/></svg>"); }
+  [data-s="tageszahl"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 20v-9M12 20V5M19 20v-6'/></svg>"); }
+  [data-s="ott"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 17l6-6 4 4 8-8M15 7h6v6'/></svg>"); }
+  [data-s="geld"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='M3 10h18M7 15h3'/></svg>"); }
+  [data-s="kopf"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M8 14c1 1.5 2.3 2 4 2s3-.5 4-2M9 9.5v.5M15 9.5v.5'/></svg>"); }
+  [data-s="schlaf"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'/></svg>"); }
+  [data-s="koerper"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z'/></svg>"); }
+  [data-s="bewegung"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12h4l3-7 4 14 3-7h4'/></svg>"); }
+  [data-s="nikotin"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M9 3.5v2.5M13 3.5v2.5'/></svg>"); }
+  [data-s="lesen"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14'/></svg>"); }
+  [data-s="audio"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 16v-4a8 8 0 0 1 16 0v4'/><rect x='3' y='14' width='4' height='6' rx='1.5'/><rect x='17' y='14' width='4' height='6' rx='1.5'/></svg>"); }
+  [data-s="handy"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='7' y='3' width='10' height='18' rx='2'/><path d='M11 17h2'/></svg>"); }
+  [data-s="gehen"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='6' cy='19' r='2'/><circle cx='18' cy='5' r='2'/><path d='M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7'/></svg>"); }
+  [data-s="bildschirm"] { --sym: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M8 20h8M12 16v4'/></svg>"); }
+  .bereich[data-s] > .punkt, .cos-ab.cos-ab[data-s]::before, .tg-kopf h2[data-s]::before, .hk-k button > span[data-s]:first-child::before {
+    width: 15px; height: 15px; border-radius: 0; -webkit-mask: var(--sym) center / contain no-repeat; mask: var(--sym) center / contain no-repeat; }
+  .bereich[data-s] > .punkt:not([style]) { background: currentColor; }
   /* Köö: Fokus und Kopf grau, nur Körper in Farbe */
   body.koeansicht .ringe-svg [data-spur="0"], body.koeansicht .ringe-svg [data-spur="2"] { stroke: var(--kreis); opacity: .28; }
   body.koeansicht .ringe-svg .ring[data-ring="0"], body.koeansicht .ringe-svg .ring[data-ring="2"] { stroke: var(--kreis); }
@@ -15922,7 +15943,7 @@ var ZentraleUI = function(exports) {
   }
   function Zahl$2({ d, k: k2 }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-kopf", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Fokus" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { "data-s": "fokus", children: "Fokus" }),
       k2.art === "leer" ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "keine Kästchen" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ZahlText, { d })
     ] });
   }
@@ -16150,7 +16171,7 @@ var ZentraleUI = function(exports) {
     const startOben = k2.art === "vor" || k2.art === "vorbei";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "tg-karte hk", "aria-label": "Heute", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "hk-k", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { onClick: wechseln, "aria-expanded": String(auf2), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Termine" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "data-s": "termine", children: "Termine" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hk-datum", children: F.cosKalDatum(d.h) + " " + (auf2 ? "▴" : "▾") })
       ] }) }),
       k2.art !== "leer" && (auf2 || startOben) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Start$1, { d, k: k2 }) : null,
@@ -16879,7 +16900,7 @@ var ZentraleUI = function(exports) {
     ] }) : d.chips.filter((c) => g.proP[c.p.id] && g.proP[c.p.id].ok && c.m).map((c) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-pg", style: { "--pf": bfarbe(c) }, children: F.cosRasKurzName(c.p) + " gehalten" }, c.p.id));
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-kopf", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { children: "Fokus" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { "data-s": "fokus", children: "Fokus" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: d.fertigN }),
           " von " + d.gesamtN + " Kästchen"
@@ -39208,8 +39229,32 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Bereich({ farbe: farbe2, name, children }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": farbe2 }, children: [
+  const SYM = {
+    fokus: "fokus",
+    termine: "termine",
+    "muss bald": "mussbald",
+    tasks: "tasks",
+    tageszahl: "tageszahl",
+    woche: "tageszahl",
+    "ott und drinks": "ott",
+    ausgaben: "geld",
+    geld: "geld",
+    "check-in": "kopf",
+    kopf: "kopf",
+    schlaf: "schlaf",
+    "körper": "koerper",
+    bewegung: "bewegung",
+    "nikotin & koffein": "nikotin",
+    lesen: "lesen",
+    audio: "audio",
+    handy: "handy",
+    "ohne handy": "handy",
+    gehen: "gehen",
+    bildschirm: "bildschirm"
+  };
+  const sym = (name) => SYM[String(name || "").toLowerCase()];
+  function Bereich({ farbe: farbe2, name, symbol, children }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(symbol || name), style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
       name,
       children
@@ -39220,7 +39265,7 @@ img.ProseMirror-separator {
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : "") + (ohneKopf ? " notiz-karte" : ""), children: [
-      b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: titel || b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
+      b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: titel || b.name, symbol: b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
       b.felder.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2 }),
         nachFeld ? nachFeld(f2) : null
@@ -39305,7 +39350,7 @@ img.ProseMirror-separator {
   function Bewegung() {
     const da2 = schritteDa() || sportDa();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (da2 ? "" : " tw-opacity-70"), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: da2 ? A$2.RINGE[1][2] : "var(--leise)", name: "Bewegung" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: da2 ? A$2.RINGE[1][2] : "var(--leise)", name: "Heute", symbol: "Bewegung" }),
       da2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: schritteDa() })
@@ -39326,7 +39371,7 @@ img.ProseMirror-separator {
     ] });
     const d = stand$1(A$2.tagIso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: "Heute", symbol: NAME }),
       ZAEHLER.map(([art, name, zusatz]) => {
         const a = d.arten[art];
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": art, children: [
@@ -39387,15 +39432,20 @@ img.ProseMirror-separator {
       return i2 === -1 ? 99 : i2;
     };
     const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => rang(a) - rang(b)).concat(alle2.filter((b) => b.unten && !b.bloecke));
+    const ab2 = (name, el2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name }),
+      el2
+    ] }, name);
+    const wann = (b) => b.name === "Schlaf" ? "Letzte Nacht" : "Heute";
     const teile = karten.map((b) => {
       const bew = b.name === "Bewegung";
-      return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, nachFeld: drinkZeiten, unten: bew ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      return ab2(b.name, /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: wann(b), nachFeld: drinkZeiten, unten: bew ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, { abstand: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: true })
-      ] }) : null }, b.name);
+      ] }) : null }));
     });
-    if (bewegungOhneFelder()) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {}, "bewegung"));
-    teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Rauchen, {}, "rauchen"));
+    if (bewegungOhneFelder()) teile.push(ab2("Bewegung", /* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {})));
+    teile.push(ab2("Nikotin & Koffein", /* @__PURE__ */ jsxRuntimeExports.jsx(Rauchen, {})));
     const n2 = spalten();
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
@@ -39420,7 +39470,7 @@ img.ProseMirror-separator {
   }
   function Vortag({ iso }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }) }),
       erledigt(iso, []) || /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Keine Tasks erledigt." })
     ] });
   }
@@ -39506,13 +39556,13 @@ img.ProseMirror-separator {
     if (A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vortag, { iso: A$2.tagIso });
     const h2 = A$2.heute(), ht = Z$1.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
     const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: ht.length ? ht.length + (ruhe() ? " für heute · wählen" : " von " + K.HEUTE_MAX + " · wählen") : "Wählen" })
     ] });
     if (da("tasksKarteZu") && F.tasksKarteZu()) {
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Tasks" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.tasksKarteAuf(), children: "Zeigen" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-zu", children: (ht.length ? ht.length + " für heute vorgemerkt. " : "") + "Tasks kommen nach dem ersten Kästchen dran." })
@@ -39557,7 +39607,7 @@ img.ProseMirror-separator {
     const l2 = da("dringendSichtbar") ? F.dringendSichtbar() : null;
     if (!l2) return null;
     const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", children: "Muss bald" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", "data-s": "mussbald", children: "Muss bald" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: l2.length ? "ändern" : "markieren" })
     ] });
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend leer", children: [
@@ -41452,7 +41502,7 @@ img.ProseMirror-separator {
   }
   function QuellKopf({ i: i2, name, punkte }) {
     const p2 = Number(punkte) || 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: QUELLEN[i2][1] } }),
       name,
       p2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-tiefe voll", children: "+" + S.zahl(p2) }) : null
@@ -41683,7 +41733,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { t: t2 })
     ] });
   }
-  const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+  const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
     name,
     children
@@ -41819,7 +41869,7 @@ img.ProseMirror-separator {
     const mac2 = A$2.P.felder.filter((f2) => A$2.sensiFeld(f2) && f2.typ === "mac"), ip = hd2 && hd2.zeit != null;
     if (!mac2.length && !ip) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "bildschirm", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--q-handy)" } }),
         "Bildschirm"
       ] }),
@@ -41831,7 +41881,7 @@ img.ProseMirror-separator {
     const sf2 = hakenFelder();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       sf2.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "handy", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--q-handy)" } }),
           "Ohne Handy"
         ] }),
@@ -41844,7 +41894,7 @@ img.ProseMirror-separator {
   function Woche({ d }) {
     const t2 = d.wocheTage, bis = t2.filter((x2) => x2.tag <= A$2.heute()), schnitt2 = bis.length ? bis.reduce((a, x2) => a + (x2.tiefe || 0), 0) / bis.length : 0;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "tageszahl", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
         "Woche"
       ] }),
@@ -44121,8 +44171,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612161507';
-const PWA_NAME = "V198 Stil B: Tag und Sensi wie Entwurf B (großer Titel, Abschnitte, Tageszahl als Karte, Kacheln), Chief neue Schrift";
+const PWA_VERSION = '202612161520';
+const PWA_NAME = "V199 Stil B: kleine Symbole in den Kartenköpfen, Köö wie Entwurf B";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -44625,7 +44675,9 @@ function koeKarte(f) { return koeNachName(f) || f.bereich; }
 /* Kopfleiste für Tag und Köö (Köö zeichnet React, ui/src/koeoe/, und ruft das auch) */
 function tagKopf(koe) {
   const h = heute(), liste = tageListe(), i = liste.indexOf(tagIso);
-  kopfSetzen({ titel: tagIso === h ? 'Heute' : tagIso === tagPlus(h, -1) ? 'Gestern' : label(tagIso), datum: (koe ? 'Köö · ' : '') + label(tagIso),
+  const wann = tagIso === h ? 'Heute' : tagIso === tagPlus(h, -1) ? 'Gestern' : '';
+  // Stil B (16.12.2026): Köö trägt seinen Namen als großen Titel, der Tag steht klein darüber
+  kopfSetzen({ titel: koe ? 'Köö' : wann || label(tagIso), datum: koe ? (wann ? wann + ' · ' : '') + label(tagIso) : label(tagIso),
     zurueckAus: i <= 0, vorAus: i === -1 || i >= liste.length - 1 });
 }
 /* Stufe 3: Tag und Köö zeichnet React (ui/src/tag/Tag.jsx, ui/src/koeoe/Koeoe.jsx). Hier bleibt die Kopfleiste, die beide aufrufen. */
