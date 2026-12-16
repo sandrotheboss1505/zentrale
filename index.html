@@ -17,16 +17,19 @@
 <style>
   :root {
     --bg: #F4F3EF; --karte: #FFFFFF; --text: #232321; --leise: #67655F; --linie: #E6E4DE; --titel: #3A3935;
-    --akzent: #1155CC; --woche: #17797A; --chip: #F1EFEA; --schatten: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+    --akzent: #1155CC; --woche: #17797A; --chip: #F1EFEA; --schatten: none; --frei: rgba(120,112,96,.12);
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #151514; --karte: #1F1F1D; --text: #EDEBE6; --leise: #ABA9A2; --linie: #2E2E2B; --titel: #D6D3CC;
-            --akzent: #7BA4F0; --woche: #5CC2BC; --chip: #2A2A27; --schatten: none; }
+            --akzent: #7BA4F0; --woche: #5CC2BC; --chip: #2A2A27; --schatten: none; --frei: rgba(237,235,230,.07); }
   }
   /* Stufe 2: Skala. Neue Werte nur von hier (tests/stil_test.js prüft). Gleich in hell und dunkel */
   :root {
-    --schrift-mini: 11px; --schrift-klein: 13px; --schrift-text: 15px; --schrift-gross: 17px; --schrift-titel: 22px; --schrift-zahl: 30px;
-    --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 18px; --radius-rund: 999px;
+    --schrift-mini: 13px; --schrift-klein: 15px; --schrift-text: 17px; --schrift-gross: 17px; --schrift-titel: 22px; --schrift-zahl: 30px;
+    /* 16.12.2026 Stil B (Health): sieben Größen 34 seite, 30 zahl, 22 titel, 17 text und gross, 15 klein (Kartenkopf), 13 mini, 11 achse (nur Achsen in Grafiken) */
+    --schrift-achse: 11px; --schrift-seite: 34px;
+    --zahlschrift: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 20px; --radius-rund: 999px;
     --abstand-1: 2px; --abstand-2: 4px; --abstand-3: 6px; --abstand-4: 8px; --abstand-5: 10px; --abstand-6: 12px; --abstand-7: 16px; --abstand-8: 20px; --abstand-9: 24px; --abstand-10: 32px;
     /* Bereiche (COS_FARBEN, MAC_FARBEN lesen daraus) und Ringe (RINGE) */
     --bereich-fw: #B76185; --bereich-projekte: #A394CF; --bereich-hfbk: #7EA2AA; --bereich-admin: #DA9C41; --bereich-sport: #75A381; --bereich-system: #8C8C8C; --bereich-claude: #D97757; --bereich-ablenkung: #B3261E; --bereich-sonstiges: #CFCBC2; --bereich-ohne: #9A968C;
@@ -52,16 +55,20 @@
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 
-  .logo { background: var(--bg); padding: calc(var(--abstand-7) + env(safe-area-inset-top)) var(--abstand-7) var(--abstand-7); text-align: center; }
-  .logo span { font: italic 800 var(--schrift-zahl)/1 Inter, -apple-system, sans-serif; color: var(--logo); letter-spacing: .01em; }
+  .logo { background: var(--bg); padding: calc(var(--abstand-4) + env(safe-area-inset-top)) var(--abstand-7) 0; text-align: center; }
+  .logo span { font: italic 800 var(--schrift-titel)/1 Inter, -apple-system, sans-serif; color: var(--logo); letter-spacing: .01em; }
   header { position: sticky; top: 0; z-index: 5; background: var(--bg);
     padding: var(--abstand-5) var(--abstand-7); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-4); }
   /* V78: links und rechts gleich breit, der Titel steht genau in der Mitte */
-  header > #zurueck { justify-self: start; }
-  .kopf-rechts { justify-self: end; display: flex; align-items: center; gap: var(--abstand-3); }
+  header > #zurueck { grid-column: 2; grid-row: 1; justify-self: end; }
+  header { grid-template-columns: minmax(0, 1fr) auto auto; }
+  header .rund[style*="hidden"] { display: none; }   /* Chief: Blättern ausgeblendet, Platz für den großen Titel */
+  header > .titel { grid-column: 1; grid-row: 1; display: flex; flex-direction: column-reverse; text-align: left; min-width: 0; }
+  .kopf-rechts { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--abstand-3); }
   .titel { text-align: center; white-space: nowrap; }
-  .titel b { display: block; font-size: var(--schrift-gross); }
-  .titel span { font-size: var(--schrift-klein); color: var(--leise); }
+  /* 16.12.2026 Stil B: großer Titel links wie Apple Health, Datum klein darüber, alle Knöpfe rechts */
+  .titel b { display: block; font-size: var(--schrift-seite); font-weight: 800; letter-spacing: -.01em; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
+  .titel span { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
   .rund { width: 38px; height: 38px; border-radius: var(--radius-rund); background: var(--karte); box-shadow: var(--schatten);
     display: grid; place-items: center; font-size: var(--schrift-gross); position: relative; }
   .rund:disabled { opacity: .3; }
@@ -72,20 +79,22 @@
 
   main { padding: var(--abstand-2) var(--abstand-7) var(--abstand-7); max-width: 560px; margin: 0 auto; }
   .karte { background: var(--karte); border-radius: var(--radius-karte); box-shadow: var(--schatten); padding: var(--abstand-6) var(--abstand-7); margin-bottom: var(--abstand-6); }
-  .bereich { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-klein); font-weight: 800;
-    letter-spacing: .07em; text-transform: uppercase; color: var(--titel); margin-bottom: var(--abstand-4); }
+  /* 16.12.2026 Stil B: ein Kartenkopf überall, Punkt und Name in der Bereichsfarbe (--kf), klein 600, keine Versalien */
+  .bereich { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-klein); font-weight: 600;
+    color: var(--kf, var(--titel)); margin-bottom: var(--abstand-4); }
+  @media (prefers-color-scheme: dark) { .bereich, .cos-ab.dringend { color: color-mix(in srgb, var(--kf, var(--titel)) 72%, var(--weiss)); } .cos-ab.dringend { --kf: var(--dringend); } }
   .punkt { width: 8px; height: 8px; border-radius: var(--radius-rund); }
 
   .tageszahl { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-7); padding: var(--abstand-5) 0 var(--abstand-8); }
   .neben { display: flex; flex-direction: column; gap: var(--abstand-5); justify-self: start; }
   .neben.links { justify-self: end; text-align: right; }
-  .neben small { display: block; white-space: nowrap; font-size: var(--schrift-mini); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; margin-bottom: var(--abstand-1); }
-  .neben b { display: inline-block; font-size: var(--schrift-text); font-variant-numeric: tabular-nums; padding: var(--abstand-1) var(--abstand-5); border-radius: var(--radius-mittel); background: var(--chip); white-space: nowrap; }
+  .neben small { display: block; white-space: nowrap; font-size: var(--schrift-mini); line-height: 1.2; color: var(--leise); margin-bottom: var(--abstand-1); }
+  .neben b { display: inline-block; font-size: var(--schrift-klein); font-family: var(--zahlschrift); font-variant-numeric: tabular-nums; padding: var(--abstand-1) var(--abstand-5); border-radius: var(--radius-mittel); background: var(--chip); white-space: nowrap; }
   .tageszahl .zahl.pop { animation: hzpop .5s ease-out; }
   .tageszahl .zahl { width: 96px; height: 96px; border-radius: var(--radius-rund); display: grid; place-items: center;
-    font-size: var(--schrift-zahl); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    font-size: var(--schrift-zahl); font-family: var(--zahlschrift); font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 
-  .feld { padding: var(--abstand-5) 0; border-top: 1px solid var(--linie); }
+  .feld { padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
   .bereich + .feld, .karte > .tag-notiz:first-child { border-top: 0; }
   /* 11.12.2026: Buch und Gedanken im Tag ohne Karte, direkt auf dem Hintergrund wie die Notiz im Chief (Sandro) */
   .karte.notiz-karte { background: none; box-shadow: none; padding: 0 0 var(--abstand-4); }
@@ -96,11 +105,11 @@
     min-width: 44px; text-align: center; background: var(--chip); }
   .leer { color: var(--leise); font-weight: 400; }
 
-  .skala { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--abstand-2); margin-top: var(--abstand-4); }
-  .skala button { height: 36px; border-radius: var(--radius-gross); background: var(--chip); font-weight: 700; font-variant-numeric: tabular-nums;
+  .skala { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--abstand-1); margin-top: var(--abstand-4); padding: var(--abstand-1); border-radius: var(--radius-gross); background: var(--chip); }
+  .skala button { height: 36px; border-radius: var(--radius-mittel); background: var(--chip); font-weight: 700; font-variant-numeric: tabular-nums;
     transition: transform .08s; }
   .skala button:active { transform: scale(.92); }
-  .skala.wahl { grid-template-columns: repeat(3, 1fr); }
+  .skala.wahl { grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); padding: 0; background: none; }
   .eintraege { display: flex; flex-wrap: wrap; gap: var(--abstand-3); margin-top: var(--abstand-4); }
   .eintraege button { font-size: var(--schrift-klein); padding: var(--abstand-2) var(--abstand-4); border-radius: var(--radius-mittel); background: var(--chip);
     font-variant-numeric: tabular-nums; color: var(--text); }
@@ -125,6 +134,7 @@
   /* Notiz (ui/src/notiz/): Tiptap Feld, Leiste mit drei Knöpfen nur beim Bearbeiten, Anzeige ohne Editor (.notiz-text) */
   .notiz { min-width: 0; }
   .notiz-kopf { display: flex; align-items: center; gap: var(--abstand-4); min-height: 28px; margin-bottom: var(--abstand-3); }
+  .notiz-kopf .name { font-size: var(--schrift-klein); font-weight: 600; color: var(--titel); }
   .notiz-rechts { margin-left: auto; }
   .notiz-leiste { display: flex; gap: var(--abstand-2); animation: notizrein .18s ease-out; }
   @keyframes notizrein { from { opacity: 0; transform: translateY(var(--abstand-2)); } }
@@ -134,7 +144,8 @@
   /* 11.12.2026: alle Notizen ohne Fläche, durchsichtig wie die Notiz im Chief (Sandro) */
   .notiz-ed { padding: var(--abstand-5) 0; background: none; line-height: 1.45; color: var(--text); outline: none; overflow-wrap: anywhere; }
   .notiz-ed:focus-visible { outline: 2px solid var(--akzent); outline-offset: 2px; }
-  .notiz-ed p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--leise); pointer-events: none; }
+  .notiz-ed p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: color-mix(in srgb, var(--leise) 66%, transparent); pointer-events: none; }
+  ::placeholder { color: color-mix(in srgb, var(--leise) 66%, transparent); }
   .notiz-ed p, .notiz-text p { margin: 0; }
   .notiz-ed h2, .notiz-text h3 { margin: var(--abstand-4) 0 var(--abstand-1); font-size: var(--schrift-gross); font-weight: 700; }
   .notiz-ed > h2:first-child, .notiz-text > h3:first-child { margin-top: 0; }
@@ -151,10 +162,11 @@
   .tipp { animation: tipp .32s cubic-bezier(.3, 1.5, .5, 1); }
   @keyframes tipp { 0% { transform: scale(.88); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
-  nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--karte); border-top: 1px solid var(--linie);
-    display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
-  nav button { flex: 1; padding: var(--abstand-6) 0 var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
-  nav button.aktiv { color: var(--akzent); font-weight: 600; }
+  /* 16.12.2026 Stil B: Leiste als schwebende Pille, Handy und Mac */
+  nav { position: fixed; left: 50%; bottom: calc(var(--abstand-6) + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(320px, calc(100% - var(--abstand-10))); background: var(--karte);
+    border: 1px solid var(--linie); border-radius: var(--radius-rund); box-shadow: 0 6px 24px var(--schatten-leiste); display: flex; padding: var(--abstand-2); z-index: 5; }
+  nav button { flex: 1; padding: var(--abstand-4) 0; border-radius: var(--radius-rund); font-size: var(--schrift-klein); color: var(--leise); }
+  nav button.aktiv { color: var(--akzent); font-weight: 600; background: var(--chip); }
   /* Seit 05.12.2026: roter Punkt am Reiter, wenn dort heute ein Eintrag fehlt (tag/erinnern.js) */
   .nav-name { position: relative; }
   .nav-punkt { position: absolute; top: calc(var(--abstand-1) * -1); right: calc(var(--abstand-4) * -1); width: var(--abstand-3); height: var(--abstand-3); border-radius: var(--radius-rund); background: var(--punkt-offen); }
@@ -171,7 +183,32 @@
   .mac-balken { display: flex; gap: var(--abstand-1); height: 6px; margin-top: var(--abstand-4); border-radius: var(--radius-rund); overflow: hidden; }
   .mac-balken span { min-width: 3px; }
   .knopf { display: inline-block; margin-top: var(--abstand-5); padding: var(--abstand-4) var(--abstand-6); border-radius: var(--radius-gross); background: var(--akzent); color: var(--weiss); font-weight: 600; }
-
+  /* ── 16.12.2026 Stil B Tag: Abschnitte, Tageszahl als Karte, große Zahlen, Check in ruhig (wie Apple Health) ── */
+  .abschnitt { margin: var(--abstand-10) 0 var(--abstand-6); padding: 0 var(--abstand-1); font-size: var(--schrift-titel); font-weight: 700; line-height: 1.2; color: var(--text); }
+  .tg-ac > .abschnitt { margin: var(--abstand-8) 0 0; }
+  .mac-spalte > .abschnitt:first-child { margin-top: 0; }
+  .tageszahl:has(#tagRinge, #senRinge) { grid-template-columns: minmax(0, 1fr) auto; gap: var(--abstand-7); margin: var(--abstand-4) 0 var(--abstand-6); padding: var(--abstand-7); border-radius: var(--radius-karte); background: var(--karte); }
+  .tageszahl:has(#tagRinge, #senRinge) > .neben.links { display: none; }
+  .tageszahl:has(#tagRinge, #senRinge) .ringe { align-items: stretch; }
+  .tageszahl:has(#tagRinge, #senRinge) > .neben { justify-self: end; text-align: right; }
+  .tageszahl:has(#tagRinge, #senRinge) .schnitt b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 700; color: var(--text); }
+  .tageszahl :is(#tagRinge, #senRinge).mit, .tageszahl :is(#tagRinge, #senRinge):has(svg) { width: 100%; height: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; gap: var(--abstand-7); }
+  .tageszahl :is(#tagRinge, #senRinge) .zahl { order: -1; width: 76px; height: 76px; }
+  .tageszahl :is(#tagRinge, #senRinge) .ringe-svg.quer { position: static; width: 100%; height: auto; max-width: 200px; }
+  .ringe-svg.quer .saeule-name { fill: var(--leise); font-weight: 500; }
+  .gross-zahl { display: flex; align-items: baseline; gap: var(--abstand-3); margin: 0 0 var(--abstand-6); }
+  .gross-zahl b { font: 700 var(--schrift-zahl)/1.05 var(--zahlschrift); color: var(--text); }
+  .gross-zahl span { font-size: var(--schrift-gross); font-weight: 600; color: var(--leise); }
+  /* Geld: Ausgaben als große Zahl links, Minus und Plus rechts (der Kopf heißt Ausgaben) */
+  .karte.ruhig > .bereich + .feld .zeile > .name { display: none; }
+  .karte.ruhig > .bereich + .feld .zaehler { flex: 1; }
+  .karte.ruhig > .bereich + .feld .zaehler .pille { order: -1; margin-right: auto; padding: 0; min-width: 0; text-align: left; background: none !important; color: var(--text) !important;
+    font: 700 var(--schrift-zahl)/1.1 var(--zahlschrift); }
+  /* Check ins: Zahlenreihe ruhig (graue Kreise, die Wahl in Farbe), der Wert als Zahl rechts */
+  .skala:not(.wahl) { gap: var(--abstand-2); padding: 0; background: none; }
+  .skala:not(.wahl) button { height: 32px; border-radius: var(--radius-rund); font-size: var(--schrift-mini); font-weight: 600; }
+  .skala:not(.wahl) button:not(.an) { background: var(--chip) !important; color: var(--text) !important; }
+  .feld:has(.skala) .zeile > .pille:not(.leer) { background: none !important; color: var(--text) !important; padding: 0; font: 700 var(--schrift-titel)/1 var(--zahlschrift); }
   /* Köö: Fokus und Kopf grau, nur Körper in Farbe */
   body.koeansicht .ringe-svg [data-spur="0"], body.koeansicht .ringe-svg [data-spur="2"] { stroke: var(--kreis); opacity: .28; }
   body.koeansicht .ringe-svg .ring[data-ring="0"], body.koeansicht .ringe-svg .ring[data-ring="2"] { stroke: var(--kreis); }
@@ -187,6 +224,8 @@
   /* V93: Check ins (Halsi, Migna) in Köö grün wie der Körperring statt Kopf Rosa */
   body.koeansicht .ci-offen, body.koeansicht .ci-status.offen { color: var(--ring-koerper); }
   body.koeansicht .ci-punkt, body.koeansicht .ci-haken { background: var(--koe-checkin); }
+  /* 16.12.2026 Stil B: Zahlen in Kacheln rund */
+  .koe-zwei > div > b, .sen-handy b, .sen-kachel b { font-family: var(--zahlschrift); }
   /* Karte Woche im Tag, seit 10.12.2026 alles offen: hohe Balken mit Schlaf, Zahlen, Ott und Drinks in einer Leiste über 30 Tage */
   .woche-karte .bereich { margin-bottom: var(--abstand-5); }
   .woche-karte .bereich .punkt { background: var(--woche); }
@@ -242,9 +281,9 @@
   .mini span { font-size: var(--schrift-klein); padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-mittel); background: var(--chip); font-variant-numeric: tabular-nums; }
   /* Zahlen unter den Balken: Letzte 7 Tage (Alkohol, Sport, Kästchen) und Ott */
   .wk-gruppe { margin-top: var(--abstand-6); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
-  .wk-gruppe h4 { display: flex; justify-content: space-between; margin: 0 0 var(--abstand-3); font-size: var(--schrift-mini); font-weight: 700; color: var(--leise); text-transform: uppercase; letter-spacing: .06em; }
+  .wk-gruppe h4 { display: flex; justify-content: space-between; margin: 0 0 var(--abstand-3); font-size: var(--schrift-mini); font-weight: 600; color: var(--titel); }
   .wk-gruppe h4 span b { color: var(--text); font-weight: 700; }
-  .wk-gruppe h4 span { font-weight: 500; text-transform: none; letter-spacing: 0; }
+  .wk-gruppe h4 span { font-weight: 400; color: var(--leise); }
   .wk-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); }
   .wk-zahlen.wk-vier { grid-template-columns: repeat(4, auto); justify-content: space-between; }
   .wk-stat { display: flex; flex-direction: column; gap: var(--abstand-1); min-width: 0; }
@@ -308,7 +347,7 @@
   .stat button.n.an { background: var(--stat-grau); color: var(--weiss); }
   .pkt { font-size: var(--schrift-klein); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; color: var(--leise); flex: none; white-space: nowrap; }
   .pkt.plus { color: var(--gruen-gut); }
-  .unterkopf { font-size: var(--schrift-mini); font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--titel); margin: var(--abstand-6) 0 0; }
+  .unterkopf { font-size: var(--schrift-mini); font-weight: 600; color: var(--titel); margin: var(--abstand-6) 0 0; }
   @keyframes hops { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
   .hops { animation: hops .4s ease-out; display: inline-block; }
   .balken { height: 6px; border-radius: var(--radius-klein); background: var(--linie); margin: var(--abstand-5) 0 var(--abstand-3); overflow: hidden; }
@@ -509,36 +548,28 @@
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
-  body.mac .logo span { font-size: var(--schrift-zahl); }
+  body.mac .logo span { font-size: var(--schrift-titel); }
   body.mac header { max-width: 1600px; margin: 0 auto; padding: var(--abstand-6) var(--abstand-9); }
   body.mac main { max-width: 1600px; padding: var(--abstand-2) var(--abstand-9) var(--abstand-9); }
   body.mac.wochenansicht main { max-width: 1200px; }
   body.mac .tageszahl { padding: var(--abstand-2) 0 var(--abstand-8); }
-  /* 12.12.2026 Gestaltung Mac (CLAUDE.md): Spalten immer gleich breit, ein Abstand (--abstand-9) zwischen Spalten und Karten */
-  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-9); align-items: start; }
+  /* Gestaltung Mac (CLAUDE.md), seit 16.12.2026 Stil B: Spalten gleich breit, --abstand-10 zwischen Spalten, --abstand-6 zwischen Karten */
+  .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-10); align-items: start; }
   body.mac3 .mac-spalten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body.mac .tag-spalten textarea { min-height: 220px; }
   .mac-spalte { min-width: 0; }
-  body.mac .karte { margin-bottom: var(--abstand-9); padding: var(--abstand-7); }
+  body.mac .karte { margin-bottom: var(--abstand-6); padding: var(--abstand-7); }
   /* Fokus und Heute stehen in einer Hülle ohne eigene Fläche; Notizen ohne Fläche: Kopf auf der Linie der Kartenköpfe */
   body.mac .karte:has(#heuteBox) { padding: 0; }
   body.mac .karte.notiz-karte { padding: 0 0 var(--abstand-7); }
-  body.mac .sen-raster { gap: var(--abstand-9); }
-  body.mac3 .wb-mac-z { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--abstand-9); }
-  body.mac .wb-rechts { gap: var(--abstand-9); }
-  /* Ein Kartenkopf: Punkt in der Bereichsfarbe, Name in Versalien klein und kräftig, Farbe nur im Punkt */
-  body.mac .tg-kopf h2, body.mac .hk-k button > span:first-child, body.mac .wb-band-k .wb-kw > b, body.mac .notiz-kopf .name, body.mac .cos-ab.gold, body.mac .cos-ab.dringend {
-    font-size: var(--schrift-klein); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--titel, var(--leise)); }
-  body.mac .hk-k { font-size: var(--schrift-klein); }
-  body.mac .cos-ab.gold, body.mac .cos-ab.dringend { display: inline-flex; align-items: center; gap: var(--abstand-4); }
-  body.mac .tg-kopf h2::before, body.mac .hk-k button > span:first-child::before, body.mac .cos-ab.gold::before, body.mac .cos-ab.dringend::before {
-    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--ring-fokus); margin-right: var(--abstand-4); vertical-align: middle; position: relative; top: -1px; }
-  body.mac .cos-ab.gold::before { background: var(--gold); margin-right: 0; }
-  body.mac .cos-ab.dringend::before { background: var(--dringend); margin-right: 0; }
-  body.mac nav { left: 50%; right: auto; bottom: 18px; transform: translateX(-50%); width: 320px; padding: var(--abstand-2);
-    border: 1px solid var(--linie); border-radius: var(--radius-rund); box-shadow: 0 6px 24px var(--schatten-leiste); }
-  body.mac nav button { padding: var(--abstand-4) 0; border-radius: var(--radius-rund); }
+  body.mac .sen-raster { gap: var(--abstand-6) var(--abstand-10); }
+  body.mac3 .wb-mac-z { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--abstand-10); }
+  body.mac .wb-rechts { gap: var(--abstand-6); }
+  /* 16.12.2026 Stil B: der Kartenkopf (Punkt und Name in der Bereichsfarbe, klein 600) gilt jetzt auf Handy und Mac gleich, siehe .bereich, .cos-ab, .tg-kopf, .hk-k */
+  body.mac nav { bottom: 18px; width: 320px; }
   body.mac nav button.aktiv { background: var(--akzent-hell); }
+  /* Stil B: Tageszahl Karte mittig so breit wie eine Spalte */
+  body.mac .tageszahl:has(#tagRinge, #senRinge) { max-width: 440px; margin: 0 auto var(--abstand-2); }
   body.mac #meldung { bottom: 76px; }
   body.mac #planen { background: var(--abdunkeln-mac); padding: 48px var(--abstand-8); }
   body.mac .planinnen { background: var(--bg); border-radius: var(--radius-karte); padding: var(--abstand-8) var(--abstand-9) var(--abstand-9); box-shadow: 0 24px 64px var(--schatten-blatt); }
@@ -564,9 +595,9 @@
   #tagRinge.mit, #tagRinge:has(svg) { width: 200px; height: 112px; place-items: start; }
   .ringe-svg [data-spur] { opacity: .18; }
   .ringe-svg [data-spur].offen { opacity: .4; stroke-linecap: butt; stroke-dasharray: 3 4; }
-  .ringe-svg .saeule-name { font-size: var(--schrift-mini); font-weight: 600; }
+  .ringe-svg .saeule-name { font-size: var(--schrift-achse); font-weight: 600; }
   .neben .schnitt b { background: transparent; padding: 0; color: var(--leise); font-weight: 600; }
-  .ringe-leg { display: flex; gap: var(--abstand-5); font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ringe-leg { display: flex; gap: var(--abstand-5); font-size: var(--schrift-achse); font-weight: 600; color: var(--leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ringe-leg span { display: inline-flex; align-items: center; gap: var(--abstand-2); }
   .ringe-leg i { width: 7px; height: 7px; border-radius: var(--radius-rund); display: inline-block; }
   .er-kopf { display: flex; justify-content: space-between; align-items: baseline; margin: var(--abstand-8) 0 var(--abstand-4); }
@@ -603,7 +634,7 @@
   @keyframes pktpop { 0% { transform: scale(.6); } 50% { transform: scale(1.35); } 100% { transform: scale(1); } }
   @keyframes pktzaeh { 0% { transform: scale(.5) rotate(-14deg); } 35% { transform: scale(1.8) rotate(6deg); box-shadow: 0 0 0 12px var(--gold-hell); }
     70% { transform: scale(.92) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
-  .er-alt { font-size: var(--schrift-mini); font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: .04em; }
+  .er-alt { font-size: var(--schrift-mini); font-weight: 700; color: var(--gold); }
   .stufen { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); padding: var(--abstand-1) 0 var(--abstand-5) var(--abstand-9); animation: ciein .25s ease-out; }
   .stufen button { display: flex; flex-direction: column; align-items: center; gap: var(--abstand-1); padding: var(--abstand-4) var(--abstand-2); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; }
   .stufen button b { font-size: var(--schrift-mini); color: var(--gold); }
@@ -643,8 +674,8 @@
 .tw-grid {
     display: grid !important
 }
-.tw-grid-cols-\[1fr_1fr\] {
-    grid-template-columns: 1fr 1fr !important
+.tw-grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important
 }
 .tw-items-center {
     align-items: center !important
@@ -699,15 +730,9 @@
 .tw-font-semibold {
     font-weight: 600 !important
 }
-.tw-uppercase {
-    text-transform: uppercase !important
-}
 .tw-tabular-nums {
     --tw-numeric-spacing: tabular-nums !important;
     font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction) !important
-}
-.tw-tracking-\[\.04em\] {
-    letter-spacing: .04em !important
 }
 .tw-text-gruen-fertig {
     color: var(--gruen-fertig) !important
@@ -787,7 +812,7 @@
   .cos-hinweis span { flex: 1; }
   .cos-hinweis button { flex: none; height: 40px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--rosa); color: var(--karte); font-weight: 700; font-size: var(--schrift-klein); }
   .cos-hinweis.gold button { background: var(--gold); }
-  .cos-ab { font-size: var(--schrift-klein); font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--titel, var(--leise)); }
+  .cos-ab { font-size: var(--schrift-klein); font-weight: 600; color: var(--titel, var(--leise)); }
   .cos-link { font-size: var(--schrift-klein); font-weight: 600; color: var(--akzent); padding: var(--abstand-4) var(--abstand-1); }
   .cos-woche-k { display: flex; align-items: baseline; margin-bottom: var(--abstand-5); }
   .cos-woche-k .cos-ab { flex: 1; }
@@ -827,7 +852,7 @@
   .cos-linie { position: fixed; z-index: 21; height: 3px; border-radius: var(--radius-klein); background: var(--akzent); pointer-events: none; }
 
   /* Mac zwei Spalten (V98, Entwurf Mac.dc.html): links 340 bis 400, rechts das Projekt */
-  .cos-zwei { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: var(--abstand-9); align-items: start; }
+  .cos-zwei { display: grid; grid-template-columns: minmax(340px, 400px) minmax(0, 1fr); gap: var(--abstand-10); align-items: start; }
   /* Teil 3 (01.12.2026): links breit Wochenkalender und Projekt, rechts eigener Platz Morgen vornehmen */
   .cos-zwei.cos-mac { grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); }
   .cos-mac-k { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-5); margin-bottom: var(--abstand-6); }
@@ -1047,7 +1072,7 @@
   .cos-nx-los:active { transform: scale(.94); }
   .cos-lauf-m { font-size: var(--schrift-klein); color: var(--leise); margin-top: var(--abstand-1); }
   .cos-vn-k { display: flex; justify-content: space-between; align-items: baseline; }
-  .cos-vn-k b { font-size: var(--schrift-titel); font-weight: 800; }
+  .cos-vn-k b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 800; }
   .cos-vn-t { font-size: var(--schrift-klein); color: var(--leise); }
   .cos-vg { display: flex; align-items: center; gap: var(--abstand-5); width: 100%; padding: var(--abstand-5) 0; border-top: 1px solid var(--linie); text-align: left; background: none; }
   .cos-vg-karte .bereich + .cos-vg { border-top: 0; }
@@ -1097,7 +1122,10 @@
 
   .cos-tasks-k { display: flex; align-items: center; gap: var(--abstand-4); }
   .cos-tasks-k .cos-ab { flex: 1; }
-  .cos-ab.gold { color: var(--gold); }
+  .cos-ab.gold { color: var(--gold); display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  /* 16.12.2026 Stil B: Punkt vor jedem farbigen Kartenkopf, Handy und Mac */
+  .cos-ab.gold::before, .cos-ab.dringend::before, .tg-kopf h2::before, .hk-k button > span:first-child::before {
+    content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-rund); background: currentColor; }
   .cos-task { display: flex; align-items: center; gap: var(--abstand-5); min-height: 48px; border-top: 1px solid var(--linie); }
   .cos-task:nth-child(2) { border-top: 0; }
   .cos-task .t { flex: 1; min-width: 0; font-size: var(--schrift-text); overflow: hidden; text-overflow: ellipsis; }
@@ -1111,7 +1139,7 @@
   .cos-task-p.auf .er-pkt { box-shadow: 0 0 0 2px var(--gold); }
   /* Dringend (seit 29.11.2026): Karte über den Tasks für heute, Flamme an Tasks */
   .flamme { flex: none; color: var(--dringend); vertical-align: -2px; }
-  .cos-ab.dringend { color: var(--dringend); display: inline-flex; align-items: center; gap: var(--abstand-2); }
+  .cos-ab.dringend { color: var(--dringend); display: inline-flex; align-items: center; gap: var(--abstand-4); }
   .cos-task .t .flamme { margin-left: var(--abstand-2); }
   .cos-task .t small { color: var(--leise); font-size: var(--schrift-klein); }
   .cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px var(--dringend); }
@@ -1250,13 +1278,13 @@
   .tg { font-variant-numeric: tabular-nums; }
   .tg [style*="--pf"] { --hell: color-mix(in srgb, var(--pf) 15%, var(--karte)); }
   .tg-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abstand-6); }
-  .tg-kopf h2 { margin: 0; font-size: var(--schrift-titel); font-weight: 800; }
+  .tg-kopf h2 { margin: 0; font-size: var(--schrift-klein); font-weight: 600; color: var(--ring-fokus); display: inline-flex; align-items: center; gap: var(--abstand-4); }
   .tg-kopf span { font-size: var(--schrift-klein); color: var(--leise); }
-  .tg-kopf b { color: var(--text); font-size: var(--schrift-gross); }
+  .tg-kopf b { color: var(--text); font-weight: 600; }
   /* V104 (T1) Kopf: ein Balken, Farbe und Glühen aus cosBalkenStil (--bf, --gb, --gs, --ga), Start als Knopf. Boards Tag · Fokus, Fokus · leer */
   .tg-kopf span.ueber b { color: var(--gold-glanz-1); }
   .tg-bahn { position: relative; height: 10px; margin-top: var(--abstand-6); border-radius: var(--radius-rund); background: var(--linie); }
-  .tg-bahn.leer { background: none; box-sizing: border-box; border: 1.5px dashed var(--tg-strich); }
+  .tg-bahn.leer { background: var(--frei); box-sizing: border-box; }
   .tg-fuell { height: 100%; border-radius: var(--radius-rund); background: var(--bf); box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--bf) var(--ga), transparent); }
   .tg-fuell.ueber { background: linear-gradient(90deg, var(--gold-glanz-1), var(--gold-glanz-2), var(--gold-glanz-1)); }
   /* B4 Balken Animation (FokusKopf.jsx): --vb = schon vergangene Zeit, damit neu Zeichnen die Animation fortsetzt, --ws = Stoß nach dem Reinfahren */
@@ -1551,8 +1579,9 @@
   .td-ac-ohne { font-size: var(--schrift-klein); font-style: italic; color: var(--leise); }
   .td-ac-gehalten { border-top: 1px solid var(--linie); padding-top: var(--abstand-5); font-size: var(--schrift-klein); font-weight: 600; color: var(--gruen); }
   /* Heute Karte: Kopf zum Auf und Zu, zugeklappt eine schlichte Liste, aufgeklappt Kalender (rechnen_kal.js, HeuteKarte.jsx) */
-  .hk-k { margin: 0; font-size: var(--schrift-titel); font-weight: 800; }
-  .hk-k button { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abstand-6); width: 100%; min-height: 32px; padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
+  .hk-k { margin: 0; font-size: var(--schrift-klein); font-weight: 600; }
+  .hk-k button > span:first-child { color: var(--ring-fokus); display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  .hk-k button { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-6); width: 100%; min-height: 28px; padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
   .hk-datum { font-size: var(--schrift-klein); font-weight: 400; color: var(--leise); }
   .hk .tg-startk { margin-top: var(--abstand-2); }
   .hk-liste { display: flex; flex-direction: column; width: 100%; margin-top: var(--abstand-3); padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
@@ -1675,7 +1704,7 @@
   .wb-band-k { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); padding: 0 var(--abstand-3) var(--abstand-4) var(--abstand-5); font-size: var(--schrift-klein); }
   .wb-band-k .leise b { color: var(--text); }
   .wb-kw { display: flex; align-items: center; gap: var(--abstand-1); }
-  .wb-kw b { margin-right: var(--abstand-2); }
+  .wb-kw b { margin-right: var(--abstand-2); font-size: var(--schrift-klein); font-weight: 600; color: var(--titel); }
   .wb-kw-k { width: 32px; height: 32px; border-radius: var(--radius-rund); color: var(--leise); font-size: var(--schrift-gross); line-height: 1; }
   .wb-kw-k:hover { background: var(--chip); color: var(--text); }
   .wb-tage { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--abstand-1); }
@@ -1695,7 +1724,7 @@
   .wb-pegel i.k { background: var(--kf); }
   .wb-pegel i.k.offen { background: color-mix(in srgb, var(--kf) 45%, var(--karte)); }
   .wb-pegel.ruhe { opacity: .55; }
-  .wb-tg .zahl { font-size: var(--schrift-gross); font-weight: 700; line-height: 1; letter-spacing: -.01em; color: var(--text); }
+  .wb-tg .zahl { font-size: var(--schrift-gross); font-family: var(--zahlschrift); font-weight: 700; line-height: 1; letter-spacing: -.01em; color: var(--text); }
   .wb-tg .wort { font-size: var(--schrift-mini); color: var(--leise); margin-top: calc(-1 * var(--abstand-1)); white-space: nowrap; max-width: 100%; overflow: hidden; letter-spacing: -.03em; }
   .wb-tg.vorbei .zahl { font-weight: 600; }
   .wb-tg.frei-tag .zahl { font-size: var(--schrift-klein); font-weight: 600; }
@@ -1756,7 +1785,7 @@
   .wb-kb .x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: var(--radius-rund); color: var(--leise); font-size: var(--schrift-text); opacity: 0; transition: opacity .15s; cursor: pointer; }
   .wb-kb:hover .x { opacity: 1; }
   .wb-kb .x:hover { background: var(--chip); color: var(--text); }
-  .wb-kb.frei { color: var(--leise); outline: 1.5px dashed var(--wb-rahmen); outline-offset: -1.5px; }
+  .wb-kb.frei { color: var(--leise); background: var(--frei); }   /* 16.12.2026 Stil B: freie Plätze als leise Fläche statt gestrichelt */
   .wb-kb.plan { background: var(--kf-hell); box-shadow: inset 3px 0 0 var(--kf); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
   button.wb-kb.plan { cursor: grab; }
   .wb-kb.plan .u, .wb-kb.plan small { color: color-mix(in srgb, var(--kf) 70%, var(--text)); }
@@ -1764,7 +1793,7 @@
   .wb-kb.plan.halten { background: var(--chip); color: var(--leise); box-shadow: inset 3px 0 0 var(--wb-halten); }
   .wb-kb .ganz { color: color-mix(in srgb, var(--kf) 70%, var(--text)); font-weight: 600; }
   .wb-kb .wohl { flex: none; max-width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--schrift-mini); color: var(--leise); }
-  .wb-kb .eb { flex: none; font-style: normal; font-size: var(--schrift-mini); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-rund);
+  .wb-kb .eb { flex: none; font-style: normal; font-size: var(--schrift-mini); font-weight: 700; padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-rund);
     color: color-mix(in srgb, var(--kf) 70%, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kf) 45%, transparent); }
   .wb-kb.fertig { background: var(--kf); color: var(--weiss); }
   .wb-kb.fertig .u { font-size: var(--schrift-text); }
@@ -1785,7 +1814,7 @@
   .wb-legende span { display: inline-flex; align-items: center; gap: var(--abstand-3); }
   .wb-legende i { width: 12px; height: 12px; border-radius: var(--radius-klein); display: inline-block; }
   .wb-legende .l-termin { background: var(--wb-termin); }
-  .wb-legende .l-frei { outline: 1.5px dashed var(--wb-rahmen); outline-offset: -1.5px; }
+  .wb-legende .l-frei { background: var(--frei); }
   .wb-legende .l-schritt { background: color-mix(in srgb, var(--projekt-rosa) 22%, var(--karte)); box-shadow: inset 0 0 0 1.5px var(--projekt-rosa); }
   .wb-legende .l-ebene { background: color-mix(in srgb, var(--projekt-rosa) 10%, var(--karte)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--projekt-rosa) 40%, transparent); }
   .wb-legende .l-fertig { background: var(--projekt-rosa); }
@@ -1817,9 +1846,9 @@
   .wb-ag-lauf { display: flex; flex-wrap: wrap; gap: var(--abstand-3) 0; }
   .wb-paar { display: flex; gap: var(--abstand-2); margin-right: var(--abstand-5); }
   .wb-kq { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-mittel); }
-  .wb-kq.frei { box-shadow: inset 0 0 0 1.5px var(--wb-rahmen); background: var(--karte); }
-  .wb-kq.frei::after { content: '+'; color: var(--wb-rahmen); font-size: var(--schrift-gross); line-height: 1; }
-  .wb-ag-mittag { min-height: 32px; display: flex; align-items: center; gap: var(--abstand-3); width: 100%; padding: 0 var(--abstand-5); border-radius: var(--radius-mittel); font-size: var(--schrift-mini); color: var(--leise); border: 1px dashed var(--linie); }
+  .wb-kq.frei { background: var(--frei); }
+  .wb-kq.frei::after { content: '+'; color: var(--leise); font-size: var(--schrift-gross); line-height: 1; }
+  .wb-ag-mittag { min-height: 32px; display: flex; align-items: center; gap: var(--abstand-3); width: 100%; padding: 0 var(--abstand-5); border-radius: var(--radius-mittel); font-size: var(--schrift-mini); color: var(--leise); background: var(--frei); }
   .wb-ag-mittag b { color: var(--text); font-weight: 600; }
   .wb-ag-zl { margin-top: var(--abstand-3); }
   .wb-ag-jetzt { position: relative; height: 14px; }
@@ -2169,7 +2198,7 @@
   .pj-liste .cos-park { padding: 0 var(--abstand-4); }
 
   /* Mac: Projektliste, Blatt, ab drei Spalten rechts Notiz und Verlauf */
-  .pj-zwei, .pj-drei { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: var(--abstand-9); align-items: start; }
+  .pj-zwei, .pj-drei { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: var(--abstand-10); align-items: start; }
   .pj-drei { grid-template-columns: 224px minmax(0, 1fr) 420px; }
   .pj-links .cos-runde { display: block; height: auto; margin: var(--abstand-9) 0 0; padding: 0 var(--abstand-4); border: 0; border-radius: 0; background: none; font-size: var(--schrift-klein); }
   .pj-rechts .pj-ab { border-top: 0; padding-top: 0; }
@@ -6878,13 +6907,19 @@ function cosMorgenNot() {
   /* Drei Quellen (06.12.2026): Lesen, Gehen, Handy in drei Stufen von --sen. Kopf wie Tag und Köö (.tageszahl), Säulen auf der Skala 1 bis 10 */
   :root { --q-lesen: var(--sen); --q-gehen: color-mix(in srgb, var(--sen) 62%, var(--karte)); --q-handy: color-mix(in srgb, var(--sen) 36%, var(--karte)); }
   @media (prefers-color-scheme: dark) { :root { --q-gehen: color-mix(in srgb, var(--sen) 74%, var(--karte)); --q-handy: color-mix(in srgb, var(--sen) 52%, var(--karte)); } }
-  .sen-kopf { position: relative; }   /* Legende sitzt im Abstand unter dem Kreis, damit die erste Karte so hoch steht wie im Tag */
   .sen-kopf .zahl { transition: background .6s; }
   .sen-kopf .ring { transition: stroke-dasharray .9s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-  .sen-legende { position: absolute; left: 0; right: 0; bottom: var(--abstand-1); display: flex; justify-content: center; gap: var(--abstand-7); line-height: 1; font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
-  .sen-legende span { display: inline-flex; align-items: center; gap: var(--abstand-3); }
-  .sen-legende i { width: 8px; height: 8px; border-radius: var(--radius-rund); }
-  .sen-legende b { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* Stil B (16.12.2026): Punkte je Quelle rechts am Balken */
+  .sen-balken .saeule-name { fill: var(--leise); font-weight: 500; }
+  .sen-balken .sen-wert { font-size: var(--schrift-achse); font-weight: 700; fill: var(--text); font-variant-numeric: tabular-nums; }
+  .tageszahl #senRinge .ringe-svg.quer { max-width: 230px; }
+  .sen-kopf .neben b { padding: 0; background: none; font: 700 var(--schrift-titel)/1.1 var(--zahlschrift); color: var(--text); }
+  .sen-kopf .neben small { font-size: var(--schrift-mini); color: var(--leise); }
+  /* Audio: Hörzeit und Unruhe als zwei große Zahlen nebeneinander, ohne graue Kästen */
+  .karte .sen-handy > div { padding: 0; background: none; text-align: left; }
+  .karte .sen-handy b { font: 700 var(--schrift-titel)/1.2 var(--zahlschrift); }
+  .karte .sen-handy small { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
+  .karte .sen-unruhe { margin: var(--abstand-4) 0 0; }
 
   /* Quellkarte: Kopfzeile mit +Tiefe, große Zeile, Unterzeile, Fortschritt, unten eine Handlung (Knopf 44 px) */
   .sen-quelle { display: flex; flex-direction: column; }
@@ -6907,7 +6942,7 @@ function cosMorgenNot() {
   .sen-band-skala { display: flex; justify-content: space-between; margin-top: var(--abstand-2); font-size: var(--schrift-mini); color: var(--leise); font-variant-numeric: tabular-nums; }
   .sen-zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--abstand-4); }
   .sen-kachel { border-radius: var(--radius-gross); background: var(--chip); text-align: center; padding: var(--abstand-4) var(--abstand-4) var(--abstand-2); line-height: 1.25; min-width: 0; }
-  .sen-kachel > small { display: block; font-size: var(--schrift-mini); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+  .sen-kachel > small { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-kachel > b { display: block; font-size: var(--schrift-gross); margin-top: var(--abstand-1); font-variant-numeric: tabular-nums; }
   .sen-kachel > span { display: block; min-height: 1.25em; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-kachel .feld { margin-top: var(--abstand-4); padding: var(--abstand-2) var(--abstand-1) var(--abstand-2) var(--abstand-3); border-top: 1px solid var(--linie); text-align: left; }
@@ -6968,7 +7003,7 @@ function cosMorgenNot() {
   .sen-handy { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); }
   .sen-frei { margin-top: var(--abstand-4); }
   .sen-handy > div { padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); line-height: 1.25; background: var(--chip); text-align: center; }
-  .sen-handy small { display: block; font-size: var(--schrift-mini); color: var(--leise); text-transform: uppercase; letter-spacing: .04em; }
+  .sen-handy small { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-handy b { font-size: var(--schrift-gross); font-variant-numeric: tabular-nums; }
   .sen-handy span { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-unruhe { height: 5px; border-radius: var(--radius-rund); background: var(--linie); overflow: hidden; margin: var(--abstand-4) var(--abstand-2) 0; }
@@ -7087,11 +7122,11 @@ function cosMorgenNot() {
   /* Schmale Zeile unter den Themen: Handy, Gehen, Bildschirm, ein Tipp klappt auf */
   .sen-klein { display: flex; gap: var(--abstand-4); margin: 0 0 var(--abstand-7); overflow-x: auto; }
   .sen-klein button { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--abstand-1); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
-  .sen-klein button b { font-size: var(--schrift-mini); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--leise); }
+  .sen-klein button b { font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
   .sen-klein button span { font-size: var(--schrift-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .sen-klein button.an { background: var(--sen-hell); }
   .sen-klein button.an b { color: var(--sen); }
-  body.mac .sen-klein { gap: var(--abstand-9); margin-bottom: var(--abstand-9); }
+  body.mac .sen-klein { gap: var(--abstand-10); margin-bottom: var(--abstand-6); }
   @media (prefers-reduced-motion: reduce) { .sen-th q.neu, .sen-th-cover .neu { animation: none; } }
   /* ── Gestaltung A Ruhe (seit 13.12.2026, Sandros Wahl, runde4): jedes Thema eine eigene Karte, leicht getönt in seiner Farbe ──
      Ausnahme von "Farbe nur im Punkt" (CLAUDE.md Gestaltung Mac), nur für die Themenkarten: Sandro 13.12. "ganze Karte leicht getönt".
@@ -7114,7 +7149,7 @@ function cosMorgenNot() {
   .sen-f4 { --f: var(--sen-f4); --f-flaeche: var(--sen-f4-flaeche); --f-pille: var(--sen-f4-pille); }
 
   .sen-thks { display: grid; gap: 0; }
-  body.mac .sen-thks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-9); align-items: stretch; margin-bottom: var(--abstand-9); }
+  body.mac .sen-thks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); align-items: stretch; margin-bottom: var(--abstand-6); }
   body.mac .sen-thks > * { margin-bottom: 0; }
   .sen-thk { display: flex; flex-direction: column; gap: var(--abstand-5); background: var(--f-flaeche); }
   .sen-thk .bereich .punkt { background: var(--f); }
@@ -7141,21 +7176,37 @@ function cosMorgenNot() {
 
   /* Leiste ohne Fläche: Was bleibt? links, drei leise Wege rechts */
   .sen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-7); margin: 0 0 var(--abstand-6); padding: 0 var(--abstand-2); }
-  body.mac .sen-leiste { margin-bottom: var(--abstand-9); padding: 0; }
+  body.mac .sen-leiste { margin-bottom: var(--abstand-6); padding: 0; }
   .sen-leiste-offen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-5); min-width: 0; }
   .sen-leiste-offen > small { font-size: var(--schrift-klein); color: var(--leise); }
   .sen-leiste-werk { display: inline-flex; align-items: center; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); }
   .sen-leiste-werk .sen-cover.klein { width: 26px; height: 38px; font-size: var(--schrift-mini); }
   .sen-leiste-werk em { font-style: normal; font-weight: 700; color: var(--sen); }
   .sen-leiste-wege { display: flex; gap: var(--abstand-6); margin-left: auto; }
+  /* Stil B (16.12.2026): Was bleibt? als Karte, Werke als Zeilen, Wege darunter links */
+  .sen-leiste.mit { display: block; padding: var(--abstand-4) var(--abstand-7) var(--abstand-3); margin: 0 0 var(--abstand-6); }
+  .sen-leiste.mit .sen-leiste-offen { display: block; }
+  .sen-leiste.mit .sen-leiste-werk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--abstand-5); width: 100%; padding: var(--abstand-3) 0; border-top: 1px solid var(--linie); font-size: var(--schrift-text); text-align: left; }
+  .sen-leiste.mit .sen-leiste-werk:first-child { border-top: 0; }
+  .sen-leiste.mit .sen-leiste-werk span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sen-leiste.mit .sen-leiste-werk em { font-size: var(--schrift-mini); font-weight: 500; color: var(--leise); }
+  .sen-leiste.mit .sen-leiste-wege { margin-left: 0; border-top: 1px solid var(--linie); }
+  .sen-leiste.mit .sen-th-lose:first-child { border-top: 0; }
   .sen-leiste-wege button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); }
   .sen-leiste .sen-th-lose { flex: 1 1 100%; }
 
   /* Schmale Zeile Handy, Gehen, Bildschirm auf weißer Fläche, die Karte klappt darunter auf (Mac: in ihrer Spalte) */
   .sen-klein button { background: var(--karte); box-shadow: var(--schatten); }
-  .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-9); overflow: visible; }
-  .sen-klein-sp { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-9); }
-  .sen-klein-sp > button { width: 100%; }
+  /* Stil B (16.12.2026): Kacheln wie Apple Health, zwei Spalten am Handy, Name in Farbe, Wert groß */
+  #senKlein > .sen-klein { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6); overflow: visible; }
+  .sen-klein button { justify-content: flex-start; padding: var(--abstand-6) var(--abstand-7); border-radius: var(--radius-karte); gap: var(--abstand-2); }
+  .sen-klein button b { font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); }
+  .sen-klein button span { font: 700 var(--schrift-titel)/1.15 var(--zahlschrift); white-space: normal; }
+  .sen-klein button span small { display: block; margin-top: var(--abstand-1); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-size: var(--schrift-mini); font-weight: 400; line-height: 1.2; color: var(--leise); }
+  .sen-klein button.an { background: var(--karte); box-shadow: inset 0 0 0 2px var(--sen-hell); }
+  .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); overflow: visible; }
+  .sen-klein-sp { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-6); }
+  .sen-klein-sp > button { width: 100%; flex: none; }
   .sen-klein-sp > .karte { margin: 0; }
 
   /* Themenblatt: Kopf in der Farbe des Themas, Leitfrage als Satz, leise Wege */
@@ -7175,6 +7226,10 @@ function cosMorgenNot() {
   .sen-thb-zurueck button { min-height: 44px; font-weight: 700; color: var(--sen); }
   .sen-thb-spaeter { width: 100%; border-top: 1px solid var(--linie); color: var(--leise); font-weight: 600; }
   .sen-feld input + input { margin-top: var(--abstand-3); }
+  /* Stil B (16.12.2026, wie Entwurf B): Leitfrage ist die Zeile, das Cover klein, die Pille leise */
+  .sen-thk-frage { margin-top: calc(-1 * var(--abstand-3)); font-size: var(--schrift-text); font-weight: 600; line-height: 1.3; color: var(--text); }
+  .sen-thk-sache .sen-cover { width: 44px; height: 60px; font-size: var(--schrift-gross); }
+  .sen-thk-sache .t b { font-size: var(--schrift-text); font-weight: 500; }
   @media (prefers-reduced-motion: reduce) { .sen-thk-spur .neu { animation: none; } }
 </style>
 <div id="senBlatt" class="sen-blatt"></div>
@@ -8330,7 +8385,7 @@ var ZentraleUI = function(exports) {
    * This source code is licensed under the MIT license found in the
    * LICENSE file in the root directory of this source tree.
    */
-  var l$1 = Symbol.for("react.element"), n$1 = Symbol.for("react.portal"), p$3 = Symbol.for("react.fragment"), q$1 = Symbol.for("react.strict_mode"), r = Symbol.for("react.profiler"), t = Symbol.for("react.provider"), u = Symbol.for("react.context"), v$1 = Symbol.for("react.forward_ref"), w = Symbol.for("react.suspense"), x = Symbol.for("react.memo"), y = Symbol.for("react.lazy"), z$1 = Symbol.iterator;
+  var l$1 = Symbol.for("react.element"), n$1 = Symbol.for("react.portal"), p$3 = Symbol.for("react.fragment"), q$1 = Symbol.for("react.strict_mode"), r = Symbol.for("react.profiler"), t = Symbol.for("react.provider"), u = Symbol.for("react.context"), v$1 = Symbol.for("react.forward_ref"), w = Symbol.for("react.suspense"), x = Symbol.for("react.memo"), y$1 = Symbol.for("react.lazy"), z$1 = Symbol.iterator;
   function A$1(a) {
     if (null === a || "object" !== typeof a) return null;
     a = z$1 && a[z$1] || a["@@iterator"];
@@ -8452,7 +8507,7 @@ var ZentraleUI = function(exports) {
     throw a._result;
   }
   var U$1 = { current: null }, V$1 = { transition: null }, W$1 = { ReactCurrentDispatcher: U$1, ReactCurrentBatchConfig: V$1, ReactCurrentOwner: K$3 };
-  function X$2() {
+  function X$1() {
     throw Error("act(...) is not supported in production builds of React.");
   }
   react_production_min.Children = { map: S$2, forEach: function(a, b, e) {
@@ -8480,7 +8535,7 @@ var ZentraleUI = function(exports) {
   react_production_min.StrictMode = q$1;
   react_production_min.Suspense = w;
   react_production_min.__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED = W$1;
-  react_production_min.act = X$2;
+  react_production_min.act = X$1;
   react_production_min.cloneElement = function(a, b, e) {
     if (null === a || void 0 === a) throw Error("React.cloneElement(...): The argument must be a React element, but you passed " + a + ".");
     var d = C$2({}, a.props), c = a.key, k2 = a.ref, h2 = a._owner;
@@ -8518,7 +8573,7 @@ var ZentraleUI = function(exports) {
   };
   react_production_min.isValidElement = O$1;
   react_production_min.lazy = function(a) {
-    return { $$typeof: y, _payload: { _status: -1, _result: a }, _init: T$1 };
+    return { $$typeof: y$1, _payload: { _status: -1, _result: a }, _init: T$1 };
   };
   react_production_min.memo = function(a, b) {
     return { $$typeof: x, type: a, compare: void 0 === b ? null : b };
@@ -8532,7 +8587,7 @@ var ZentraleUI = function(exports) {
       V$1.transition = b;
     }
   };
-  react_production_min.unstable_act = X$2;
+  react_production_min.unstable_act = X$1;
   react_production_min.useCallback = function(a, b) {
     return U$1.current.useCallback(a, b);
   };
@@ -13329,7 +13384,7 @@ var ZentraleUI = function(exports) {
     if (5 === d || 6 === d) a = a.stateNode, b ? c.insertBefore(a, b) : c.appendChild(a);
     else if (4 !== d && (a = a.child, null !== a)) for (Wj(a, b, c), a = a.sibling; null !== a; ) Wj(a, b, c), a = a.sibling;
   }
-  var X$1 = null, Xj = false;
+  var X = null, Xj = false;
   function Yj(a, b, c) {
     for (c = c.child; null !== c; ) Zj(a, b, c), c = c.sibling;
   }
@@ -13342,23 +13397,23 @@ var ZentraleUI = function(exports) {
       case 5:
         U || Lj(c, b);
       case 6:
-        var d = X$1, e = Xj;
-        X$1 = null;
+        var d = X, e = Xj;
+        X = null;
         Yj(a, b, c);
-        X$1 = d;
+        X = d;
         Xj = e;
-        null !== X$1 && (Xj ? (a = X$1, c = c.stateNode, 8 === a.nodeType ? a.parentNode.removeChild(c) : a.removeChild(c)) : X$1.removeChild(c.stateNode));
+        null !== X && (Xj ? (a = X, c = c.stateNode, 8 === a.nodeType ? a.parentNode.removeChild(c) : a.removeChild(c)) : X.removeChild(c.stateNode));
         break;
       case 18:
-        null !== X$1 && (Xj ? (a = X$1, c = c.stateNode, 8 === a.nodeType ? Kf(a.parentNode, c) : 1 === a.nodeType && Kf(a, c), bd(a)) : Kf(X$1, c.stateNode));
+        null !== X && (Xj ? (a = X, c = c.stateNode, 8 === a.nodeType ? Kf(a.parentNode, c) : 1 === a.nodeType && Kf(a, c), bd(a)) : Kf(X, c.stateNode));
         break;
       case 4:
-        d = X$1;
+        d = X;
         e = Xj;
-        X$1 = c.stateNode.containerInfo;
+        X = c.stateNode.containerInfo;
         Xj = true;
         Yj(a, b, c);
-        X$1 = d;
+        X = d;
         Xj = e;
         break;
       case 0:
@@ -13415,23 +13470,23 @@ var ZentraleUI = function(exports) {
         a: for (; null !== h2; ) {
           switch (h2.tag) {
             case 5:
-              X$1 = h2.stateNode;
+              X = h2.stateNode;
               Xj = false;
               break a;
             case 3:
-              X$1 = h2.stateNode.containerInfo;
+              X = h2.stateNode.containerInfo;
               Xj = true;
               break a;
             case 4:
-              X$1 = h2.stateNode.containerInfo;
+              X = h2.stateNode.containerInfo;
               Xj = true;
               break a;
           }
           h2 = h2.return;
         }
-        if (null === X$1) throw Error(p$1(160));
+        if (null === X) throw Error(p$1(160));
         Zj(f2, g, e);
-        X$1 = null;
+        X = null;
         Xj = false;
         var k2 = e.alternate;
         null !== k2 && (k2.return = null);
@@ -16095,7 +16150,7 @@ var ZentraleUI = function(exports) {
     const startOben = k2.art === "vor" || k2.art === "vorbei";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "tg-karte hk", "aria-label": "Heute", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "hk-k", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { onClick: wechseln, "aria-expanded": String(auf2), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Heute" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Termine" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hk-datum", children: F.cosKalDatum(d.h) + " " + (auf2 ? "▴" : "▾") })
       ] }) }),
       k2.art !== "leer" && (auf2 || startOben) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Start$1, { d, k: k2 }) : null,
@@ -16400,6 +16455,7 @@ var ZentraleUI = function(exports) {
         Z$1.altFrage ? /* @__PURE__ */ jsxRuntimeExports.jsx(AltFrage, {}) : lauf ? /* @__PURE__ */ jsxRuntimeExports.jsx(LaufKasten, { x: lauf.x, d }, "lk" + lauf.x.b.key.split("|")[0]) : /* @__PURE__ */ jsxRuntimeExports.jsx(AlsNaechstes, { d }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(ToDo, { d, busy })
       ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Heute" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(HeuteKarte, { d, k: k2 })
     ] });
   }
@@ -17126,7 +17182,7 @@ var ZentraleUI = function(exports) {
     const k2 = [];
     for (let n2 = 1; n2 <= 10; n2++) {
       const ist = an === n2;
-      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => onWahl(n2, ist), style: stil(ist ? anStil : A$2.skalaTon(f2, n2)), children: n2 }, n2));
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: ist ? "an" : void 0, onClick: () => onWahl(n2, ist), style: stil(ist ? anStil : A$2.skalaTon(f2, n2)), children: n2 }, n2));
     }
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "skala", children: k2 });
   }
@@ -39090,15 +39146,16 @@ img.ProseMirror-separator {
     return bereiche.filter((b) => b.felder.some((f2) => f2.typ === "bloecke") || b.felder.some((f2) => !feldLeer(f2))).map((b) => Object.assign(b, { bloecke: b.felder.some((f2) => f2.typ === "bloecke"), unten: b.felder.some((f2) => f2.typ === "mac") }));
   }
   const spalten = () => A$2.macSpalten();
+  const ZEILE = { 1: 0, 0: 1, 2: 2 }, NAME_B$1 = 52, ABSTAND = 20;
   function RingeSvg({ stand: stand2 }) {
     if (!stand2) return null;
-    const S2 = A$2.SAEULE;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg", viewBox: "0 36 " + S2.breite + " " + (S2.name - 34), "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "14", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { "data-spur": i2, className: A$2.saeuleOffen(A$2.tagIso, stand2.teile[i2]) ? "offen" : void 0, x1: S2.x[i2], y1: S2.unten, x2: S2.x[i2], y2: S2.oben, stroke: r2[2] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: S2.x[i2], y1: S2.unten, x2: S2.x[i2], y2: S2.oben, stroke: r2[2], strokeDasharray: A$2.ringDash(i2, stand2.alt[i2]), style: (stand2.alt[i2] || 0) > 4e-3 ? void 0 : { opacity: 0 } })
-      ] }, i2)) }),
-      A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", "data-name": i2, x: S2.x[i2], y: S2.name, textAnchor: "middle", fill: r2[2], children: r2[1] }, "n" + i2))
+    const S2 = A$2.SAEULE, L2 = S2.unten - S2.oben, y2 = (i2) => 10 + ZEILE[i2] * ABSTAND;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer", viewBox: "0 0 " + (NAME_B$1 + L2 + 6) + " 60", "aria-hidden": "true", children: [
+      A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", "data-name": i2, x: "0", y: y2(i2), dominantBaseline: "central", fill: r2[2], children: r2[1] }, "n" + i2)),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "7", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { "data-spur": i2, className: A$2.saeuleOffen(A$2.tagIso, stand2.teile[i2]) ? "offen" : void 0, x1: NAME_B$1 + 3, y1: y2(i2), x2: NAME_B$1 + 3 + L2, y2: y2(i2), stroke: r2[2] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: NAME_B$1 + 3, y1: y2(i2), x2: NAME_B$1 + 3 + L2, y2: y2(i2), stroke: r2[2], strokeDasharray: A$2.ringDash(i2, stand2.alt[i2]), style: (stand2.alt[i2] || 0) > 4e-3 ? void 0 : { opacity: 0 } })
+      ] }, i2)) })
     ] });
   }
   function RingeLegende({ stand: stand2 }) {
@@ -39152,18 +39209,18 @@ img.ProseMirror-separator {
     ] });
   }
   function Bereich({ farbe: farbe2, name, children }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
       name,
       children
     ] });
   }
-  function Karte({ b, nachFeld, unten }) {
+  function Karte({ b, nachFeld, unten, titel }) {
     const offen2 = b.bloecke ? 0 : A$2.ernKarteOffen(b.felder);
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : "") + (ohneKopf ? " notiz-karte" : ""), children: [
-      b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
+      b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: titel || b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
       b.felder.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2 }),
         nachFeld ? nachFeld(f2) : null
@@ -39196,13 +39253,13 @@ img.ProseMirror-separator {
   }
   function Kasten$1({ oben, gross, grossKlasse, unten }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-px-6 tw-py-5 tw-rounded-gross tw-bg-chip tw-text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-text-schrift-mini tw-text-leise tw-uppercase tw-tracking-[.04em]", children: oben }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-text-schrift-mini tw-text-leise", children: oben }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: grossKlasse, children: gross }),
       unten != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-block tw-text-schrift-klein tw-text-leise tw-mt-1 tw-truncate", children: unten }) : null
     ] });
   }
   function Kasten2({ klasse, abstand, children }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zwei tw-grid tw-grid-cols-[1fr_1fr] tw-gap-5 [&>div>b]:tw-text-schrift-titel [&>div>b]:tw-tabular-nums" + (abstand ? " tw-mt-5" : "") + (klasse ? " " + klasse : ""), children });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zwei tw-grid tw-grid-cols-2 tw-gap-5 [&>div>b]:tw-text-schrift-titel [&>div>b]:tw-tabular-nums" + (abstand ? " tw-mt-5" : "") + (klasse ? " " + klasse : ""), children });
   }
   function schritteDa() {
     if (A$2.P.felder.some((f2) => A$2.koeFeld(f2) && /^schritte/.test(A$2.kleinName(f2)))) return false;
@@ -39679,33 +39736,33 @@ img.ProseMirror-separator {
     const w2 = wocheSpur();
     if (!w2) return null;
     const { tage, leiste: l2 } = w2;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte woche-karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(Bereich, { farbe: "var(--woche)", name: "Woche", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wk-schnitt", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: w2.nFertig + " Tage" }),
-          w2.schnitt == null ? "" : "Ø " + k1(w2.schnitt)
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte woche-karte", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(Bereich, { farbe: "var(--woche)", name: "Tageszahl", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: w2.nFertig + " Tage" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wk-pfeil", "aria-label": "Wochenansicht öffnen", onClick: () => {
+            A$2.haptik();
+            A$2.wocheOeffnen();
+          }, children: "›" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wk-pfeil", "aria-label": "Wochenansicht öffnen", onClick: () => {
-          A$2.haptik();
-          A$2.wocheOeffnen();
-        }, children: "›" })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gross-zahl", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2.schnitt == null ? "–" : k1(w2.schnitt) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "im Schnitt" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-balken", children: tage.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-tag" + (t2.heute ? " heute" : ""), "aria-label": t2.name + (t2.wert == null ? "" : ", Tag " + k1(t2.wert)), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-wert" + (t2.wert == null ? " leer" : ""), children: t2.wert == null ? "·" : k1(t2.wert) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-bahn", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { height: t2.wert == null ? "0%" : Math.max(8, t2.wert * 10) + "%" } }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: t2.kurz }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-schlaf" + (t2.schlaf ? "" : " leer"), children: t2.schlaf || "·" })
+        ] }, t2.iso)) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-schlaf-name", children: "Schlaf der Nacht davor" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-gruppe", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { l: w2.zahlen.oben }) })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-balken", children: tage.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-tag" + (t2.heute ? " heute" : ""), "aria-label": t2.name + (t2.wert == null ? "" : ", Tag " + k1(t2.wert)), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-wert" + (t2.wert == null ? " leer" : ""), children: t2.wert == null ? "·" : k1(t2.wert) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-bahn", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { height: t2.wert == null ? "0%" : Math.max(8, t2.wert * 10) + "%" } }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: t2.kurz }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-schlaf" + (t2.schlaf ? "" : " leer"), children: t2.schlaf || "·" })
-      ] }, t2.iso)) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-schlaf-name", children: "Schlaf der Nacht davor" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-gruppe", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { l: w2.zahlen.oben }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-gruppe", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("h4", { children: [
-          "Ott und Drinks",
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-            "längste Strecke ohne Ott ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: l2.laengste }),
-            l2.laengste === 1 ? " Tag" : " Tage"
-          ] })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte woche-karte ott-karte", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--woche)", name: "Ott und Drinks", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "30 Tage" }) }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gross-zahl", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: l2.laengste }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (l2.laengste === 1 ? "Tag" : "Tage") + " längste Strecke ohne Ott" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$4, { l: l2 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { l: w2.zahlen.ott })
@@ -39731,9 +39788,9 @@ img.ProseMirror-separator {
   function vorTag() {
     A$2.tagKopf(false);
   }
-  function teil(b) {
+  function teil(b, titel) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0 }),
       b.bloecke ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
     ] }, b.name);
   }
@@ -39750,26 +39807,31 @@ img.ProseMirror-separator {
     const woche = /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte$1, {}, "woche");
     const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
     const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
+    const ab2 = (name2) => /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name2 }, "ab-" + name2);
+    const TITEL = { geld: "Ausgaben", kopf: "Check-in" };
+    const mit = (b) => [ab2(b.name), teil(b, TITEL[name(b)])];
+    const jetztT = fokus.length ? [ab2("Jetzt"), ...fokus.map(teil)] : [], notizT = notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : [];
     const n2 = spalten();
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       listen,
-      fokus.map(teil),
-      notizK.map(teil),
+      jetztT,
+      notizT,
+      ab2("Woche"),
       woche,
-      karten.filter((b) => notizK.indexOf(b) === -1).map(teil),
+      karten.filter((b) => notizK.indexOf(b) === -1).map(mit),
       unten.map(teil),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
     ] });
     const sp = Array.from({ length: n2 }, () => []);
     if (n2 === 3) {
-      sp[0].push(...fokus.map(teil));
-      sp[1].push(...notizK.map(teil), woche, ...listen, ...unten.map(teil));
-      sp[2].push(...kopfK.map(teil), ...rest.map(teil));
+      sp[0].push(...jetztT);
+      sp[1].push(...notizT, ab2("Woche"), woche, ...listen, ...unten.map(teil));
+      sp[2].push(...kopfK.map(mit), ...rest.map(mit));
     } else {
-      sp[0].push(...fokus.map(teil), ...notizK.map(teil), ...listen, ...unten.map(teil));
-      sp[1].push(...kopfK.map(teil), woche, ...rest.map(teil));
+      sp[0].push(...jetztT, ...notizT, ...listen, ...unten.map(teil));
+      sp[1].push(...kopfK.map(mit), ab2("Woche"), woche, ...rest.map(mit));
     }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
@@ -41337,7 +41399,7 @@ img.ProseMirror-separator {
     });
     return p2.map((x2) => Math.round(x2 * 10) / 10);
   }
-  const X = [110, 132, 154], UNTEN = 125, OBEN = 43, L = UNTEN - OBEN;
+  const L = 82, NAME_B = 52, WERT_B = 26, y = (i2) => 10 + i2 * 20;
   const dash = (p2) => (L * Math.min(10, Math.max(0, p2)) / 10).toFixed(1) + " " + (2 * L).toFixed(1);
   let stand = { iso: null, p: [0, 0, 0] };
   function Saeulen({ d, p: p2 }) {
@@ -41353,41 +41415,40 @@ img.ProseMirror-separator {
         });
       }));
     }, []);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "ringe-svg", viewBox: "0 36 168 96", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "14", strokeLinecap: "round", children: QUELLEN.map((q2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("line", { x1: X[i2], y1: UNTEN, x2: X[i2], y2: OBEN, stroke: q2[1], opacity: ".18" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: X[i2], y1: UNTEN, x2: X[i2], y2: OBEN, stroke: q2[1], strokeDasharray: dash(alt[i2]), style: alt[i2] > 0 ? void 0 : { opacity: 0 } })
-    ] }, i2)) }) });
+    const x0 = NAME_B + 3, breit = NAME_B + L + 6 + WERT_B;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer sen-balken", viewBox: "0 0 " + breit + " 60", "aria-hidden": "true", children: [
+      QUELLEN.map((q2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", x: "0", y: y(i2), dominantBaseline: "central", children: q2[0] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "sen-wert", x: breit, y: y(i2), dominantBaseline: "central", textAnchor: "end", children: S.zahl(p2[i2]) })
+      ] }, "t" + i2)),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "7", strokeLinecap: "round", children: QUELLEN.map((q2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { x1: x0, y1: y(i2), x2: x0 + L, y2: y(i2), stroke: q2[1], opacity: ".18" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: x0, y1: y(i2), x2: x0 + L, y2: y(i2), stroke: q2[1], strokeDasharray: dash(alt[i2]), style: alt[i2] > 0 ? void 0 : { opacity: 0 } })
+      ] }, i2)) })
+    ] });
   }
   function Kopf$3({ d }) {
     const h2 = A$2.heute(), p2 = quellen(d), t2 = Number(d.tiefe) || 0;
     const name = d.datum === h2 ? "Tiefe heute" : d.datum === A$2.tagPlus(h2, -1) ? "Tiefe gestern" : "Tiefe " + A$2.label(d.datum);
     const gestern = (d.wocheTage || []).find((x2) => x2.tag === A$2.tagPlus(d.datum, -1));
     const stufe2 = Math.round(Math.min(10, Math.max(0, t2)));
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-kopf", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tageszahl", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben links" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ringe-kreis mit", id: "senRinge", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Saeulen, { d, p: p2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "senHeute", "aria-label": name, className: "zahl" + (Date.now() < S.popBis ? " pop" : ""), style: { background: "color-mix(in srgb, var(--sen) " + (8 + stufe2 * 4.5) + "%, var(--karte))" }, children: S.zahl(d.tiefe) })
-        ] }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "neben", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Woche" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "senWoche", children: S.zahl(d.woche) })
-          ] }),
-          gestern ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Gestern" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: S.zahl(gestern.tiefe) })
-          ] }) : null
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-legende", children: QUELLEN.map((q2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: q2[1] } }),
-        q2[0],
-        " ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: S.zahl(p2[i2]) })
-      ] }, i2)) })
-    ] });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-kopf", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tageszahl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben links" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ringe-kreis mit", id: "senRinge", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Saeulen, { d, p: p2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "senHeute", "aria-label": name, className: "zahl" + (Date.now() < S.popBis ? " pop" : ""), style: { background: "color-mix(in srgb, var(--sen) " + (8 + stufe2 * 4.5) + "%, var(--karte))" }, children: S.zahl(d.tiefe) })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "neben", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Woche" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "senWoche", children: S.zahl(d.woche) })
+        ] }),
+        gestern ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Gestern" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: S.zahl(gestern.tiefe) })
+        ] }) : null
+      ] })
+    ] }) });
   }
   function QuellKopf({ i: i2, name, punkte }) {
     const p2 = Number(punkte) || 0;
@@ -41574,27 +41635,31 @@ img.ProseMirror-separator {
     ] });
   }
   function Leiste$2({ t: t2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste", children: [
-      t2.offen.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste-offen", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was bleibt?" }),
-        t2.offen.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-leiste-werk", onClick: () => S.satzOffen(w2.id), "aria-label": "Ein Satz zu " + w2.titel, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: w2, klein: true }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "Satz" })
-        ] }, w2.id))
-      ] }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste-wege", children: [
-        t2.aktiv.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheNeu(), children: "+ Dazu" }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzBlatt(), children: "Ein Satz" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.parkplatz(), children: "Parkplatz" })
-      ] }),
-      t2.lose.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-lose", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips klein", children: [
-          t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzZuordnen(s.schluessel, x2.id), children: x2.name }, x2.id)),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.satzWeg(s.schluessel), "aria-label": "Satz entfernen", children: "Entfernen" })
-        ] })
-      ] }, s.schluessel))
+    const werke = t2.offen.length ? t2.offen.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-leiste-werk", onClick: () => S.satzOffen(w2.id), "aria-label": "Ein Satz zu " + w2.titel, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: w2, klein: true }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2.titel }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "Satz" })
+    ] }, w2.id)) : null;
+    const wege = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste-wege", children: [
+      t2.aktiv.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheNeu(), children: "+ Dazu" }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzBlatt(), children: "Ein Satz" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.parkplatz(), children: "Parkplatz" })
+    ] });
+    const lose = t2.lose.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-lose", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips klein", children: [
+        t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzZuordnen(s.schluessel, x2.id), children: x2.name }, x2.id)),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.satzWeg(s.schluessel), "aria-label": "Satz entfernen", children: "Entfernen" })
+      ] })
+    ] }, s.schluessel));
+    if (!werke && !t2.lose.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leiste", children: wege });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Was bleibt?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-leiste mit", children: [
+        werke ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leiste-offen", children: werke }) : null,
+        lose,
+        wege
+      ] })
     ] });
   }
   function Themen({ d }) {
@@ -41781,8 +41846,11 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
-        "Woche",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-rechts", children: "Ø " + S.zahl(schnitt2) + " am Tag" })
+        "Woche"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gross-zahl", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Ø " + S.zahl(schnitt2) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "am Tag" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-woche", children: t2.map((x2, i2) => {
         const zukunft = x2.tag > A$2.heute();
@@ -41800,16 +41868,22 @@ img.ProseMirror-separator {
     return m2 >= 60 ? Math.floor(m2 / 60) + " h" + (m2 % 60 ? " " + m2 % 60 + " min" : "") : m2 + " min";
   };
   const KLEIN = [
-    { id: "handy", name: "Handy", text: (d) => d.handy && d.handy.frei ? dauer(d.handy.frei.min) + " frei" : "noch nichts", B: Handy },
-    { id: "gang", name: "Gehen", text: (d) => gangDa(d) && d.gang.length ? dauer(d.gang.reduce((a, x2) => a + (x2.min || 0), 0)) : "noch nicht", da: gangDa, B: Gang },
-    { id: "bildschirm", name: "Bildschirm", text: (d) => d.handy && d.handy.zeit != null ? dauer(d.handy.zeit) + " iPhone" : "ansehen", B: BildschirmK }
+    { id: "handy", name: "Handy", text: (d) => d.handy && d.handy.frei ? [dauer(d.handy.frei.min), "frei"] : ["noch nichts"], B: Handy },
+    { id: "gang", name: "Gehen", text: (d) => gangDa(d) && d.gang.length ? [dauer(d.gang.reduce((a, x2) => a + (x2.min || 0), 0))] : ["noch nicht"], da: gangDa, B: Gang },
+    { id: "bildschirm", name: "Bildschirm", text: (d) => d.handy && d.handy.zeit != null ? [dauer(d.handy.zeit), "iPhone"] : ["ansehen"], B: BildschirmK }
   ];
   function Klein({ d }) {
     const da2 = KLEIN.filter((k2) => !k2.da || k2.da(d)), mac2 = A$2.macSpalten() >= 3;
-    const knopf = (k2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: S.auf(k2.id) ? "an" : "", onClick: () => S.klappen(k2.id), "aria-expanded": S.auf(k2.id), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2.name }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: k2.text(d) })
-    ] }, k2.id);
+    const knopf = (k2) => {
+      const [w2, u2] = k2.text(d);
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: S.auf(k2.id) ? "an" : "", onClick: () => S.klappen(k2.id), "aria-expanded": S.auf(k2.id), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          w2,
+          u2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " " + u2 }) : null
+        ] })
+      ] }, k2.id);
+    };
     if (mac2) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein mac", id: "senKlein", children: da2.map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-klein-sp", children: [
       knopf(k2),
       S.auf(k2.id) ? /* @__PURE__ */ jsxRuntimeExports.jsx(k2.B, { d }) : null
@@ -41821,17 +41895,18 @@ img.ProseMirror-separator {
   }
   const ABSCHNITTE = [
     { id: "kopf", breit: true, B: Kopf$3 },
-    { id: "themen", breit: true, B: Themen, da: themenDa },
-    { id: "klein", breit: true, B: Klein },
+    { id: "themen", breit: true, B: Themen, da: themenDa, titel: "Themen" },
+    { id: "klein", breit: true, B: Klein, titel: "Heute" },
     { id: "lesen", B: Lesen, mac: 0 },
     { id: "audio", B: Audio, da: audioDa, mac: 1 },
     { id: "woche", B: Woche, da: wocheDa, mac: 2 }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
+    const wann = A$2.tagIso === h2 ? "Heute" : A$2.tagIso === A$2.tagPlus(h2, -1) ? "Gestern" : "";
     A$2.kopf({
-      titel: A$2.tagIso === h2 ? "Heute" : A$2.tagIso === A$2.tagPlus(h2, -1) ? "Gestern" : A$2.label(A$2.tagIso),
-      datum: "Sensi · " + A$2.label(A$2.tagIso),
+      titel: "Sensi",
+      datum: (wann ? wann + " · " : "") + A$2.label(A$2.tagIso),
       zurueckAus: i2 <= 0,
       vorAus: i2 === -1 || i2 >= liste.length - 1
     });
@@ -41855,7 +41930,10 @@ img.ProseMirror-separator {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Felder, {})
     ] });
-    const teile = ABSCHNITTE.filter((a) => !a.da || a.da(d)).map((a) => ({ a, el: /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d }, a.id) }));
+    const teile = ABSCHNITTE.filter((a) => !a.da || a.da(d)).map((a) => ({ a, el: a.titel ? /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: a.titel }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d })
+    ] }, a.id) : /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d }, a.id) }));
     const n2 = A$2.macSpalten(), kopf2 = teile.filter((x2) => x2.a.breit).map((x2) => x2.el), rest = teile.filter((x2) => !x2.a.breit);
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: teile.map((x2) => x2.el) });
     if (n2 >= 3) {
@@ -44043,8 +44121,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612161254';
-const PWA_NAME = "V197 Toter Code raus";
+const PWA_VERSION = '202612161507';
+const PWA_NAME = "V198 Stil B: Tag und Sensi wie Entwurf B (großer Titel, Abschnitte, Tageszahl als Karte, Kacheln), Chief neue Schrift";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
