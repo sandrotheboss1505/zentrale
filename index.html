@@ -3308,6 +3308,17 @@ function cosVerteilHinweis(pz, summe) {
   return summe > pz ? (summe - pz) + ' zu viel' : (pz - summe === 1 ? '1 fehlt' : (pz - summe) + ' fehlen');
 }
 function cosPlanzahlEigen(iso) { const v = cosMerk('pz|' + iso); return typeof v === 'number' && v >= 0; }
+/* ── Extra als Plus (Sandro 17.12.2026, Karte "Nach hinten als Plus"; gilt ab COS_EIGEN_AB, nie rückwirkend): ein Projekt füllt nur seine
+   eigenen Planplätze und freie Plätze. Was darüber liegt, ist Plus, auch wenn ein anderes Projekt seine Plätze noch leer hat.
+   Vorher (ab Planzahl 01.12.) zählte alles gegen die Planzahl und füllte leere Plätze anderer Projekte.
+   Liste [{ ist, platz }] (Kästchen, eigene Plätze), frei = Plätze ohne Projekt. Antwort: Kästchen, die für den Plan zählen ── */
+const COS_EIGEN_AB = '2026-12-18';
+function cosEigenGilt(iso) { return String(iso || '') >= COS_EIGEN_AB; }
+function cosEigenZaehlen(liste, frei) {
+  let eigen = 0, extra = 0;
+  liste.forEach(x => { const i = Math.max(0, x.ist), p = Math.max(0, x.platz); eigen += Math.min(i, p); extra += Math.max(0, i - p); });
+  return eigen + Math.min(extra, Math.max(0, frei));
+}
 /* ── V95 Startzeit und Gehalten ── */
 /* Gehalten an einem Tag: pro Projekt (ohne System) geschaffte Kästchen (Fokusminuten der Blöcke am Schritt durch 30)
    gegen pt minus jt. tag: alle gehalten (null, wenn nichts geplant), start: erster Los höchstens 10 Minuten nach st
@@ -3339,6 +3350,12 @@ function cosGehalten(iso) {
     Object.keys(proP).forEach(id => { if (!cosSpontan(iso, pt, id)) alle += proP[id].ist; });   // 02.12.: spontane zählen nicht
     Object.keys(jt).forEach(id => { const p = cosPid(id); if (p && p.bereich !== 'System') jSumme += Math.max(0, Number(jt[id]) || 0); });
     joker = Math.min(jSumme, pz); soll = pz - joker; ist = Math.min(alle, soll); ok = alle >= soll;
+    if (cosEigenGilt(iso)) {   // 18.12.: Extra eines Projekts ist Plus, füllt nur freie Plätze (Plätze pro Projekt wie cosPlanPlaetze, in Rangfolge)
+      const ids = Object.keys(proP).filter(id => !cosSpontan(iso, pt, id));   // Reihenfolge der Projekte (Rang), wie die Chips
+      let platz = soll; const liste = [];
+      ids.forEach(id => { const k = Math.min(platz, proP[id].soll); platz -= k; liste.push({ ist: proP[id].ist, platz: k }); });
+      ist = Math.min(cosEigenZaehlen(liste, platz), soll); ok = ist >= soll;
+    }
   }
   const geplantTag = pz !== null ? pz > 0 : soll + joker > 0, st = cosStartVon(iso), h = heute();
   let start = null;
@@ -3767,7 +3784,8 @@ function cosKopfPlan(o) {
    Ein Feld ist ein Kästchen nach cosKq (R5). Fertige Sitzungen pro Block, die laufende ab Los mit derselben Regel (nicht erst bis Dran),
    darum zeigen alle Geräte dasselbe und die Zahl springt bei Pause nicht. Dran ändert nur die Schraffur im laufenden Feld.
    Planfelder: ab Planzahl genau die Menge (Planzahl minus Joker), nach pt in Rangfolge verteilt, was pt zu viel hat fällt weg,
-   was fehlt, sind freie Felder. Ab Planzahl zählen Projekte nicht einzeln: Überschuss füllt freie und leere Felder anderer Projekte, wie cosKopfZahl ── */
+   was fehlt, sind freie Felder. Ab Planzahl zählen Projekte nicht einzeln: Überschuss füllt freie und leere Felder anderer Projekte, wie cosKopfZahl.
+   Ab 18.12. (COS_EIGEN_AB in rechnen_tag.js, Sandro): Überschuss füllt nur freie Felder, der Rest ist Plus ── */
 /* Ab diesem Tag gilt die neue Rechnung. Tage davor (Vortage, Tests mit alter Uhr) bleiben genau wie vorher (cosBalkenFelderAlt) */
 const COS_EINS_AB = '2026-12-12';
 /* lv (Kästchen der laufenden Sitzung) und rest (wachsendes Feld) an einen Chip. Vorher: lv = volle Felder bis Dran, kein rest */
@@ -3813,7 +3831,9 @@ function cosPlanPlaetze(d) {
 function cosKopfZahl(d) {
   const ch = d.chips || [], sys = (d.sysChips || []).reduce((a, c) => a + cosChipK(c), 0);
   if (d.pz != null) {
-    const alle = ch.filter(c => !cosChipSpontan(d, c)).reduce((a, c) => a + cosChipK(c), 0), g = Math.min(alle, d.menge);
+    const eig = cosEigenGilt(d.h) ? cosPlanPlaetze(d) : null;   // 18.12.: Extra eines Projekts füllt nur freie Plätze
+    const alle = ch.filter(c => !cosChipSpontan(d, c)).reduce((a, c) => a + cosChipK(c), 0);
+    const g = Math.min(eig ? cosEigenZaehlen(ch.filter(c => !cosChipSpontan(d, c)).map(c => ({ ist: cosChipK(c), platz: eig.pro[c.p.id] || 0 })), eig.frei) : alle, d.menge);
     return { gehalten: g, plus: alle - g + ch.filter(c => cosChipSpontan(d, c)).reduce((a, c) => a + cosChipK(c), 0) + sys, voll: d.menge > 0 && g >= d.menge };
   }
   let gehalten = 0, plus = sys;
@@ -3824,6 +3844,7 @@ function cosKopfZahl(d) {
 function cosKopfAnteil(d) {
   if (!(d.menge > 0)) return 0;
   if (!(d.h >= COS_EINS_AB)) return cosBalkenAnteil(d.balkenMin, d.menge);
+  if (cosEigenGilt(d.h)) return cosBalkenFelder(d).q * cosPlanPlaetze(d).n / d.menge;   // 18.12.: nur was in den Planplätzen steht
   const ch = (d.chips || []).filter(c => d.pz == null || !cosChipSpontan(d, c));
   return ch.reduce((a, c) => a + cosChipK(c) * COS_MIN + (c.rest || 0) + cosChipAn(c).reduce((x, m) => x + m, 0), 0) / (d.menge * COS_MIN);
 }
@@ -3852,14 +3873,14 @@ function cosBalkenFelder(d) {
   // 1. volle Kästchen in die eigenen Felder, 2. ab Planzahl Überschuss in freie, dann leere Felder anderer Projekte
   ch.forEach(c => { const s = st[c.p.id]; slots.forEach(f => { if (s.k > 0 && f.eigen === c.p.id && !f.c) { setze(f, c, COS_MIN); s.u++; s.k--; } }); });
   if (mitPz) {
-    const ziele = slots.filter(f => f.eigen === null).concat(slots.filter(f => f.eigen !== null));
+    const ziele = slots.filter(f => f.eigen === null).concat(cosEigenGilt(d.h) ? [] : slots.filter(f => f.eigen !== null));   // 18.12.: nie in Plätze anderer Projekte
     ch.filter(c => !cosChipSpontan(d, c)).forEach(c => { const s = st[c.p.id]; ziele.forEach(f => { if (s.k > 0 && !f.c) { setze(f, c, COS_MIN); s.u++; s.k--; } }); });
   }
   // 3. angefangene Felder (fertige Sitzungen unter 15 Min), dann das wachsende: eigenes leeres Feld, ab Planzahl sonst ein leeres, sonst Plus
   ch.forEach(c => {
     const s = st[c.p.id];
     if (s.k > 0) return;
-    const platz = () => slots.find(x => !x.c && x.eigen === c.p.id) || (mitPz && !cosChipSpontan(d, c) ? slots.find(x => !x.c) : null);
+    const platz = () => slots.find(x => !x.c && x.eigen === c.p.id) || (mitPz && !cosChipSpontan(d, c) ? slots.find(x => !x.c && (x.eigen === null || !cosEigenGilt(d.h))) : null);
     while (s.a.length) { const f = platz(); if (!f) break; setze(f, c, s.a.shift()); f.teil = true; f.an = true; s.u++; }
     if (!s.r || s.a.length) return;
     const f = platz();
@@ -44283,8 +44304,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612171151';
-const PWA_NAME = "V204 Alltag Stufe 2: Check in geht bei schlechtem Netz nicht verloren und nie doppelt, Tageszeile von selbst, roter Punkt nur morgens und abends";
+const PWA_VERSION = '202612171213';
+const PWA_NAME = "V205 Extra-Kästchen eines Projekts stehen als Plus hinten statt im Platz eines anderen Projekts (ab 18.12.)";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
