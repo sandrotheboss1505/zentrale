@@ -6033,6 +6033,10 @@ function cosRueckModell(a) {
 /* 12.12.2026: Ohne Plan für heute ist Plus und Minus nur ein Entwurf auf diesem Gerät (cosPlanEntwurf). Erst Passt schreibt pt|heute.
    Vorher setzte schon ein Tipp auf Plus den ganzen Vorschlag als Plan (Samstag 12.12. ohne Passt). Steht der Plan schon, wie bisher direkt */
 let cosPlanEntwurf = null;   // { iso, pl } bis Passt, nur auf dieser Seite
+/* Alltag Stufe 3 (17.12.2026, Prüfung 12-01, 15-01): kam Sandro aus dem Tag ("Im Chief" in der Fokus Karte, Tag ohne Verteilung), geht es nach
+   Passt gleich zurück in den Tag, wo Los steht. Vorher blieb der Chief offen und "Los geht's" stand auf dem falschen Reiter (4 Tipps, 2 Reiterwechsel) */
+let cosZurueckTag = false;
+function cosVornehmenImChief() { chiefOeffnen(); cosZurueckTag = true; }
 function cosPlanEntwurfVon(iso) { return cosPlanEntwurf && cosPlanEntwurf.iso === iso && !cosPlanLesen(iso) ? cosPlanEntwurf.pl : null; }
 function cosPlanSetzen(pid, d) {
   const h = heute(), fest = !!cosPlanLesen(h);
@@ -6059,6 +6063,7 @@ function cosPlanPasstJetzt() {
   cosPlanEntwurf = null;
   const n = Object.keys(pl).reduce((x, id) => x + (pl[id] || 0), 0);
   melden(n ? n + (n === 1 ? ' Kästchen' : ' Kästchen') + ' vorgenommen. Los geht’s.' : 'Heute ohne Kästchen.');
+  if (cosZurueckTag && ansicht === 'chief' && typeof tagOeffnen === 'function') { cosZurueckTag = false; tagOeffnen(); return; }
   if (ansicht === 'tag') heuteNeu(); else zeichnen();
 }
 let cosPlanPop = null, cosReinT = 0;   // V67: zuletzt geändertes Projekt (federt), Zeit des Passt (Zeilen gleiten herein)
@@ -6850,7 +6855,7 @@ function cosRundeFertig() {
 
 /* ── Einhängen ── */
 /* Leiste unten: Chief (React ruft das, ui/src/basis/gerust.jsx) */
-function chiefOeffnen() { ansicht = 'chief'; cosProjekt = null; zeichnen(); cosLaden(false); window.scrollTo(0, 0); }
+function chiefOeffnen() { if (typeof cosZurueckTag !== 'undefined') cosZurueckTag = false; ansicht = 'chief'; cosProjekt = null; zeichnen(); cosLaden(false); window.scrollTo(0, 0); }
 (function () {
   // Seit V153 (B1): kein eigener Aufruf mehr beim Laden und Wiederkommen, der Chief kommt mit der Abfrage der App (app/basis/start.js)
   document.addEventListener('keydown', e => {
@@ -8373,6 +8378,7 @@ var ZentraleUI = function(exports) {
     zeitSetzen: (id2, v2) => zeitSetzen(id2, v2),
     vorabendIso: () => vorabendIso(),
     vorabendSetzen: (id2, v2) => vorabendSetzen(id2, v2),
+    vorabendWert: (id2, v2) => vorabendWert(id2, v2),
     jetztSetzen: (id2) => jetztSetzen(id2),
     textSetzen: (id2, v2) => textSetzen(id2, v2),
     eintragNeu: (id2, n2) => eintragNeu(id2, n2),
@@ -16197,9 +16203,14 @@ var ZentraleUI = function(exports) {
         ] })
       ] });
     }
+    const unverteilt = d.pz != null && d.menge > 0 && !(d.tp && d.tp.planP) && d.h === F.heute() && !F.cosLaeuftEtwas();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$2, { d, k: k2 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 }),
+      unverteilt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-leerzeile", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Heute " + d.menge + " Kästchen, noch nicht verteilt." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tg-imchief", onClick: () => F.cosVornehmenImChief(), children: "Verteilen" })
+      ] }) : null
     ] });
   }
   const MERK = "zentrale_heute_kal";
@@ -17346,10 +17357,10 @@ var ZentraleUI = function(exports) {
       ] }) : null
     ] });
   }
-  function Wahl({ f: f2, id: id2, name, w: w2, s }) {
+  function Wahl({ f: f2, id: id2, name, w: w2, s, vorabend }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: typeof w2 === "string" ? w2 : "", ton: A$2.ton(f2, s) }), children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "skala wahl", children: A$2.WAHL.map((x2, i2) => {
       const an = w2 === x2;
-      return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => A$2.setzen(id2, an ? "" : x2), style: stil(an ? A$2.ton(f2, s) || "background:" + f2.farbe : A$2.skalaTon(f2, 3 + i2 * 3)), children: x2 }, x2);
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => vorabend ? A$2.vorabendWert(id2, an ? "" : x2) : A$2.setzen(id2, an ? "" : x2), style: stil(an ? A$2.ton(f2, s) || "background:" + f2.farbe : A$2.skalaTon(f2, 3 + i2 * 3)), children: x2 }, x2);
     }) }) });
   }
   function Zaehler({ text, ton: ton2, leer: leer2, onMinus, onPlus }) {
@@ -39230,10 +39241,10 @@ img.ProseMirror-separator {
   function feldLeer(f2) {
     return f2.typ === "tasks" && A$2.P.felder.some((x2) => x2.typ === "bloecke");
   }
-  function Feld({ f: f2, vorabend }) {
+  function Feld({ f: f2, vorabend, name }) {
     if (feldLeer(f2)) return null;
     const w2 = A$2.wertVon(f2.spalte, vorabend ? A$2.vorabendIso() : void 0), s = A$2.stufe(f2, w2), id2 = feldId(f2);
-    const p2 = { f: f2, id: id2, name: f2.spalte.replace(" 1/10", ""), w: w2, s, vorabend };
+    const p2 = { f: f2, id: id2, name: name || f2.spalte.replace(" 1/10", ""), w: w2, s, vorabend };
     switch (f2.typ) {
       case "skala":
         return f2.mehrfach ? /* @__PURE__ */ jsxRuntimeExports.jsx(Mehrfach, { ...p2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Skala, { ...p2 });
@@ -39369,12 +39380,13 @@ img.ProseMirror-separator {
       children
     ] });
   }
-  function Karte({ b, nachFeld, unten, titel, vorabend }) {
+  function Karte({ b, nachFeld, unten, titel, vorabend, vorne }) {
     const offen2 = b.bloecke ? 0 : A$2.ernKarteOffen(b.felder);
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (ruhig ? " ruhig" : "") + (ohneKopf ? " notiz-karte" : ""), children: [
       b.bloecke || ohneKopf ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: b.farbe, name: titel || b.name, symbol: b.name, children: offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: offen2 + " offen" }) : null }),
+      vorne,
       b.felder.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: vorabend ? vorabend(f2) : false }),
         nachFeld ? nachFeld(f2) : null
@@ -39963,9 +39975,15 @@ img.ProseMirror-separator {
     A$2.tagKopf(false);
     if (A$2.werteVon() && A$2.tagIso === A$2.heute()) vorladen(A$2.tagIso);
   }
+  function vbGestern(b) {
+    const f2 = (b.felder || []).find((x2) => x2.spalte === "Vb" && x2.typ === "wahl"), vor = A$2.vorabendIso();
+    if (!f2 || A$2.tagIso !== A$2.heute() || !A$2.werteVon(vor)) return null;
+    const w2 = A$2.wertVon("Vb", vor);
+    return w2 == null || w2 === "" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: "Vb gestern" }) : null;
+  }
   function teil(b, titel) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0, vorne: vbGestern(b) }),
       b.bloecke ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
     ] }, b.name);
   }
@@ -39992,9 +40010,10 @@ img.ProseMirror-separator {
       listen,
       jetztT,
       notizT,
+      kopfK.map(mit),
       ab2("Woche"),
       woche,
-      karten.filter((b) => notizK.indexOf(b) === -1).map(mit),
+      rest.map(mit),
       unten.map(teil),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
@@ -44307,7 +44326,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612171220';
+const PWA_VERSION = '202612171249';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -47591,7 +47610,8 @@ function ernKarteOffen(felder) {
   const h = heute(), tag = tagIso === h ? 'heute' : tagIso === tagPlus(h, -1) ? 'gestern' : '';
   if (!tag) return 0;
   const sp = (felder || []).map(f => f.spalte);
-  return ernOffen().filter(x => x.tag === tag && sp.indexOf(x.spalte) !== -1).length;
+  // Alltag Stufe 3: Vb gestern steht im Check-in von heute (Tag.jsx), darum zählt es dort mit
+  return ernOffen().filter(x => sp.indexOf(x.spalte) !== -1 && (x.tag === tag || (tag === 'heute' && x.tag === 'gestern' && x.spalte === 'Vb'))).length;
 }
 function ernFeldOffen(spalte) { return tagIso === heute() && ernOffen().some(x => x.tag === 'heute' && x.spalte === spalte); }
 /* Nach eigenem Speichern der Notiz: Fenster lokal dazu (der Server merkt es sich auch, kommt mit dem nächsten Paket) */
@@ -47948,6 +47968,19 @@ function vorabendSetzen(id, txt) {
   zeichnen();
   nacheinander('appSpeichern', vor, f.spalte, wert, f.typ);
 }
+/* Alltag Stufe 3 (17.12.2026, Prüfung 2-04, 8-02): Vb von gestern steht morgens im Check-in von heute und schreibt in die Zeile von gestern,
+   ohne Blättern. Wert wie bei setzen (Wahl: nono, hmm, si), Rückgängig gilt für gestern, die Meldung nennt den Tag */
+function vorabendWert(id, wert) {
+  const f = feldVon(id), vor = vorabendIso(), t = werteVon(vor);
+  if (!t) { melden('Gestern gibt es noch nicht'); return; }
+  const alt = wertVon(f.spalte, vor);
+  merken({ art: 'feld', tag: vor, id: id, alt: alt == null ? '' : alt, name: nameVon(f) + tagWort(vor) });
+  const x = t[f.spalte] || (t[f.spalte] = { wert: null, anzeige: '' });
+  x.wert = wert === '' ? null : wert; x.anzeige = wert === '' ? '' : String(wert);
+  haptik(); zeichnen();
+  const text = nameVon(f) + tagWort(vor) + ' gespeichert';
+  nacheinander('appSpeichern', vor, f.spalte, wert, f.typ).then(ok => { if (ok && offen === 0) melden(text); });
+}
 function textSetzen(id, txt) {
   const f = feldVon(id);
   const alt = wertVon(f.spalte);
@@ -48173,7 +48206,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:20</div>
+<div id="testband">TEST 12:49</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
