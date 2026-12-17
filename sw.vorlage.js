@@ -5,6 +5,7 @@
 const VORSILBE = '__VORSILBE__';
 const CACHE = VORSILBE + '__VERSION__';
 const HUELLE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const NETZ_MS = 1500;
 const ERN_CACHE = VORSILBE + 'ern', ERN_KEY = 'ern.json';   // { api, t }, bleibt bei neuer Version (activate löscht nur Versionsnummern)
 
 self.addEventListener('install', e => {
@@ -19,11 +20,23 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   // cache: 'no-cache' fragt GitHub jedes Mal, ob es Neues gibt (sonst hält der Browser die Seite bis zu 10 Minuten, max-age=600).
   // Unverändert antwortet GitHub kurz mit 304, das kostet kaum etwas.
-  e.respondWith(fetch(r, { cache: 'no-cache' }).then(antwort => {
+  let ablegen = null;
+  const netz = fetch(r, { cache: 'no-cache' }).then(antwort => {
     const kopie = antwort.clone();
-    caches.open(CACHE).then(c => c.put(r, kopie));
+    ablegen = caches.open(CACHE).then(c => c.put(r, kopie)).catch(() => {});
     return antwort;
-  }).catch(() => caches.match(r).then(x => x || caches.match('index.html'))));
+  });
+  const speicher = () => caches.match(r).then(x => x || caches.match('index.html'));
+  e.respondWith(new Promise((ok, nein) => {
+    let fertig = false;
+    const gib = x => { if (!fertig && x) { fertig = true; ok(x); } };
+    const uhr = setTimeout(() => speicher().then(gib), NETZ_MS);   // Netz hängt: Seite aus dem Speicher (gibt es noch keine, weiter warten)
+    netz.then(a => { clearTimeout(uhr); gib(a); }, () => {
+      clearTimeout(uhr);
+      speicher().then(x => { if (x) gib(x); else if (!fertig) nein(new TypeError('Kein Netz und nichts im Speicher')); });
+    });
+  }));
+  e.waitUntil(netz.then(() => ablegen, () => {}));   // auch nach der Antwort aus dem Speicher fertig laden, damit die neue Seite beim nächsten Öffnen da ist
 });
 
 /* ── Erinnerungen (seit 05.12.2026) ── */
