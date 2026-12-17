@@ -1608,7 +1608,7 @@
   .hk .tg-startk { margin-top: var(--abstand-2); }
   .hk-liste { display: flex; flex-direction: column; width: 100%; margin-top: var(--abstand-3); padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
   .hk-z { display: flex; align-items: baseline; gap: var(--abstand-6); min-height: 30px; padding: var(--abstand-2) 0; box-sizing: border-box; }
-  .hk-zeit { flex: none; width: 44px; color: var(--leise); font-variant-numeric: tabular-nums; }
+  .hk-zeit { flex: none; min-width: 3em; white-space: nowrap; color: var(--leise); font-variant-numeric: tabular-nums; }   /* 17.12.: 44px war bei Schrift 17 zu schmal, 12:00 brach um */
   .hk-z .hk-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hk-r { flex: none; font-size: var(--schrift-klein); color: var(--leise); }
   .hk-leer { padding: var(--abstand-2) 0; font-size: var(--schrift-klein); color: var(--leise); }
@@ -2160,7 +2160,8 @@
   .pj.mac .pj-module { margin-top: var(--abstand-9); }
   .pj-mod { border-top: 1px solid var(--linie); }
   .pj-mod-k { display: flex; align-items: center; gap: var(--abstand-1); }
-  .pj-mod-o { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--abstand-4); min-height: 48px; text-align: left; }
+  .pj-mod-o { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--abstand-4); min-height: 48px; text-align: left; }
+  .pj-mod-r { flex: none; margin-left: auto; display: flex; align-items: center; gap: var(--abstand-4); }   /* 17.12. iPhone: Gruppe rutscht als Ganzes in Zeile 2 */
   .pj-mod:not(.dran) .pj-mod-o b { color: var(--titel); font-weight: 600; }
   .pj-dran { flex: none; padding: 0 var(--abstand-3); border-radius: var(--radius-klein); background: var(--kf-hauch); color: var(--kf-schrift); font-size: var(--schrift-mini); font-weight: 700; line-height: 18px; }
   .pj-mod-mehr { margin-right: calc(-1 * var(--abstand-4)); }
@@ -41213,9 +41214,11 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: m2.name }),
           dran ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-dran", children: "dran" }) : null,
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-sp" }),
-          zu || t2.text ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-z", children: [zu, t2.text].filter(Boolean).join(" · ") }) : null,
-          t2.plus ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-plus", children: "+" + t2.plus }) : null,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-pf" + (auf2 ? " auf" : ""), children: PFEIL })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "pj-mod-r", children: [
+            zu || t2.text ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-z", children: [zu, t2.text].filter(Boolean).join(" · ") }) : null,
+            t2.plus ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-plus", children: "+" + t2.plus }) : null,
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-mod-pf" + (auf2 ? " auf" : ""), children: PFEIL })
+          ] })
         ] }),
         auf2 && !sort ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-mehr pj-mod-mehr", onClick: () => F.cosModSortZu(m2.id), "aria-label": "Modul " + m2.name + " bearbeiten", title: "Bearbeiten", children: MEHR }) : null
       ] }),
@@ -44304,8 +44307,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612171213';
-const PWA_NAME = "V205 Extra-Kästchen eines Projekts stehen als Plus hinten statt im Platz eines anderen Projekts (ab 18.12.)";
+const PWA_VERSION = '202612171227';
+const PWA_NAME = "V206 iPhone: Uhrzeiten und Modulnamen brechen nicht mehr um";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
