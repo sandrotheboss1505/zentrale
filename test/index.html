@@ -7133,6 +7133,11 @@ function cosMorgenNot() {
   .sen-blatt textarea { display: block; margin: 0; padding: var(--abstand-5) var(--abstand-6); font-size: var(--schrift-text); }
   .sen-blatt input[type=time] { width: 100%; height: 46px; font-size: var(--schrift-text); }
   @media (prefers-reduced-motion: reduce) { .sen-kopf .ring, .sen-kopf .zahl, .sen-uhr, .sen-gang, .sen-zeile.neu, .sen-blatt.neu .sen-blatt-in, .sen-punkt { animation: none; } }
+  /* Punkte ganz unten (Sandro 17.12.2026): am Mac eine Spalte breit, links, Überschrift über die ganze Breite */
+  body.mac .sen-unten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--abstand-10); margin-top: var(--abstand-6); }
+  body.mac3 .sen-unten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.mac .sen-unten > h2 { grid-column: 1 / -1; }
+  body.mac .sen-unten > .tageszahl:has(#senRinge) { max-width: none; margin: 0; }
   /* ── Sensi Themen (seit 09.12.2026): Karte mit höchstens drei Themen, Was bleibt?, Blätter. Ohne Zahl, ohne Rot ── */
   .sen-th-park { margin-left: auto; min-height: 32px; padding: 0 var(--abstand-2); font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); text-transform: none; letter-spacing: 0; }
   .sen-th-reihe { display: grid; gap: var(--abstand-4); margin-top: var(--abstand-4); }
@@ -42136,7 +42141,7 @@ img.ProseMirror-separator {
     { id: "audio", B: Audio, da: audioDa, mac: 1 },
     { id: "woche", B: Woche, da: wocheDa, mac: 2 },
     /* Sandro 17.12.2026: Punktezahl (Kopf) erstmal ganz nach unten, oben mehr Platz für die Themen */
-    { id: "kopf", breit: true, unten: true, B: Kopf$3 }
+    { id: "kopf", breit: true, unten: true, B: Kopf$3, titel: "Punkte" }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
@@ -42178,7 +42183,7 @@ img.ProseMirror-separator {
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         kopf2,
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) }),
-        unten
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
       ] });
     }
     const sp = Array.from({ length: n2 }, () => []);
@@ -42188,7 +42193,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
-      unten
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
     ] });
   }
   function Blatt({ ort, art, auf: auf2, neu: neu2, zug: zug2, hg: hg2, label: label2, fokus, fokusMs, waehlen, vorne, children }) {
@@ -44369,7 +44374,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612171837';
+const PWA_VERSION = '202612171840';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48249,7 +48254,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 18:37</div>
+<div id="testband">TEST 18:40</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
