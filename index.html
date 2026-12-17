@@ -71,6 +71,9 @@
   /* 16.12.2026 Stil B: großer Titel links wie Apple Health, Datum klein darüber, alle Knöpfe rechts */
   .titel b { display: block; font-size: var(--schrift-seite); font-weight: 800; letter-spacing: -.01em; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
   .titel span { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
+  /* 17.12.2026 (Alltags-Prüfung 2-04): nicht heute gewählt, das Datum steht als farbige Pille da. Einträge landen in diesem Tag */
+  body.anderertag .titel span { align-self: flex-start; color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent);
+    padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); margin-bottom: var(--abstand-1); }
   .rund { width: 38px; height: 38px; border-radius: var(--radius-rund); background: var(--karte); box-shadow: var(--schatten);
     display: grid; place-items: center; font-size: var(--schrift-gross); position: relative; }
   .rund:disabled { opacity: .3; }
@@ -8302,6 +8305,7 @@ var ZentraleUI = function(exports) {
     heute: () => heute(),
     tagPlus: (iso, n2) => tagPlus(iso, n2),
     label: (iso) => label(iso),
+    tagWort: (iso) => tagWort(iso),
     oeffnen: (iso) => oeffnen(iso),
     fokusTagMin: (iso) => fokusTagMin(iso),
     tageListe: () => tageListe(),
@@ -15513,7 +15517,7 @@ var ZentraleUI = function(exports) {
   }
   const anzahl = (art) => stand$1(A$2.tagIso).arten[art].n;
   function koffein(was, iso) {
-    const a = stand$1(A$2.tagIso).arten;
+    const a = stand$1(iso || A$2.tagIso).arten;
     return Math.round((a.kaffeeklein[was] + 2 * a.kaffeegross[was]) * 10) / 10;
   }
   function bonusNehmen(p2) {
@@ -15612,15 +15616,34 @@ var ZentraleUI = function(exports) {
   };
   const nachtWert = (z2) => (z2 < "04:00" ? "1" : "0") + z2;
   const zeitFolge = (x2, y2) => nachtWert(x2).localeCompare(nachtWert(y2));
-  function meldung(art, a) {
+  function meldung(art, a, iso) {
     if (art === "widerstanden") return A$2.melden(a.n ? "Widerstanden. Stark." : "Widerstanden zurückgenommen");
     if (art === "ott") return;
-    if (art === "kaffeeklein" || art === "kaffeegross") return A$2.melden("Koffein heute " + koffein("n") + " · gestern " + koffein("gestern") + " · Ø " + A$2.komma(koffein("schnitt")));
-    const name = art === "rauchen" ? a.n === 1 ? "Zigarette" : "Zigaretten" : "Nikotin";
+    const name = art === "kaffeeklein" || art === "kaffeegross" ? "Koffein" : art === "rauchen" ? a.n === 1 ? "Zigarette" : "Zigaretten" : "Nikotin";
+    if (iso && iso !== A$2.heute()) return A$2.melden((name === "Koffein" ? "Koffein " + koffein("n", iso) : a.n + " " + name) + A$2.tagWort(iso));
+    if (name === "Koffein") return A$2.melden("Koffein heute " + koffein("n") + " · gestern " + koffein("gestern") + " · Ø " + A$2.komma(koffein("schnitt")));
     A$2.melden(a.n + " " + name + " heute · gestern " + a.gestern + " · Ø " + A$2.komma(a.schnitt));
   }
+  const NACHTRAG = "23:59";
+  function nachtragMs(iso, jetzt) {
+    const [y2, m2, d] = iso.split("-").map(Number);
+    return new Date(y2, m2 - 1, d, 23, 59, 0, 0).getTime() + jetzt % 6e4;
+  }
+  function zeitenText(zeiten, trenner) {
+    const echt = (zeiten || []).filter((z2) => z2 !== NACHTRAG), n2 = (zeiten || []).length - echt.length;
+    return echt.concat(n2 ? [(n2 > 1 ? n2 + "× " : "") + "nachgetragen"] : []).join(trenner || " · ");
+  }
+  function uebernehmen(p2) {
+    if (!p2 || !p2.datum || !p2.arten || ausstehend > 0) return;
+    KO[p2.datum] = p2;
+    bonusNehmen(p2);
+    speichern();
+    neuZeichnen(p2.datum);
+  }
   function plus(art, ohneVerlauf, zeitMs, spalte) {
-    const iso = A$2.tagIso, a = stand$1(iso).arten[art], t2 = zeitMs || (zuletzt = Math.max(Date.now(), zuletzt + 1));
+    const iso = A$2.tagIso, a = stand$1(iso).arten[art];
+    const jetzt = zeitMs ? 0 : zuletzt = Math.max(Date.now(), zuletzt + 1);
+    const t2 = zeitMs || (iso !== A$2.heute() ? nachtragMs(iso, jetzt) : jetzt);
     a.n++;
     a.zeiten = a.zeiten.concat(uhr$2(t2)).sort(zeitFolge);
     if (art === "widerstanden") A$2.pktWiderstandenSetzen(iso, a.n);
@@ -15628,7 +15651,7 @@ var ZentraleUI = function(exports) {
     if (art !== "drink") {
       A$2.haptik();
       A$2.zeichnen();
-      meldung(art, a);
+      meldung(art, a, iso);
     }
     return spalte ? nach("appKoerperPlus", art, iso, t2, spalte).then(tageNehmen(iso, spalte)) : nach("appKoerperPlus", art, iso, t2);
   }
@@ -15645,7 +15668,7 @@ var ZentraleUI = function(exports) {
     if (art !== "drink") {
       A$2.haptik();
       A$2.zeichnen();
-      meldung(art, a);
+      meldung(art, a, iso);
     }
     return (spalte ? nach("appKoerperMinus", art, iso, spalte).then(tageNehmen(iso, spalte)) : nach("appKoerperMinus", art, iso)).then((r2) => {
       if (r2) eintrag.zeit = r2.zeit;
@@ -39363,7 +39386,7 @@ img.ProseMirror-separator {
     const da2 = !!(a && a.zeiten.length);
     if (da2 && k2) GEHALTEN.add(k2);
     if (!da2 && !(k2 && GEHALTEN.has(k2))) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zeiten tw-text-schrift-klein tw-text-leise tw-text-right tw-mt-2 tw-tabular-nums", children: da2 ? a.zeiten.join(" · ") : " " });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zeiten tw-text-schrift-klein tw-text-leise tw-text-right tw-mt-2 tw-tabular-nums", children: da2 ? zeitenText(a.zeiten) : " " });
   }
   function Kasten$1({ oben, gross, grossKlasse, unten }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-px-6 tw-py-5 tw-rounded-gross tw-bg-chip tw-text-center", children: [
@@ -39458,7 +39481,7 @@ img.ProseMirror-separator {
   }
   function ottText(o) {
     if (!o || !o.n) return "Ja";
-    return o.n === 1 ? "Ja · " + o.zeiten[0] : o.n + "× · " + o.zeiten.join(", ");
+    return o.n === 1 ? "Ja · " + zeitenText(o.zeiten) : o.n + "× · " + zeitenText(o.zeiten, ", ");
   }
   function Ott({ f: f2 }) {
     if (K$1.fehlt || A$2.tagIso < A$2.OTT_AB) return null;
@@ -39471,7 +39494,7 @@ img.ProseMirror-separator {
       ] }) : null,
       ja2 && !wi2.n ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "feld koe-widerstanden", "data-koe": "widerstanden", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name tw-text-schrift-klein tw-text-leise", children: "Starkes Bedürfnis, nicht gemacht" }),
-        wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille tw-tabular-nums" + (ja2 ? " leer" : " tw-text-gruen-fertig"), children: "✓ " + wi2.zeiten[0] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: knopf + " tw-text-gruen-fertig", onClick: () => plus("widerstanden"), children: "Widerstanden" })
+        wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille tw-tabular-nums" + (ja2 ? " leer" : " tw-text-gruen-fertig"), children: "✓ " + (wi2.zeiten[0] === NACHTRAG ? "nachgetragen" : wi2.zeiten[0]) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: knopf + " tw-text-gruen-fertig", onClick: () => plus("widerstanden"), children: "Widerstanden" })
       ] }) })
     ] });
   }
@@ -44231,6 +44254,7 @@ img.ProseMirror-separator {
   window.koePlus = plus;
   window.koeMinus = minus;
   window.koeRueck = rueck;
+  window.koeUebernehmen = uebernehmen;
   window.koeAnzahl = anzahl;
   Object.defineProperty(window, "koeFehlt", { configurable: true, get: () => K$1.fehlt });
   Object.defineProperty(window, "SPD", { configurable: true, get: () => K$1.sport, set: (v2) => {
@@ -44258,8 +44282,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612171056';
-const PWA_NAME = "V202 iPhone Tag rutscht nicht mehr seitlich";
+const PWA_VERSION = '202612171125';
+const PWA_NAME = "V203 Alltag Stufe 1: Tag klebt nicht mehr auf gestern, gespeichert erst nach Antwort, Nachtrag, schwaches Netz";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -44376,6 +44400,13 @@ function googleEinfuegen(p) {
   return p;
 }
 
+/* Zeitgrenze (17.12.2026, Alltags-Prüfung 2-01): hängt das Netz (Verbindung steht, es kommt nichts), wartete ein Aufruf ohne Ende. Solange
+   zählte die Eingabe als unterwegs, und die App holte nichts Neues. Jetzt bricht der Aufruf ab: Lesen nach 25 s, Schreiben nach 45 s
+   (der Server wartet selbst bis 20 s auf seine Sperre), Aktualisieren nach 2 Minuten (holt Schlaf, Geld und Termine) */
+let GRENZE_LESEN_MS = 25000, GRENZE_SCHREIBEN_MS = 45000;
+const GRENZE_LANG_MS = 120000, LANG_FN = new Set(['appAktualisieren']);
+function grenzeVon(fn) { return LANG_FN.has(fn) ? GRENZE_LANG_MS : NUR_LESEN.has(fn) ? GRENZE_LESEN_MS : GRENZE_SCHREIBEN_MS; }
+
 /* ── Server: in der alten Web App über google.script.run, in der PWA (ZENTRALE_API aus web/bauen.py) über die Schnittstelle doPost ── */
 function server(fn, ...args) {
   if (typeof ZENTRALE_API !== 'string') {
@@ -44386,9 +44417,18 @@ function server(fn, ...args) {
   // text/plain, damit der Browser keine Vorabfrage schickt (Apps Script kann darauf nicht antworten)
   // keepalive (seit 29.11.2026, A3): eine Eingabe kommt auch an, wenn die App direkt danach zugeht. Nur für kleine Aufrufe, die schreiben
   const body = JSON.stringify({ k: schluessel(), fn: fn, args: args });
-  const senden = ziel => fetch(ziel, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: body, keepalive: !NUR_LESEN.has(fn) && body.length < 15000 })
-    .then(r => { if (!r.ok) throw new Error('Server antwortet nicht (' + r.status + ')'); return r.json(); });
+  const senden = ziel => {
+    const ab = typeof AbortController === 'function' ? new AbortController() : null;
+    const uhr = ab ? setTimeout(() => ab.abort(), grenzeVon(fn)) : null;
+    return fetch(ziel, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: body, keepalive: !NUR_LESEN.has(fn) && body.length < 15000, signal: ab ? ab.signal : undefined })
+      .then(r => { if (!r.ok) throw new Error('Server antwortet nicht (' + r.status + ')'); return r.json(); })
+      .then(d => { clearTimeout(uhr); return d; }, e => {
+        clearTimeout(uhr);
+        if (e && e.name === 'AbortError') { const x = new Error('Der Server antwortet nicht. Versuch es gleich nochmal.'); x.haengt = true; throw x; }
+        throw e;
+      });
+  };
   // Weiche (Supabase Stufe 1): umgezogene Funktionen gehen an die Edge Function. Nur Lesen (appChief) fällt bei Ausfall auf Apps Script zurück,
   // das mit gesetztem SUPA_URL dieselben Daten aus Supabase liest. Schreiben nie doppelt: kam die Antwort nicht, war die Änderung vielleicht schon da
   const supa = supaZiel(fn);
@@ -44400,10 +44440,17 @@ function server(fn, ...args) {
     })
     .catch(e => { throw (navigator.onLine === false ? new Error('Kein Netz. Versuch es gleich nochmal.') : e); });
 }
+/* Noch nicht gespeichert (17.12.2026, 2-01): kommt nach HAENGT_MS keine Antwort, sagt die App das, statt still zu warten. Die Meldung bleibt,
+   bis die Antwort da ist ("Jetzt gespeichert") oder der Aufruf scheitert (nichtGespeichert) */
+let HAENGT_MS = 8000;
 /* Schreibt der Server nicht (Sperre belegt, Netz weg), fragt die App noch zweimal nach, aber nur bei Aufrufen,
    die doppelt nichts doppelt machen: appSpeichern setzt einen Wert, appKoerperPlus erkennt seine Uhrzeit (Schlüssel). */
 const NOCHMAL_FN = new Set(['appSpeichern', 'appKoerperPlus', 'appSensiSatz'])   /* appSensiSatz (09.12.2026): der Satz trägt seinen Schlüssel */, NOCHMAL_MS = [1500, 4000];
-function serverSicher(fn, ...args) { return ausgangSenden(ausgangRein(fn, args), fn, args); }
+function serverSicher(fn, ...args) {
+  let gewarnt = false;
+  const uhr = setTimeout(() => { gewarnt = true; melden('Noch nicht gespeichert. Die App versucht es weiter.', true); }, HAENGT_MS);
+  return ausgangSenden(ausgangRein(fn, args), fn, args).then(d => { clearTimeout(uhr); if (gewarnt) melden('Jetzt gespeichert'); return d; }, e => { clearTimeout(uhr); throw e; });
+}
 
 /* ── Ausgang (seit 29.11.2026, A3): Eingaben, die doppelt nichts doppelt machen (NOCHMAL_FN), stehen im Handyspeicher, bis der Server
    geantwortet hat. Bleibt eine liegen (App zu, Netz weg), geht sie beim nächsten Öffnen oder wenn das Netz wieder da ist noch einmal raus.
@@ -44424,11 +44471,11 @@ function ausgangFertig(id, raus) {
   ausgangLaeuft.delete(id);
   if (raus) ausgangSchreiben(ausgangLesen().filter(x => x.id !== id));
 }
-function netzFehler(e) { return navigator.onLine === false || e instanceof TypeError || /Kein Netz/.test(String(e && e.message)); }
+function netzFehler(e) { return navigator.onLine === false || e instanceof TypeError || !!(e && e.haengt) || /Kein Netz/.test(String(e && e.message)); }
 function ausgangSenden(id, fn, args) {
   if (id) ausgangLaeuft.add(id);
   const versuch = n => server(fn, ...args).catch(e => {
-    if (!NOCHMAL_FN.has(fn) || n >= NOCHMAL_MS.length || /Schlüssel|Unbekannte|gibt es/.test(String(e && e.message))) throw e;
+    if (!NOCHMAL_FN.has(fn) || n >= NOCHMAL_MS.length || (e && e.haengt) || /Schlüssel|Unbekannte|gibt es/.test(String(e && e.message))) throw e;   // haengt: die Zeitgrenze war schon lang genug
     return new Promise(ok => setTimeout(ok, NOCHMAL_MS[n])).then(() => versuch(n + 1));
   });
   // Ohne Netz bleibt die Eingabe im Ausgang, bei einer Absage vom Server (Fehlertext) nicht
@@ -44440,7 +44487,7 @@ function ausgangNachsenden() {
   if (frisch.length !== alle.length) ausgangSchreiben(frisch);
   const dran = frisch.filter(x => !ausgangLaeuft.has(x.id));
   if (!dran.length) return;
-  dran.forEach(x => { offen++; kette = kette.then(() => ausgangSenden(x.id, x.fn, x.args).then(nachAntwort).catch(nachFehler)); });
+  dran.forEach(x => { offen++; kette = kette.then(() => ausgangSenden(x.id, x.fn, x.args).then(d => nachAntwort(d, x.fn)).catch(nachFehler)); });
   melden(dran.length === 1 ? 'Eine Eingabe von vorhin wird nachgesendet' : dran.length + ' Eingaben von vorhin werden nachgesendet');
 }
 /* 16.12.2026: ging eine Eingabe ohne Ausgang verloren (Check-in, Notiz, Haken), zeigte die App den nicht gespeicherten Wert weiter, bis sie
@@ -44448,7 +44495,7 @@ function ausgangNachsenden() {
 let nachFehlerHolen = false;
 if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => {
   ausgangNachsenden();
-  if (nachFehlerHolen && offen === 0) { nachFehlerHolen = false; abfragen(true); }
+  if (nachFehlerHolen && offen === 0) abfragen(true);
 });
 
 /* Ging trotzdem nicht: Meldung bleibt stehen bis zum nächsten Tippen, statt nach drei Sekunden still zu verschwinden */
@@ -44496,18 +44543,23 @@ function teilNehmen() {
   if (t.c && typeof cosStandBekannt === 'function' && cosStandBekannt() !== t.c) abfragen();
   return true;
 }
-function nachAntwort(d) {
+function nachAntwort(d, fn) {
   offen--; geschrieben++;
-  if (d && d.paket && d.paket.datum && typeof senUebernehmen === 'function') senUebernehmen(d.paket);   // nachgesendeter Satz (appSensiSatz): Sensi zeigt den Stand vom Server
+  // Nachgesendeter Satz (appSensiSatz): Sensi zeigt den Stand vom Server. 17.12.2026 (2-02): nur dieser Aufruf. Auch appKoerperPlus antwortet
+  // mit einem Paket mit Datum (Körper), das überschrieb nach dem Nachsenden den Sensi Tag, die Themen Karten waren weg
+  if (fn === 'appSensiSatz' && d && d.paket && d.paket.datum && typeof senUebernehmen === 'function') senUebernehmen(d.paket);
+  if (fn === 'appKoerperPlus' && d && d.paket && typeof koeUebernehmen === 'function') koeUebernehmen(d.paket);   // nachgesendeter Zähler: Köö zeigt ihn
   if (d && d.werte) { teilPuffer = null; if (offen === 0) uebernehmen(d); return; }   // alter Weg: ganzes Paket
   teilMerken(d);
   if (offen === 0 && !teilNehmen()) abfragen(true);   // Server bestätigt nur (alter Server, anderes Gerät war dazwischen): einmal frisch holen
 }
 function nachFehler(e) { offen--; teilPuffer = { kaputt: true }; nachFehlerHolen = true; nichtGespeichert(e); if (offen === 0) { teilPuffer = null; abfragen(true); } }
+/* Antwort: true gespeichert, false nicht (17.12.2026: wer "gespeichert" melden will, wartet darauf) */
 function nacheinander(fn, ...args) {
   offen++;
-  kette = kette.then(() => serverSicher(fn, ...args).then(nachAntwort).catch(nachFehler));
-  return kette;
+  const lauf = kette.then(() => serverSicher(fn, ...args).then(d => { nachAntwort(d, fn); return true; }).catch(e => { nachFehler(e); return false; }));
+  kette = lauf;
+  return lauf;
 }
 
 /* ── Zurückgekommen (04.12.): bis die erste Abfrage danach zurück ist, höchstens PRUEF_MS, sind Pause und X der laufenden Karte
@@ -44582,6 +44634,7 @@ function abfragen(erzwingen) {
       if (r && r.lg && typeof liegenVonAbfrage === 'function') liegenVonAbfrage(r.lg);   // 06.12.2026: von gestern offen
       if (c && typeof cosVonAbfrage === 'function') cosVonAbfrage(c, ab);   // der Chief hat eigene Riegel (Änderung unterwegs)
       if (vorher !== geschrieben) { nochmal = nochmal || 'stand'; return; }   // inzwischen gespeichert: Ergebnis ist alt, mit dem neuen Stand nachfragen
+      if (erzwingen && (!tagSupa || ps)) nachFehlerHolen = false;   // 17.12.2026: der echte Stand ist da (nach einem Fehler fragt der Takt so lange ganz, start.js)
       if (!d.gleich && offen === 0) uebernehmen(d);
       if (typeof cosListeBeginn === 'function') cosListeBeginn();   // Kästchensystem Teil 2: Liste des Tages, sobald Paket und Chief da sind
       if (typeof cosNotizBeginn === 'function') cosNotizBeginn();   // Teil 3: vorgeschriebene Notiz kommt am Tag in die Notiz
@@ -44687,6 +44740,7 @@ function zeichnen() {
   document.body.classList.toggle('sensiansicht', ansicht === 'sensi');
   document.body.classList.toggle('koeansicht', ansicht === 'koe');
   const zeigeNav = ansicht === 'tag' || ansicht === 'sensi' || ansicht === 'koe';   // Sensi und Köö blättern wie der Tag
+  document.body.classList.toggle('anderertag', zeigeNav && tagIso !== heute());   // 17.12.2026 (2-04): Kopf zeigt deutlich, wenn nicht heute gewählt ist
   kopfSetzen({ ansicht: ansicht, blaettern: zeigeNav });
   const neuAns = ansicht !== letzteAnsicht;
   letzteAnsicht = ansicht;
@@ -46528,7 +46582,9 @@ const ERN = (function () {
 if (typeof module !== 'undefined' && module.exports) module.exports = ERN;
 /* ── Erinnern (seit 05.12.2026): fehlende Einträge als rote Zahl am App Symbol, Punkt am Reiter, Zähler an der Karte, Mitteilung um 11, 16, 21 Uhr.
    Regeln: ErinnernRegeln.js (ERN, dieselbe Datei wie am Server). Gezeichnet in React (ui/src/basis/gerust.jsx, ui/src/tag/Karte.jsx, Erinnern.jsx) ── */
-function ernMin() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+/* 17.12.2026 (Alltags-Prüfung 1-02): zwischen 0 und 4 Uhr läuft der Tag noch (Tageswechsel 4 Uhr), die Minute zählt dann hinter 24:00 wie
+   bei den Check ins (checkinMin). Sonst suchte der rote Punkt um 00:30 den Morgen von gestern und fand nichts Offenes */
+function ernMin() { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); return nachMitternacht() ? m + 1440 : m; }
 /* Liste { name, bereich, spalte, tag } der Einträge, die jetzt fehlen. Ohne Zeile für heute: nichts (dann lässt sich auch nichts eintragen) */
 function ernOffen() {
   if (!P || !P.werte || typeof ERN === 'undefined') return [];
@@ -46663,7 +46719,7 @@ function rueckgaengig() {
   if (!a || !P) return;
   if (String(a.art).indexOf('cos') === 0) { if (typeof cosRueck === 'function') cosRueck(a); return; }   // Chief of Staff (ChiefSeite)
   if (String(a.art).indexOf('sen') === 0) { if (typeof senRueck === 'function') senRueck(a); return; }   // Sensi (SensiSeite)
-  if (a.art === 'koe') { koeRueck(a); return; }   // V81 Zigaretten, Nikotin
+  if (a.art === 'koe') { koeRueck(a); melden('Rückgängig: ' + a.name + tagWort(a.tag)); return; }   // V81 Zigaretten, Nikotin. 17.12.2026 (2-05): sagt, was zurückgenommen wurde
   const af = a.art === 'feld' ? feldVon(a.id) : null;
   ansicht = sensiFeld(af) ? 'sensi' : koeFeld(af) ? 'koe' : 'tag';   // V75: Schlaf und Körper stehen im Reiter Köö, Handy Haken in Sensi
   tagIso = a.tag;
@@ -46791,9 +46847,11 @@ function rueckgaengig() {
   } else if (a.art === 'taskweg') {
     server('appTaskWiederherstellen', a.liste, a.alt).then(twFrisch).catch(e => melden(e.message || String(e)));
   }
-  melden('Rückgängig: ' + a.name);
+  melden('Rückgängig: ' + a.name + (a.tag ? tagWort(a.tag) : ''));
 }
 function nameVon(f) { return f.spalte.replace(' 1/10', ''); }
+/* 17.12.2026 (Alltags-Prüfung 2-04): wer nicht auf heute steht, liest den Tag in jeder Meldung ("Stimmung 8 für gestern gespeichert") */
+function tagWort(iso) { const t = iso || tagIso, h = heute(); return t === h ? '' : t === tagPlus(h, -1) ? ' für gestern' : ' für ' + label(t); }
 
 function setzen(id, wert, ohneVerlauf) {
   const f = feldVon(id);
@@ -46805,26 +46863,30 @@ function setzen(id, wert, ohneVerlauf) {
   // Drinks: jeder Drink ist eine Anfrage, die Uhrzeit in Signale und die Zahl in Tage zusammen schreibt (26.11.2026),
   // vorher zwei getrennte, und ging die zweite schief, liefen Signale und Tage auseinander. Ohne Körper am Server wie früher
   const ueberKoe = f.typ === 'zahl' && kleinName(f) === 'drinks' && !koeFehlt;
+  let lauf = null;   // Antwort des Servers: wahr, wenn gespeichert
   if (ueberKoe) {
     const d = (Number(wert) || 0) - (Number(wertVon(f.spalte)) || 0);
-    for (let k = 0; k < Math.abs(d); k++) { if (d > 0) koePlus('drink', true, undefined, f.spalte); else koeMinus('drink', true, f.spalte); }
+    for (let k = 0; k < Math.abs(d); k++) { lauf = d > 0 ? koePlus('drink', true, undefined, f.spalte) : koeMinus('drink', true, f.spalte); }
   }
   // Ott seit 01.12.2026 mit Uhrzeit: Ja merkt die Uhrzeit (Signale) und setzt die Spalte in derselben Anfrage, Nein nimmt alle Uhrzeiten des Tages zurück
   const ueberOtt = f.typ === 'kaestchen' && kleinName(f) === 'ott' && !koeFehlt && tagIso >= OTT_AB;
   if (ueberOtt && (wert === true) !== (wertVon(f.spalte) === true)) {
-    if (wert === true) koePlus('ott', true, undefined, f.spalte);
-    else for (let k = Math.max(1, koeAnzahl('ott')); k > 0; k--) koeMinus('ott', true, f.spalte);
+    if (wert === true) lauf = koePlus('ott', true, undefined, f.spalte);
+    else for (let k = Math.max(1, koeAnzahl('ott')); k > 0; k--) lauf = koeMinus('ott', true, f.spalte);
   }
   const vor = ansicht === 'sensi' ? tagWertRechnen(tagIso, tagIso === heute() && tagIso >= ZEIT_AB ? fokusTagMin(tagIso) : undefined) : null;
   lokal(f, wert); zeichnen();
+  let tagGemeldet = false;   // Sensi: die Meldung mit dem Tageswert nennt den Tag schon
   if (vor != null) {   // Sensi hat keine Tageszahl: Tageswert vorher und nachher als Meldung
     const nach = tagWertRechnen(tagIso, tagIso === heute() && tagIso >= ZEIT_AB ? fokusTagMin(tagIso) : undefined), r1 = x => komma((Math.round(x * 10) / 10).toFixed(1));
-    if (nach != null && r1(nach) !== r1(vor)) melden('Tag ' + r1(vor) + ' → ' + r1(nach));
+    if (nach != null && r1(nach) !== r1(vor)) { tagGemeldet = true; melden('Tag ' + r1(vor) + ' → ' + r1(nach) + (tagWort() ? ' ·' + tagWort() : '')); }
   }
-  if (!ueberKoe && !ueberOtt) nacheinander('appSpeichern', tagIso, f.spalte, wert, f.typ);
+  if (!ueberKoe && !ueberOtt) lauf = nacheinander('appSpeichern', tagIso, f.spalte, wert, f.typ);
+  // 17.12.2026 (2-04): Eintrag für einen anderen Tag als heute: nach der Antwort sagen, für welchen (Vb gestern, Drinks gestern)
+  if (lauf && !ohneVerlauf && !tagGemeldet && tagIso !== heute()) { const text = nameVon(f) + tagWort() + ' gespeichert'; lauf.then(ok => { if (ok && offen === 0) melden(text); }); }
 }
-function eintragLokal(f, liste) {
-  const t = werteVon();
+function eintragLokal(f, liste, iso) {
+  const t = werteVon(iso);
   const x = t[f.spalte] || (t[f.spalte] = { wert: null, anzeige: '' });
   x.eintraege = liste;
   if (!liste.length) { x.wert = null; x.anzeige = ''; return; }
@@ -46851,10 +46913,20 @@ function eintragNeu(id, n) {
   liste.push({ zeit: jetztZeit(), wert: n });
   merken(alt ? { art: 'eintragTausch', tag: tagIso, id: id, index: liste.length - 1, alt: alt.wert, name: nameVon(f) + ' ' + n }
              : { art: 'eintrag', tag: tagIso, id: id, index: liste.length - 1, name: nameVon(f) + ' ' + n });
+  const vorher = ((zelle(f.spalte) || {}).eintraege || []).slice(), tag = tagIso, eintrag = verlauf[verlauf.length - 1];
   eintragLokal(f, liste); zeichnen();
-  melden(nameVon(f) + (alt ? ' ' + fenster[0].toLowerCase() + ': ' + n + ' statt ' + komma(alt.wert) : ' ' + n + ' gespeichert'));
-  if (alt) nacheinander('appEintrag', tagIso, f.spalte, 'weg', ersetzt);
-  nacheinander('appEintrag', tagIso, f.spalte, 'neu', n);
+  /* 17.12.2026 (Alltags-Prüfung 2-01): "gespeichert" stand sofort da, auch wenn der Server nie antwortete. Jetzt kommt das Wort erst mit der
+     Antwort. Der Wert steht wie bisher sofort im Feld. Scheitert das Speichern, geht er gleich wieder raus (samt Rückgängig Eintrag),
+     damit nochmal Tippen wirklich nochmal sendet */
+  const text = nameVon(f) + (alt ? ' ' + fenster[0].toLowerCase() + ': ' + n + ' statt ' + komma(alt.wert) : ' ' + n + tagWort(tag) + ' gespeichert');
+  const weg = alt ? nacheinander('appEintrag', tag, f.spalte, 'weg', ersetzt) : Promise.resolve(true);
+  const neu = nacheinander('appEintrag', tag, f.spalte, 'neu', n);
+  Promise.all([weg, neu]).then(([a, b]) => {
+    if (a && b) { melden(text); return; }
+    vergessen(eintrag);
+    // Nichts kam an und seither wurde hier nichts anderes getippt: alter Stand zurück. Sonst holt nachFehler den echten Stand vom Server
+    if (!b && (!alt || !a) && P && P.werte[tag] && (zelle(f.spalte, tag) || {}).eintraege === liste) { eintragLokal(f, vorher, tag); zeichnen(); }
+  });
 }
 function jetztSetzen(id) {
   const d = new Date();
@@ -46993,7 +47065,7 @@ document.addEventListener('visibilitychange', () => {
   ausgangNachsenden();   // was beim letzten Mal liegen blieb (Netz weg), jetzt noch einmal
   // Nach längerer Pause wieder beim passenden Tag starten
   if (Date.now() - zuletztSichtbar > 30 * 60000) { tagIso = starttag(); letztesHeute = tagIso; ansicht = 'tag'; zeichnen(); }
-  else tagWechselPruefen();
+  else { tagWechselPruefen(); tagZurueckPruefen(); }
   heuteBeimWiederkommen();   // Tasks von heute kommen mit der Abfrage
   pruefStarten();   // 04.12.: Pause und X kurz gesperrt, bis der frische Stand da ist
   abfragen();
@@ -47011,13 +47083,34 @@ function tagWechselPruefen() {
   letztesHeute = h;
   if (mit) { tagIso = h; zeichnen(); heuteNeu(); }
 }
-setInterval(() => { tagWechselPruefen(); if (document.visibilityState === 'visible') abfragen(); }, ABFRAGE_SEKUNDEN * 1000);
+/* 17.12.2026 (Alltags-Prüfung 2-04): der gewählte Tag gilt für alle Reiter und blieb kleben. Morgens in Köö auf gestern geblättert, um Drinks
+   nachzutragen, mittags stand die App immer noch auf gestern, und der Check-in von heute landete still im Vortag. Wer TAG_ZURUECK_MS lang
+   nichts angetippt hat, steht wieder auf heute. Nicht bei jedem Reiterwechsel: am Morgen danach geht es von Köö gestern zu Vb gestern im Tag */
+const TAG_ZURUECK_MS = 10 * 60000;
+let tagAktiv = Date.now();
+['pointerdown', 'keydown'].forEach(n => document.addEventListener(n, () => { tagAktiv = Date.now(); }, { capture: true, passive: true }));
+function tagZurueckPruefen() {
+  if (!P || tagIso === heute() || Date.now() - tagAktiv < TAG_ZURUECK_MS) return false;
+  const a = document.activeElement;
+  if (a && (a.tagName === 'TEXTAREA' || a.isContentEditable || a.type === 'text' || a.type === 'time')) return false;   // schreibt gerade
+  if (plan || hwahl || document.querySelector('#planen.offen, .sen-blatt.offen, .cos-blatt.offen')) return false;   // ein Fenster ist offen
+  const sichtbar = ansicht === 'tag' || ansicht === 'koe' || ansicht === 'sensi';
+  tagIso = heute(); tagAktiv = Date.now();
+  if (sichtbar) { zeichnen(); if (ansicht === 'tag') heuteNeu(); melden('Zurück auf heute'); }
+  return true;
+}
+setInterval(() => {
+  tagWechselPruefen();
+  if (document.visibilityState !== 'visible') return;
+  tagZurueckPruefen();
+  abfragen(nachFehlerHolen);   // 17.12.2026: nach einem Fehler so lange den ganzen Stand holen, bis er da ist (sonst blieb der nicht gespeicherte Wert stehen)
+}, ABFRAGE_SEKUNDEN * 1000);
 /* Mac: zurück ins Fenster (ohne Tabwechsel kommt kein visibilitychange) und iOS: Seite aus dem Speicher zurück. Gleich nachfragen */
 let fokusZuletzt = 0;
 function zurueckGekommen() {
   if (Date.now() - fokusZuletzt < 5000) return;
   fokusZuletzt = Date.now();
-  tagWechselPruefen();
+  tagWechselPruefen(); tagZurueckPruefen();
   pruefStarten();
   abfragen();   // bringt auch den Chief, wenn er sich geändert hat
 }
