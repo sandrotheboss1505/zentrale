@@ -8364,6 +8364,7 @@ var ZentraleUI = function(exports) {
     checkinFenster: (l2) => checkinFenster(l2),
     /* Fehlende Einträge (seit 05.12.2026, tag/erinnern.js): Punkt am Reiter, Zähler an der Karte, Mitteilungen einschalten */
     ernOffen: () => typeof ernOffen === "function" ? ernOffen() : [],
+    ernLaut: () => typeof ernLaut === "function" ? ernLaut() : typeof ernOffen === "function" ? ernOffen() : [],
     ernKarteOffen: (felder) => typeof ernKarteOffen === "function" ? ernKarteOffen(felder) : checkinOffen(felder),
     ernFeldOffen: (s) => typeof ernFeldOffen === "function" ? ernFeldOffen(s) : false,
     ernPushZustand: () => typeof ernPushZustand === "function" ? ernPushZustand() : null,
@@ -43365,7 +43366,7 @@ img.ProseMirror-separator {
     ] }) : children });
   }
   function Leiste$1() {
-    const a = G.ansicht, ern = A$2.ernOffen();
+    const a = G.ansicht, ern = A$2.ernLaut();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "woche", punkt: ern.some((x2) => x2.bereich === "tag"), fn: () => A$2.tagOeffnen(), children: "Tag" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navKoe", an: a === "koe", punkt: ern.some((x2) => x2.bereich === "koe"), fn: () => window.koeOeffnen(), children: "Köö" }),
@@ -44282,7 +44283,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612171120';
+const PWA_VERSION = '202612171146';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -44922,10 +44923,13 @@ exports.welt = function (H, tagPlus, quelle, sensiQuelle, sensiOpt, opt) {
         }
       }
       else if (q.fn === 'appEintrag') {   // V93: (tag, spalte, aktion, x) wie App.js, Uhrzeit: extra.uhr (feste Uhr im Test), sonst die des Rechners
-        const [tag, sp, aktion, x] = q.args;
+        const [tag, sp, aktion, x, ms, ealt] = q.args;
         const alt = ((aenderungen[tag] || {})[sp]) || ((paket(m, H, tagPlus, aenderungen, vorBloecke).werte[tag] || {})[sp]) || {};
         const liste = (alt.eintraege || []).slice();
-        if (aktion === 'neu') liste.push({ zeit: extra.uhr || uhr(new Date().getHours() * 60 + new Date().getMinutes()), wert: Number(x) });
+        // Alltag Stufe 2: mit Tippzeit (ms) macht derselbe Aufruf zweimal nichts doppelt, tausch nimmt den alten Eintrag heraus (wie appEintragNeu_ in App.js)
+        const zeit = extra.uhr || (ms ? uhr(new Date(ms).getHours() * 60 + new Date(ms).getMinutes()) : uhr(new Date().getHours() * 60 + new Date().getMinutes()));
+        if (aktion === 'tausch' && ealt) { const i = liste.findIndex(e => e.zeit === ealt.zeit && e.wert === Number(ealt.wert)); if (i >= 0) liste.splice(i, 1); }
+        if (aktion === 'neu' || aktion === 'tausch') { if (!(ms && liste.some(e => e.zeit === zeit && e.wert === Number(x)))) liste.push({ zeit: zeit, wert: Number(x) }); }
         else if (aktion === 'weg') liste.splice(Number(x), 1);
         const w = liste.length ? Math.round(liste.reduce((a, e) => a + e.wert, 0) / liste.length * 10) / 10 : null;
         (aenderungen[tag] || (aenderungen[tag] = {}))[sp] = w == null ? null : { wert: w, anzeige: String(w).replace('.', ','), eintraege: liste };
@@ -45358,6 +45362,12 @@ let HAENGT_MS = 8000;
 /* Schreibt der Server nicht (Sperre belegt, Netz weg), fragt die App noch zweimal nach, aber nur bei Aufrufen,
    die doppelt nichts doppelt machen: appSpeichern setzt einen Wert, appKoerperPlus erkennt seine Uhrzeit (Schlüssel). */
 const NOCHMAL_FN = new Set(['appSpeichern', 'appKoerperPlus', 'appSensiSatz'])   /* appSensiSatz (09.12.2026): der Satz trägt seinen Schlüssel */, NOCHMAL_MS = [1500, 4000];
+/* 17.12.2026 (Alltag Stufe 2): der Check in trägt seine Tippzeit (args[4]), der Server erkennt ihn daran wieder. Nur neu und tausch,
+   "weg" mit Platznummer (Rückgängig) würde beim zweiten Ankommen den falschen Eintrag löschen */
+function nochmalGeht(fn, args) {
+  if (fn === 'appEintrag') return !!args && (args[2] === 'neu' || args[2] === 'tausch') && Number(args[4]) > 0;
+  return NOCHMAL_FN.has(fn);
+}
 function serverSicher(fn, ...args) {
   let gewarnt = false;
   const uhr = setTimeout(() => { gewarnt = true; melden('Noch nicht gespeichert. Die App versucht es weiter.', true); }, HAENGT_MS);
@@ -45373,7 +45383,7 @@ let ausgangNr = 0;
 function ausgangLesen() { try { const l = JSON.parse(localStorage.getItem(AUSGANG) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
 function ausgangSchreiben(l) { try { localStorage.setItem(AUSGANG, JSON.stringify(l.slice(-50))); } catch (e) { /* kein Speicher, egal */ } }
 function ausgangRein(fn, args) {
-  if (!NOCHMAL_FN.has(fn) || typeof ZENTRALE_API !== 'string') return null;
+  if (!nochmalGeht(fn, args) || typeof ZENTRALE_API !== 'string') return null;
   const id = Date.now().toString(36) + '.' + (ausgangNr++);
   ausgangSchreiben(ausgangLesen().concat([{ id: id, fn: fn, args: args, t: Date.now() }]));
   return id;
@@ -45387,20 +45397,38 @@ function netzFehler(e) { return navigator.onLine === false || e instanceof TypeE
 function ausgangSenden(id, fn, args) {
   if (id) ausgangLaeuft.add(id);
   const versuch = n => server(fn, ...args).catch(e => {
-    if (!NOCHMAL_FN.has(fn) || n >= NOCHMAL_MS.length || (e && e.haengt) || /Schlüssel|Unbekannte|gibt es/.test(String(e && e.message))) throw e;   // haengt: die Zeitgrenze war schon lang genug
+    if (!nochmalGeht(fn, args) || n >= NOCHMAL_MS.length || (e && e.haengt) || /Schlüssel|Unbekannte|gibt es/.test(String(e && e.message))) throw e;   // haengt: die Zeitgrenze war schon lang genug
     return new Promise(ok => setTimeout(ok, NOCHMAL_MS[n])).then(() => versuch(n + 1));
   });
   // Ohne Netz bleibt die Eingabe im Ausgang, bei einer Absage vom Server (Fehlertext) nicht
   return versuch(0).then(d => { ausgangFertig(id, true); return d; }, e => { const bleibt = !!id && netzFehler(e); ausgangFertig(id, !bleibt); if (bleibt) e.bleibt = true; throw e; });
 }
-function ausgangNachsenden() {
+function ausgangNachsenden(leise) {
   const jetzt = Date.now(), alle = ausgangLesen();
-  const frisch = alle.filter(x => x && x.id && NOCHMAL_FN.has(x.fn) && Array.isArray(x.args) && jetzt - x.t <= AUSGANG_MAX_MS);
+  const frisch = alle.filter(x => x && x.id && Array.isArray(x.args) && nochmalGeht(x.fn, x.args) && jetzt - x.t <= AUSGANG_MAX_MS);
   if (frisch.length !== alle.length) ausgangSchreiben(frisch);
   const dran = frisch.filter(x => !ausgangLaeuft.has(x.id));
   if (!dran.length) return;
   dran.forEach(x => { offen++; kette = kette.then(() => ausgangSenden(x.id, x.fn, x.args).then(d => nachAntwort(d, x.fn)).catch(nachFehler)); });
-  melden(dran.length === 1 ? 'Eine Eingabe von vorhin wird nachgesendet' : dran.length + ' Eingaben von vorhin werden nachgesendet');
+  if (!leise) melden(dran.length === 1 ? 'Eine Eingabe von vorhin wird nachgesendet' : dran.length + ' Eingaben von vorhin werden nachgesendet');
+}
+/* Alltag Stufe 2 (17.12.2026): Check ins, die noch im Ausgang warten, bleiben im Feld stehen, auch wenn inzwischen ein frischer Stand vom
+   Server kam (der kennt sie noch nicht). Rechnet wie appEintragNeu_ in App.js: gleiche Minute und gleicher Wert gibt es nur einmal */
+function ausgangAuflegen() {
+  if (!P || !P.werte) return;
+  ausgangLesen().forEach(x => {
+    if (!x || x.fn !== 'appEintrag' || !nochmalGeht(x.fn, x.args)) return;
+    const [iso, spalte, aktion, n, ms, alt] = x.args, t = P.werte[iso];
+    if (!t) return;
+    const d = new Date(Number(ms)), zeit = zwei(d.getHours()) + ':' + zwei(d.getMinutes()), wert = Number(n);
+    const z = t[spalte] || (t[spalte] = { wert: null, anzeige: '' }), liste = (z.eintraege || []).slice();
+    if (liste.some(e => e.zeit === zeit && e.wert === wert)) return;
+    if (aktion === 'tausch' && alt) { const i = liste.findIndex(e => e.zeit === alt.zeit && e.wert === Number(alt.wert)); if (i >= 0) liste.splice(i, 1); }
+    liste.push({ zeit: zeit, wert: wert });
+    z.eintraege = liste;
+    z.wert = Math.round(liste.reduce((s, e) => s + e.wert, 0) / liste.length * 10) / 10;
+    z.anzeige = komma(z.wert);
+  });
 }
 /* 16.12.2026: ging eine Eingabe ohne Ausgang verloren (Check-in, Notiz, Haken), zeigte die App den nicht gespeicherten Wert weiter, bis sie
    irgendwann neu lud (die Abfrage direkt nach dem Fehler scheiterte ja auch). Kommt das Netz zurück, holt sie jetzt einmal den echten Stand */
@@ -45412,7 +45440,7 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
 
 /* Ging trotzdem nicht: Meldung bleibt stehen bis zum nächsten Tippen, statt nach drei Sekunden still zu verschwinden */
 function nichtGespeichert(e) {
-  if (e && e.bleibt) melden('Kein Netz. Die Eingabe wird nachgesendet, sobald es wieder da ist.', true);
+  if (e && e.bleibt) melden(e.haengt ? 'Der Server antwortet nicht. Die Eingabe wird nachgesendet.' : 'Kein Netz. Die Eingabe wird nachgesendet, sobald es wieder da ist.', true);
   else melden('Nicht gespeichert: ' + fehlerText(e), true);
 }
 /* 16.12.2026: Browserfehler bei wackligem Netz (Failed to fetch, Load failed in Safari) kamen englisch an */
@@ -45466,10 +45494,11 @@ function nachAntwort(d, fn) {
   if (offen === 0 && !teilNehmen()) abfragen(true);   // Server bestätigt nur (alter Server, anderes Gerät war dazwischen): einmal frisch holen
 }
 function nachFehler(e) { offen--; teilPuffer = { kaputt: true }; nachFehlerHolen = true; nichtGespeichert(e); if (offen === 0) { teilPuffer = null; abfragen(true); } }
-/* Antwort: true gespeichert, false nicht (17.12.2026: wer "gespeichert" melden will, wartet darauf) */
+/* Antwort: true gespeichert, false nicht (17.12.2026: wer "gespeichert" melden will, wartet darauf),
+   null: nicht gespeichert, liegt aber im Ausgang und geht von selbst nochmal raus */
 function nacheinander(fn, ...args) {
   offen++;
-  const lauf = kette.then(() => serverSicher(fn, ...args).then(d => { nachAntwort(d, fn); return true; }).catch(e => { nachFehler(e); return false; }));
+  const lauf = kette.then(() => serverSicher(fn, ...args).then(d => { nachAntwort(d, fn); return true; }).catch(e => { nachFehler(e); return e && e.bleibt ? null : false; }));
   kette = lauf;
   return lauf;
 }
@@ -45562,6 +45591,7 @@ function abfragen(erzwingen) {
 function uebernehmen(d) {
   if (!d || !d.werte) return;
   P = d;
+  ausgangAuflegen();
   if (typeof tasksErledigteRaus === 'function') tasksErledigteRaus();   // 12.12.2026: auf anderem Gerät abgehakt, hier nicht mehr offen
   try { localStorage.setItem(SPEICHER, JSON.stringify(d)); } catch (e) { /* kein Speicher, egal */ }
   const a = document.activeElement;
@@ -47420,7 +47450,8 @@ function taskFertig(iso, i) {
  * Fenster wie CHECKIN in app/tag/felder.js (der Test vergleicht beide): Morgens 0 bis 12, Mittags 12 bis 17, Abends 17 bis 4 Uhr nachts
  * (Tageswechsel 4 Uhr: ein Check in vor 4 Uhr zählt als 24:00 bis 28:00 zu Abends, nicht zu Morgens; Prüfung A2-1, 15.12.2026).
  * Die Mitteilung kommt um 11, 16 und 21 Uhr (je höchstens bis zur vollen Stunde danach, seit 07.12.2026 abends 21 statt 23 Uhr:
- * keine Mitteilung im Einschlaffenster), Badge und Punkte schon ab Fensterbeginn bzw. Fälligkeit.
+ * keine Mitteilung im Einschlaffenster). Seit 17.12.2026 (Alltag Stufe 2): Punkt am Reiter, Zahl am Symbol und Mitteilung nur noch für
+ * die Pflichtrunden (PFLICHT) und erst ab der Erinnerungszeit, siehe laut(). Die Zähler an den Karten zählen weiter ab Fensterbeginn.
  *
  * Fehlt:
  *   Check ins (Stimmung, Energie, Konzentration, Halsi, Migna): kein Eintrag im laufenden Fenster.
@@ -47431,6 +47462,10 @@ function taskFertig(iso, i) {
 const ERN = (function () {
   const FENSTER = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 28 * 60]];
   const ZEITEN = { Morgens: 11, Mittags: 16, Abends: 21 };   // Erinnerung (Stunde); abends 21 statt 23 Uhr (Entscheidung 06.12.2026)
+  /* Alltag Stufe 2 (17.12.2026): der rote Punkt, die Zahl am Symbol und die Mitteilung melden sich nur noch für diese Runden und erst ab
+     ihrer Erinnerungszeit (laut). Vorher brannte der Punkt ab Fensterbeginn für bis zu 21 Einträge am Tag. Was fehlt (offen), bleibt gleich:
+     die Zähler an den Karten zeigen es weiter, auch mittags */
+  const PFLICHT = ['Morgens', 'Abends'];
   // Spalte, kurzer Name, Reiter (tag oder koe), Art, fällig ab (Minuten, nur für Art wert)
   const FELDER = [
     ['Stimmung 1/10', 'Stimmung', 'tag', 'checkin'],
@@ -47450,7 +47485,7 @@ const ERN = (function () {
   function fenster(min) { const f = FENSTER.find(([, von, bis]) => min >= von && min < bis); return f ? f[0] : null; }
   /** Fenster, für das jetzt (Stunde 0 bis 23) die Mitteilung fällig ist, sonst null: 11:00 bis 11:59 Morgens, 16 Mittags, 21 Abends. Nach 22 Uhr keine. */
   function erinnerung(stunde) {
-    const f = FENSTER.find(([name, , bis]) => stunde === ZEITEN[name] && stunde * 60 < bis);
+    const f = FENSTER.find(([name, , bis]) => PFLICHT.indexOf(name) !== -1 && stunde === ZEITEN[name] && stunde * 60 < bis);
     return f ? f[0] : null;
   }
   const leer = z => !z || z.wert == null || z.wert === '';
@@ -47483,13 +47518,24 @@ const ERN = (function () {
     return raus;
   }
 
+  /**
+   * Was sich jetzt melden darf (Punkt am Reiter, Zahl am Symbol, Mitteilung): aus offen(o) nur die Einträge einer Pflichtrunde, und erst
+   * ab deren Erinnerungszeit. Check ins und Notiz gehören zum laufenden Fenster, Elvanse, Vb und Drinks zum Fenster ihrer Fälligkeit.
+   */
+  function laut(o) {
+    const min = Number(o.min) || 0, f = fenster(min);
+    const darf = name => !!name && PFLICHT.indexOf(name) !== -1 && min >= ZEITEN[name] * 60;
+    const art = {}; FELDER.forEach(x => { art[x[0]] = x; });
+    return offen(o).filter(e => { const x = art[e.spalte]; return darf(x[3] === 'checkin' || x[3] === 'notiz' ? f : fenster(x[4])); });
+  }
+
   /** Titel und Text der Mitteilung: "3 Einträge fehlen", "Stimmung, Energie, Notiz" */
   function text(liste) {
     const n = liste.length;
     return { zahl: n, titel: n === 0 ? 'Alles eingetragen' : n === 1 ? '1 Eintrag fehlt' : n + ' Einträge fehlen', text: liste.map(x => x.name).join(', ') };
   }
 
-  return { FENSTER: FENSTER, ZEITEN: ZEITEN, FELDER: FELDER, fenster: fenster, erinnerung: erinnerung, offen: offen, text: text, minVon: minVon };
+  return { FENSTER: FENSTER, ZEITEN: ZEITEN, FELDER: FELDER, PFLICHT: PFLICHT, fenster: fenster, erinnerung: erinnerung, offen: offen, laut: laut, text: text, minVon: minVon };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ERN;
 /* ── Erinnern (seit 05.12.2026): fehlende Einträge als rote Zahl am App Symbol, Punkt am Reiter, Zähler an der Karte, Mitteilung um 11, 16, 21 Uhr.
@@ -47505,6 +47551,16 @@ function ernOffen() {
   // Notiz: Fenster vom Server (P.ern), plus was dieses Gerät selbst gespeichert hat. Ohne P.ern (alter Server): fehlt nur, wenn heute leer
   const notiz = !P.ern ? null : P.ern.tag === h ? P.ern.notiz || [] : [];
   return ERN.offen({ min: ernMin(), heute: zeile, gestern: P.werte[tagPlus(h, -1)] || {}, notiz: notiz, spalten: P.felder.map(f => f.spalte) });
+}
+/* Alltag Stufe 2 (17.12.2026): was sich melden darf (Punkt am Reiter, Zahl am Symbol). Nur Pflichtrunden und erst ab der Erinnerungszeit
+   (ERN.laut), und nie, solange ein Kästchen läuft: der Punkt soll nicht aus dem Fokus ziehen */
+function ernLaut() {
+  if (!P || !P.werte || typeof ERN === 'undefined' || !ERN.laut) return ernOffen();
+  if (typeof cosLaufBlock === 'function' && cosLaufBlock()) return [];
+  const h = heute(), zeile = P.werte[h];
+  if (!zeile) return [];
+  const notiz = !P.ern ? null : P.ern.tag === h ? P.ern.notiz || [] : [];
+  return ERN.laut({ min: ernMin(), heute: zeile, gestern: P.werte[tagPlus(h, -1)] || {}, notiz: notiz, spalten: P.felder.map(f => f.spalte) });
 }
 /* Zähler im Kopf einer Karte: was davon in diesen Feldern fehlt, für den angezeigten Tag (Vb gestern steht in der Karte von gestern) */
 function ernKarteOffen(felder) {
@@ -47526,7 +47582,7 @@ function ernNotizLokal(spalte, txt) {
 /* Rote Zahl am App Symbol (Badging API, iPhone ab iOS 16.4 in der Homescreen App, braucht die Mitteilungs Erlaubnis). Fehler still */
 let ernBadgeZuletzt = null;
 function ernBadge() {
-  const n = ernOffen().length;
+  const n = ernLaut().length;
   if (n === ernBadgeZuletzt || !('setAppBadge' in navigator)) return;
   ernBadgeZuletzt = n;
   try { const p = n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* egal */ }
@@ -47536,7 +47592,7 @@ function ernNachZeichnen() { ernBadge(); }
 let ernStand = '';
 setInterval(() => {
   if (document.visibilityState !== 'visible' || !P) return;
-  const s = ernOffen().map(x => x.name + x.tag).join();
+  const s = ernOffen().map(x => x.name + x.tag).join() + '|' + ernLaut().length;
   if (s === ernStand) return;
   ernStand = s;
   const a = document.activeElement;
@@ -47831,13 +47887,17 @@ function eintragNeu(id, n) {
      Antwort. Der Wert steht wie bisher sofort im Feld. Scheitert das Speichern, geht er gleich wieder raus (samt Rückgängig Eintrag),
      damit nochmal Tippen wirklich nochmal sendet */
   const text = nameVon(f) + (alt ? ' ' + fenster[0].toLowerCase() + ': ' + n + ' statt ' + komma(alt.wert) : ' ' + n + tagWort(tag) + ' gespeichert');
-  const weg = alt ? nacheinander('appEintrag', tag, f.spalte, 'weg', ersetzt) : Promise.resolve(true);
-  const neu = nacheinander('appEintrag', tag, f.spalte, 'neu', n);
-  Promise.all([weg, neu]).then(([a, b]) => {
-    if (a && b) { melden(text); return; }
-    vergessen(eintrag);
+  /* Alltag Stufe 2 (17.12.2026): ein Aufruf mit Tippzeit statt weg und neu. Der Server erkennt ihn wieder (nichts doppelt), darum darf er
+     in den Ausgang: bei schlechtem Netz bleibt der Wert im Feld stehen und geht von selbst nochmal raus */
+  const ms = checkinNeu.t;
+  const lauf = alt ? nacheinander('appEintrag', tag, f.spalte, 'tausch', n, ms, { zeit: alt.zeit, wert: alt.wert })
+                   : nacheinander('appEintrag', tag, f.spalte, 'neu', n, ms);
+  lauf.then(ok => {
+    if (ok) { melden(text); return; }
+    vergessen(eintrag);   // Rückgängig zählt Plätze in der Liste des Servers, die kennt die App jetzt nicht sicher
+    if (ok === null) return;   // liegt im Ausgang: Wert bleibt stehen
     // Nichts kam an und seither wurde hier nichts anderes getippt: alter Stand zurück. Sonst holt nachFehler den echten Stand vom Server
-    if (!b && (!alt || !a) && P && P.werte[tag] && (zelle(f.spalte, tag) || {}).eintraege === liste) { eintragLokal(f, vorher, tag); zeichnen(); }
+    if (P && P.werte[tag] && (zelle(f.spalte, tag) || {}).eintraege === liste) { eintragLokal(f, vorher, tag); zeichnen(); }
   });
 }
 function jetztSetzen(id) {
@@ -48015,6 +48075,7 @@ setInterval(() => {
   tagWechselPruefen();
   if (document.visibilityState !== 'visible') return;
   tagZurueckPruefen();
+  if (navigator.onLine !== false) ausgangNachsenden(true);   // Alltag Stufe 2: was nach einer Zeitgrenze im Ausgang liegt, geht im Takt nochmal raus (leise)
   abfragen(nachFehlerHolen);   // 17.12.2026: nach einem Fehler so lange den ganzen Stand holen, bis er da ist (sonst blieb der nicht gespeicherte Wert stehen)
 }, ABFRAGE_SEKUNDEN * 1000);
 /* Mac: zurück ins Fenster (ohne Tabwechsel kommt kein visibilitychange) und iOS: Seite aus dem Speicher zurück. Gleich nachfragen */
@@ -48088,7 +48149,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 11:20</div>
+<div id="testband">TEST 11:46</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
