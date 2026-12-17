@@ -42130,12 +42130,13 @@ img.ProseMirror-separator {
     ] });
   }
   const ABSCHNITTE = [
-    { id: "kopf", breit: true, B: Kopf$3 },
     { id: "themen", breit: true, B: Themen, da: themenDa, titel: "Themen" },
     { id: "klein", breit: true, B: Klein, titel: "Heute" },
     { id: "lesen", B: Lesen, mac: 0 },
     { id: "audio", B: Audio, da: audioDa, mac: 1 },
-    { id: "woche", B: Woche, da: wocheDa, mac: 2 }
+    { id: "woche", B: Woche, da: wocheDa, mac: 2 },
+    /* Sandro 17.12.2026: Punktezahl (Kopf) erstmal ganz nach unten, oben mehr Platz für die Themen */
+    { id: "kopf", breit: true, unten: true, B: Kopf$3 }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
@@ -42170,13 +42171,14 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: a.titel }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d })
     ] }, a.id) : /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d }, a.id) }));
-    const n2 = A$2.macSpalten(), kopf2 = teile.filter((x2) => x2.a.breit).map((x2) => x2.el), rest = teile.filter((x2) => !x2.a.breit);
+    const n2 = A$2.macSpalten(), kopf2 = teile.filter((x2) => x2.a.breit && !x2.a.unten).map((x2) => x2.el), rest = teile.filter((x2) => !x2.a.breit), unten = teile.filter((x2) => x2.a.unten).map((x2) => x2.el);
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: teile.map((x2) => x2.el) });
     if (n2 >= 3) {
       const plaetze = rest.slice().sort((a, b) => a.a.mac - b.a.mac);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         kopf2,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) }),
+        unten
       ] });
     }
     const sp = Array.from({ length: n2 }, () => []);
@@ -42185,7 +42187,8 @@ img.ProseMirror-separator {
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
+      unten
     ] });
   }
   function Blatt({ ort, art, auf: auf2, neu: neu2, zug: zug2, hg: hg2, label: label2, fokus, fokusMs, waehlen, vorne, children }) {
@@ -44366,7 +44369,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612171826';
+const PWA_VERSION = '202612171837';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48246,7 +48249,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 18:26</div>
+<div id="testband">TEST 18:37</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
