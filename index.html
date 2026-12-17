@@ -1550,9 +1550,9 @@
   .jz-s { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-gross); font-weight: 600; }
   .jz-s .pj-kreis { --kf: var(--pf); }
   .jz-ohne { font-style: italic; color: var(--leise); }
-  .jz-u { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); }
+  .jz-u { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--abstand-3); }   /* 17.12.: iPhone mit "Projekt voll" zu breit, Knöpfe rutschen in Zeile 2, rechtsbündig */
   .jz-davor { min-height: 30px; padding: 0; background: none; font-size: var(--schrift-klein); color: var(--leise); white-space: nowrap; }
-  .jz-kn { display: flex; align-items: center; gap: var(--abstand-3); }
+  .jz-kn { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--abstand-3); margin-left: auto; }
   .jz-kn button { height: 30px; padding: 0 var(--abstand-5); border-radius: var(--radius-mittel); font-size: var(--schrift-klein); font-weight: 700; color: var(--text); white-space: nowrap; }
   .jz-kn button:active { transform: scale(.95); }
   .jz-zeit { background: var(--karte); }
@@ -1613,10 +1613,10 @@
   .hk-r { flex: none; font-size: var(--schrift-klein); color: var(--leise); }
   .hk-leer { padding: var(--abstand-2) 0; font-size: var(--schrift-klein); color: var(--leise); }
   .hk-kal { position: relative; margin: var(--abstand-6) 0 var(--abstand-4); font-variant-numeric: tabular-nums; }
-  .hk-std { position: absolute; left: 36px; right: 0; border-top: 1px solid var(--linie); }
-  .hk-stdt { position: absolute; left: 0; width: 28px; text-align: right; font-size: var(--schrift-mini); line-height: 14px; color: var(--leise); }
+  .hk-std { position: absolute; left: 44px; right: 0; border-top: 1px solid var(--linie); }
+  .hk-stdt { position: absolute; left: 0; width: 36px; text-align: right; font-size: var(--schrift-mini); line-height: 14px; color: var(--leise); }
   .hk-stdt.weg { opacity: 0; }
-  .hk-spur { position: absolute; left: 40px; right: 0; top: 0; bottom: 0; }
+  .hk-spur { position: absolute; left: 48px; right: 0; top: 0; bottom: 0; }
   .hk-spur .hk-t { position: absolute; left: 0; right: 0; box-sizing: border-box; padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-klein); background: var(--chip);
     border-left: 3px dotted var(--kreis); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--schrift-klein); line-height: 17px; }
   .hk-spur .hk-t.klein { padding: 0 var(--abstand-3); font-size: var(--schrift-mini); }
@@ -1641,8 +1641,8 @@
   .hk-fe span { position: absolute; left: var(--abstand-2); top: calc(-1 * var(--abstand-3)); padding: 0 var(--abstand-1); background: var(--karte);
     font-size: var(--schrift-mini); line-height: 14px; color: var(--leise); white-space: nowrap; }
   .hk-z.fe .hk-t, .hk-z.fe .hk-zeit { color: var(--leise); }
-  .hk-jetzt { position: absolute; left: 36px; right: 0; height: 2px; border-radius: var(--radius-klein); background: var(--jetzt-linie); }
-  .hk-jetzt-t { position: absolute; left: 0; width: 32px; text-align: right; font-size: var(--schrift-mini); line-height: 16px; font-weight: 700; color: var(--jetzt-linie); }
+  .hk-jetzt { position: absolute; left: 44px; right: 0; height: 2px; border-radius: var(--radius-klein); background: var(--jetzt-linie); }
+  .hk-jetzt-t { position: absolute; left: 0; width: 40px; text-align: right; white-space: nowrap;   /* 17.12.: 32px war für 13:00 fett zu schmal */ font-size: var(--schrift-mini); line-height: 16px; font-weight: 700; color: var(--jetzt-linie); }
   @media (prefers-reduced-motion: reduce) { .hk-f.laeuft { animation: none; } }
   button.hk-t { text-align: left; color: var(--text); }
   .hk-spur .hk-t.flex { background: var(--karte); border: 1px dashed var(--kreis); border-left: 3px dotted var(--kreis); color: var(--leise); }
@@ -44307,8 +44307,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612171227';
-const PWA_NAME = "V206 iPhone: Uhrzeiten und Modulnamen brechen nicht mehr um";
+const PWA_VERSION = '202612171821';
+const PWA_NAME = "V207 iPhone: Pause-Knopf und Jetzt-Uhrzeit passen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
