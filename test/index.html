@@ -7133,11 +7133,6 @@ function cosMorgenNot() {
   .sen-blatt textarea { display: block; margin: 0; padding: var(--abstand-5) var(--abstand-6); font-size: var(--schrift-text); }
   .sen-blatt input[type=time] { width: 100%; height: 46px; font-size: var(--schrift-text); }
   @media (prefers-reduced-motion: reduce) { .sen-kopf .ring, .sen-kopf .zahl, .sen-uhr, .sen-gang, .sen-zeile.neu, .sen-blatt.neu .sen-blatt-in, .sen-punkt { animation: none; } }
-  /* Punkte ganz unten (Sandro 17.12.2026): am Mac eine Spalte breit, links, Überschrift über die ganze Breite */
-  body.mac .sen-unten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--abstand-10); margin-top: var(--abstand-6); }
-  body.mac3 .sen-unten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body.mac .sen-unten > h2 { grid-column: 1 / -1; }
-  body.mac .sen-unten > .tageszahl:has(#senRinge) { max-width: none; margin: 0; }
   /* ── Sensi Themen (seit 09.12.2026): Karte mit höchstens drei Themen, Was bleibt?, Blätter. Ohne Zahl, ohne Rot ── */
   .sen-th-park { margin-left: auto; min-height: 32px; padding: 0 var(--abstand-2); font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); text-transform: none; letter-spacing: 0; }
   .sen-th-reihe { display: grid; gap: var(--abstand-4); margin-top: var(--abstand-4); }
@@ -7307,20 +7302,6 @@ function cosMorgenNot() {
   .sen-thk-sache .sen-cover { width: 44px; height: 60px; font-size: var(--schrift-gross); }
   .sen-thk-sache .t b { font-size: var(--schrift-text); font-weight: 500; }
   @media (prefers-reduced-motion: reduce) { .sen-thk-spur .neu { animation: none; } }
-
-  /* Symbol mit Ring (seit 17.12.2026, Sandros Wahl C): runde Kachel mit Symbol der Art statt Buchstaben-Cover, Ring = Fortschritt (Buch: Kapitel).
-     klein = Punkt in Spur, Listen und Was bleibt?. Farben aus dem Thema (--f), ohne Thema aus --sen. Zeichnung in ui/src/sensi/Ring.jsx */
-  .sen-ring { flex: none; display: block; width: 76px; height: 76px; }
-  .sen-ring .sp { fill: none; stroke: var(--f-pille, var(--sen-hell)); stroke-width: 6; }
-  .sen-ring .lauf { fill: none; stroke: var(--f, var(--sen)); stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray .8s cubic-bezier(.2, .8, .2, 1); }
-  .sen-ring .in { fill: var(--f-pille, var(--sen-hell)); }
-  .sen-ring .z { fill: none; stroke: var(--f, var(--sen)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .sen-ring.klein { width: 26px; height: 26px; }
-  .sen-ring.klein .fl { fill: var(--f, var(--sen)); }
-  .sen-ring.klein .z { stroke: var(--f-flaeche, var(--karte)); stroke-width: 2.4; }
-  .sen-th-zeile .sen-ring.klein { width: 30px; height: 30px; }
-  .sen-thk-spur > span { display: block; }
-  @media (prefers-reduced-motion: reduce) { .sen-ring .lauf { transition: none; } }
 </style>
 <div id="senBlatt" class="sen-blatt"></div>
 <script>
@@ -41814,30 +41795,11 @@ img.ProseMirror-separator {
       ] }, g.schluessel)) }) : null
     ] });
   }
-  const ZEICHEN = {
-    Buch: "M4 6.5c2.6-1.2 5.3-1.2 8 0 2.7-1.2 5.4-1.2 8 0v12c-2.6-1.2-5.3-1.2-8 0-2.7-1.2-5.4-1.2-8 0z M12 6.5v12",
-    Film: "M4 9.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z M4 9.5l1.2-4.5h13.6a1 1 0 0 1 1 1.2L19.5 9.5 M9.5 5l-1.2 4.5 M14.5 5l-1.2 4.5",
-    Podcast: "M5 15.5v-3.5a7 7 0 0 1 14 0v3.5 M5 14.5h2.5v5H6a1 1 0 0 1-1-1z M19 14.5h-2.5v5H18a1 1 0 0 0 1-1z",
-    Artikel: "M6.5 4h11v16h-11z M9.5 8.5h5 M9.5 12h5 M9.5 15.5h3",
-    Album: "M9 17.5V6.5l10-2v11 M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
-    Sonst: "M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
-  };
-  const UMFANG = 2 * Math.PI * 34;
-  const zeichenPfad = (art) => ZEICHEN[art] || (art === "Hörbuch" ? ZEICHEN.Podcast : ZEICHEN.Sonst);
-  function Ring({ w: w2, klein }) {
-    const d = zeichenPfad(w2.art);
-    if (klein) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring klein", viewBox: "0 0 26 26", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "fl", cx: "13", cy: "13", r: "13" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d, transform: "translate(5 5) scale(.667)" })
-      ] });
-    }
-    const anteil = w2.art === "Buch" && w2.kapitel > 0 ? Math.min(1, Math.max(0, (w2.kapFertig || 0) / w2.kapitel)) : 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring", viewBox: "0 0 76 76", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "sp", cx: "38", cy: "38", r: "34" }),
-      anteil > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "lauf", cx: "38", cy: "38", r: "34", strokeDasharray: (anteil * UMFANG).toFixed(1) + " " + UMFANG.toFixed(1), transform: "rotate(-90 38 38)" }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "in", cx: "38", cy: "38", r: "26" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d, transform: "translate(25 25) scale(1.083)" })
+  function Cover({ w: w2, klein }) {
+    const b = String(w2.titel || "?").trim().charAt(0).toUpperCase();
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-cover" + (klein ? " klein" : ""), children: [
+      b,
+      w2.cover ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: w2.cover, alt: "", loading: "lazy", onError: (e) => e.currentTarget.remove() }) : null
     ] });
   }
   const themenDa = (d) => !!d.themen;
@@ -41849,7 +41811,7 @@ img.ProseMirror-separator {
   function Sache$1({ x: x2 }) {
     const kap = x2.art === "Buch" && x2.kapitel > 0;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-thk-sache", onClick: () => S.sacheOeffnen(x2.id), "aria-label": "Öffnen: " + x2.titel, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [x2.art, x2.von].filter(Boolean).join(" · ") }),
@@ -41871,13 +41833,13 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-unten", children: [
         x2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-pille", onClick: () => S.sacheHaken(x2.id), children: verb }) : null,
         x2 && l2.weitere ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leise", onClick: () => S.nichtJetzt(x2.id), children: "Nicht jetzt" }) : null,
-        l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: y2, klein: true }) }, y2.id)) }) : null
+        l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: y2, klein: true }) }, y2.id)) }) : null
       ] })
     ] });
   }
   function Leiste$2({ t: t2 }) {
     const werke = t2.offen.length ? t2.offen.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-leiste-werk", onClick: () => S.satzOffen(w2.id), "aria-label": "Ein Satz zu " + w2.titel, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: w2, klein: true }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: w2, klein: true }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2.titel }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "Satz" })
     ] }, w2.id)) : null;
@@ -42135,13 +42097,12 @@ img.ProseMirror-separator {
     ] });
   }
   const ABSCHNITTE = [
+    { id: "kopf", breit: true, B: Kopf$3 },
     { id: "themen", breit: true, B: Themen, da: themenDa, titel: "Themen" },
     { id: "klein", breit: true, B: Klein, titel: "Heute" },
     { id: "lesen", B: Lesen, mac: 0 },
     { id: "audio", B: Audio, da: audioDa, mac: 1 },
-    { id: "woche", B: Woche, da: wocheDa, mac: 2 },
-    /* Sandro 17.12.2026: Punktezahl (Kopf) erstmal ganz nach unten, oben mehr Platz für die Themen */
-    { id: "kopf", breit: true, unten: true, B: Kopf$3, titel: "Punkte" }
+    { id: "woche", B: Woche, da: wocheDa, mac: 2 }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
@@ -42176,14 +42137,13 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: a.titel }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d })
     ] }, a.id) : /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d }, a.id) }));
-    const n2 = A$2.macSpalten(), kopf2 = teile.filter((x2) => x2.a.breit && !x2.a.unten).map((x2) => x2.el), rest = teile.filter((x2) => !x2.a.breit), unten = teile.filter((x2) => x2.a.unten).map((x2) => x2.el);
+    const n2 = A$2.macSpalten(), kopf2 = teile.filter((x2) => x2.a.breit).map((x2) => x2.el), rest = teile.filter((x2) => !x2.a.breit);
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: teile.map((x2) => x2.el) });
     if (n2 >= 3) {
       const plaetze = rest.slice().sort((a, b) => a.a.mac - b.a.mac);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         kopf2,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) })
       ] });
     }
     const sp = Array.from({ length: n2 }, () => []);
@@ -42192,8 +42152,7 @@ img.ProseMirror-separator {
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp })
     ] });
   }
   function Blatt({ ort, art, auf: auf2, neu: neu2, zug: zug2, hg: hg2, label: label2, fokus, fokusMs, waehlen, vorne, children }) {
@@ -42222,13 +42181,6 @@ img.ProseMirror-separator {
       platz2
     );
   }
-  function Cover({ w: w2, klein }) {
-    const b = String(w2.titel || "?").trim().charAt(0).toUpperCase();
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-cover" + (klein ? " klein" : ""), children: [
-      b,
-      w2.cover ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: w2.cover, alt: "", loading: "lazy", onError: (e) => e.currentTarget.remove() }) : null
-    ] });
-  }
   const enter$1 = (fn) => (e) => {
     if (e.key === "Enter") fn();
   };
@@ -42249,7 +42201,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Was bleibt?", rechts: "Sichern", fn: () => S.satzSichern(), links: b.werk ? "Später" : "Abbrechen" }),
       b.werk ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-satz-werk", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: b.werk, klein: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: b.werk, klein: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
           b.werk.titel,
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.werk.art })
@@ -42290,7 +42242,7 @@ img.ProseMirror-separator {
   function Sache({ x: x2, i: i2, spaeter }) {
     const kap = x2.art === "Buch" && x2.kapitel > 0 ? " · Kapitel " + x2.kapFertig + " von " + x2.kapitel : "";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-thb-zeile", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2, klein: true }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.sacheOeffnen(x2.id), children: [
         x2.titel,
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: (i2 === 0 && !spaeter ? "jetzt dran · " : "") + x2.art + kap })
@@ -42320,7 +42272,7 @@ img.ProseMirror-separator {
     const l2 = t2.liste || { fertig: [] }, da2 = {}, alle2 = l2.fertig.concat(t2.werke).filter((x2) => !da2[x2.titel] && (da2[x2.titel] = true));
     return alle2.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Spur" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-th-cover gross", children: alle2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { title: x2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }) }, x2.id)) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-th-cover gross", children: alle2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { title: x2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2, klein: true }) }, x2.id)) })
     ] }) : null;
   }
   function SacheNeu(b) {
@@ -42438,7 +42390,7 @@ img.ProseMirror-separator {
       alt.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Liegt seit sechs Wochen. Noch Lust?" }),
         alt.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-th-alt", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Cover, { w: x2, klein: true }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
             x2.titel,
             /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.art })
@@ -44374,7 +44326,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612171840';
+const PWA_VERSION = '202612171844';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48254,7 +48206,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 18:40</div>
+<div id="testband">TEST 18:44</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
