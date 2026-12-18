@@ -15644,7 +15644,7 @@ var ZentraleUI = function(exports) {
     return true;
   }
   const ARTEN$2 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross"];
-  const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee klein", kaffeegross: "Kaffee groß" };
+  const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee", kaffeegross: "Kaffee" };
   const KO = {}, laedt = {}, geladen$1 = {};
   let ausstehend = 0, letzte$1 = 0, zuletzt = 0;
   const SPEICHER = "zentrale_koe_1" + (typeof location !== "undefined" ? location.pathname : "");
@@ -15697,9 +15697,19 @@ var ZentraleUI = function(exports) {
     return s;
   }
   const anzahl = (art) => stand$1(A$2.tagIso).arten[art].n;
+  const KAFFEE = "kaffeeklein";
+  function kaffee(iso) {
+    const a = stand$1(iso || A$2.tagIso).arten, k2 = a.kaffeeklein, g = a.kaffeegross, r2 = (x2) => Math.round(x2 * 10) / 10;
+    return { n: k2.n + g.n, zeiten: k2.zeiten.concat(g.zeiten).sort(zeitFolge), gestern: k2.gestern + g.gestern, schnitt: r2(k2.schnitt + g.schnitt) };
+  }
   function koffein(was, iso) {
-    const a = stand$1(iso || A$2.tagIso).arten;
-    return Math.round((a.kaffeeklein[was] + 2 * a.kaffeegross[was]) * 10) / 10;
+    return kaffee(iso)[was];
+  }
+  function kaffeeMinus() {
+    const a = stand$1(A$2.tagIso).arten, k2 = a.kaffeeklein, g = a.kaffeegross;
+    if (!g.n) return minus("kaffeeklein");
+    if (!k2.n) return minus("kaffeegross");
+    return minus(zeitFolge(k2.zeiten[k2.zeiten.length - 1], g.zeiten[g.zeiten.length - 1]) >= 0 ? "kaffeeklein" : "kaffeegross");
   }
   function bonusNehmen(p2) {
     if (p2 && p2.arten && p2.arten.widerstanden) A$2.pktWiderstandenSetzen(p2.datum, p2.arten.widerstanden.n);
@@ -39649,8 +39659,7 @@ img.ProseMirror-separator {
   const ZAEHLER$1 = [
     ["rauchen", "Zigaretten", ""],
     ["nikotin", "Nikotin", "Pouch oder Kaugummi"],
-    ["kaffeeklein", "Kaffee klein", "Espresso oder kleine Tasse"],
-    ["kaffeegross", "Kaffee groß", "Große Tasse oder doppelt, zählt 2"]
+    [KAFFEE, "Kaffee", ""]
   ];
   const NAME = "Nikotin & Koffein";
   function Rauchen() {
@@ -39662,14 +39671,14 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME }),
       ZAEHLER$1.map(([art, name, zusatz]) => {
-        const a = d.arten[art];
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": art, children: [
+        const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": kf2 ? "kaffee" : art, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zeile", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "name", children: [
               name,
               zusatz ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-mt-1 tw-mx-0 tw-mb-0 tw-p-0", children: zusatz }) : null
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: d.leer && !a.n ? "" : String(a.n), leer: !a.n, onMinus: () => minus(art), onPlus: () => plus(art) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: d.leer && !a.n ? "" : String(a.n), leer: !a.n, onMinus: () => kf2 ? kaffeeMinus() : minus(art), onPlus: () => plus(art) })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten$1, { a, k: A$2.tagIso + art })
         ] }, art);
@@ -39986,7 +39995,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-satz", children: zukunft ? "Liegt in der Zukunft" : Z$1.name + " um " + z2(Z$1.h) + ":" + z2(Z$1.m) + " eintragen" })
     ] });
   }
-  const ZAEHLER = [["rauchen", "Zigaretten"], ["nikotin", "Nikotin"], ["kaffeeklein", "Kaffee klein"], ["kaffeegross", "Kaffee groß"]];
+  const ZAEHLER = [["rauchen", "Zigaretten"], ["nikotin", "Nikotin"], [KAFFEE, "Kaffee"]];
   const letzte = (a) => {
     const z3 = a && a.zeiten || [];
     const t2 = z3[z3.length - 1];
@@ -40039,8 +40048,8 @@ img.ProseMirror-separator {
     const drinks = P2.felder.find((f2) => A$2.kleinName(f2) === "drinks"), ott = P2.felder.find((f2) => A$2.kleinName(f2) === "ott");
     const k2 = [];
     if (d) ZAEHLER.forEach(([art, name]) => {
-      const a = d.arten[art];
-      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => minus(art) }, art));
+      const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: kf2 ? "kaffee" : art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => kf2 ? kaffeeMinus() : minus(art) }, art));
     });
     if (drinks) {
       const id2 = feldId(drinks), w2 = A$2.wertVon(drinks.spalte), n2 = typeof w2 === "number" ? w2 : 0;
@@ -44911,7 +44920,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612181605';
+const PWA_VERSION = '202612181613';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48884,7 +48893,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 16:05</div>
+<div id="testband">TEST 16:13</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <style id="wbStil">
