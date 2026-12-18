@@ -669,6 +669,38 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
 .ein-runde.fertig b { color: var(--gruen-fertig); }
 .ein-runde.spaeter { background: var(--frei); }
 .ein-runde.spaeter b { color: var(--leise); font-weight: 400; }
+  /* 18.12.2026: Abschnitte und Reiter anordnen (ui/src/basis/Anordnen.jsx) */
+  .ord-link { text-align: center; padding: 0 0 var(--abstand-10); }
+  .ord-link button { font-size: var(--schrift-mini); color: var(--leise); padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-rund); }
+  .ord-kopf { position: sticky; top: var(--abstand-4); z-index: 5; display: flex; align-items: center; gap: var(--abstand-6); padding: var(--abstand-6) var(--abstand-7); border-radius: var(--radius-karte); background: var(--karte); }
+  .ord-kopf > div { flex: 1; display: flex; flex-direction: column; gap: var(--abstand-1); }
+  .ord-kopf b { font-size: var(--schrift-gross); }
+  .ord-kopf span { font-size: var(--schrift-mini); color: var(--leise); }
+  .ord-fertig { padding: var(--abstand-4) var(--abstand-7); border-radius: var(--radius-rund); background: var(--akzent); color: var(--weiss); font-size: var(--schrift-klein); font-weight: 600; }
+  .ord-gruppe:not(.mac-spalten) { display: block; }
+  .ord-spalte { display: flex; flex-direction: column; gap: var(--abstand-4); min-height: 56px; }
+  .ord-leiste { display: flex; align-items: center; gap: var(--abstand-6); padding: var(--abstand-5) var(--abstand-4) var(--abstand-5) var(--abstand-7); border-radius: var(--radius-gross); background: var(--karte); transition: box-shadow .15s, transform .15s; }
+  .ord-leiste.zieht { transform: scale(1.02); box-shadow: 0 10px 30px var(--schatten-ziehen); position: relative; z-index: 2; }
+  .ord-name { flex: 1; font-size: var(--schrift-text); font-weight: 600; min-width: 0; }
+  .ord-griff { display: flex; align-items: center; justify-content: center; width: 44px; height: 40px; color: var(--leise); touch-action: none; cursor: grab; border-radius: var(--radius-mittel); }
+  .ord-leiste.zieht .ord-griff { cursor: grabbing; color: var(--akzent); }
+  .ord-leer { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: var(--radius-gross); background: var(--frei); font-size: var(--schrift-mini); color: var(--leise); }
+  .ord .ord-link { padding-top: var(--abstand-8); }
+  body.mac .ord-reiter { max-width: calc((100% - 2 * var(--abstand-10)) / 3); }
+  /* 18.12.2026 (Sandro): im Anordnen die echten Kästen wie im Tag, ganz ziehbar */
+  .ord-tag .ord-spalte { gap: var(--abstand-4); }
+  .ord-kasten { position: relative; padding: var(--abstand-2); border-radius: var(--radius-karte); box-shadow: inset 0 0 0 2px var(--linie); cursor: grab; transition: box-shadow .15s, transform .15s; min-height: 56px; }
+  .ord-kasten:hover { box-shadow: inset 0 0 0 2px var(--akzent); }
+  .ord-kasten.zieht { z-index: 2; transform: scale(.98); box-shadow: inset 0 0 0 2px var(--akzent), 0 10px 30px var(--schatten-ziehen); cursor: grabbing; }
+  .ord-inhalt { pointer-events: none; user-select: none; }
+  .ord-inhalt > .abschnitt:first-child { margin-top: var(--abstand-4); }
+  body.mac .ord-inhalt > .tageszahl:has(#tagRinge, #senRinge) { max-width: none; margin: 0 0 var(--abstand-6); }
+  .ord-marke { position: absolute; top: var(--abstand-3); right: var(--abstand-3); display: flex; align-items: center; gap: var(--abstand-2); padding: 0 0 0 var(--abstand-5); border-radius: var(--radius-rund); background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); font-size: var(--schrift-mini); color: var(--leise); }
+  .ord-marke .ord-griff { width: 40px; height: 36px; }
+  .ord-kasten { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  nav.ordnen { box-shadow: inset 0 0 0 2px var(--akzent); }
+  nav.ordnen button { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  nav.ordnen button.zieht { color: var(--akzent); background: var(--akzent-hell); cursor: grabbing; box-shadow: none; }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
@@ -15644,7 +15676,7 @@ var ZentraleUI = function(exports) {
     return true;
   }
   const ARTEN$2 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross"];
-  const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee klein", kaffeegross: "Kaffee groß" };
+  const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee", kaffeegross: "Kaffee" };
   const KO = {}, laedt = {}, geladen$1 = {};
   let ausstehend = 0, letzte$1 = 0, zuletzt = 0;
   const SPEICHER = "zentrale_koe_1" + (typeof location !== "undefined" ? location.pathname : "");
@@ -15662,7 +15694,7 @@ var ZentraleUI = function(exports) {
     } catch (e) {
     }
   }
-  function speichern() {
+  function speichern$1() {
     try {
       const isos = Object.keys(KO).filter((i2) => !KO[i2].leer && !KO[i2].fehlt).sort().slice(-3), ko = {};
       isos.forEach((i2) => {
@@ -15697,9 +15729,19 @@ var ZentraleUI = function(exports) {
     return s;
   }
   const anzahl = (art) => stand$1(A$2.tagIso).arten[art].n;
+  const KAFFEE = "kaffeeklein";
+  function kaffee(iso) {
+    const a = stand$1(iso || A$2.tagIso).arten, k2 = a.kaffeeklein, g = a.kaffeegross, r2 = (x2) => Math.round(x2 * 10) / 10;
+    return { n: k2.n + g.n, zeiten: k2.zeiten.concat(g.zeiten).sort(zeitFolge), gestern: k2.gestern + g.gestern, schnitt: r2(k2.schnitt + g.schnitt) };
+  }
   function koffein(was, iso) {
-    const a = stand$1(iso || A$2.tagIso).arten;
-    return Math.round((a.kaffeeklein[was] + 2 * a.kaffeegross[was]) * 10) / 10;
+    return kaffee(iso)[was];
+  }
+  function kaffeeMinus() {
+    const a = stand$1(A$2.tagIso).arten, k2 = a.kaffeeklein, g = a.kaffeegross;
+    if (!g.n) return minus("kaffeeklein");
+    if (!k2.n) return minus("kaffeegross");
+    return minus(zeitFolge(k2.zeiten[k2.zeiten.length - 1], g.zeiten[g.zeiten.length - 1]) >= 0 ? "kaffeeklein" : "kaffeegross");
   }
   function bonusNehmen(p2) {
     if (p2 && p2.arten && p2.arten.widerstanden) A$2.pktWiderstandenSetzen(p2.datum, p2.arten.widerstanden.n);
@@ -15720,7 +15762,7 @@ var ZentraleUI = function(exports) {
       if (!d || ausstehend > 0 || nr !== letzte$1) return;
       KO[iso] = d.fehlt ? Object.assign(leer$1(iso), { leer: false, fehlt: true }) : d;
       if (!d.fehlt) bonusNehmen(d);
-      speichern();
+      speichern$1();
       neuZeichnen(iso);
     }).catch((e) => {
       geladen$1[iso] = Date.now();
@@ -15741,7 +15783,7 @@ var ZentraleUI = function(exports) {
       K$1.sportGeladen = Date.now();
       K$1.sportFehlt = false;
       K$1.sport = d || { letzte: null };
-      speichern();
+      speichern$1();
       neuZeichnen();
     }).catch((e) => {
       K$1.sportGeladen = Date.now();
@@ -15780,7 +15822,7 @@ var ZentraleUI = function(exports) {
       if (erg && erg.paket && ausstehend === 0) {
         KO[erg.paket.datum] = erg.paket;
         bonusNehmen(erg.paket);
-        speichern();
+        speichern$1();
         neuZeichnen(erg.paket.datum);
       } else if (!erg && ausstehend === 0) laden(A$2.tagIso, true);
       if (!erg && A$2.offen === 0) A$2.abfragen(true);
@@ -15818,7 +15860,7 @@ var ZentraleUI = function(exports) {
     if (!p2 || !p2.datum || !p2.arten || ausstehend > 0) return;
     KO[p2.datum] = p2;
     bonusNehmen(p2);
-    speichern();
+    speichern$1();
     neuZeichnen(p2.datum);
   }
   function plus(art, ohneVerlauf, zeitMs, spalte) {
@@ -39649,8 +39691,7 @@ img.ProseMirror-separator {
   const ZAEHLER$1 = [
     ["rauchen", "Zigaretten", ""],
     ["nikotin", "Nikotin", "Pouch oder Kaugummi"],
-    ["kaffeeklein", "Kaffee klein", "Espresso oder kleine Tasse"],
-    ["kaffeegross", "Kaffee groß", "Große Tasse oder doppelt, zählt 2"]
+    [KAFFEE, "Kaffee", ""]
   ];
   const NAME = "Nikotin & Koffein";
   function Rauchen() {
@@ -39662,14 +39703,14 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME }),
       ZAEHLER$1.map(([art, name, zusatz]) => {
-        const a = d.arten[art];
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": art, children: [
+        const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": kf2 ? "kaffee" : art, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zeile", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "name", children: [
               name,
               zusatz ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "tw-block tw-mt-1 tw-mx-0 tw-mb-0 tw-p-0", children: zusatz }) : null
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: d.leer && !a.n ? "" : String(a.n), leer: !a.n, onMinus: () => minus(art), onPlus: () => plus(art) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: d.leer && !a.n ? "" : String(a.n), leer: !a.n, onMinus: () => kf2 ? kaffeeMinus() : minus(art), onPlus: () => plus(art) })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Zeiten$1, { a, k: A$2.tagIso + art })
         ] }, art);
@@ -39986,7 +40027,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-satz", children: zukunft ? "Liegt in der Zukunft" : Z$1.name + " um " + z2(Z$1.h) + ":" + z2(Z$1.m) + " eintragen" })
     ] });
   }
-  const ZAEHLER = [["rauchen", "Zigaretten"], ["nikotin", "Nikotin"], ["kaffeeklein", "Kaffee klein"], ["kaffeegross", "Kaffee groß"]];
+  const ZAEHLER = [["rauchen", "Zigaretten"], ["nikotin", "Nikotin"], [KAFFEE, "Kaffee"]];
   const letzte = (a) => {
     const z3 = a && a.zeiten || [];
     const t2 = z3[z3.length - 1];
@@ -40039,8 +40080,8 @@ img.ProseMirror-separator {
     const drinks = P2.felder.find((f2) => A$2.kleinName(f2) === "drinks"), ott = P2.felder.find((f2) => A$2.kleinName(f2) === "ott");
     const k2 = [];
     if (d) ZAEHLER.forEach(([art, name]) => {
-      const a = d.arten[art];
-      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => minus(art) }, art));
+      const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: kf2 ? "kaffee" : art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => kf2 ? kaffeeMinus() : minus(art) }, art));
     });
     if (drinks) {
       const id2 = feldId(drinks), w2 = A$2.wertVon(drinks.spalte), n2 = typeof w2 === "number" ? w2 : 0;
@@ -40375,6 +40416,508 @@ img.ProseMirror-separator {
       zu ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + k2)
     ] }, "e" + k2);
   }
+  const SCHLUESSEL = "zentrale_ordnung";
+  let bearbeiten = false;
+  function alles$1() {
+    try {
+      return JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}") || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function sichern(o) {
+    try {
+      localStorage.setItem(SCHLUESSEL, JSON.stringify(o));
+    } catch (e) {
+    }
+  }
+  const gueltig = (s) => Array.isArray(s) && s.length > 0 && s.every((sp) => Array.isArray(sp) && sp.every((x2) => typeof x2 === "string"));
+  function gespeichert(art) {
+    const s = alles$1()[art];
+    return gueltig(s) ? s : null;
+  }
+  function anwenden(art, standard2, vorhanden) {
+    const da2 = new Set(vorhanden), n2 = standard2.length, s = gespeichert(art);
+    if (!s) return standard2.map((sp2) => sp2.filter((x2) => da2.has(x2)));
+    const sp = Array.from({ length: n2 }, (_, i2) => (s[i2] || []).slice());
+    for (let i2 = n2; i2 < s.length; i2++) sp[n2 - 1].push(...s[i2]);
+    const drin = new Set([].concat(...sp));
+    standard2.forEach((spalte, si2) => spalte.forEach((id2, k2) => {
+      if (drin.has(id2)) return;
+      let gesetzt = false;
+      for (let v2 = k2 - 1; v2 >= 0 && !gesetzt; v2--) {
+        const vor = spalte[v2];
+        sp.forEach((x2) => {
+          const j = x2.indexOf(vor);
+          if (j >= 0 && !gesetzt) {
+            x2.splice(j + 1, 0, id2);
+            gesetzt = true;
+          }
+        });
+      }
+      if (!gesetzt) sp[si2].unshift(id2);
+      drin.add(id2);
+    }));
+    return sp.map((x2) => x2.filter((id2) => da2.has(id2)));
+  }
+  function speichern(art, neu2, standard2) {
+    const alt = gespeichert(art) || standard2, sicht = new Set([].concat(...neu2));
+    const sp = neu2.map((x2) => x2.slice());
+    alt.forEach((spalte, si2) => spalte.forEach((id2, k2) => {
+      if (sicht.has(id2)) return;
+      const vor = k2 > 0 ? spalte[k2 - 1] : null;
+      let gesetzt = false;
+      if (vor) sp.forEach((x2) => {
+        const j = x2.indexOf(vor);
+        if (j >= 0 && !gesetzt) {
+          x2.splice(j + 1, 0, id2);
+          gesetzt = true;
+        }
+      });
+      if (!gesetzt) sp[Math.min(si2, sp.length - 1)].unshift(id2);
+      sicht.add(id2);
+    }));
+    const o = alles$1();
+    o[art] = sp;
+    sichern(o);
+  }
+  function zuruecksetzen(arten) {
+    const o = alles$1();
+    arten.forEach((a) => delete o[a]);
+    sichern(o);
+  }
+  const REITER = ["tag", "rueck", "sensi", "chief"];
+  function reiterArt(spalten2) {
+    return spalten2 < 2 ? "reiter-handy" : "reiter-mac";
+  }
+  function reiter(spalten2) {
+    return anwenden(reiterArt(spalten2), [REITER], REITER)[0];
+  }
+  const tagArt = (spalten2) => spalten2 < 2 ? "tag-handy" : "tag-mac" + spalten2;
+  function imBearbeiten() {
+    return bearbeiten;
+  }
+  function bearbeitenSetzen(an) {
+    bearbeiten = !!an;
+  }
+  const G = {
+    titel: "Zentrale",
+    datum: "",
+    zurueckAus: false,
+    vorAus: false,
+    blaettern: null,
+    undoAus: true,
+    neuAus: false,
+    neuDreht: false,
+    neuSync: false,
+    ansicht: "tag",
+    meldung: "",
+    meldungAn: false,
+    schluessel: null
+  };
+  function useKlasse(ref, name, an) {
+    reactExports.useLayoutEffect(() => {
+      if (ref.current) ref.current.classList.toggle(name, !!an);
+    });
+  }
+  const Pfeil = {
+    undo: /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M9 14L4 9l5-5" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M4 9h10.5a5.5 5.5 0 0 1 0 11H11" })
+    ] }),
+    neu: /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M20 12a8 8 0 1 1-2.34-5.66" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M20 4v5h-5" })
+    ] })
+  };
+  function useLangDruck(kurz2, lang) {
+    const t2 = reactExports.useRef(null), lange = reactExports.useRef(false);
+    const weg2 = () => {
+      clearTimeout(t2.current);
+      t2.current = null;
+    };
+    return {
+      onPointerDown: () => {
+        lange.current = false;
+        weg2();
+        t2.current = setTimeout(() => {
+          lange.current = true;
+          lang();
+        }, 600);
+      },
+      onPointerUp: weg2,
+      onPointerLeave: weg2,
+      onPointerCancel: weg2,
+      onContextMenu: (e) => e.preventDefault(),
+      onClick: () => {
+        if (lange.current) {
+          lange.current = false;
+          return;
+        }
+        kurz2();
+      }
+    };
+  }
+  function Kopf$3() {
+    const neu2 = reactExports.useRef(null);
+    const neuDruck = useLangDruck(() => A$2.aktualisieren(), () => A$2.tempoZeigen());
+    useKlasse(neu2, "sync", G.neuSync);
+    useKlasse(neu2, "dreht", G.neuDreht);
+    const sicht = G.blaettern == null ? void 0 : { visibility: G.blaettern ? "visible" : "hidden" };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "zurueck", "aria-label": "Tag zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: "‹" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titel", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "kopfTitel", children: G.titel }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: G.datum })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf-rechts", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "vor", "aria-label": "Tag vor", disabled: G.vorAus, style: sicht, onClick: () => A$2.blaettern(1), children: "›" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "undo", "aria-label": "Rückgängig", disabled: G.undoAus, onClick: () => A$2.rueckgaengig(), children: Pfeil.undo }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref: neu2, className: "rund", id: "neu", "aria-label": "Aktualisieren", disabled: G.neuAus, ...neuDruck, children: Pfeil.neu })
+      ] })
+    ] });
+  }
+  function NavKnopf({ id: id2, an, fn, punkt, children, reiter: reiter2, down, zieht }) {
+    const ref = reactExports.useRef(null);
+    useKlasse(ref, "aktiv", an);
+    useKlasse(ref, "zieht", zieht);
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, "data-reiter": reiter2, onClick: fn, onPointerDown: down, children: punkt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "nav-name", children: [
+      children,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-punkt", "aria-label": "Einträge fehlen" })
+    ] }) : children });
+  }
+  let navZieh = null;
+  function navStart(e, id2, n2) {
+    if (e.button > 0 || navZieh) return;
+    e.preventDefault();
+    navZieh = { id: id2, n: n2 };
+    A$2.haptik();
+    const bewegen = (ev) => {
+      const z3 = navZieh;
+      if (!z3) return;
+      const knoepfe = Array.from(document.querySelectorAll("nav [data-reiter]")).filter((b) => b.dataset.reiter !== z3.id);
+      let k2 = knoepfe.findIndex((b) => {
+        const r2 = b.getBoundingClientRect();
+        return ev.clientX < r2.left + r2.width / 2;
+      });
+      if (k2 < 0) k2 = knoepfe.length;
+      const neu2 = knoepfe.map((b) => b.dataset.reiter);
+      neu2.splice(k2, 0, z3.id);
+      if (neu2.join() === reiter(z3.n).join()) return;
+      speichern(reiterArt(z3.n), [neu2], [REITER]);
+      A$2.haptik();
+      gerust();
+    };
+    const ende = () => {
+      navZieh = null;
+      window.removeEventListener("pointermove", bewegen);
+      window.removeEventListener("pointerup", ende);
+      window.removeEventListener("pointercancel", ende);
+      gerust();
+    };
+    window.addEventListener("pointermove", bewegen);
+    window.addEventListener("pointerup", ende);
+    window.addEventListener("pointercancel", ende);
+    gerust();
+  }
+  function Leiste$4() {
+    const a = G.ansicht, ern = A$2.ernLaut();
+    let n2 = 1;
+    try {
+      n2 = A$2.macSpalten();
+    } catch (e) {
+      n2 = 1;
+    }
+    const ordnen = imBearbeiten() && a === "tag";
+    reactExports.useLayoutEffect(() => {
+      const nav2 = platz("nav");
+      if (nav2) nav2.classList.toggle("ordnen", ordnen);
+    });
+    const los = (fn) => () => {
+      if (ordnen) return;
+      bearbeitenSetzen(false);
+      fn();
+    };
+    const K2 = {
+      tag: ["navTag", a === "tag" || a === "koe", ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
+      rueck: ["navRueck", a === "woche", false, () => A$2.wocheOeffnen(), "Rückblick"],
+      sensi: ["navSensi", a === "sensi", false, () => {
+        if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
+      }, "Sensi"],
+      chief: ["navChief", a === "chief", false, () => {
+        if (typeof window.chiefOeffnen === "function") window.chiefOeffnen();
+      }, "Chief"]
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: reiter(n2).map((id2) => {
+      const [bid, an, punkt, fn, name] = K2[id2];
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(
+        NavKnopf,
+        {
+          id: bid,
+          reiter: id2,
+          an,
+          punkt,
+          fn: los(fn),
+          zieht: navZieh && navZieh.id === id2,
+          down: ordnen ? (e) => navStart(e, id2, n2) : void 0,
+          children: name
+        },
+        id2
+      );
+    }) });
+  }
+  function Meldung({ platz: platz2 }) {
+    reactExports.useLayoutEffect(() => {
+      platz2.classList.toggle("sichtbar", !!G.meldungAn);
+    });
+    return G.meldung;
+  }
+  function Schluessel() {
+    const s = G.schluessel, ein = reactExports.useRef(null);
+    if (!s) return null;
+    const los = () => {
+      const fehler = window.schluesselNehmen(ein.current.value);
+      if (fehler) gerust({ schluessel: Object.assign({}, s, { text: fehler }) });
+    };
+    return reactDomExports.createPortal(
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "schluessel", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sk-innen", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Zentrale" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: s.text }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { ref: ein, type: "text", autoComplete: "off", autoCapitalize: "off", autoCorrect: "off", spellCheck: "false", placeholder: "Schlüssel" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: los, children: "Los" })
+      ] }) }),
+      document.body
+    );
+  }
+  let wurzel$1 = null;
+  const platz = (id2) => id2 === "header" || id2 === "nav" ? document.querySelector(id2) : document.getElementById(id2);
+  function alles() {
+    const h2 = platz("header"), n2 = platz("nav"), m2 = platz("meldung");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      h2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$3, {}), h2) : null,
+      n2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$4, {}), n2) : null,
+      m2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Meldung, { platz: m2 }), m2) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Schluessel, {})
+    ] });
+  }
+  function gerust(teil2) {
+    if (teil2) Object.assign(G, teil2);
+    if (!wurzel$1) wurzel$1 = createRoot(document.createElement("div"));
+    reactDomExports.flushSync(() => wurzel$1.render(alles()));
+  }
+  function umschalten(an) {
+    bearbeitenSetzen(an);
+    A$2.haptik();
+    A$2.zeichnen();
+    gerust();
+    window.scrollTo(0, 0);
+  }
+  function Abschnitt({ titel }) {
+    const t2 = reactExports.useRef(null);
+    const weg2 = () => {
+      clearTimeout(t2.current);
+      t2.current = null;
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "h2",
+      {
+        className: "abschnitt",
+        onPointerDown: () => {
+          weg2();
+          t2.current = setTimeout(() => {
+            t2.current = null;
+            umschalten(true);
+          }, 600);
+        },
+        onPointerUp: weg2,
+        onPointerLeave: weg2,
+        onPointerCancel: weg2,
+        onContextMenu: (e) => e.preventDefault(),
+        children: titel
+      }
+    );
+  }
+  function AnordnenLink() {
+    if (imBearbeiten()) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-link", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => umschalten(true), children: "Abschnitte anordnen" }) });
+  }
+  const GRIFF$1 = /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "currentColor", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "5.5", cy: "3.5", r: "1.4" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "10.5", cy: "3.5", r: "1.4" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "5.5", cy: "8", r: "1.4" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "10.5", cy: "8", r: "1.4" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "5.5", cy: "12.5", r: "1.4" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "10.5", cy: "12.5", r: "1.4" })
+  ] });
+  function Gruppe({ werte, aendern, klasse }) {
+    const kasten2 = reactExports.useRef(null), zieh = reactExports.useRef(null);
+    const [zieht, setZieht] = reactExports.useState(null);
+    const ziel = (x2, y2) => {
+      const sps = Array.from(kasten2.current.querySelectorAll("[data-ord-spalte]"));
+      let si2 = 0, best = Infinity;
+      sps.forEach((el2, i2) => {
+        const r2 = el2.getBoundingClientRect();
+        const d = x2 < r2.left ? r2.left - x2 : x2 > r2.right ? x2 - r2.right : 0;
+        if (d < best) {
+          best = d;
+          si2 = i2;
+        }
+      });
+      const leisten = Array.from(sps[si2].querySelectorAll(":scope > [data-ord-id]")).filter((el2) => el2.dataset.ordId !== zieh.current.id);
+      let k2 = leisten.findIndex((el2) => {
+        const r2 = el2.getBoundingClientRect();
+        return y2 < r2.top + r2.height / 2;
+      });
+      if (k2 < 0) k2 = leisten.length;
+      return { si: si2, k: k2 };
+    };
+    const setzen2 = (x2, y2) => {
+      const z3 = zieh.current;
+      if (!z3) return;
+      const { si: si2, k: k2 } = ziel(x2, y2);
+      const w2 = z3.werte, eintrag = [].concat(...w2).find((e) => e.id === z3.id);
+      const ohne = w2.map((sp) => sp.filter((e) => e.id !== z3.id));
+      ohne[si2].splice(k2, 0, eintrag);
+      if (JSON.stringify(ohne) === JSON.stringify(w2)) return;
+      z3.werte = ohne;
+      A$2.haptik();
+      aendern(ohne);
+    };
+    const rollen = () => {
+      const z3 = zieh.current;
+      if (!z3) return;
+      const rand = 80, h2 = window.innerHeight;
+      const v2 = z3.y < rand ? -Math.ceil((rand - z3.y) / 6) : z3.y > h2 - rand ? Math.ceil((z3.y - h2 + rand) / 6) : 0;
+      if (v2) {
+        window.scrollBy(0, v2);
+        setzen2(z3.x, z3.y);
+      }
+      requestAnimationFrame(rollen);
+    };
+    const start = (id2, x2, y2) => {
+      if (zieh.current) return;
+      zieh.current = { id: id2, werte, x: x2, y: y2 };
+      setZieht(id2);
+      window.addEventListener("pointermove", bewegen);
+      window.addEventListener("pointerup", ende);
+      window.addEventListener("pointercancel", ende);
+      window.addEventListener("touchmove", still, { passive: false });
+      A$2.haptik();
+      requestAnimationFrame(rollen);
+    };
+    const druck = (e, id2) => {
+      if (e.button > 0 || zieh.current) return;
+      if (e.pointerType === "mouse") {
+        e.preventDefault();
+        start(id2, e.clientX, e.clientY);
+        return;
+      }
+      const x0 = e.clientX, y0 = e.clientY;
+      let x2 = x0, y2 = y0;
+      const weg2 = () => {
+        clearTimeout(t2);
+        window.removeEventListener("pointermove", mit);
+        window.removeEventListener("pointerup", weg2);
+        window.removeEventListener("pointercancel", weg2);
+      };
+      const mit = (ev) => {
+        x2 = ev.clientX;
+        y2 = ev.clientY;
+        if (Math.abs(x2 - x0) > 10 || Math.abs(y2 - y0) > 10) weg2();
+      };
+      const t2 = setTimeout(() => {
+        weg2();
+        start(id2, x2, y2);
+      }, 350);
+      window.addEventListener("pointermove", mit);
+      window.addEventListener("pointerup", weg2);
+      window.addEventListener("pointercancel", weg2);
+    };
+    const still = (e) => {
+      if (zieh.current) e.preventDefault();
+    };
+    const bewegen = (e) => {
+      const z3 = zieh.current;
+      if (!z3) return;
+      z3.x = e.clientX;
+      z3.y = e.clientY;
+      setzen2(z3.x, z3.y);
+    };
+    const ende = () => {
+      zieh.current = null;
+      setZieht(null);
+      window.removeEventListener("pointermove", bewegen);
+      window.removeEventListener("pointerup", ende);
+      window.removeEventListener("pointercancel", ende);
+      window.removeEventListener("touchmove", still);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: kasten2, className: "ord-gruppe" + (klasse ? " " + klasse : ""), children: werte.map((sp, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-spalte mac-spalte", "data-ord-spalte": i2, children: [
+      sp.map((e) => e.inhalt ? (
+        /* 18.12.2026 (Sandro: "visuell gleich wie Test"): der echte Kasten, ganz ziehbar. Maus überall, Finger kurz halten oder am Griff */
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "ord-kasten" + (zieht === e.id ? " zieht" : ""),
+            "data-ord-id": e.id,
+            onPointerDown: (ev) => druck(ev, e.id),
+            onContextMenu: (ev) => ev.preventDefault(),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-inhalt", children: e.inhalt }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-marke", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: e.name }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => {
+                  ev.stopPropagation();
+                  if (ev.button > 0) return;
+                  ev.preventDefault();
+                  start(e.id, ev.clientX, ev.clientY);
+                }, onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
+              ] })
+            ]
+          },
+          e.id
+        )
+      ) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-leiste" + (zieht === e.id ? " zieht" : ""), "data-ord-id": e.id, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ord-name", children: e.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => {
+          if (ev.button > 0) return;
+          ev.preventDefault();
+          start(e.id, ev.clientX, ev.clientY);
+        }, onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
+      ] }, e.id)),
+      !sp.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-leer", children: "Hierher ziehen" }) : null
+    ] }, i2)) });
+  }
+  function Anordnen({ art, standard: standard2, spalten: spalten2, n: n2 }) {
+    const nach2 = {};
+    [].concat(...spalten2).forEach((e) => {
+      nach2[e.id] = e;
+    });
+    const [ids, setIds] = reactExports.useState(() => spalten2.map((sp) => sp.map((e) => e.id)));
+    const tag = ids.map((sp) => sp.filter((id2) => nach2[id2]).map((id2) => nach2[id2]));
+    const tagNeu = (w2) => {
+      const neu2 = w2.map((sp) => sp.map((e) => e.id));
+      setIds(neu2);
+      speichern(art, neu2, standard2);
+    };
+    const zurueck = () => {
+      zuruecksetzen([art, reiterArt(n2)]);
+      setIds(standard2.map((sp) => sp.filter((id2) => nach2[id2])));
+      A$2.haptik();
+      gerust();
+    };
+    const geraet = n2 < 2 ? "Handy" : "Mac";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-kopf", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Anordnen" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (n2 > 1 ? "Ganze Kästen ziehen. " : "Am Griff ziehen. ") + "Reiter unten seitlich ziehen. Gilt nur für " + (geraet === "Mac" ? "den Mac" : "das Handy") + "." })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-fertig", onClick: () => umschalten(false), children: "Fertig" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Gruppe, { werte: tag, aendern: tagNeu, klasse: "ord-tag" + (n2 > 1 ? " mac-spalten tag-spalten" : "") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-link", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: zurueck, children: "Zurück zur Standardordnung" }) })
+    ] });
+  }
   function Version() {
     const v2 = A$2.version;
     if (v2 == null) return null;
@@ -40428,6 +40971,11 @@ img.ProseMirror-separator {
       b.bloecke && ohneTasks !== true ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
     ] }, b.name);
   }
+  function standard(n2, rest, unten) {
+    if (n2 < 2) return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", "eingetragen", "koerper", ...rest, ...unten]];
+    if (n2 === 3) return [["ein", "jetzt"], ["tageszahl", "notizen", ...rest, ...unten], ["tasks", "eingetragen", "moment", "koerper"]];
+    return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", ...unten], ["eingetragen", "koerper", ...rest]];
+  }
   function Tag() {
     if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
     const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
@@ -40442,50 +40990,51 @@ img.ProseMirror-separator {
     const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
     const koe = koeTeile();
     const einFelder = [].concat(...kopfK.map((b) => b.felder)).concat(koe.eingetragen);
-    const ab2 = (name2) => /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name2 }, "ab-" + name2);
-    const TITEL = { geld: "Ausgaben" };
-    const mit = (b) => [ab2(b.name), teil(b, TITEL[name(b)])];
-    const jetztT = fokus.length ? [ab2("Jetzt"), ...fokus.map(teil)] : [], notizT = notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : [];
-    const momentT = [ab2("Im Moment"), ...koe.moment];
-    const einT = einFelder.length ? [ab2("Eingetragen"), /* @__PURE__ */ jsxRuntimeExports.jsx(Eingetragen, { felder: einFelder, farbe: kopfK.length ? kopfK[0].farbe : void 0 }, "eingetragen")] : [];
-    const koerperT = koe.koerper.length ? [ab2("Körper"), ...koe.koerper] : [];
     const n2 = spalten();
-    const ein = /* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein");
-    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
-      ein,
-      listen,
-      jetztT,
-      momentT,
-      notizT,
-      einT,
-      koerperT,
-      rest.map(mit),
-      unten.map(teil),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
+    const ab2 = (titel) => /* @__PURE__ */ jsxRuntimeExports.jsx(Abschnitt, { titel }, "ab-" + titel);
+    const TITEL = { geld: "Ausgaben" };
+    const T2 = {};
+    const setz = (id2, nameA, inhalt22) => {
+      if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
+    };
+    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, ...listen] : listen);
+    setz("ein", "Hinweis Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein")]);
+    setz("jetzt", "Jetzt", fokus.length ? [ab2("Jetzt"), ...fokus.map((b) => teil(b, void 0, true))] : []);
+    setz("tasks", "Tasks", fokus.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
+    setz("notizen", "Notizen", notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : []);
+    setz("moment", "Im Moment", [ab2("Im Moment"), ...koe.moment]);
+    setz("eingetragen", "Eingetragen", einFelder.length ? [ab2("Eingetragen"), /* @__PURE__ */ jsxRuntimeExports.jsx(Eingetragen, { felder: einFelder, farbe: kopfK.length ? kopfK[0].farbe : void 0 }, "eingetragen")] : []);
+    setz("koerper", "Körper", koe.koerper.length ? [ab2("Körper"), ...koe.koerper] : []);
+    const restIds = rest.map((b) => {
+      const id2 = "b:" + name(b);
+      setz(id2, b.name, [ab2(b.name), teil(b, TITEL[name(b)])]);
+      return id2;
+    });
+    const untenIds = unten.map((b) => {
+      const id2 = "u:" + name(b);
+      setz(id2, b.name, [teil(b)]);
+      return id2;
+    });
+    const std = standard(n2, restIds, untenIds), art = tagArt(n2);
+    const sp = anwenden(art, std, Object.keys(T2));
+    const schluss = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(AnordnenLink, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
     ] });
-    const sp = Array.from({ length: n2 }, () => []);
-    if (n2 === 3) {
-      const tasksM = fokus.length ? [/* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks-mitte")] : [];
-      sp[0].push(ein, ...fokus.length ? [ab2("Jetzt"), ...fokus.map((b) => teil(b, void 0, true))] : []);
-      sp[1].push(...tasksM, ...notizT, ...listen, ...rest.map(mit), ...unten.map(teil));
-      sp[2].push(...einT, ...momentT, ...koerperT);
-      sp[1].unshift(...kopf2.length ? [ab2("Tageszahl"), ...kopf2] : []);
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
-      ] });
-    }
-    sp[0].push(ein, ...jetztT, ...momentT, ...notizT, ...listen, ...unten.map(teil));
-    sp[1].push(...einT, ...koerperT, ...rest.map(mit));
+    if (imBearbeiten()) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Anordnen, { art, standard: std, spalten: sp.map((x2) => x2.map((id2) => ({ id: id2, name: T2[id2].name, inhalt: T2[id2].inhalt }))), n: n2 }),
+      schluss
+    ] });
+    const inhalt2 = sp.map((x2) => [].concat(...x2.map((id2) => T2[id2].inhalt)));
+    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      inhalt2[0],
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
+      schluss
+    ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: inhalt2, klasse: "tag-spalten" }),
+      schluss
     ] });
   }
   const SCHWELLE = {
@@ -40603,7 +41152,7 @@ img.ProseMirror-separator {
     ] });
   }
   const Zahlen = ({ l: l2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen wk-vier", children: l2.map(([n2, z3, e, f2]) => /* @__PURE__ */ jsxRuntimeExports.jsx(Stat, { name: n2, zahl: z3, einheit: e, farbe: f2 }, n2)) });
-  function Leiste$4({ l: l2 }) {
+  function Leiste$3({ l: l2 }) {
     const breite = 100 / 30;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste-wrap", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste", children: [
@@ -40661,7 +41210,7 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: l2.laengste }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (l2.laengste === 1 ? "Tag" : "Tage") + " längste Strecke ohne Ott" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$4, { l: l2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { l: l2 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { l: w2.zahlen.ott })
       ] })
     ] });
@@ -41148,7 +41697,7 @@ img.ProseMirror-separator {
       }
     );
   }
-  function Leiste$3({ iso, s }) {
+  function Leiste$2({ iso, s }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-zl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pm", onClick: () => F.cosWbZeit(iso, s.id, s.a - 15, -1), "aria-label": "15 Minuten früher", children: "−" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "zt", children: [
@@ -41192,7 +41741,7 @@ img.ProseMirror-separator {
     });
     if (zieh) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zieh-zeit", style: { top: y2(zieh.t) + (eng ? 18 : 22) }, children: uhr$1(zieh.t) }, "zz"));
     const gw = kann && !zieh && ZB.wahl ? r2.slots.find((s) => s.id === ZB.wahl) : null;
-    if (gw && !eng) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zl-pop", style: { top: gw.a > 17 * 60 ? y2(gw.a) - 60 : y2(gw.a) + 48 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { iso, s: gw }) }, "zl"));
+    if (gw && !eng) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zl-pop", style: { top: gw.a > 17 * 60 ? y2(gw.a) - 60 : y2(gw.a) + 48 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { iso, s: gw }) }, "zl"));
     if (pl2.art === "heute") {
       const j = A$2.jetztMin();
       if (j > von && j < BIS$1) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-jetzt", style: { top: y2(j) } }, "j"));
@@ -41271,7 +41820,7 @@ img.ProseMirror-separator {
           ] }),
           offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-ag-z wb-ag-zl", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { iso, s })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { iso, s })
           ] }) : null
         ] }, s.id) });
         i2++;
@@ -41795,7 +42344,7 @@ img.ProseMirror-separator {
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "12", cy: "12", r: "1.8" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "19", cy: "12", r: "1.8" })
   ] });
-  function Kopf$3({ p: p2, b, wahl, tempo }) {
+  function Kopf$2({ p: p2, b, wahl, tempo }) {
     const auf2 = wahl && !!Z$2.auf.wahl, name = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "pj-punkt" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p2.name })
@@ -42036,7 +42585,7 @@ img.ProseMirror-separator {
     const alle2 = F.cosAlleBloecke(), farbe2 = F.cosProjektFarbe(p2), b = F.cosProjektBalken(p2), mac2 = spalten2 >= 2, drei = spalten2 >= 3;
     const notiz = /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$1, { p: p2 }), verlauf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Verlauf, { p: p2, farbe: farbe2, alle: alle2, offen: drei });
     const blatt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "karte pj-blatt", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$3, { p: p2, b, wahl: !mac2, tempo: F.cosProjektTempo(p2, b, alle2) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$2, { p: p2, b, wahl: !mac2, tempo: F.cosProjektTempo(p2, b, alle2) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Module, { p: p2, b, farbe: farbe2 }),
       drei ? null : notiz,
       drei ? null : verlauf2
@@ -42266,7 +42815,7 @@ img.ProseMirror-separator {
       ] }, i2)) })
     ] });
   }
-  function Kopf$2({ d }) {
+  function Kopf$1({ d }) {
     const h2 = A$2.heute(), p2 = quellen(d), t2 = Number(d.tiefe) || 0;
     const name = d.datum === h2 ? "Tiefe heute" : d.datum === A$2.tagPlus(h2, -1) ? "Tiefe gestern" : "Tiefe " + A$2.label(d.datum);
     const gestern = (d.wocheTage || []).find((x2) => x2.tag === A$2.tagPlus(d.datum, -1));
@@ -42492,7 +43041,7 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Leiste$2({ t: t2 }) {
+  function Leiste$1({ t: t2 }) {
     const werke = t2.offen.length ? t2.offen.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-leiste-werk", onClick: () => S.satzOffen(w2.id), "aria-label": "Ein Satz zu " + w2.titel, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: w2, klein: true }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2.titel }),
@@ -42538,7 +43087,7 @@ img.ProseMirror-separator {
         ] }, x2.id)),
         frei ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leer", onClick: () => S.themaNeu(), children: "+ Thema" }) : null
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { t: t2 })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$1, { t: t2 })
     ] });
   }
   const BAND = [8 * 60, 22 * 60];
@@ -42685,7 +43234,7 @@ img.ProseMirror-separator {
     { id: "klein", breit: true, B: Klein, titel: "Heute" },
     { id: "lesen", B: Lesen, mac: 0 },
     /* Sandro 17.12.2026: Punktezahl (Kopf) erstmal ganz nach unten, oben mehr Platz für die Themen */
-    { id: "kopf", breit: true, unten: true, B: Kopf$2, titel: "Punkte" }
+    { id: "kopf", breit: true, unten: true, B: Kopf$1, titel: "Punkte" }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
@@ -43858,7 +44407,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Blatt, { ort: "cosBlatt", art: "cos-blatt", auf: !!b, neu: neu2, zug: zug2, hg: hg2, label: b ? b.titel || "Bearbeiten" : void 0, fokus: b && b.fokus, fokusMs: 60, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-griffleiste" }), children: b ? /* @__PURE__ */ jsxRuntimeExports.jsx(ChiefBlattInhalt, { b }) : null });
   }
   const STELLEN = {};
-  let wurzel$1 = null, imZeichnen = false, nochmal = false;
+  let wurzel = null, imZeichnen = false, nochmal = false;
   function blattAnmelden(name, Bauteil) {
     STELLEN[name] = { Bauteil: React$2.memo(Bauteil, (a, b) => a.zug === b.zug), zug: 0, neu: false };
   }
@@ -43873,7 +44422,7 @@ img.ProseMirror-separator {
     if (!s) return;
     s.zug++;
     s.neu = !!neu2;
-    if (!wurzel$1) wurzel$1 = createRoot(document.createElement("div"));
+    if (!wurzel) wurzel = createRoot(document.createElement("div"));
     if (imZeichnen) {
       nochmal = true;
       return;
@@ -43882,148 +44431,11 @@ img.ProseMirror-separator {
     try {
       do {
         nochmal = false;
-        reactDomExports.flushSync(() => wurzel$1.render(alle()));
+        reactDomExports.flushSync(() => wurzel.render(alle()));
       } while (nochmal);
     } finally {
       imZeichnen = false;
     }
-  }
-  const G = {
-    titel: "Zentrale",
-    datum: "",
-    zurueckAus: false,
-    vorAus: false,
-    blaettern: null,
-    undoAus: true,
-    neuAus: false,
-    neuDreht: false,
-    neuSync: false,
-    ansicht: "tag",
-    meldung: "",
-    meldungAn: false,
-    schluessel: null
-  };
-  function useKlasse(ref, name, an) {
-    reactExports.useLayoutEffect(() => {
-      if (ref.current) ref.current.classList.toggle(name, !!an);
-    });
-  }
-  const Pfeil = {
-    undo: /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M9 14L4 9l5-5" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M4 9h10.5a5.5 5.5 0 0 1 0 11H11" })
-    ] }),
-    neu: /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "18", height: "18", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M20 12a8 8 0 1 1-2.34-5.66" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M20 4v5h-5" })
-    ] })
-  };
-  function useLangDruck(kurz2, lang) {
-    const t2 = reactExports.useRef(null), lange = reactExports.useRef(false);
-    const weg2 = () => {
-      clearTimeout(t2.current);
-      t2.current = null;
-    };
-    return {
-      onPointerDown: () => {
-        lange.current = false;
-        weg2();
-        t2.current = setTimeout(() => {
-          lange.current = true;
-          lang();
-        }, 600);
-      },
-      onPointerUp: weg2,
-      onPointerLeave: weg2,
-      onPointerCancel: weg2,
-      onContextMenu: (e) => e.preventDefault(),
-      onClick: () => {
-        if (lange.current) {
-          lange.current = false;
-          return;
-        }
-        kurz2();
-      }
-    };
-  }
-  function Kopf$1() {
-    const neu2 = reactExports.useRef(null);
-    const neuDruck = useLangDruck(() => A$2.aktualisieren(), () => A$2.tempoZeigen());
-    useKlasse(neu2, "sync", G.neuSync);
-    useKlasse(neu2, "dreht", G.neuDreht);
-    const sicht = G.blaettern == null ? void 0 : { visibility: G.blaettern ? "visible" : "hidden" };
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "zurueck", "aria-label": "Tag zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: "‹" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titel", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "kopfTitel", children: G.titel }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: G.datum })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf-rechts", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "vor", "aria-label": "Tag vor", disabled: G.vorAus, style: sicht, onClick: () => A$2.blaettern(1), children: "›" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "undo", "aria-label": "Rückgängig", disabled: G.undoAus, onClick: () => A$2.rueckgaengig(), children: Pfeil.undo }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref: neu2, className: "rund", id: "neu", "aria-label": "Aktualisieren", disabled: G.neuAus, ...neuDruck, children: Pfeil.neu })
-      ] })
-    ] });
-  }
-  function NavKnopf({ id: id2, an, fn, punkt, children }) {
-    const ref = reactExports.useRef(null);
-    useKlasse(ref, "aktiv", an);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, onClick: fn, children: punkt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "nav-name", children: [
-      children,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-punkt", "aria-label": "Einträge fehlen" })
-    ] }) : children });
-  }
-  function Leiste$1() {
-    const a = G.ansicht, ern = A$2.ernLaut();
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "koe", punkt: ern.length > 0, fn: () => A$2.tagOeffnen(), children: "Tag" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navRueck", an: a === "woche", fn: () => A$2.wocheOeffnen(), children: "Rückblick" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navSensi", an: a === "sensi", fn: () => {
-        if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
-      }, children: "Sensi" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navChief", an: a === "chief", fn: () => {
-        if (typeof window.chiefOeffnen === "function") window.chiefOeffnen();
-      }, children: "Chief" })
-    ] });
-  }
-  function Meldung({ platz: platz2 }) {
-    reactExports.useLayoutEffect(() => {
-      platz2.classList.toggle("sichtbar", !!G.meldungAn);
-    });
-    return G.meldung;
-  }
-  function Schluessel() {
-    const s = G.schluessel, ein = reactExports.useRef(null);
-    if (!s) return null;
-    const los = () => {
-      const fehler = window.schluesselNehmen(ein.current.value);
-      if (fehler) gerust({ schluessel: Object.assign({}, s, { text: fehler }) });
-    };
-    return reactDomExports.createPortal(
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "schluessel", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sk-innen", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Zentrale" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { children: s.text }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { ref: ein, type: "text", autoComplete: "off", autoCapitalize: "off", autoCorrect: "off", spellCheck: "false", placeholder: "Schlüssel" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: los, children: "Los" })
-      ] }) }),
-      document.body
-    );
-  }
-  let wurzel = null;
-  const platz = (id2) => id2 === "header" || id2 === "nav" ? document.querySelector(id2) : document.getElementById(id2);
-  function alles() {
-    const h2 = platz("header"), n2 = platz("nav"), m2 = platz("meldung");
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      h2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$1, {}), h2) : null,
-      n2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$1, {}), n2) : null,
-      m2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Meldung, { platz: m2 }), m2) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Schluessel, {})
-    ] });
-  }
-  function gerust(teil2) {
-    if (teil2) Object.assign(G, teil2);
-    if (!wurzel) wurzel = createRoot(document.createElement("div"));
-    reactDomExports.flushSync(() => wurzel.render(alles()));
   }
   function Vergessen({ iso }) {
     if (typeof window.cosVergessen !== "function") return null;
@@ -44741,7 +45153,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx(RingeLegende, { stand: r2 })
       ] }) });
     },
-    "sensi:kopf": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$2, { d })),
+    "sensi:kopf": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$1, { d })),
     "sensi:lesen": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Lesen, { d })),
     "sensi:handy": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Handy, { d })),
     "sensi:blatt-film": () => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-blatt offen wb-blatt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-blatt-in", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SensiBlattInhalt, { b: { art: "film", f: { art: "Film", titel: "Perfect Days", link: "", ganz: true, handyWeg: true, ort: "Kino", bewertung: 4 } } }) }) }),
@@ -44894,8 +45306,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612181610';
-const PWA_NAME = "V213 Tasks ruhiger, Tageszahl symmetrisch";
+const PWA_VERSION = '202612181712';
+const PWA_NAME = "V214 Kaffee ein Zähler, Tasks rechts am Mac, Abschnitte und Reiter frei anordnen";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
