@@ -697,6 +697,10 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   body.mac .ord-inhalt > .tageszahl:has(#tagRinge, #senRinge) { max-width: none; margin: 0 0 var(--abstand-6); }
   .ord-marke { position: absolute; top: var(--abstand-3); right: var(--abstand-3); display: flex; align-items: center; gap: var(--abstand-2); padding: 0 0 0 var(--abstand-5); border-radius: var(--radius-rund); background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); font-size: var(--schrift-mini); color: var(--leise); }
   .ord-marke .ord-griff { width: 40px; height: 36px; }
+  .ord-kasten { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  nav.ordnen { box-shadow: inset 0 0 0 2px var(--akzent); }
+  nav.ordnen button { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  nav.ordnen button.zieht { color: var(--akzent); background: var(--akzent-hell); cursor: grabbing; box-shadow: none; }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
@@ -40573,37 +40577,94 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function NavKnopf({ id: id2, an, fn, punkt, children }) {
+  function NavKnopf({ id: id2, an, fn, punkt, children, reiter: reiter2, down, zieht }) {
     const ref = reactExports.useRef(null);
     useKlasse(ref, "aktiv", an);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, onClick: fn, children: punkt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "nav-name", children: [
+    useKlasse(ref, "zieht", zieht);
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, "data-reiter": reiter2, onClick: fn, onPointerDown: down, children: punkt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "nav-name", children: [
       children,
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-punkt", "aria-label": "Einträge fehlen" })
     ] }) : children });
   }
+  let navZieh = null;
+  function navStart(e, id2, n2) {
+    if (e.button > 0 || navZieh) return;
+    e.preventDefault();
+    navZieh = { id: id2, n: n2 };
+    A$2.haptik();
+    const bewegen = (ev) => {
+      const z3 = navZieh;
+      if (!z3) return;
+      const knoepfe = Array.from(document.querySelectorAll("nav [data-reiter]")).filter((b) => b.dataset.reiter !== z3.id);
+      let k2 = knoepfe.findIndex((b) => {
+        const r2 = b.getBoundingClientRect();
+        return ev.clientX < r2.left + r2.width / 2;
+      });
+      if (k2 < 0) k2 = knoepfe.length;
+      const neu2 = knoepfe.map((b) => b.dataset.reiter);
+      neu2.splice(k2, 0, z3.id);
+      if (neu2.join() === reiter(z3.n).join()) return;
+      speichern(reiterArt(z3.n), [neu2], [REITER]);
+      A$2.haptik();
+      gerust();
+    };
+    const ende = () => {
+      navZieh = null;
+      window.removeEventListener("pointermove", bewegen);
+      window.removeEventListener("pointerup", ende);
+      window.removeEventListener("pointercancel", ende);
+      gerust();
+    };
+    window.addEventListener("pointermove", bewegen);
+    window.addEventListener("pointerup", ende);
+    window.addEventListener("pointercancel", ende);
+    gerust();
+  }
   function Leiste$4() {
     const a = G.ansicht, ern = A$2.ernLaut();
-    const los = (fn) => () => {
-      bearbeitenSetzen(false);
-      fn();
-    };
-    const K2 = {
-      tag: /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "koe", punkt: ern.length > 0, fn: los(() => A$2.tagOeffnen()), children: "Tag" }, "tag"),
-      rueck: /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navRueck", an: a === "woche", fn: los(() => A$2.wocheOeffnen()), children: "Rückblick" }, "rueck"),
-      sensi: /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navSensi", an: a === "sensi", fn: los(() => {
-        if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
-      }), children: "Sensi" }, "sensi"),
-      chief: /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navChief", an: a === "chief", fn: los(() => {
-        if (typeof window.chiefOeffnen === "function") window.chiefOeffnen();
-      }), children: "Chief" }, "chief")
-    };
     let n2 = 1;
     try {
       n2 = A$2.macSpalten();
     } catch (e) {
       n2 = 1;
     }
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: reiter(n2).map((id2) => K2[id2]) });
+    const ordnen = imBearbeiten() && a === "tag";
+    reactExports.useLayoutEffect(() => {
+      const nav2 = platz("nav");
+      if (nav2) nav2.classList.toggle("ordnen", ordnen);
+    });
+    const los = (fn) => () => {
+      if (ordnen) return;
+      bearbeitenSetzen(false);
+      fn();
+    };
+    const K2 = {
+      tag: ["navTag", a === "tag" || a === "koe", ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
+      rueck: ["navRueck", a === "woche", false, () => A$2.wocheOeffnen(), "Rückblick"],
+      sensi: ["navSensi", a === "sensi", false, () => {
+        if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
+      }, "Sensi"],
+      chief: ["navChief", a === "chief", false, () => {
+        if (typeof window.chiefOeffnen === "function") window.chiefOeffnen();
+      }, "Chief"]
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: reiter(n2).map((id2) => {
+      const [bid, an, punkt, fn, name] = K2[id2];
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(
+        NavKnopf,
+        {
+          id: bid,
+          reiter: id2,
+          an,
+          punkt,
+          fn: los(fn),
+          zieht: navZieh && navZieh.id === id2,
+          down: ordnen ? (e) => navStart(e, id2, n2) : void 0,
+          children: name
+        },
+        id2
+      );
+    }) });
   }
   function Meldung({ platz: platz2 }) {
     reactExports.useLayoutEffect(() => {
@@ -40644,7 +40705,6 @@ img.ProseMirror-separator {
     if (!wurzel$1) wurzel$1 = createRoot(document.createElement("div"));
     reactDomExports.flushSync(() => wurzel$1.render(alles()));
   }
-  const REITER_NAME = { tag: "Tag", rueck: "Rückblick", sensi: "Sensi", chief: "Chief" };
   function umschalten(an) {
     bearbeitenSetzen(an);
     A$2.haptik();
@@ -40734,16 +40794,47 @@ img.ProseMirror-separator {
       }
       requestAnimationFrame(rollen);
     };
-    const start = (e, id2) => {
-      if (e.button > 0 || zieh.current) return;
-      e.preventDefault();
-      zieh.current = { id: id2, werte, x: e.clientX, y: e.clientY };
+    const start = (id2, x2, y2) => {
+      if (zieh.current) return;
+      zieh.current = { id: id2, werte, x: x2, y: y2 };
       setZieht(id2);
       window.addEventListener("pointermove", bewegen);
       window.addEventListener("pointerup", ende);
       window.addEventListener("pointercancel", ende);
+      window.addEventListener("touchmove", still, { passive: false });
       A$2.haptik();
       requestAnimationFrame(rollen);
+    };
+    const druck = (e, id2) => {
+      if (e.button > 0 || zieh.current) return;
+      if (e.pointerType === "mouse") {
+        e.preventDefault();
+        start(id2, e.clientX, e.clientY);
+        return;
+      }
+      const x0 = e.clientX, y0 = e.clientY;
+      let x2 = x0, y2 = y0;
+      const weg2 = () => {
+        clearTimeout(t2);
+        window.removeEventListener("pointermove", mit);
+        window.removeEventListener("pointerup", weg2);
+        window.removeEventListener("pointercancel", weg2);
+      };
+      const mit = (ev) => {
+        x2 = ev.clientX;
+        y2 = ev.clientY;
+        if (Math.abs(x2 - x0) > 10 || Math.abs(y2 - y0) > 10) weg2();
+      };
+      const t2 = setTimeout(() => {
+        weg2();
+        start(id2, x2, y2);
+      }, 350);
+      window.addEventListener("pointermove", mit);
+      window.addEventListener("pointerup", weg2);
+      window.addEventListener("pointercancel", weg2);
+    };
+    const still = (e) => {
+      if (zieh.current) e.preventDefault();
     };
     const bewegen = (e) => {
       const z3 = zieh.current;
@@ -40758,25 +40849,27 @@ img.ProseMirror-separator {
       window.removeEventListener("pointermove", bewegen);
       window.removeEventListener("pointerup", ende);
       window.removeEventListener("pointercancel", ende);
+      window.removeEventListener("touchmove", still);
     };
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: kasten2, className: "ord-gruppe" + (klasse ? " " + klasse : ""), children: werte.map((sp, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-spalte mac-spalte", "data-ord-spalte": i2, children: [
       sp.map((e) => e.inhalt ? (
-        /* 18.12.2026 (Sandro: "visuell gleich wie Test"): der echte Kasten, ganz ziehbar. Maus überall, Finger am Griff (sonst kein Scrollen) */
+        /* 18.12.2026 (Sandro: "visuell gleich wie Test"): der echte Kasten, ganz ziehbar. Maus überall, Finger kurz halten oder am Griff */
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "div",
           {
             className: "ord-kasten" + (zieht === e.id ? " zieht" : ""),
             "data-ord-id": e.id,
-            onPointerDown: (ev) => {
-              if (ev.pointerType === "mouse") start(ev, e.id);
-            },
+            onPointerDown: (ev) => druck(ev, e.id),
+            onContextMenu: (ev) => ev.preventDefault(),
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-inhalt", children: e.inhalt }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-marke", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: e.name }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => {
                   ev.stopPropagation();
-                  start(ev, e.id);
+                  if (ev.button > 0) return;
+                  ev.preventDefault();
+                  start(e.id, ev.clientX, ev.clientY);
                 }, onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
               ] })
             ]
@@ -40785,7 +40878,11 @@ img.ProseMirror-separator {
         )
       ) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-leiste" + (zieht === e.id ? " zieht" : ""), "data-ord-id": e.id, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ord-name", children: e.name }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => start(ev, e.id), onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => {
+          if (ev.button > 0) return;
+          ev.preventDefault();
+          start(e.id, ev.clientX, ev.clientY);
+        }, onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
       ] }, e.id)),
       !sp.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-leer", children: "Hierher ziehen" }) : null
     ] }, i2)) });
@@ -40797,21 +40894,14 @@ img.ProseMirror-separator {
     });
     const [ids, setIds] = reactExports.useState(() => spalten2.map((sp) => sp.map((e) => e.id)));
     const tag = ids.map((sp) => sp.filter((id2) => nach2[id2]).map((id2) => nach2[id2]));
-    const [rei, setRei] = reactExports.useState(() => [reiter(n2).map((id2) => ({ id: id2, name: REITER_NAME[id2] }))]);
     const tagNeu = (w2) => {
       const neu2 = w2.map((sp) => sp.map((e) => e.id));
       setIds(neu2);
       speichern(art, neu2, standard2);
     };
-    const reiNeu = (w2) => {
-      setRei(w2);
-      speichern(reiterArt(n2), w2.map((sp) => sp.map((e) => e.id)), [REITER]);
-      gerust();
-    };
     const zurueck = () => {
       zuruecksetzen([art, reiterArt(n2)]);
       setIds(standard2.map((sp) => sp.filter((id2) => nach2[id2])));
-      setRei([REITER.map((id2) => ({ id: id2, name: REITER_NAME[id2] }))]);
       A$2.haptik();
       gerust();
     };
@@ -40820,13 +40910,11 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-kopf", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Anordnen" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (n2 > 1 ? "Ganze Kästen ziehen. " : "Am Griff ziehen. ") + "Gilt nur für " + (geraet === "Mac" ? "den Mac" : "das Handy") + "." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (n2 > 1 ? "Ganze Kästen ziehen. " : "Am Griff ziehen. ") + "Reiter unten seitlich ziehen. Gilt nur für " + (geraet === "Mac" ? "den Mac" : "das Handy") + "." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-fertig", onClick: () => umschalten(false), children: "Fertig" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gruppe, { werte: tag, aendern: tagNeu, klasse: "ord-tag" + (n2 > 1 ? " mac-spalten tag-spalten" : "") }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Reiter unten" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Gruppe, { werte: rei, aendern: reiNeu, klasse: "ord-reiter" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-link", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: zurueck, children: "Zurück zur Standardordnung" }) })
     ] });
   }
@@ -45218,7 +45306,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612181652';
+const PWA_VERSION = '202612181703';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -49191,7 +49279,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 16:52</div>
+<div id="testband">TEST 17:03</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
