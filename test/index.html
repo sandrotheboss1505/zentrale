@@ -692,7 +692,7 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   body.mac nav button.aktiv { background: var(--akzent-hell); }
   /* Stil B: Tageszahl Karte mittig so breit wie eine Spalte */
   body.mac .tageszahl:has(#tagRinge, #senRinge) { max-width: 440px; margin: 0 auto var(--abstand-2); }
-  body.mac .mac-spalte > .tageszahl:first-child { max-width: none; margin: 0 0 var(--abstand-6); }   /* 16.12.: Tageszahl als erste Karte der mittleren Spalte (Tag, Köö) */
+  body.mac .mac-spalte > .tageszahl:has(#tagRinge, #senRinge) { max-width: none; margin: 0 0 var(--abstand-6); }   /* 16.12.: Tageszahl in der mittleren Spalte (Tag), 18.12.: mit :has, sonst gewinnt die 440 px Regel darüber (höhere Spezifität) */
   body.mac #meldung { bottom: 76px; }
   body.mac #planen { background: var(--abdunkeln-mac); padding: 48px var(--abstand-8); }
   body.mac .planinnen { background: var(--bg); border-radius: var(--radius-karte); padding: var(--abstand-8) var(--abstand-9) var(--abstand-9); box-shadow: 0 24px 64px var(--schatten-blatt); }
@@ -40400,7 +40400,7 @@ img.ProseMirror-separator {
       sp[0].push(ein, ...jetztT);
       sp[1].push(...notizT, ...listen, ...rest.map(mit), ...unten.map(teil));
       sp[2].push(...einT, ...momentT, ...koerperT);
-      sp[1].unshift(...kopf2);
+      sp[1].unshift(...kopf2.length ? [ab2("Tageszahl"), ...kopf2] : []);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
@@ -44822,7 +44822,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612181544';
+const PWA_VERSION = '202612181600';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48703,7 +48703,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 15:44</div>
+<div id="testband">TEST 16:00</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
