@@ -687,6 +687,16 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .ord-leer { display: flex; align-items: center; justify-content: center; min-height: 56px; border-radius: var(--radius-gross); background: var(--frei); font-size: var(--schrift-mini); color: var(--leise); }
   .ord .ord-link { padding-top: var(--abstand-8); }
   body.mac .ord-reiter { max-width: calc((100% - 2 * var(--abstand-10)) / 3); }
+  /* 18.12.2026 (Sandro): im Anordnen die echten Kästen wie im Tag, ganz ziehbar */
+  .ord-tag .ord-spalte { gap: var(--abstand-4); }
+  .ord-kasten { position: relative; padding: var(--abstand-2); border-radius: var(--radius-karte); box-shadow: inset 0 0 0 2px var(--linie); cursor: grab; transition: box-shadow .15s, transform .15s; min-height: 56px; }
+  .ord-kasten:hover { box-shadow: inset 0 0 0 2px var(--akzent); }
+  .ord-kasten.zieht { z-index: 2; transform: scale(.98); box-shadow: inset 0 0 0 2px var(--akzent), 0 10px 30px var(--schatten-ziehen); cursor: grabbing; }
+  .ord-inhalt { pointer-events: none; user-select: none; }
+  .ord-inhalt > .abschnitt:first-child { margin-top: var(--abstand-4); }
+  body.mac .ord-inhalt > .tageszahl:has(#tagRinge, #senRinge) { max-width: none; margin: 0 0 var(--abstand-6); }
+  .ord-marke { position: absolute; top: var(--abstand-3); right: var(--abstand-3); display: flex; align-items: center; gap: var(--abstand-2); padding: 0 0 0 var(--abstand-5); border-radius: var(--radius-rund); background: var(--karte); box-shadow: inset 0 0 0 1px var(--linie); font-size: var(--schrift-mini); color: var(--leise); }
+  .ord-marke .ord-griff { width: 40px; height: 36px; }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
@@ -40693,7 +40703,7 @@ img.ProseMirror-separator {
           si2 = i2;
         }
       });
-      const leisten = Array.from(sps[si2].querySelectorAll("[data-ord-id]")).filter((el2) => el2.dataset.ordId !== zieh.current.id);
+      const leisten = Array.from(sps[si2].querySelectorAll(":scope > [data-ord-id]")).filter((el2) => el2.dataset.ordId !== zieh.current.id);
       let k2 = leisten.findIndex((el2) => {
         const r2 = el2.getBoundingClientRect();
         return y2 < r2.top + r2.height / 2;
@@ -40750,7 +40760,30 @@ img.ProseMirror-separator {
       window.removeEventListener("pointercancel", ende);
     };
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: kasten2, className: "ord-gruppe" + (klasse ? " " + klasse : ""), children: werte.map((sp, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-spalte mac-spalte", "data-ord-spalte": i2, children: [
-      sp.map((e) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-leiste" + (zieht === e.id ? " zieht" : ""), "data-ord-id": e.id, children: [
+      sp.map((e) => e.inhalt ? (
+        /* 18.12.2026 (Sandro: "visuell gleich wie Test"): der echte Kasten, ganz ziehbar. Maus überall, Finger am Griff (sonst kein Scrollen) */
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "ord-kasten" + (zieht === e.id ? " zieht" : ""),
+            "data-ord-id": e.id,
+            onPointerDown: (ev) => {
+              if (ev.pointerType === "mouse") start(ev, e.id);
+            },
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-inhalt", children: e.inhalt }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-marke", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: e.name }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => {
+                  ev.stopPropagation();
+                  start(ev, e.id);
+                }, onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
+              ] })
+            ]
+          },
+          e.id
+        )
+      ) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-leiste" + (zieht === e.id ? " zieht" : ""), "data-ord-id": e.id, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ord-name", children: e.name }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-griff", "aria-label": e.name + " verschieben", onPointerDown: (ev) => start(ev, e.id), onContextMenu: (ev) => ev.preventDefault(), children: GRIFF$1 })
       ] }, e.id)),
@@ -40758,11 +40791,17 @@ img.ProseMirror-separator {
     ] }, i2)) });
   }
   function Anordnen({ art, standard: standard2, spalten: spalten2, n: n2 }) {
-    const [tag, setTag] = reactExports.useState(spalten2);
+    const nach2 = {};
+    [].concat(...spalten2).forEach((e) => {
+      nach2[e.id] = e;
+    });
+    const [ids, setIds] = reactExports.useState(() => spalten2.map((sp) => sp.map((e) => e.id)));
+    const tag = ids.map((sp) => sp.filter((id2) => nach2[id2]).map((id2) => nach2[id2]));
     const [rei, setRei] = reactExports.useState(() => [reiter(n2).map((id2) => ({ id: id2, name: REITER_NAME[id2] }))]);
     const tagNeu = (w2) => {
-      setTag(w2);
-      speichern(art, w2.map((sp) => sp.map((e) => e.id)), standard2);
+      const neu2 = w2.map((sp) => sp.map((e) => e.id));
+      setIds(neu2);
+      speichern(art, neu2, standard2);
     };
     const reiNeu = (w2) => {
       setRei(w2);
@@ -40771,11 +40810,7 @@ img.ProseMirror-separator {
     };
     const zurueck = () => {
       zuruecksetzen([art, reiterArt(n2)]);
-      const da2 = new Set([].concat(...spalten2).map((e) => e.id)), namen = {};
-      [].concat(...spalten2).forEach((e) => {
-        namen[e.id] = e.name;
-      });
-      setTag(standard2.map((sp) => sp.filter((id2) => da2.has(id2)).map((id2) => ({ id: id2, name: namen[id2] }))));
+      setIds(standard2.map((sp) => sp.filter((id2) => nach2[id2])));
       setRei([REITER.map((id2) => ({ id: id2, name: REITER_NAME[id2] }))]);
       A$2.haptik();
       gerust();
@@ -40785,12 +40820,11 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-kopf", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Anordnen" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Am Griff ziehen. Gilt nur für " + (geraet === "Mac" ? "den Mac" : "das Handy") + "." })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (n2 > 1 ? "Ganze Kästen ziehen. " : "Am Griff ziehen. ") + "Gilt nur für " + (geraet === "Mac" ? "den Mac" : "das Handy") + "." })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ord-fertig", onClick: () => umschalten(false), children: "Fertig" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Abschnitte im Tag" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Gruppe, { werte: tag, aendern: tagNeu, klasse: n2 > 1 ? "mac-spalten" : "" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Gruppe, { werte: tag, aendern: tagNeu, klasse: "ord-tag" + (n2 > 1 ? " mac-spalten tag-spalten" : "") }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Reiter unten" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gruppe, { werte: rei, aendern: reiNeu, klasse: "ord-reiter" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ord-link", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: zurueck, children: "Zurück zur Standardordnung" }) })
@@ -40901,7 +40935,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
     ] });
     if (imBearbeiten()) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Anordnen, { art, standard: std, spalten: sp.map((x2) => x2.map((id2) => ({ id: id2, name: T2[id2].name }))), n: n2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Anordnen, { art, standard: std, spalten: sp.map((x2) => x2.map((id2) => ({ id: id2, name: T2[id2].name, inhalt: T2[id2].inhalt }))), n: n2 }),
       schluss
     ] });
     const inhalt2 = sp.map((x2) => [].concat(...x2.map((id2) => T2[id2].inhalt)));
@@ -45184,7 +45218,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612181636';
+const PWA_VERSION = '202612181652';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -49157,7 +49191,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 16:36</div>
+<div id="testband">TEST 16:52</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
