@@ -571,13 +571,61 @@
   .tw-frage button { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-gross); background: var(--rot-loeschen); color: var(--weiss); font-weight: 600; }
   .tw-temp { opacity: .55; }
 
+
+  /* Alltag Stufe 4 (17.12.2026): Zeile "Morgens: 4 Einträge offen · Eintragen" oben im Tag und das Blatt Eintragen (ui/src/tag/Eintragen.jsx).
+     Hülle wie das Blatt in Sensi (sen-blatt), aber eigene Klassen: Tests und Code von Sensi suchen .sen-blatt */
+  .ein-blatt { position: fixed; inset: 0; z-index: 40; display: none; }
+  .ein-blatt.offen { display: block; }
+  .ein-blatt-hg { position: absolute; inset: 0; background: var(--abdunkeln-blatt); }
+  .ein-blatt-in { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 36px); overflow-y: auto; overscroll-behavior: contain; background: var(--karte);
+    border-radius: var(--radius-karte) var(--radius-karte) 0 0; padding: var(--abstand-4) var(--abstand-7) calc(var(--abstand-8) + env(safe-area-inset-bottom)); }
+  .ein-blatt.neu .ein-blatt-hg { animation: coshg .2s ease-out; }
+  .ein-blatt.neu .ein-blatt-in { animation: senrauf .28s cubic-bezier(.2,.8,.2,1); }
+  body.mac .ein-blatt-in { left: 50%; right: auto; top: 50%; bottom: auto; width: 480px; max-height: 88vh; border-radius: var(--radius-karte); transform: translate(-50%, -50%); box-shadow: 0 24px 64px var(--schatten-blatt); }
+  body.mac .ein-blatt.neu .ein-blatt-in { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .ein-blatt.neu .ein-blatt-in, .ein-blatt.neu .ein-blatt-hg { animation: none; } }
+  .ein-bk { display: flex; align-items: center; margin-bottom: var(--abstand-4); }
+  .ein-bk b { flex: 1; text-align: center; font-size: var(--schrift-gross); }
+  .ein-bk button { width: 92px; height: 44px; font-weight: 600; color: var(--akzent); text-align: left; }
+  .ein-bk button.an { text-align: right; font-weight: 700; }
+  .ein-bk .ein-zahl { width: 92px; text-align: right; font-size: var(--schrift-klein); color: var(--leise); }
+  .ein-zeile { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); margin: 0 0 var(--abstand-6); padding: var(--abstand-5) var(--abstand-7);
+    border-radius: var(--radius-karte); background: var(--karte); font-size: var(--schrift-klein); color: var(--leise); }
+  .ein-knopf { flex: none; min-height: 44px; padding: 0 var(--abstand-7); border-radius: var(--radius-gross); background: var(--akzent); color: var(--weiss); font-size: var(--schrift-text); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .ein-knopf { background: var(--knopf-blau-dunkel); } }
+  .ein-bk button.fertig { color: var(--gruen-fertig); }
+  .ein-liste .ein-reihe:first-child .feld { border-top: 0; }
+  .ein-reihe { transition: opacity .2s; }
+  .ein-reihe.drin { opacity: .55; }
+  .ein-reihe > .jetzt { margin: var(--abstand-4) 0; }
+  .ein-notiz { display: flex; align-items: center; justify-content: space-between; font-size: var(--schrift-text); }
+  .ein-leise { min-height: 44px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); font-weight: 600; color: var(--akzent); }
+  .ein-lob { margin: 0 0 var(--abstand-5); padding: var(--abstand-5) var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); color: var(--gruen-fertig); font-weight: 600; text-align: center; animation: einlob .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes einlob { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .ein-lob { animation: none; } }
+  /* Brücke (Experten 17.12.): im Blatt kein "noch offen" unter jeder Zeile, der Kopf zählt (3 von 5). Weiter morgens zum Fokus */
+  .ein-liste .ci-status.offen { display: none; }
+  .ein-weiter { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 48px; margin: 0 0 var(--abstand-6); padding: 0 var(--abstand-7);
+    border-radius: var(--radius-gross); background: var(--akzent); color: var(--weiss); font-size: var(--schrift-text); font-weight: 600; }
+  @media (prefers-color-scheme: dark) { .ein-weiter { background: var(--knopf-blau-dunkel); } }
+
+/* Neue Ordnung 17.12.2026: Eingetragen, der Check-in als Ergebnis (ui/src/tag/Eingetragen.jsx). Kacheln wie Gestaltung Mac Punkt 6 */
+.eg-aendern { margin-left: auto; color: var(--akzent); font-weight: 600; font-size: var(--schrift-klein); min-height: 32px; }
+.eg-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-3); width: 100%; text-align: left; }
+.eg-kachel { display: flex; flex-direction: column; gap: var(--abstand-1); padding: var(--abstand-4); border-radius: var(--radius-gross); background: var(--chip); min-width: 0; }
+.eg-kachel small { font-size: var(--schrift-mini); color: var(--leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-kachel b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eg-kachel.leer { background: var(--frei); }
+.eg-kachel.leer b { color: var(--leise); font-weight: 400; }
+body.mac .eg-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.eg-kacheln.nur { margin-bottom: var(--abstand-4); }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
   body.mac .logo span { font-size: var(--schrift-titel); }
   body.mac header { max-width: 1600px; margin: 0 auto; padding: var(--abstand-6) var(--abstand-9); }
   body.mac main { max-width: 1600px; padding: var(--abstand-2) var(--abstand-9) var(--abstand-9); }
-  body.mac.wochenansicht main { max-width: 1200px; }
+  /* 17.12.2026: Rückblick ist ein Reiter, so breit wie die anderen (vorher max 1200 px) */
   body.mac .tageszahl { padding: var(--abstand-2) 0 var(--abstand-8); }
   /* Gestaltung Mac (CLAUDE.md), seit 16.12.2026 Stil B: Spalten gleich breit, --abstand-10 zwischen Spalten, --abstand-6 zwischen Karten */
   .mac-spalten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-10); align-items: start; }
@@ -785,6 +833,7 @@
 <nav></nav>
 <div id="meldung"></div>
 <div id="planen"></div>
+<div id="eintragBlatt" class="ein-blatt"></div>
 <style>
   /* ── Chief ruhig: kein Akzentblau, Knöpfe und Links neutral, Farbe nur in Projekt und Modul (Kopfzeile und Tag bleiben) ── */
   .chiefansicht #inhalt, .chiefansicht #planen, .chiefansicht #cosBlatt {
@@ -1348,6 +1397,7 @@
   .tg-leerzeile { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); margin-top: var(--abstand-6); font-size: var(--schrift-klein); color: var(--leise); }
   .tg-imchief { flex: none; min-height: 44px; padding: 0 var(--abstand-7); border-radius: var(--radius-gross); background: var(--akzent); color: var(--weiss); font-size: var(--schrift-text); font-weight: 600; }
   @media (prefers-color-scheme: dark) { .tg-imchief { background: var(--knopf-blau-dunkel); } }
+  .tg-imchief.leise { background: none; color: var(--akzent); min-height: 44px; padding: 0 var(--abstand-3); font-weight: 500; }
   .tg-mengen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-4); margin-top: var(--abstand-6); }
   .tg-chip { display: inline-flex; align-items: center; gap: var(--abstand-3); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-mittel); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; }
   .tg-q { display: inline-flex; gap: var(--abstand-1); }
@@ -1566,6 +1616,7 @@
   .jz-erl li { display: flex; align-items: center; gap: var(--abstand-3); min-width: 0; }
   .jz-erl svg { flex: none; width: 12px; height: 12px; color: var(--pf); }
   .jz-erl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jz-termin { font-size: var(--schrift-klein); color: var(--leise); }
   .jz-zeitfeld .hz-seit { justify-content: flex-start; margin-top: 0; }
   .jz-naechst { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); width: 100%; min-height: 60px; box-sizing: border-box;
     padding: var(--abstand-5) var(--abstand-6); border-radius: var(--radius-gross); text-align: left; color: var(--text); background: color-mix(in srgb, var(--pf) 14%, var(--karte)); }
@@ -6989,7 +7040,6 @@ function cosMorgenNot() {
   .karte .sen-handy > div { padding: 0; background: none; text-align: left; }
   .karte .sen-handy b { font: 700 var(--schrift-titel)/1.2 var(--zahlschrift); }
   .karte .sen-handy small { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
-  .karte .sen-unruhe { margin: var(--abstand-4) 0 0; }
 
   /* Quellkarte: Kopfzeile mit +Tiefe, große Zeile, Unterzeile, Fortschritt, unten eine Handlung (Knopf 44 px) */
   .sen-quelle { display: flex; flex-direction: column; }
@@ -7076,8 +7126,6 @@ function cosMorgenNot() {
   .sen-handy small { display: block; font-size: var(--schrift-mini); color: var(--leise); }
   .sen-handy b { font-size: var(--schrift-gross); font-variant-numeric: tabular-nums; }
   .sen-handy span { display: block; font-size: var(--schrift-mini); color: var(--leise); }
-  .sen-unruhe { height: 5px; border-radius: var(--radius-rund); background: var(--linie); overflow: hidden; margin: var(--abstand-4) var(--abstand-2) 0; }
-  .sen-unruhe i { display: block; height: 100%; border-radius: var(--radius-rund); background: var(--leise); opacity: .55; transition: width .8s cubic-bezier(.2, .8, .2, 1); }
 
   /* Blatt (wie im Chief, eigene Klassen) */
   .sen-blatt { position: fixed; inset: 0; z-index: 40; display: none; }
@@ -8492,23 +8540,23 @@ var ZentraleUI = function(exports) {
   }, enqueueReplaceState: function() {
   }, enqueueSetState: function() {
   } }, C$2 = Object.assign, D$1 = {};
-  function E$1(a, b, e) {
+  function E$2(a, b, e) {
     this.props = a;
     this.context = b;
     this.refs = D$1;
     this.updater = e || B$1;
   }
-  E$1.prototype.isReactComponent = {};
-  E$1.prototype.setState = function(a, b) {
+  E$2.prototype.isReactComponent = {};
+  E$2.prototype.setState = function(a, b) {
     if ("object" !== typeof a && "function" !== typeof a && null != a) throw Error("setState(...): takes an object of state variables to update or a function which returns an object of state variables.");
     this.updater.enqueueSetState(this, a, b, "setState");
   };
-  E$1.prototype.forceUpdate = function(a) {
+  E$2.prototype.forceUpdate = function(a) {
     this.updater.enqueueForceUpdate(this, a, "forceUpdate");
   };
   function F$1() {
   }
-  F$1.prototype = E$1.prototype;
+  F$1.prototype = E$2.prototype;
   function G$2(a, b, e) {
     this.props = a;
     this.context = b;
@@ -8517,7 +8565,7 @@ var ZentraleUI = function(exports) {
   }
   var H$1 = G$2.prototype = new F$1();
   H$1.constructor = G$2;
-  C$2(H$1, E$1.prototype);
+  C$2(H$1, E$2.prototype);
   H$1.isPureReactComponent = true;
   var I$1 = Array.isArray, J = Object.prototype.hasOwnProperty, K$3 = { current: null }, L$2 = { key: true, ref: true, __self: true, __source: true };
   function M$1(a, b, e) {
@@ -8623,7 +8671,7 @@ var ZentraleUI = function(exports) {
     if (!O$1(a)) throw Error("React.Children.only expected to receive a single React element child.");
     return a;
   } };
-  react_production_min.Component = E$1;
+  react_production_min.Component = E$2;
   react_production_min.Fragment = p$3;
   react_production_min.Profiler = r;
   react_production_min.PureComponent = G$2;
@@ -11058,7 +11106,7 @@ var ZentraleUI = function(exports) {
   function Uf(a) {
     return { current: a };
   }
-  function E(a) {
+  function E$1(a) {
     0 > Tf || (a.current = Sf[Tf], Sf[Tf] = null, Tf--);
   }
   function G$1(a, b) {
@@ -11082,8 +11130,8 @@ var ZentraleUI = function(exports) {
     return null !== a && void 0 !== a;
   }
   function $f() {
-    E(Wf);
-    E(H);
+    E$1(Wf);
+    E$1(H);
   }
   function ag(a, b, c) {
     if (H.current !== Vf) throw Error(p$1(168));
@@ -11108,7 +11156,7 @@ var ZentraleUI = function(exports) {
   function dg(a, b, c) {
     var d = a.stateNode;
     if (!d) throw Error(p$1(169));
-    c ? (a = bg(a, b, Xf), d.__reactInternalMemoizedMergedChildContext = a, E(Wf), E(H), G$1(H, a)) : E(Wf);
+    c ? (a = bg(a, b, Xf), d.__reactInternalMemoizedMergedChildContext = a, E$1(Wf), E$1(H), G$1(H, a)) : E$1(Wf);
     G$1(Wf, c);
   }
   var eg = null, fg = false, gg = false;
@@ -11550,7 +11598,7 @@ var ZentraleUI = function(exports) {
   }
   function ah(a) {
     var b = Wg.current;
-    E(Wg);
+    E$1(Wg);
     a._currentValue = b;
   }
   function bh(a, b, c) {
@@ -11758,13 +11806,13 @@ var ZentraleUI = function(exports) {
       default:
         a = 8 === a ? b.parentNode : b, b = a.namespaceURI || null, a = a.tagName, b = lb(b, a);
     }
-    E(uh);
+    E$1(uh);
     G$1(uh, b);
   }
   function zh() {
-    E(uh);
-    E(vh);
-    E(wh);
+    E$1(uh);
+    E$1(vh);
+    E$1(wh);
   }
   function Ah(a) {
     xh(wh.current);
@@ -11773,7 +11821,7 @@ var ZentraleUI = function(exports) {
     b !== c && (G$1(vh, a), G$1(uh, c));
   }
   function Bh(a) {
-    vh.current === a && (E(uh), E(vh));
+    vh.current === a && (E$1(uh), E$1(vh));
   }
   var L$1 = Uf(0);
   function Ch(a) {
@@ -12943,8 +12991,8 @@ var ZentraleUI = function(exports) {
       case 3:
         d = b.stateNode;
         zh();
-        E(Wf);
-        E(H);
+        E$1(Wf);
+        E$1(H);
         Eh();
         d.pendingContext && (d.context = d.pendingContext, d.pendingContext = null);
         if (null === a || null === a.child) Gg(b) ? b.flags |= 4 : null === a || a.memoizedState.isDehydrated && 0 === (b.flags & 256) || (b.flags |= 1024, null !== zg && (Fj(zg), zg = null));
@@ -13180,7 +13228,7 @@ var ZentraleUI = function(exports) {
         S$1(b);
         return null;
       case 13:
-        E(L$1);
+        E$1(L$1);
         d = b.memoizedState;
         if (null === a || null !== a.memoizedState && null !== a.memoizedState.dehydrated) {
           if (I && null !== yg && 0 !== (b.mode & 1) && 0 === (b.flags & 128)) Hg(), Ig(), b.flags |= 98560, f2 = false;
@@ -13210,7 +13258,7 @@ var ZentraleUI = function(exports) {
       case 17:
         return Zf(b.type) && $f(), S$1(b), null;
       case 19:
-        E(L$1);
+        E$1(L$1);
         f2 = b.memoizedState;
         if (null === f2) return S$1(b), null;
         d = 0 !== (b.flags & 128);
@@ -13259,11 +13307,11 @@ var ZentraleUI = function(exports) {
       case 1:
         return Zf(b.type) && $f(), a = b.flags, a & 65536 ? (b.flags = a & -65537 | 128, b) : null;
       case 3:
-        return zh(), E(Wf), E(H), Eh(), a = b.flags, 0 !== (a & 65536) && 0 === (a & 128) ? (b.flags = a & -65537 | 128, b) : null;
+        return zh(), E$1(Wf), E$1(H), Eh(), a = b.flags, 0 !== (a & 65536) && 0 === (a & 128) ? (b.flags = a & -65537 | 128, b) : null;
       case 5:
         return Bh(b), null;
       case 13:
-        E(L$1);
+        E$1(L$1);
         a = b.memoizedState;
         if (null !== a && null !== a.dehydrated) {
           if (null === b.alternate) throw Error(p$1(340));
@@ -13272,7 +13320,7 @@ var ZentraleUI = function(exports) {
         a = b.flags;
         return a & 65536 ? (b.flags = a & -65537 | 128, b) : null;
       case 19:
-        return E(L$1), null;
+        return E$1(L$1), null;
       case 4:
         return zh(), null;
       case 10:
@@ -14252,7 +14300,7 @@ var ZentraleUI = function(exports) {
   }
   function Hj() {
     fj = ej.current;
-    E(ej);
+    E$1(ej);
   }
   function Kk(a, b) {
     a.finishedWork = null;
@@ -14269,8 +14317,8 @@ var ZentraleUI = function(exports) {
           break;
         case 3:
           zh();
-          E(Wf);
-          E(H);
+          E$1(Wf);
+          E$1(H);
           Eh();
           break;
         case 5:
@@ -14280,10 +14328,10 @@ var ZentraleUI = function(exports) {
           zh();
           break;
         case 13:
-          E(L$1);
+          E$1(L$1);
           break;
         case 19:
-          E(L$1);
+          E$1(L$1);
           break;
         case 10:
           ah(d.type._context);
@@ -15548,7 +15596,7 @@ var ZentraleUI = function(exports) {
     sportGeladen: 0
     // SPD in der alten App
   };
-  function leer(iso) {
+  function leer$1(iso) {
     const a = {};
     ARTEN$2.forEach((k2) => {
       a[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
@@ -15557,7 +15605,7 @@ var ZentraleUI = function(exports) {
   }
   function stand$1(iso) {
     speicherLesen();
-    const s = KO[iso] || (KO[iso] = leer(iso));
+    const s = KO[iso] || (KO[iso] = leer$1(iso));
     ARTEN$2.forEach((k2) => {
       if (!s.arten[k2]) s.arten[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
     });
@@ -15572,7 +15620,7 @@ var ZentraleUI = function(exports) {
     if (p2 && p2.arten && p2.arten.widerstanden) A$2.pktWiderstandenSetzen(p2.datum, p2.arten.widerstanden.n);
   }
   const neuZeichnen = (iso) => {
-    if (A$2.ansicht === "koe" && (iso == null || A$2.tagIso === iso)) A$2.zeichnen();
+    if ((A$2.ansicht === "koe" || A$2.ansicht === "tag") && (iso == null || A$2.tagIso === iso)) A$2.zeichnen();
   };
   function laden(iso, erzwingen) {
     speicherLesen();
@@ -15585,7 +15633,7 @@ var ZentraleUI = function(exports) {
       geladen$1[iso] = Date.now();
       K$1.fehlt = false;
       if (!d || ausstehend > 0 || nr !== letzte) return;
-      KO[iso] = d.fehlt ? Object.assign(leer(iso), { leer: false, fehlt: true }) : d;
+      KO[iso] = d.fehlt ? Object.assign(leer$1(iso), { leer: false, fehlt: true }) : d;
       if (!d.fehlt) bonusNehmen(d);
       speichern();
       neuZeichnen(iso);
@@ -15724,7 +15772,7 @@ var ZentraleUI = function(exports) {
     });
   }
   function rueck(a) {
-    A$2.ansicht = "koe";
+    A$2.ansicht = "tag";
     A$2.tagIso = a.tag;
     if (a.plus) minus(a.was, true, a.spalte);
     else plus(a.was, true, a.zeit || void 0, a.spalte);
@@ -16223,23 +16271,24 @@ var ZentraleUI = function(exports) {
       ] });
     }
     const unverteilt = d.pz != null && d.menge > 0 && !(d.tp && d.tp.planP) && d.h === F.heute() && !F.cosLaeuftEtwas();
+    const leise = unverteilt && (/* @__PURE__ */ new Date()).getHours() >= 17;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$2, { d, k: k2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 }),
       unverteilt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-leerzeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Heute " + d.menge + " Kästchen, noch nicht verteilt." }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tg-imchief", onClick: () => F.cosVornehmenImChief(), children: "Verteilen" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: leise ? "tg-imchief leise" : "tg-imchief", onClick: () => F.cosVornehmenImChief(), children: "Verteilen" })
       ] }) : null
     ] });
   }
   const MERK = "zentrale_heute_kal";
-  function TerminWahl({ t: t2, kurz }) {
+  function TerminWahl({ t: t2, kurz: kurz2 }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tf", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-seg", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: t2.flex ? "" : "an", onClick: () => F.cosTerminSetzen(t2.s, false), children: "Fix" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: t2.flex ? "an" : "", onClick: () => F.cosTerminSetzen(t2.s, true), children: "Flexibel" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: kurz || !t2.flex ? "Flexibel: Die Zeit gilt als frei, Kästchen dürfen dorthin." : "Die Zeit gilt als frei. Kästchen dürfen dorthin." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: kurz2 || !t2.flex ? "Flexibel: Die Zeit gilt als frei, Kästchen dürfen dorthin." : "Die Zeit gilt als frei. Kästchen dürfen dorthin." })
     ] });
   }
   const lesen = () => {
@@ -16409,6 +16458,7 @@ var ZentraleUI = function(exports) {
           ] })
         ] })
       ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NaechsterTermin, {}),
       erl.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "jz-erl", "aria-label": "Heute erledigt", children: erl.map((e) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { children: [
         HAKEN_G,
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: e.titel })
@@ -16439,6 +16489,14 @@ var ZentraleUI = function(exports) {
         }, "aria-label": "Schritt davor anlegen", children: "+" })
       ] }) : null
     ] });
+  }
+  function NaechsterTermin() {
+    const jm = A$2.jetztMin(), t2 = (A$2.P && A$2.P.termine && A$2.P.termine[A$2.heute()] || []).filter((x2) => x2.zeit && A$2.minVon(x2.zeit) > jm).sort((a, b) => A$2.minVon(a.zeit) - A$2.minVon(b.zeit))[0];
+    if (!t2) return null;
+    const n2 = A$2.minVon(t2.zeit) - jm;
+    if (n2 > 180) return null;
+    const wann = n2 < 60 ? "in " + n2 + " Min" : "um " + t2.zeit;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-termin", children: "dann " + t2.titel + ", " + wann });
   }
   function AltFrage() {
     const a = Z$1.altFrage, b = a && F.bloeckeVon(A$2.heute()).find((x2) => x2.key === a.key);
@@ -39147,7 +39205,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pbetrag", children: p2.betrag + " €" })
     ] });
   }
-  function Liste$4({ f: f2 }) {
+  function Liste$5({ f: f2 }) {
     const l2 = (A$2.zelle(f2.spalte) || {}).liste || [];
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Einträge." });
     const mitZeit = l2.some((p2) => p2.zeit);
@@ -39197,7 +39255,7 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) })
         ] }),
-        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: f2 }) : null
+        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$5, { f: f2 }) : null
       ] }),
       f2.spalte === "Ausgaben" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sieben, { f: f2 }) : null
     ] });
@@ -39429,7 +39487,7 @@ img.ProseMirror-separator {
   function ListenKarte({ o }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte klappbar auf", onClick: () => A$2.umklappen(A$2.P.felder.indexOf(o)), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: o.farbe, name: o.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: o })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$5, { f: o })
     ] });
   }
   const GEHALTEN = /* @__PURE__ */ new Set();
@@ -39517,7 +39575,7 @@ img.ProseMirror-separator {
     ] });
     const d = stand$1(A$2.tagIso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: "Heute", symbol: NAME }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME }),
       ZAEHLER.map(([art, name, zusatz]) => {
         const a = d.arten[art];
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": art, children: [
@@ -39552,6 +39610,182 @@ img.ProseMirror-separator {
       ] }) })
     ] });
   }
+  function Blatt({ ort, art, auf: auf2, neu: neu2, zug: zug2, hg: hg2, label: label2, fokus, fokusMs, waehlen, vorne, children }) {
+    const platz2 = document.getElementById(ort), fenster = reactExports.useRef(null);
+    reactExports.useLayoutEffect(() => {
+      platz2.className = art + (auf2 ? " offen" + (neu2 ? " neu" : "") : "");
+      if (!auf2 || !neu2) return;
+      if (fenster.current) fenster.current.scrollTop = 0;
+      if (fokus) {
+        const f2 = document.getElementById(fokus);
+        if (f2) setTimeout(() => {
+          f2.focus();
+          if (waehlen && f2.select) f2.select();
+        }, fokusMs || 80);
+      }
+    });
+    if (!auf2 || !platz2) return null;
+    return reactDomExports.createPortal(
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: art + "-hg", onClick: hg2 || void 0 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: fenster, className: art + "-in", role: "dialog", "aria-modal": "true", "aria-label": label2, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+          vorne,
+          children
+        ] }, zug2) })
+      ] }),
+      platz2
+    );
+  }
+  const E = { auf: false, neu: false, zeilen: [], fertigGemeldet: false, alle: false };
+  const RUNDEN = ["Morgens", "Abends"];
+  const RUNDE_NAME = { Morgens: "Morgens", Mittags: "Mittags", Abends: "Abends" };
+  function runde() {
+    return typeof ERN !== "undefined" && typeof ernMin === "function" ? ERN.fenster(ernMin()) : null;
+  }
+  const schluessel = (x2) => x2.spalte + "|" + x2.tag;
+  function fehlt() {
+    const o = {};
+    blattListe().forEach((x2) => {
+      o[schluessel(x2)] = true;
+    });
+    return o;
+  }
+  const leer = (w2) => w2 == null || w2 === "";
+  function blattListe() {
+    const r2 = runde(), l2 = A$2.ernOffen().filter((x2) => !(r2 === "Abends" && x2.spalte === "Elvanse"));
+    if (vbGestern() && !l2.some((x2) => x2.spalte === "Vb")) l2.push({ name: "Vb gestern", bereich: "tag", spalte: "Vb", tag: "gestern" });
+    if (r2 === "Morgens" && A$2.P.felder.some((f2) => f2.spalte === "Elvanse") && leer(A$2.wertVon("Elvanse")) && !l2.some((x2) => x2.spalte === "Elvanse"))
+      l2.push({ name: "Elvanse", bereich: "koe", spalte: "Elvanse", tag: "heute" });
+    return l2;
+  }
+  function vbGestern() {
+    const vor = A$2.vorabendIso(), w2 = A$2.werteVon(vor) ? A$2.wertVon("Vb", vor) : "x";
+    return A$2.P.felder.some((f2) => f2.spalte === "Vb") && (w2 == null || w2 === "");
+  }
+  function rang(x2) {
+    return x2.spalte === "Notiz" ? 9 : x2.tag === "gestern" ? 5 : x2.bereich === "koe" ? 3 : 1;
+  }
+  function EintragZeile() {
+    const r2 = runde();
+    if (A$2.tagIso !== A$2.heute() || RUNDEN.indexOf(r2) === -1 || typeof cosLaufBlock === "function" && cosLaufBlock()) return null;
+    const n2 = blattListe().length;
+    if (!n2) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-zeile", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: RUNDE_NAME[r2] + ": " + (n2 === 1 ? "1 Eintrag offen" : n2 + " Einträge offen") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ein-knopf", onClick: eintragenAuf, children: "Eintragen" })
+    ] });
+  }
+  function eintragenAuf() {
+    const liste = blattListe();
+    liste.sort((a, b) => rang(a) - rang(b));
+    if (!liste.length) {
+      A$2.melden("Gerade fehlt nichts");
+      return;
+    }
+    A$2.haptik();
+    if (A$2.tagIso !== A$2.heute()) A$2.oeffnen(A$2.heute());
+    E.auf = true;
+    E.neu = true;
+    E.zeilen = liste;
+    E.fertigGemeldet = false;
+    E.alle = false;
+    A$2.zeichnen();
+  }
+  function eintragenAlle(felder) {
+    const liste = felder.map((f2) => ({ name: f2.name || f2.spalte, bereich: A$2.koeFeld(f2) ? "koe" : "tag", spalte: f2.spalte, tag: "heute" }));
+    if (A$2.tagIso === A$2.heute() && vbGestern()) liste.push({ name: "Vb gestern", bereich: "tag", spalte: "Vb", tag: "gestern" });
+    liste.sort((a, b) => rang(a) - rang(b));
+    E.auf = true;
+    E.neu = true;
+    E.zeilen = liste;
+    E.fertigGemeldet = true;
+    E.alle = true;
+    A$2.zeichnen();
+  }
+  const hatWert = (x2) => {
+    const w2 = x2.tag === "gestern" ? A$2.wertVon(x2.spalte, A$2.vorabendIso()) : A$2.wertVon(x2.spalte);
+    return !(w2 == null || w2 === "" || Array.isArray(w2) && !w2.length);
+  };
+  function eintragenZu() {
+    if (!E.auf) return;
+    E.auf = false;
+    A$2.zeichnen();
+  }
+  function NotizSprung() {
+    const weiter = () => {
+      eintragenZu();
+      setTimeout(() => {
+        const el2 = document.getElementById("tagNotiz");
+        if (!el2) return;
+        el2.scrollIntoView({ block: "center" });
+        const ed2 = el2.querySelector("[contenteditable], textarea") || el2;
+        if (ed2.focus) ed2.focus();
+        const r2 = runde(), rest = () => E.zeilen.filter((x2) => fehlt()[schluessel(x2)]).length;
+        el2.addEventListener("focusout", () => setTimeout(() => {
+          if (!E.fertigGemeldet && !rest()) {
+            E.fertigGemeldet = true;
+            A$2.melden(r2 === "Abends" ? "Abend drin. Gut gemacht." : "Morgen drin. Gut gemacht.");
+          }
+        }, 400), { once: true });
+      }, 60);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld ein-notiz", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "whatudo" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ein-leise", onClick: weiter, children: "Schreiben" })
+    ] });
+  }
+  function Weiter$1() {
+    const ohnePlan = typeof cosPlanLesen === "function" && !cosPlanLesen(A$2.heute()) && typeof cosVornehmenImChief === "function";
+    const los = () => {
+      E.auf = false;
+      if (ohnePlan) {
+        cosVornehmenImChief();
+        return;
+      }
+      A$2.zeichnen();
+      const ab2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((h2) => h2.textContent.trim() === "Jetzt");
+      if (ab2) ab2.scrollIntoView({ block: "start", behavior: "smooth" });
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ein-weiter", onClick: los, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: ohnePlan ? "Weiter: Heute verteilen" : "Weiter: zum Fokus" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": "true", children: "▶" })
+    ] });
+  }
+  function EintragBlatt() {
+    if (!E.auf || !A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Blatt, { ort: "eintragBlatt", art: "ein-blatt", auf: false, zug: 0 });
+    const neu2 = E.neu;
+    E.neu = false;
+    const o = E.alle ? {} : fehlt(), felder = A$2.P.felder, offen2 = E.zeilen.filter((x2) => o[schluessel(x2)]).length, n2 = E.zeilen.length;
+    const r2 = E.alle ? null : runde(), titel = E.alle ? A$2.tagIso === A$2.heute() ? "Heute eingetragen" : A$2.label(A$2.tagIso) : r2 ? RUNDE_NAME[r2] + " eintragen" : "Eintragen";
+    const lob = r2 === "Abends" ? "Abend drin. Gut gemacht." : "Morgen drin. Gut gemacht.";
+    if (E.alle) E.zeilen.forEach((x2) => {
+      if (!hatWert(x2)) o[schluessel(x2)] = true;
+    });
+    if (!E.alle && !offen2 && !E.fertigGemeldet) {
+      E.fertigGemeldet = true;
+      setTimeout(() => A$2.melden(lob), 1600);
+    }
+    const zeilen = E.zeilen.map((x2) => {
+      const f2 = felder.find((y2) => y2.spalte === x2.spalte), ok2 = !o[schluessel(x2)];
+      if (!f2) return null;
+      const inhalt2 = x2.spalte === "Notiz" ? /* @__PURE__ */ jsxRuntimeExports.jsx(NotizSprung, {}) : x2.tag === "gestern" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: x2.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, name: x2.name });
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe" + (ok2 ? " drin" : ""), children: inhalt2 }, schluessel(x2));
+    });
+    const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) }) : null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Blatt, { ort: "eintragBlatt", art: "ein-blatt", auf: true, neu: neu2, zug: 0, hg: eintragenZu, label: titel, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-bk", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: eintragenZu, children: "Schließen" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: titel }),
+        offen2 && !E.alle ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ein-zahl", children: n2 - offen2 + " von " + n2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an fertig", onClick: eintragenZu, children: "Fertig" })
+      ] }),
+      offen2 || E.alle ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-lob", children: lob }),
+      offen2 || r2 !== "Morgens" ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Weiter$1, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-liste", children: [
+        zeilen,
+        null0
+      ] })
+    ] });
+  }
   function vorKoe() {
     A$2.tagKopf(true);
     if (!A$2.werteVon()) return;
@@ -39568,17 +39802,52 @@ img.ProseMirror-separator {
     ] });
   }
   const einschlafVorabend = (f2) => f2.typ === "uhrzeit" && A$2.kleinName(f2).indexOf("einschlaf") === 0;
+  const eingetragenFeld = (f2) => f2.typ === "skala" || f2.typ === "jetzt";
+  function SchlafOben() {
+    const l2 = A$2.P.felder.filter((f2) => f2.typ === "oben" && A$2.koeFeld(f2));
+    if (!l2.length) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "eg-kacheln nur", children: l2.map((o) => {
+      const w2 = A$2.anzeigeVon(o.spalte);
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: o.spalte }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2 || "–" })
+      ] }, o.spalte);
+    }) });
+  }
+  function koeTeile() {
+    const alle2 = bereicheBilden(true), rang2 = (b) => {
+      const i2 = A$2.KOE_KARTEN.findIndex((x2) => x2[0] === b.name);
+      return i2 === -1 ? 99 : i2;
+    };
+    const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => rang2(a) - rang2(b)).concat(alle2.filter((b) => b.unten && !b.bloecke));
+    const moment = [/* @__PURE__ */ jsxRuntimeExports.jsx(Rauchen, {}, "rauchen")], koerper = [], eingetragen = [];
+    karten.forEach((b) => {
+      const schlaf = b.name === "Schlaf", bew = b.name === "Bewegung";
+      const ein = b.felder.filter(eingetragenFeld), rest = b.felder.filter((f2) => !eingetragenFeld(f2));
+      eingetragen.push(...ein);
+      if (!rest.length && !bew) return;
+      const k2 = Object.assign({}, b, { felder: rest });
+      if (schlaf) koerper.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b: k2, titel: "Letzte Nacht", vorabend: einschlafVorabend, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx(SchlafOben, {}) }, b.name));
+      else if (bew) koerper.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b: k2, titel: "Bewegung", unten: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, { abstand: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: true })
+      ] }) }, b.name));
+      else moment.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b: k2, titel: b.name, nachFeld: drinkZeiten }, b.name));
+    });
+    if (bewegungOhneFelder()) koerper.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {}, "bewegung"));
+    return { moment, koerper, eingetragen };
+  }
   function Koeoe() {
     if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
     const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
     const oben = P2.felder.filter((f2) => f2.typ === "oben" && A$2.koeFeld(f2));
     const kopf2 = gross.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Tageszahl, { f: f2, oben, koe: true }, f2.spalte));
     const listen = offeneListen(oben).map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(ListenKarte, { o }, "l" + o.spalte));
-    const alle2 = bereicheBilden(true), rang = (b) => {
+    const alle2 = bereicheBilden(true), rang2 = (b) => {
       const i2 = A$2.KOE_KARTEN.findIndex((x2) => x2[0] === b.name);
       return i2 === -1 ? 99 : i2;
     };
-    const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => rang(a) - rang(b)).concat(alle2.filter((b) => b.unten && !b.bloecke));
+    const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => rang2(a) - rang2(b)).concat(alle2.filter((b) => b.unten && !b.bloecke));
     const ab2 = (name, el2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name }),
       el2
@@ -39592,12 +39861,13 @@ img.ProseMirror-separator {
       ] }) : null }));
     });
     if (bewegungOhneFelder()) teile.push(ab2("Bewegung", /* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {})));
-    teile.push(ab2("Nikotin & Koffein", /* @__PURE__ */ jsxRuntimeExports.jsx(Rauchen, {})));
+    teile.unshift(ab2("Nikotin & Koffein", /* @__PURE__ */ jsxRuntimeExports.jsx(Rauchen, {})));
     const n2 = spalten();
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       listen,
-      teile
+      teile,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
     ] });
     const sp = Array.from({ length: n2 }, () => []);
     teile.forEach((t2, j) => {
@@ -39606,11 +39876,15 @@ img.ProseMirror-separator {
     sp[0].push(...listen);
     if (n2 === 3) {
       sp[1].unshift(...kopf2);
-      return /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp });
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
+      ] });
     }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
     ] });
   }
   function Flamme({ an = true }) {
@@ -39796,6 +40070,118 @@ img.ProseMirror-separator {
       vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + stand2 + "|" + zug())
     ] });
   }
+  function Version() {
+    const v2 = A$2.version;
+    if (v2 == null) return null;
+    const zeit2 = v2.length === 12 ? Number(v2.slice(6, 8)) + "." + Number(v2.slice(4, 6)) + ". " + v2.slice(8, 10) + ":" + v2.slice(10, 12) : v2;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "version", children: [A$2.versionName, zeit2].filter(Boolean).join(" · ") });
+  }
+  function Erinnern() {
+    const z2 = A$2.ernPushZustand();
+    if (!z2) return null;
+    if (z2 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11, 16 und 21 Uhr, wenn etwas fehlt" });
+    if (z2 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z2 === "laeuft", onClick: () => A$2.ernPushAn(), children: z2 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11, 16 und 21 Uhr, wenn etwas fehlt" })
+    ] });
+  }
+  const kurz = (f2) => (f2.name || f2.spalte).replace(" 1/10", "").replace("Konzentration", "Konz.");
+  function wertText(f2) {
+    const a = A$2.anzeigeVon(f2.spalte);
+    if (a === 0) return "0";
+    return a ? String(a) : "";
+  }
+  function Eingetragen({ felder, farbe: farbe2 }) {
+    if (!felder.length) return null;
+    const auf2 = () => {
+      A$2.haptik();
+      eintragenAlle(felder);
+    };
+    const drin = felder.filter((f2) => wertText(f2)).length;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte eg-karte", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: farbe2, name: A$2.tagIso === A$2.heute() ? "Heute" : A$2.label(A$2.tagIso), children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "eg-aendern", onClick: auf2, children: drin ? "ändern" : "eintragen" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "eg-kacheln", onClick: auf2, "aria-label": "Eingetragen ändern", children: felder.map((f2) => {
+        const w2 = wertText(f2);
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz(f2) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2 || "–" })
+        ] }, f2.spalte);
+      }) })
+    ] });
+  }
+  function vorTag() {
+    A$2.tagKopf(false);
+    if (!A$2.werteVon()) return;
+    if (A$2.tagIso === A$2.heute()) vorladen(A$2.tagIso);
+    laden(A$2.tagIso, false);
+    sportLaden();
+  }
+  function teil(b, titel) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0 }),
+      b.bloecke ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
+    ] }, b.name);
+  }
+  function Tag() {
+    if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
+    const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
+    const oben = P2.felder.filter((f2) => f2.typ === "oben" && !A$2.koeFeld(f2));
+    const kopf2 = gross.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Tageszahl, { f: f2, oben }, f2.spalte));
+    const listen = offeneListen(oben).map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(ListenKarte, { o }, "l" + o.spalte));
+    const alle2 = bereicheBilden(false);
+    const fokus = alle2.filter((b) => b.bloecke), unten = alle2.filter((b) => b.unten && !b.bloecke);
+    const name = (b) => String(b.name || "").toLowerCase();
+    const karten = alle2.filter((b) => !b.bloecke && !b.unten);
+    const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
+    const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
+    const koe = koeTeile();
+    const einFelder = [].concat(...kopfK.map((b) => b.felder)).concat(koe.eingetragen);
+    const ab2 = (name2) => /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name2 }, "ab-" + name2);
+    const TITEL = { geld: "Ausgaben" };
+    const mit = (b) => [ab2(b.name), teil(b, TITEL[name(b)])];
+    const jetztT = fokus.length ? [ab2("Jetzt"), ...fokus.map(teil)] : [], notizT = notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : [];
+    const momentT = [ab2("Im Moment"), ...koe.moment];
+    const einT = einFelder.length ? [ab2("Eingetragen"), /* @__PURE__ */ jsxRuntimeExports.jsx(Eingetragen, { felder: einFelder, farbe: kopfK.length ? kopfK[0].farbe : void 0 }, "eingetragen")] : [];
+    const koerperT = koe.koerper.length ? [ab2("Körper"), ...koe.koerper] : [];
+    const n2 = spalten();
+    const ein = /* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein");
+    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      kopf2,
+      ein,
+      listen,
+      jetztT,
+      momentT,
+      notizT,
+      einT,
+      koerperT,
+      rest.map(mit),
+      unten.map(teil),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
+    ] });
+    const sp = Array.from({ length: n2 }, () => []);
+    if (n2 === 3) {
+      sp[0].push(ein, ...jetztT);
+      sp[1].push(...notizT, ...listen, ...rest.map(mit), ...unten.map(teil));
+      sp[2].push(...einT, ...momentT, ...koerperT);
+      sp[1].unshift(...kopf2);
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
+      ] });
+    }
+    sp[0].push(ein, ...jetztT, ...momentT, ...notizT, ...listen, ...unten.map(teil));
+    sp[1].push(...einT, ...koerperT, ...rest.map(mit));
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      kopf2,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
+    ] });
+  }
   const SCHWELLE = {
     abendGelb: 3,
     abendRot: 5,
@@ -39937,7 +40323,7 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function WocheKarte$1() {
+  function WocheKarte$1({ rueckblick }) {
     const w2 = wocheSpur();
     if (!w2) return null;
     const { tage, leiste: l2 } = w2;
@@ -39945,7 +40331,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte woche-karte", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs(Bereich, { farbe: "var(--woche)", name: "Tageszahl", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: w2.nFertig + " Tage" }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wk-pfeil", "aria-label": "Wochenansicht öffnen", onClick: () => {
+          rueckblick ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wk-pfeil", "aria-label": "Wochenansicht öffnen", onClick: () => {
             A$2.haptik();
             A$2.wocheOeffnen();
           }, children: "›" })
@@ -39974,93 +40360,8 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Version() {
-    const v2 = A$2.version;
-    if (v2 == null) return null;
-    const zeit2 = v2.length === 12 ? Number(v2.slice(6, 8)) + "." + Number(v2.slice(4, 6)) + ". " + v2.slice(8, 10) + ":" + v2.slice(10, 12) : v2;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "version", children: [A$2.versionName, zeit2].filter(Boolean).join(" · ") });
-  }
-  function Erinnern() {
-    const z2 = A$2.ernPushZustand();
-    if (!z2) return null;
-    if (z2 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11, 16 und 21 Uhr, wenn etwas fehlt" });
-    if (z2 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z2 === "laeuft", onClick: () => A$2.ernPushAn(), children: z2 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11, 16 und 21 Uhr, wenn etwas fehlt" })
-    ] });
-  }
-  function vorTag() {
-    A$2.tagKopf(false);
-    if (A$2.werteVon() && A$2.tagIso === A$2.heute()) vorladen(A$2.tagIso);
-  }
-  function vbGestern(b) {
-    const f2 = (b.felder || []).find((x2) => x2.spalte === "Vb" && x2.typ === "wahl"), vor = A$2.vorabendIso();
-    if (!f2 || A$2.tagIso !== A$2.heute() || !A$2.werteVon(vor)) return null;
-    const w2 = A$2.wertVon("Vb", vor);
-    return w2 == null || w2 === "" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: "Vb gestern" }) : null;
-  }
-  function teil(b, titel) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0, vorne: vbGestern(b) }),
-      b.bloecke ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
-    ] }, b.name);
-  }
-  function Tag() {
-    if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
-    const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
-    const oben = P2.felder.filter((f2) => f2.typ === "oben" && !A$2.koeFeld(f2));
-    const kopf2 = gross.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Tageszahl, { f: f2, oben }, f2.spalte));
-    const listen = offeneListen(oben).map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(ListenKarte, { o }, "l" + o.spalte));
-    const alle2 = bereicheBilden(false);
-    const fokus = alle2.filter((b) => b.bloecke), unten = alle2.filter((b) => b.unten && !b.bloecke);
-    const name = (b) => String(b.name || "").toLowerCase();
-    const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => (name(a) === "geld" ? 0 : 1) - (name(b) === "geld" ? 0 : 1));
-    const woche = /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte$1, {}, "woche");
-    const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
-    const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
-    const ab2 = (name2) => /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name2 }, "ab-" + name2);
-    const TITEL = { geld: "Ausgaben", kopf: "Check-in" };
-    const mit = (b) => [ab2(b.name), teil(b, TITEL[name(b)])];
-    const jetztT = fokus.length ? [ab2("Jetzt"), ...fokus.map(teil)] : [], notizT = notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : [];
-    const n2 = spalten();
-    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
-      listen,
-      jetztT,
-      notizT,
-      kopfK.map(mit),
-      ab2("Woche"),
-      woche,
-      rest.map(mit),
-      unten.map(teil),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
-    ] });
-    const sp = Array.from({ length: n2 }, () => []);
-    if (n2 === 3) {
-      sp[0].push(...jetztT);
-      sp[1].push(...notizT, ab2("Woche"), woche, ...listen, ...unten.map(teil));
-      sp[2].push(...kopfK.map(mit), ...rest.map(mit));
-    } else {
-      sp[0].push(...jetztT, ...notizT, ...listen, ...unten.map(teil));
-      sp[1].push(...kopfK.map(mit), ab2("Woche"), woche, ...rest.map(mit));
-    }
-    if (n2 === 3) {
-      sp[1].unshift(...kopf2);
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
-      ] });
-    }
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp, klasse: "tag-spalten" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {})
-    ] });
-  }
   function vorWoche() {
-    A$2.kopf({ titel: "Letzte 14 Tage", datum: "" });
+    A$2.kopf({ titel: "Rückblick", datum: "" });
   }
   function Mini({ f: f2, iso }) {
     if (f2.typ === "bloecke" && A$2.P.bloecke && A$2.P.bloecke[iso]) {
@@ -40071,7 +40372,7 @@ img.ProseMirror-separator {
     if (!a && a !== 0) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: stil(A$2.ton(f2, A$2.stufe(f2, A$2.wertVon(f2.spalte, iso)))), children: f2.spalte.replace(" 1/10", "") + " " + a });
   }
-  function Woche$2() {
+  function Liste$4() {
     const P2 = A$2.P, h2 = A$2.heute();
     const gross = P2.felder.find((f2) => f2.typ === "gross");
     const mini = P2.felder.filter((f2) => f2.uebersicht && f2.typ !== "gross");
@@ -40084,6 +40385,16 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mini", children: mini.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Mini, { f: f2, iso }, f2.spalte)) })
       ] }, iso);
     }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Noch keine Tage." }) });
+  }
+  function Woche$1() {
+    const ab2 = (name) => /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: name }, "ab-" + name);
+    const woche = [ab2("Woche"), /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte$1, { rueckblick: true }, "woche")], liste = [ab2("Letzte 14 Tage"), /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, {}, "liste")];
+    const n2 = spalten();
+    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      woche,
+      liste
+    ] });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: n2 === 3 ? [woche, liste, []] : [woche, liste], klasse: "tag-spalten" });
   }
   const morgenAn = () => F.cosRasterAn() && (!!F.cosPlanLesen(A$2.heute()) || F.cosNachtFrei(A$2.heute()));
   function Innen() {
@@ -40251,7 +40562,7 @@ img.ProseMirror-separator {
       " · ",
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "warn", children: pl2.plan - pz2 + " mehr als sonst" })
     ] }) : pz2 != null && pl2.frei && pl2.plan < pz2 ? " · sonst " + pz2 : "";
-    const fehlt = F.cosWbSonstFehlt(iso).length, letztes = F.cosWbLetztesId(iso), nv = F.cosWbNotversionZahl(iso);
+    const fehlt2 = F.cosWbSonstFehlt(iso).length, letztes = F.cosWbLetztesId(iso), nv = F.cosWbNotversionZahl(iso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-fs", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-fs-q", children: qs }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-fs-t", children: [
@@ -40259,7 +40570,7 @@ img.ProseMirror-separator {
         mehr
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-schnell", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wb-chip", onClick: () => F.cosWbSonst(iso), disabled: !fehlt, children: fehlt ? "Wie sonst auffüllen (+" + fehlt + ")" : "Wie sonst: erledigt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wb-chip", onClick: () => F.cosWbSonst(iso), disabled: !fehlt2, children: fehlt2 ? "Wie sonst auffüllen (+" + fehlt2 + ")" : "Wie sonst: erledigt" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wb-paar-k", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wb-chip", onClick: () => F.cosWbLeeren(iso), disabled: !pl2.plan, children: "Leeren" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "wb-chip letztes", onClick: () => F.cosWbLetztes(iso), disabled: !letztes, "aria-label": "Letztes Kästchen entfernen", title: "Nur das zuletzt hinzugefügte Kästchen entfernen", children: [
@@ -40473,12 +40784,12 @@ img.ProseMirror-separator {
     return l2;
   }
   function Etikett({ pl: pl2, s, breit }) {
-    const x2 = pl2.zu[s.id], p2 = s.p, kurz = p2 ? F.cosRasKurzName(p2) : "";
+    const x2 = pl2.zu[s.id], p2 = s.p, kurz2 = p2 ? F.cosRasKurzName(p2) : "";
     if (x2 && x2.art === "h") return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tx", children: "Platz gehalten" });
     if (x2 && x2.art === "s") {
       const sch = Z$1.C.schritte.find((y2) => y2.id === x2.sid);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tx", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz2 }),
         sch ? sch.titel : ""
       ] });
     }
@@ -40486,7 +40797,7 @@ img.ProseMirror-separator {
     const w2 = pl2.nimmt[s.id];
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tx", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz2 }),
         was
       ] }),
       breit && x2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wohl", children: w2 ? "Chief nimmt: " + w2 : "Inhalt später" }) : null,
@@ -41178,7 +41489,7 @@ img.ProseMirror-separator {
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "12", cy: "12", r: "1.8" }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "19", cy: "12", r: "1.8" })
   ] });
-  function Kopf$4({ p: p2, b, wahl, tempo }) {
+  function Kopf$3({ p: p2, b, wahl, tempo }) {
     const auf2 = wahl && !!Z$1.auf.wahl, name = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "pj-punkt" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p2.name })
@@ -41235,9 +41546,9 @@ img.ProseMirror-separator {
     ] });
   }
   function Modul({ p: p2, m: m2, dran, auf: auf2, farbe: farbe2, alle: alle2, ziehen }) {
-    const modell = F.cosModellAn(), t2 = F.cosModulText(m2), sort = pjm.sort === m2.id, kurz = pjm.hakKurz, alleSchritte = m2.offen.slice();
-    if (kurz && Date.now() - kurz.t < 4e3) {
-      const s = Z$1.C.schritte.find((x2) => x2.id === kurz.sid);
+    const modell = F.cosModellAn(), t2 = F.cosModulText(m2), sort = pjm.sort === m2.id, kurz2 = pjm.hakKurz, alleSchritte = m2.offen.slice();
+    if (kurz2 && Date.now() - kurz2.t < 4e3) {
+      const s = Z$1.C.schritte.find((x2) => x2.id === kurz2.sid);
       if (s && m2.erledigt.indexOf(s) >= 0) alleSchritte.unshift({ kurz: true, s });
     }
     const [feld, setFeld] = React$2.useState(false);
@@ -41419,7 +41730,7 @@ img.ProseMirror-separator {
     const alle2 = F.cosAlleBloecke(), farbe2 = F.cosProjektFarbe(p2), b = F.cosProjektBalken(p2), mac2 = spalten2 >= 2, drei = spalten2 >= 3;
     const notiz = /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$1, { p: p2 }), verlauf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Verlauf, { p: p2, farbe: farbe2, alle: alle2, offen: drei });
     const blatt2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "karte pj-blatt", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$4, { p: p2, b, wahl: !mac2, tempo: F.cosProjektTempo(p2, b, alle2) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$3, { p: p2, b, wahl: !mac2, tempo: F.cosProjektTempo(p2, b, alle2) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Module, { p: p2, b, farbe: farbe2 }),
       drei ? null : notiz,
       drei ? null : verlauf2
@@ -41459,7 +41770,7 @@ img.ProseMirror-separator {
   function chiefWoche() {
     return Z$1.macAnsicht === "woche";
   }
-  const Woche$1 = ({ mac: mac2 }) => F.cosRasterAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx(WocheBand, { mac: mac2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte, {});
+  const Woche = ({ mac: mac2 }) => F.cosRasterAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx(WocheBand, { mac: mac2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte, {});
   function Chief() {
     const C2 = Z$1.C;
     if (Z$1.fehlt && !C2) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
@@ -41487,11 +41798,11 @@ img.ProseMirror-separator {
     const heuteVn = morgenAn() ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Vornehmen, {});
     const woche = spalten2 < 2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       heuteVn,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Woche$1, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(RundeLink, {})
     ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       heuteVn,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Woche$1, { mac: true }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Woche, { mac: true }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Pruef, {})
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -41649,7 +41960,7 @@ img.ProseMirror-separator {
       ] }, i2)) })
     ] });
   }
-  function Kopf$3({ d }) {
+  function Kopf$2({ d }) {
     const h2 = A$2.heute(), p2 = quellen(d), t2 = Number(d.tiefe) || 0;
     const name = d.datum === h2 ? "Tiefe heute" : d.datum === A$2.tagPlus(h2, -1) ? "Tiefe gestern" : "Tiefe " + A$2.label(d.datum);
     const gestern = (d.wocheTage || []).find((x2) => x2.tag === A$2.tagPlus(d.datum, -1));
@@ -41924,55 +42235,6 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { t: t2 })
     ] });
   }
-  const Kopf$2 = ({ name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(name), style: { "--kf": "var(--sen)" }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
-    name,
-    children
-  ] });
-  const audioDa = (d) => !!d.audio;
-  function Audio({ d }) {
-    const a = d.audio;
-    const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$2, { name: "Audio", children: a.titel && a.verbunden ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-rechts", children: a.titel + " Titel" }) : null });
-    if (!a.verbunden) {
-      if (!("link" in a)) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-        kopf2,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Spotify ist noch nicht verbunden. Anleitung in LIESMICH.md, Abschnitt Sensi Audio." })
-      ] });
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-        kopf2,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: a.link ? "Hörzeit und Alben kommen automatisch, sobald Spotify verbunden ist." : "Spotify Schlüssel fehlen noch: ./spotify_schluessel.sh im Terminal." }),
-        a.link ? /* @__PURE__ */ jsxRuntimeExports.jsx("a", { className: "sen-link sen-verbinden", href: a.link, target: "_blank", rel: "noopener", children: "Mit Spotify verbinden" }) : null
-      ] });
-    }
-    if (!a.titel) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Spotify verbunden. " + (d.datum === A$2.heute() ? "Heute" : "An diesem Tag") + " noch nichts gehört." })
-    ] });
-    const pz2 = Math.round((a.quote || 0) * 100);
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-handy", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Hörzeit" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: A$2.hm(a.min) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: a.albumMin ? "davon Alben " + A$2.hm(a.albumMin) : "gehört" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Unruhe" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: a.gezaehlt ? pz2 + " %" : "–" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: a.gezaehlt ? a.abbrueche + " von " + a.gezaehlt + " abgebrochen" : "zu wenig Titel" }),
-          a.gezaehlt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unruhe", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: pz2 + "%" } }) }) : null
-        ] })
-      ] }),
-      (a.alben || []).length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-liste", children: a.alben.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zeile", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
-          "Album ganz · " + x2.album,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.kuenstler })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-pkt null", children: A$2.hm(x2.min) })
-      ] }, i2)) }) : null
-    ] });
-  }
   const BAND = [8 * 60, 22 * 60];
   const minVon$1 = (t2) => {
     const m2 = String(t2 || "").split(":").map(Number);
@@ -42081,28 +42343,6 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bildschirm, { hd: hd2 })
     ] });
   }
-  const wocheDa = (d) => Array.isArray(d.wocheTage) && d.wocheTage.length === 7;
-  function Woche({ d }) {
-    const t2 = d.wocheTage, bis = t2.filter((x2) => x2.tag <= A$2.heute()), schnitt2 = bis.length ? bis.reduce((a, x2) => a + (x2.tiefe || 0), 0) / bis.length : 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": "tageszahl", style: { "--kf": "var(--sen)" }, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
-        "Woche"
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "gross-zahl", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Ø " + S.zahl(schnitt2) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "am Tag" })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-woche", children: t2.map((x2, i2) => {
-        const zukunft = x2.tag > A$2.heute();
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-wt" + (x2.tag === d.datum ? " heute" : ""), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: zukunft ? "" : S.zahl(x2.tiefe) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "s", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { height: (zukunft ? 0 : Math.min(10, x2.tiefe || 0) * 10) + "%" } }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "MDMDFSS"[i2] })
-        ] }, x2.tag);
-      }) })
-    ] });
-  }
   const BildschirmK = ({ d }) => /* @__PURE__ */ jsxRuntimeExports.jsx(Bildschirm, { hd: d.handy || {} });
   const dauer = (m2) => {
     m2 = Math.round(Number(m2) || 0);
@@ -42138,10 +42378,8 @@ img.ProseMirror-separator {
     { id: "themen", breit: true, B: Themen, da: themenDa, titel: "Themen" },
     { id: "klein", breit: true, B: Klein, titel: "Heute" },
     { id: "lesen", B: Lesen, mac: 0 },
-    { id: "audio", B: Audio, da: audioDa, mac: 1 },
-    { id: "woche", B: Woche, da: wocheDa, mac: 2 },
     /* Sandro 17.12.2026: Punktezahl (Kopf) erstmal ganz nach unten, oben mehr Platz für die Themen */
-    { id: "kopf", breit: true, unten: true, B: Kopf$3, titel: "Punkte" }
+    { id: "kopf", breit: true, unten: true, B: Kopf$2, titel: "Punkte" }
   ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
@@ -42195,32 +42433,6 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
     ] });
-  }
-  function Blatt({ ort, art, auf: auf2, neu: neu2, zug: zug2, hg: hg2, label: label2, fokus, fokusMs, waehlen, vorne, children }) {
-    const platz2 = document.getElementById(ort), fenster = reactExports.useRef(null);
-    reactExports.useLayoutEffect(() => {
-      platz2.className = art + (auf2 ? " offen" + (neu2 ? " neu" : "") : "");
-      if (!auf2 || !neu2) return;
-      if (fenster.current) fenster.current.scrollTop = 0;
-      if (fokus) {
-        const f2 = document.getElementById(fokus);
-        if (f2) setTimeout(() => {
-          f2.focus();
-          if (waehlen && f2.select) f2.select();
-        }, fokusMs || 80);
-      }
-    });
-    if (!auf2 || !platz2) return null;
-    return reactDomExports.createPortal(
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: art + "-hg", onClick: hg2 || void 0 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: fenster, className: art + "-in", role: "dialog", "aria-modal": "true", "aria-label": label2, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-          vorne,
-          children
-        ] }, zug2) })
-      ] }),
-      platz2
-    );
   }
   function Cover({ w: w2, klein }) {
     const b = String(w2.titel || "?").trim().charAt(0).toUpperCase();
@@ -42848,7 +43060,7 @@ img.ProseMirror-separator {
   }
   function ProjektBlatt({ b }) {
     const d = b.d, C2 = Z$1.C;
-    const aktiv = C2.projekte.filter((p2) => p2.status === "aktiv"), rang = aktiv.findIndex((p2) => p2.id === d.id) + 1;
+    const aktiv = C2.projekte.filter((p2) => p2.status === "aktiv"), rang2 = aktiv.findIndex((p2) => p2.id === d.id) + 1;
     const offen2 = b.neu ? 0 : F.cosZahlen(F.cosPid(d.id) ? F.cosPid(d.id).name : d.name).offen;
     const artModus = !d.deadline ? "keine" : d.art === "extern" ? "extern" : "ziel";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -42880,14 +43092,14 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "l", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Status" }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-seg", children: [["aktiv", "Aktiv"], ["parkplatz", "Parkplatz"], ["fertig", "Fertig"]].map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: d.status === x2[0] ? "an" : "", onClick: () => F.cosBlattSetzen("status", x2[0]), children: x2[1] }, x2[0])) })
       ] }),
-      !b.neu && d.status === "aktiv" && rang > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-rangzeile", children: [
+      !b.neu && d.status === "aktiv" && rang2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-rangzeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           "Rang ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: rang }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: rang2 }),
           " von " + aktiv.length
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosRangSchritt(d.id, -1), disabled: rang <= 1, children: "Höher" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosRangSchritt(d.id, 1), disabled: rang >= aktiv.length, children: "Tiefer" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosRangSchritt(d.id, -1), disabled: rang2 <= 1, children: "Höher" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosRangSchritt(d.id, 1), disabled: rang2 >= aktiv.length, children: "Tiefer" })
       ] }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "cbDl", children: "Deadline" }),
@@ -43400,7 +43612,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M20 4v5h-5" })
     ] })
   };
-  function useLangDruck(kurz, lang) {
+  function useLangDruck(kurz2, lang) {
     const t2 = reactExports.useRef(null), lange = reactExports.useRef(false);
     const weg2 = () => {
       clearTimeout(t2.current);
@@ -43424,7 +43636,7 @@ img.ProseMirror-separator {
           lange.current = false;
           return;
         }
-        kurz();
+        kurz2();
       }
     };
   }
@@ -43434,9 +43646,8 @@ img.ProseMirror-separator {
     useKlasse(neu2, "sync", G.neuSync);
     useKlasse(neu2, "dreht", G.neuDreht);
     const sicht = G.blaettern == null ? void 0 : { visibility: G.blaettern ? "visible" : "hidden" };
-    const woche = G.ansicht === "woche";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      woche ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "zurueck", "aria-label": "Zurück zu Tag", onClick: () => A$2.tagOeffnen(), children: "‹" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "zurueck", "aria-label": "Tag zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: "‹" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "rund", id: "zurueck", "aria-label": "Tag zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: "‹" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titel", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "kopfTitel", children: G.titel }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: G.datum })
@@ -43459,8 +43670,8 @@ img.ProseMirror-separator {
   function Leiste$1() {
     const a = G.ansicht, ern = A$2.ernLaut();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "woche", punkt: ern.some((x2) => x2.bereich === "tag"), fn: () => A$2.tagOeffnen(), children: "Tag" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navKoe", an: a === "koe", punkt: ern.some((x2) => x2.bereich === "koe"), fn: () => window.koeOeffnen(), children: "Köö" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navTag", an: a === "tag" || a === "koe", punkt: ern.length > 0, fn: () => A$2.tagOeffnen(), children: "Tag" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navRueck", an: a === "woche", fn: () => A$2.wocheOeffnen(), children: "Rückblick" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(NavKnopf, { id: "navSensi", an: a === "sensi", fn: () => {
         if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
       }, children: "Sensi" }),
@@ -44224,18 +44435,18 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx(RingeLegende, { stand: r2 })
       ] }) });
     },
-    "sensi:kopf": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$3, { d })),
+    "sensi:kopf": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$2, { d })),
     "sensi:lesen": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Lesen, { d })),
     "sensi:handy": () => sensiTag((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Handy, { d })),
     "sensi:blatt-film": () => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-blatt offen wb-blatt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-blatt-in", children: /* @__PURE__ */ jsxRuntimeExports.jsx(SensiBlattInhalt, { b: { art: "film", f: { art: "Film", titel: "Perfect Days", link: "", ganz: true, handyWeg: true, ort: "Kino", bewertung: 4 } } }) }) }),
-    "woche:liste": () => /* @__PURE__ */ jsxRuntimeExports.jsx(Woche$2, {}),
+    "woche:liste": () => /* @__PURE__ */ jsxRuntimeExports.jsx(Woche$1, {}),
     "chief:raster": () => /* @__PURE__ */ jsxRuntimeExports.jsx(Raster, {}),
     "notiz:leer": () => /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$3, { id: "wbNotizLeer", kopf: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Notiz" }), platzhalter: "Gedanken zum Projekt, frei" }),
     "notiz:voll": () => /* @__PURE__ */ jsxRuntimeExports.jsx(Notiz$3, { id: "wbNotizVoll", kopf: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Notiz" }), wert: NOTIZ_PROBE }),
     "notiz:text": () => /* @__PURE__ */ jsxRuntimeExports.jsx(NotizText, { wert: NOTIZ_PROBE }),
     "geld:posten": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
-      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: g }) : null;
+      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$5, { f: g }) : null;
     },
     "geld:sieben": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
@@ -44331,7 +44542,7 @@ img.ProseMirror-separator {
   anmelden("koe", Koeoe, vorKoe, () => A$2.nachTag());
   anmelden("tag", Tag, vorTag, () => A$2.nachTag());
   anmelden("sensi", Sensi, vorSensi, null, true);
-  anmelden("woche", Woche$2, vorWoche, null, true);
+  anmelden("woche", Woche$1, vorWoche, null, true);
   anmelden("chief", Chief, vorChief, null, () => A$2.ansicht !== "chief" || chiefWoche());
   blattAnmelden("sen", SensiBlatt);
   blattAnmelden("cos", ChiefBlatt);
@@ -44339,9 +44550,12 @@ img.ProseMirror-separator {
   gerust();
   window.koeOeffnen = () => {
     zeitenVergessen();
-    A$2.ansicht = "koe";
+    const von = A$2.ansicht;
+    A$2.ansicht = "tag";
     A$2.zeichnen();
-    window.scrollTo(0, 0);
+    const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === "Im Moment");
+    if (h2 && von !== "tag") h2.scrollIntoView({ block: "start" });
+    else if (!h2) window.scrollTo(0, 0);
   };
   window.koePlus = plus;
   window.koeMinus = minus;
@@ -44374,8 +44588,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612171911';
-const PWA_NAME = "V209 Sensi: Symbol mit Ring, Punkte unten";
+const PWA_VERSION = '202612180905';
+const PWA_NAME = "V210 Neue Ordnung Tag Rückblick Sensi Chief, Blatt Eintragen, Spotify aus";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -46866,7 +47080,7 @@ function rueckgaengig() {
   if (String(a.art).indexOf('sen') === 0) { if (typeof senRueck === 'function') senRueck(a); return; }   // Sensi (SensiSeite)
   if (a.art === 'koe') { koeRueck(a); melden('Rückgängig: ' + a.name + tagWort(a.tag)); return; }   // V81 Zigaretten, Nikotin. 17.12.2026 (2-05): sagt, was zurückgenommen wurde
   const af = a.art === 'feld' ? feldVon(a.id) : null;
-  ansicht = sensiFeld(af) ? 'sensi' : koeFeld(af) ? 'koe' : 'tag';   // V75: Schlaf und Körper stehen im Reiter Köö, Handy Haken in Sensi
+  ansicht = sensiFeld(af) ? 'sensi' : 'tag';   // Handy Haken in Sensi. Seit 17.12.2026 steht Köö im Tag (vorher V75: Reiter Köö)
   tagIso = a.tag;
   if (a.art === 'feld') {
     const f = feldVon(a.id);
