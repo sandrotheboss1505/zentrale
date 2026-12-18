@@ -1278,20 +1278,22 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-liegen-b { flex: none; min-height: 36px; padding: 0 var(--abstand-4); border-radius: var(--radius-rund); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; color: var(--text); }
   .cos-liegen-b.an { background: var(--gold-hell); color: var(--gold); }
   /* 18.12.2026 Paket A: Von gestern offen zu als eine Zeile, aufgeklappt einer nach dem anderen */
-  .cos-liegen.zu .cos-liegen-namen { padding: 0 0 var(--abstand-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cos-liegen-zahl { margin-left: auto; font-size: var(--schrift-klein); color: var(--leise); }
-  .cos-liegen-fuss { display: flex; justify-content: space-between; border-top: 1px solid var(--linie); margin-top: var(--abstand-4); }
+  .cos-liegen-fuss { display: flex; gap: var(--abstand-7); }
   .cos-link.leise { color: var(--leise); font-weight: 500; }
   /* Am Vorabend vorgenommen: kleiner Punkt am Titel (14-06) */
   .cos-vg { display: inline-block; width: 7px; height: 7px; padding: 0; border-radius: var(--radius-rund); background: var(--ring-fokus); margin-left: var(--abstand-3); vertical-align: middle; }
   /* Muss bald: Ring nicht mehr rot (15-07), während eines Kästchens leise */
-  .cos-tasks.cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dringend) 45%, var(--linie)); }
-  .cos-dringend.still { opacity: .55; }
-  .cos-dringend.still .cos-tipp { margin: 0 0 var(--abstand-2); }
-  /* 18.12.2026 (Sandro): Muss bald, Tasks und Von gestern offen in einer Karte, Teile durch eine Linie getrennt */
-  .cos-tasks-alle > .cos-teil + .cos-teil { margin-top: var(--abstand-5); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
-  .cos-tasks-alle > .cos-dringend.still { opacity: 1; }
-  .cos-tasks-alle > .cos-dringend.still > * { opacity: .55; }
+  .cos-tasks-eins .cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dringend) 45%, var(--linie)); }
+  /* 18.12.2026 (Sandro): eine Karte für Muss bald, Heute, Von gestern. Teile ohne eigene Fläche, leise Bezeichnung, Linie dazwischen */
+  .cos-tasks-eins .cos-tasks-k { display: flex; align-items: center; gap: var(--abstand-4); }
+  .cos-tasks-eins .cos-tasks-k .cos-link { margin-left: auto; }
+  .cos-tasks-sum { min-width: 0; font-size: var(--schrift-klein); color: var(--leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cos-teil { font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); padding: var(--abstand-2) 0 var(--abstand-2); }
+  .cos-teil.dringend { color: color-mix(in srgb, var(--dringend) 70%, var(--leise)); }
+  .cos-teil-b + .cos-teil-b { border-top: 1px solid var(--linie); margin-top: var(--abstand-4); padding-top: var(--abstand-3); }
+  .cos-liegen-zeile { display: flex; align-items: baseline; gap: var(--abstand-4); width: 100%; min-height: 36px; text-align: left; }
+  .cos-liegen-zeile .cos-liegen-namen { flex: 1; min-width: 0; color: var(--leise); font-size: var(--schrift-klein); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cos-liegen-zeile .cos-link { padding: 0; }
   .cos-eingang { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-5); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
   .cos-eingang input { text-align: left; flex: 1; min-width: 0; min-height: 40px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); color: var(--text); border: 0; }
   .cos-eingang button { flex: none; width: 40px; min-height: 40px; border-radius: var(--radius-rund); background: var(--chip); font-weight: 700; color: var(--leise); }
@@ -40181,6 +40183,7 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+1" })
         ] }) : null,
         t2.an ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: "Heute angefangen" }) : null,
+        typeof wer === "number" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTaskWann(wer), children: "Uhrzeit" }) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Doch größer: Kästchen draus" })
       ] })
     ] });
@@ -40198,22 +40201,16 @@ img.ProseMirror-separator {
     const l2 = da("liegenSichtbar") ? F.liegenSichtbar() : null;
     if (!l2 || A$2.tagIso !== A$2.heute()) return null;
     const neu2 = da("liegenAuf");
-    if (neu2 && da("tasksKarteZu") && F.tasksKarteZu() === "lauf") return null;
     if (neu2 && !F.liegenAuf()) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-liegen zu", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Von gestern offen" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.liegenUmschalten(), children: l2.length + " · ansehen" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-liegen-namen", children: l2.map((t2) => t2.titel).join(", ") })
-      ] });
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil-b cos-liegen zu", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-liegen-zeile", onClick: () => F.liegenUmschalten(), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-teil", children: "Von gestern" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-liegen-namen", children: l2.map((t2) => t2.titel).join(", ") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-link", children: "ansehen" })
+      ] }) });
     }
     const zeige = neu2 ? l2.slice(0, 1) : l2;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-liegen", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Von gestern offen" }),
-        neu2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-liegen-zahl", children: "1 von " + l2.length }) : null
-      ] }),
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-teil-b cos-liegen", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil", children: "Von gestern" + (neu2 && l2.length > 1 ? " · 1 von " + l2.length : "") }),
       zeige.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task liegen", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
@@ -40222,14 +40219,15 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b an", onClick: () => F.liegenHeute(t2.ref), children: "Heute" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b", onClick: () => F.liegenSpaeter(t2.ref), children: "Später" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen" })
+          neu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Frage, { t: t2 })
-      ] }, t2.ref)),
-      neu2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-liegen-fuss", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.liegenAlleZurueck(), children: "Alle zurück in die Liste" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenUmschalten(), children: "zu" })
-      ] }) : null
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Frage, { t: t2 }),
+        neu2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-liegen-fuss", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen draus" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenAlleZurueck(), children: "Alle zurück" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenUmschalten(), children: "zu" })
+        ] }) : null
+      ] }, t2.ref))
     ] });
   }
   function Eingang() {
@@ -40244,39 +40242,30 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "submit", "aria-label": "Neuen Task anlegen", children: "+" })
     ] });
   }
-  function Innen$1() {
+  function Innen$1({ zu, mitTeilen }) {
     if (A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vortag, { iso: A$2.tagIso });
     const h2 = A$2.heute(), ht = Z$2.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
-    const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: ht.length ? ht.length + (ruhe() ? " für heute · wählen" : " von " + K.HEUTE_MAX + " · wählen") : "Wählen" })
+    const teil2 = mitTeilen ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil", children: "Heute" }) : null;
+    if (zu === "lauf") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-zu", children: "Nach diesem Kästchen." });
+    if (zu) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      teil2,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-zu", children: (ht.length ? ht.length + " Tasks, " : "") + "nach dem ersten Kästchen." })
     ] });
-    const zu = da("tasksKarteZu") ? F.tasksKarteZu() : false;
-    if (zu) {
-      const text = zu === "lauf" ? ht.length ? (ht.length === 1 ? "1 Task wartet" : ht.length + " Tasks warten") + ". Nach diesem Kästchen." : "Tasks warten bis nach diesem Kästchen." : (ht.length ? ht.length + " für heute. " : "") + "Nach dem ersten Kästchen.";
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.tasksKarteAuf(), children: "zeigen" })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-zu", children: text })
-      ] });
-    }
     const erl = erledigt(h2, []);
     if (Z$2.heuteTasks == null) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
+      teil2,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-laedt", children: "Tasks kommen gleich." }),
       erl
     ] });
     if (!ht.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
-      erl ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Noch keine Tasks für heute. Wähl bis zu " + (da("heuteMax") ? F.heuteMax() : K.HEUTE_MAX) + " kleine Dinge und gib ihnen eine Uhrzeit." }),
+      erl ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: ruhe() ? "Nichts für heute. Bis zu " + (da("heuteMax") ? F.heuteMax() : K.HEUTE_MAX) + " kleine Dinge wählen." : "Noch keine Tasks für heute. Wähl bis zu " + K.HEUTE_MAX + " kleine Dinge und gib ihnen eine Uhrzeit." }),
       erl
     ] });
     const vorher = F.stufeVorher(), sn = Z$2.stufeNeu;
     const zeilen = ht.map((t2, i2) => ({ t: t2, i: i2, z: zeiten[t2.ref] || "" })).sort((a, b) => (a.z || "99").localeCompare(b.z || "99")).map((x2) => {
       const st = x2.t.stufe || 1, auf2 = vorher && Z$2.stufeOffenCos === x2.t.ref;
       const pkt = vorher ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(x2.i), "aria-label": "Stufe: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st + (sn && sn.ref === x2.t.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(x2.t) }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: x2.t });
+      const wann = !ruhe() || x2.z ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-z" + (x2.z ? " an" : ""), onClick: () => F.cosTaskWann(x2.i), children: x2.z || "Wann?" }) : null;
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.heuteAbhaken(x2.i), "aria-label": "Abhaken: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
@@ -40286,37 +40275,23 @@ img.ProseMirror-separator {
             x2.t.v && ruhe() ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "cos-vg", title: "am Vorabend vorgenommen", "aria-label": "am Vorabend vorgenommen" }) : null
           ] }),
           pkt,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-z" + (x2.z ? " an" : ""), onClick: () => F.cosTaskWann(x2.i), children: x2.z || "Wann?" })
+          wann
         ] }),
         auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: x2.t, wer: x2.i }) : null,
         /* @__PURE__ */ jsxRuntimeExports.jsx(Frage, { t: x2.t })
       ] }, x2.i);
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
+      teil2,
       zeilen,
       erl
     ] });
   }
   function Dringend$1() {
     const l2 = da("dringendSichtbar") ? F.dringendSichtbar() : null;
-    if (!l2) return null;
-    const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", "data-s": "mussbald", children: "Muss bald" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: l2.length ? "ändern" : "markieren" })
-    ] });
-    if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-dringend leer", children: [
-      kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Nichts offen, was bald muss." })
-    ] });
-    if (da("tasksKarteZu") && F.tasksKarteZu() === "lauf") {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-dringend still", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", "data-s": "mussbald", children: "Muss bald" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: l2.length === 1 ? "1 wartet" : l2.length + " warten" })
-      ] });
-    }
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-dringend", children: [
-      kopf2,
+    if (!l2 || !l2.length) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-teil-b cos-dringend", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil dringend", children: "Muss bald" }),
       l2.map((t2) => {
         const auf2 = Z$2.stufeOffenCos === t2.ref, sn = Z$2.stufeNeu;
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
@@ -40333,18 +40308,32 @@ img.ProseMirror-separator {
       })
     ] });
   }
+  function Kopf$4({ zu }) {
+    const ht = Z$2.heuteTasks || [], dr = da("dringendSichtbar") && F.dringendSichtbar() || [], lg2 = da("liegenSichtbar") && F.liegenSichtbar() || [];
+    const sum = zu === "lauf" ? [ht.length ? ht.length + " heute" : "", dr.length ? dr.length + " bald" : "", lg2.length ? lg2.length + " von gestern" : ""].filter(Boolean).join(" · ") : "";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }),
+      sum ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tasks-sum", children: sum }) : null,
+      zu ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.tasksKarteAuf(), children: "zeigen" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: "wählen" })
+    ] });
+  }
   function TasksKarte() {
     const stand2 = useTeil("tasks");
     const vortag = A$2.tagIso < A$2.heute() && da("cosVortagStand") && !!F.cosVortagStand(A$2.tagIso);
     if (!F.cosTagAn() && !vortag) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks-alle", children: [
-      vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + stand2 + "|" + zug()),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil", id: "cosTasksBox", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, stand2 + "|" + zug()),
-        vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Eingang, {})
+    const k2 = stand2 + "|" + zug();
+    if (vortag || A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-tasks-eins", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks", id: "cosTasksBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, k2) }) });
+    const zu = da("tasksKarteZu") ? F.tasksKarteZu() : false;
+    const mitTeilen = !zu && (da("dringendSichtbar") && (F.dringendSichtbar() || []).length || da("liegenSichtbar") && (F.liegenSichtbar() || []).length);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks-eins", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$4, { zu }),
+      zu === "lauf" ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + k2),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil-b", id: "cosTasksBox", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, { zu, mitTeilen: !!mitTeilen }, k2),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Eingang, {})
       ] }),
-      vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + stand2 + "|" + zug())
-    ] });
+      zu === "lauf" ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + k2)
+    ] }, "e" + k2);
   }
   function Version() {
     const v2 = A$2.version;
@@ -44864,7 +44853,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612181427';
+const PWA_VERSION = '202612181436';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48809,7 +48798,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 14:27</div>
+<div id="testband">TEST 14:36</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
