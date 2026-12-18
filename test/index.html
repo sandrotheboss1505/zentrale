@@ -1288,6 +1288,10 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-tasks.cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dringend) 45%, var(--linie)); }
   .cos-dringend.still { opacity: .55; }
   .cos-dringend.still .cos-tipp { margin: 0 0 var(--abstand-2); }
+  /* 18.12.2026 (Sandro): Muss bald, Tasks und Von gestern offen in einer Karte, Teile durch eine Linie getrennt */
+  .cos-tasks-alle > .cos-teil + .cos-teil { margin-top: var(--abstand-5); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
+  .cos-tasks-alle > .cos-dringend.still { opacity: 1; }
+  .cos-tasks-alle > .cos-dringend.still > * { opacity: .55; }
   .cos-eingang { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-5); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
   .cos-eingang input { text-align: left; flex: 1; min-width: 0; min-height: 40px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); color: var(--text); border: 0; }
   .cos-eingang button { flex: none; width: 40px; min-height: 40px; border-radius: var(--radius-rund); background: var(--chip); font-weight: 700; color: var(--leise); }
@@ -40196,7 +40200,7 @@ img.ProseMirror-separator {
     const neu2 = da("liegenAuf");
     if (neu2 && da("tasksKarteZu") && F.tasksKarteZu() === "lauf") return null;
     if (neu2 && !F.liegenAuf()) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-liegen zu", children: [
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-liegen zu", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Von gestern offen" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.liegenUmschalten(), children: l2.length + " · ansehen" })
@@ -40205,7 +40209,7 @@ img.ProseMirror-separator {
       ] });
     }
     const zeige = neu2 ? l2.slice(0, 1) : l2;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-liegen", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-liegen", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", children: "Von gestern offen" }),
         neu2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-liegen-zahl", children: "1 von " + l2.length }) : null
@@ -40301,17 +40305,17 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", "data-s": "mussbald", children: "Muss bald" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: l2.length ? "ändern" : "markieren" })
     ] });
-    if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend leer", children: [
+    if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-dringend leer", children: [
       kopf2,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Nichts offen, was bald muss." })
     ] });
     if (da("tasksKarteZu") && F.tasksKarteZu() === "lauf") {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend still", children: [
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-dringend still", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab dringend", "data-s": "mussbald", children: "Muss bald" }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: l2.length === 1 ? "1 wartet" : l2.length + " warten" })
       ] });
     }
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil cos-dringend", children: [
       kopf2,
       l2.map((t2) => {
         const auf2 = Z$2.stufeOffenCos === t2.ref, sn = Z$2.stufeNeu;
@@ -40333,9 +40337,9 @@ img.ProseMirror-separator {
     const stand2 = useTeil("tasks");
     const vortag = A$2.tagIso < A$2.heute() && da("cosVortagStand") && !!F.cosVortagStand(A$2.tagIso);
     if (!F.cosTagAn() && !vortag) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks-alle", children: [
       vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + stand2 + "|" + zug()),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks", id: "cosTasksBox", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks cos-teil", id: "cosTasksBox", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, stand2 + "|" + zug()),
         vortag ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Eingang, {})
       ] }),
@@ -44860,7 +44864,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612181422';
+const PWA_VERSION = '202612181427';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48805,7 +48809,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 14:22</div>
+<div id="testband">TEST 14:27</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
