@@ -659,6 +659,14 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
 .zt-wert.an { color: var(--text); font-weight: 600; }
 .zt-doppel { position: relative; font-family: var(--zahlschrift); font-size: var(--schrift-titel); font-weight: 600; }
 .zt-satz { margin-top: var(--abstand-5); text-align: center; font-size: var(--schrift-klein); color: var(--leise); }
+/* Runden oben im Blatt "Heute eingetragen" (18.12.2026) */
+.ein-runden { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-3); margin-bottom: var(--abstand-5); }
+.ein-runde { display: flex; flex-direction: column; gap: var(--abstand-1); padding: var(--abstand-4); border-radius: var(--radius-gross); background: var(--chip); }
+.ein-runde small { font-size: var(--schrift-mini); color: var(--leise); }
+.ein-runde b { font-size: var(--schrift-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ein-runde.fertig b { color: var(--gruen-fertig); }
+.ein-runde.spaeter { background: var(--frei); }
+.ein-runde.spaeter b { color: var(--leise); font-weight: 400; }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
@@ -39748,6 +39756,27 @@ img.ProseMirror-separator {
     const w2 = x2.tag === "gestern" ? A$2.wertVon(x2.spalte, A$2.vorabendIso()) : A$2.wertVon(x2.spalte);
     return !(w2 == null || w2 === "" || Array.isArray(w2) && !w2.length);
   };
+  function Runden() {
+    const ci2 = A$2.P.felder.filter((f2) => A$2.istCheckin(f2)), heute2 = A$2.tagIso === A$2.heute(), jetzt = heute2 ? A$2.checkinMin() : 9999;
+    const zwei2 = (n2) => String(n2).padStart(2, "0"), hm2 = (m2) => zwei2(Math.floor(m2 / 60) % 24) + ":" + zwei2(m2 % 60);
+    const r2 = A$2.CHECKIN.map(([name, von, bis]) => {
+      let n2 = 0, letzte2 = -1;
+      ci2.forEach((f2) => {
+        const l2 = (A$2.zelle(f2.spalte) || {}).eintraege || [];
+        if (A$2.checkinFenster(l2).some((x2) => x2.name === name && x2.wert != null)) n2++;
+        l2.forEach((e) => {
+          const m2 = A$2.minVon(e.zeit), t2 = m2 >= 0 && m2 < 240 ? m2 + 1440 : m2;
+          if (t2 >= von && t2 < bis && e.wert != null && t2 > letzte2) letzte2 = t2;
+        });
+      });
+      const z3 = jetzt < von ? "ab " + hm2(von) : n2 === ci2.length ? "✓" + (letzte2 >= 0 ? " " + hm2(letzte2) : "") : n2 ? n2 + " von " + ci2.length : "offen";
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-runde" + (n2 === ci2.length && ci2.length ? " fertig" : jetzt < von ? " spaeter" : ""), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3 })
+      ] }, name);
+    });
+    return ci2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-runden", children: r2 }) : null;
+  }
   function eintragenZu() {
     if (!E.auf) return;
     E.auf = false;
@@ -39811,7 +39840,7 @@ img.ProseMirror-separator {
       const f2 = felder.find((y2) => y2.spalte === x2.spalte), ok2 = !o[schluessel(x2)];
       if (!f2) return null;
       const inhalt2 = x2.spalte === "Notiz" ? /* @__PURE__ */ jsxRuntimeExports.jsx(NotizSprung, {}) : x2.tag === "gestern" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: x2.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, name: x2.name });
-      return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe" + (ok2 ? " drin" : ""), children: inhalt2 }, schluessel(x2));
+      return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe" + (ok2 && !E.alle ? " drin" : ""), children: inhalt2 }, schluessel(x2));
     });
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) }) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(Blatt, { ort: "eintragBlatt", art: "ein-blatt", auf: true, neu: neu2, zug: 0, hg: eintragenZu, label: titel, children: [
@@ -39820,6 +39849,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: titel }),
         offen2 && !E.alle ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ein-zahl", children: n2 - offen2 + " von " + n2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an fertig", onClick: eintragenZu, children: "Fertig" })
       ] }),
+      E.alle ? /* @__PURE__ */ jsxRuntimeExports.jsx(Runden, {}) : null,
       offen2 || E.alle ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-lob", children: lob }),
       offen2 || r2 !== "Morgens" ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Weiter$1, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-liste", children: [
@@ -40283,11 +40313,11 @@ img.ProseMirror-separator {
   function Erinnern() {
     const z3 = A$2.ernPushZustand();
     if (!z3) return null;
-    if (z3 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11, 16 und 21 Uhr, wenn etwas fehlt" });
+    if (z3 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11 und 21 Uhr, wenn etwas fehlt" });
     if (z3 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z3 === "laeuft", onClick: () => A$2.ernPushAn(), children: z3 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11, 16 und 21 Uhr, wenn etwas fehlt" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11 und 21 Uhr, wenn etwas fehlt" })
     ] });
   }
   const kurz = (f2) => (f2.name || f2.spalte).replace(" 1/10", "").replace("Konzentration", "Konz.");
@@ -44792,8 +44822,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612181148';
-const PWA_NAME = "V211 Im Moment als Kacheln, Zeitrad zum Nachtragen";
+const PWA_VERSION = '202612181545';
+const PWA_NAME = "V212 Eingetragen zeigt Runden, Erinnerung 11 und 21 Uhr";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -47232,7 +47262,7 @@ function ernPushPruefen() {
 function ernPushAn() {
   if (ernPush === 'laeuft') return;
   haptik();
-  const fertig = () => { ernSetzen('an'); ernBadgeZuletzt = null; ernBadge(); melden('Erinnerungen an: 11, 16 und 21 Uhr, wenn etwas fehlt'); };
+  const fertig = () => { ernSetzen('an'); ernBadgeZuletzt = null; ernBadge(); melden('Erinnerungen an: 11 und 21 Uhr, wenn etwas fehlt'); };
   ernSetzen('laeuft');
   if (ERN_SPIEL) {   // Testseite: nichts Echtes abonnieren, nur die Spielwelt fragen
     server('appPushAbo', { endpoint: 'https://spielwelt.invalid/abo', keys: {} }).then(() => { ernMerk('zentrale_ern_an', '1'); fertig(); })
