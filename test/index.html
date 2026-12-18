@@ -619,6 +619,46 @@
 .eg-kachel.leer b { color: var(--leise); font-weight: 400; }
 body.mac .eg-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .eg-kacheln.nur { margin-bottom: var(--abstand-4); }
+
+/* 18.12.2026: Im Moment als Kacheln (ui/src/koeoe/Moment.jsx). Kachel antippen = +1, kleines Minus oben rechts */
+.mo-hinweis { margin-left: auto; font-size: var(--schrift-mini); font-weight: 400; color: var(--leise); }
+.mo-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-3); }
+.mo-kachel { position: relative; min-width: 0; }
+.mo-plus { display: flex; flex-direction: column; align-items: flex-start; gap: var(--abstand-1); width: 100%; padding: var(--abstand-4); border-radius: var(--radius-gross); background: var(--chip); text-align: left; min-height: 76px; }
+.mo-kachel.leer .mo-plus { background: var(--frei); }
+.mo-plus small { font-size: var(--schrift-mini); color: var(--leise); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-plus b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 600; line-height: 1.1; }
+.mo-kachel.leer .mo-plus b { color: var(--leise); font-weight: 400; }
+.mo-zeit { font-size: var(--schrift-mini); color: var(--leise); font-variant-numeric: tabular-nums; }
+.mo-minus { position: absolute; bottom: 0; right: 0; width: 36px; height: 36px; color: var(--leise); font-size: var(--schrift-text); }
+.mo-wid { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); margin-top: var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
+.mo-wid button { padding: var(--abstand-2) var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); color: var(--gruen-fertig); font-weight: 600; }
+.mo-null { margin-top: var(--abstand-5); }
+/* Zeitrad zum Nachtragen (18.12.2026, ui/src/koeoe/ZeitRad.jsx): Blatt wie Eintragen, zwei Räder mit Einrasten */
+.mo-plus { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.zt-blatt { position: fixed; inset: 0; z-index: 41; display: none; }
+.zt-blatt.offen { display: block; }
+.zt-blatt-hg { position: absolute; inset: 0; background: var(--abdunkeln-blatt); }
+.zt-blatt-in { position: absolute; left: 0; right: 0; bottom: 0; background: var(--karte); border-radius: var(--radius-karte) var(--radius-karte) 0 0;
+  padding: var(--abstand-4) var(--abstand-7) calc(var(--abstand-8) + env(safe-area-inset-bottom)); }
+.zt-blatt.neu .zt-blatt-hg { animation: coshg .2s ease-out; }
+.zt-blatt.neu .zt-blatt-in { animation: senrauf .28s cubic-bezier(.2,.8,.2,1); }
+body.mac .zt-blatt-in { left: 50%; right: auto; top: 50%; bottom: auto; width: 400px; border-radius: var(--radius-karte); transform: translate(-50%, -50%); box-shadow: 0 24px 64px var(--schatten-blatt); }
+body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .zt-blatt.neu .zt-blatt-in, .zt-blatt.neu .zt-blatt-hg { animation: none; } }
+.zt-blatt .ein-bk button:disabled { color: var(--leise); }
+.zt-schnell { display: flex; gap: var(--abstand-3); justify-content: center; flex-wrap: wrap; margin-bottom: var(--abstand-5); }
+.zt-schnell button { padding: var(--abstand-2) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); }
+.zt-raeder { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--abstand-3); height: 200px; }
+.zt-linse { position: absolute; left: 20%; right: 20%; top: 80px; height: 40px; border-radius: var(--radius-gross); background: var(--chip); }
+.zt-rad { position: relative; width: 72px; height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain;
+  -webkit-mask-image: linear-gradient(transparent, black 35%, black 65%, transparent); mask-image: linear-gradient(transparent, black 35%, black 65%, transparent); }
+.zt-rad::-webkit-scrollbar { display: none; }
+.zt-luft { height: 80px; }
+.zt-wert { display: block; width: 100%; height: 40px; scroll-snap-align: center; font-family: var(--zahlschrift); font-size: var(--schrift-titel); color: var(--leise); font-variant-numeric: tabular-nums; }
+.zt-wert.an { color: var(--text); font-weight: 600; }
+.zt-doppel { position: relative; font-family: var(--zahlschrift); font-size: var(--schrift-titel); font-weight: 600; }
+.zt-satz { margin-top: var(--abstand-5); text-align: center; font-size: var(--schrift-klein); color: var(--leise); }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
@@ -834,6 +874,7 @@ body.mac .eg-kacheln { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 <div id="meldung"></div>
 <div id="planen"></div>
 <div id="eintragBlatt" class="ein-blatt"></div>
+<div id="zeitBlatt" class="zt-blatt"></div>
 <style>
   /* ── Chief ruhig: kein Akzentblau, Knöpfe und Links neutral, Farbe nur in Projekt und Modul (Kopfzeile und Tag bleiben) ── */
   .chiefansicht #inhalt, .chiefansicht #planen, .chiefansicht #cosBlatt {
@@ -8442,6 +8483,7 @@ var ZentraleUI = function(exports) {
     macFarbe: (b) => macFarbe(b),
     /* Eingaben (speichern, merken für Rückgängig, neu zeichnen) */
     setzen: (id2, w2) => setzen(id2, w2),
+    setzenUm: (id2, w2, zeitMs) => setzen(id2, w2, false, zeitMs),
     zeitSetzen: (id2, v2) => zeitSetzen(id2, v2),
     vorabendIso: () => vorabendIso(),
     vorabendSetzen: (id2, v2) => vorabendSetzen(id2, v2),
@@ -8862,7 +8904,7 @@ var ZentraleUI = function(exports) {
         return p2.now() - q2;
       };
     }
-    var r2 = [], t2 = [], u2 = 1, v2 = null, y2 = 3, z2 = false, A2 = false, B2 = false, D2 = "function" === typeof setTimeout ? setTimeout : null, E2 = "function" === typeof clearTimeout ? clearTimeout : null, F2 = "undefined" !== typeof setImmediate ? setImmediate : null;
+    var r2 = [], t2 = [], u2 = 1, v2 = null, y2 = 3, z3 = false, A2 = false, B2 = false, D2 = "function" === typeof setTimeout ? setTimeout : null, E2 = "function" === typeof clearTimeout ? clearTimeout : null, F2 = "undefined" !== typeof setImmediate ? setImmediate : null;
     "undefined" !== typeof navigator && void 0 !== navigator.scheduling && void 0 !== navigator.scheduling.isInputPending && navigator.scheduling.isInputPending.bind(navigator.scheduling);
     function G2(a) {
       for (var b = h2(t2); null !== b; ) {
@@ -8884,7 +8926,7 @@ var ZentraleUI = function(exports) {
     function J2(a, b) {
       A2 = false;
       B2 && (B2 = false, E2(L2), L2 = -1);
-      z2 = true;
+      z3 = true;
       var c = y2;
       try {
         G2(b);
@@ -8908,7 +8950,7 @@ var ZentraleUI = function(exports) {
         }
         return w2;
       } finally {
-        v2 = null, y2 = c, z2 = false;
+        v2 = null, y2 = c, z3 = false;
       }
     }
     var N2 = false, O2 = null, L2 = -1, P2 = 5, Q2 = -1;
@@ -8959,7 +9001,7 @@ var ZentraleUI = function(exports) {
       a.callback = null;
     };
     exports2.unstable_continueExecution = function() {
-      A2 || z2 || (A2 = true, I2(J2));
+      A2 || z3 || (A2 = true, I2(J2));
     };
     exports2.unstable_forceFrameRate = function(a) {
       0 > a || 125 < a ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : P2 = 0 < a ? Math.floor(1e3 / a) : 5;
@@ -9032,7 +9074,7 @@ var ZentraleUI = function(exports) {
       }
       e = c + e;
       a = { id: u2++, callback: b, priorityLevel: a, startTime: c, expirationTime: e, sortIndex: -1 };
-      c > d ? (a.sortIndex = c, f2(t2, a), null === h2(r2) && a === h2(t2) && (B2 ? (E2(L2), L2 = -1) : B2 = true, K2(H2, c - d))) : (a.sortIndex = e, f2(r2, a), A2 || z2 || (A2 = true, I2(J2)));
+      c > d ? (a.sortIndex = c, f2(t2, a), null === h2(r2) && a === h2(t2) && (B2 ? (E2(L2), L2 = -1) : B2 = true, K2(H2, c - d))) : (a.sortIndex = e, f2(r2, a), A2 || z3 || (A2 = true, I2(J2)));
       return a;
     };
     exports2.unstable_shouldYield = M2;
@@ -14069,13 +14111,13 @@ var ZentraleUI = function(exports) {
       V = b.return;
     }
   }
-  var lk = Math.ceil, mk = ua.ReactCurrentDispatcher, nk = ua.ReactCurrentOwner, ok = ua.ReactCurrentBatchConfig, K$2 = 0, Q = null, Y = null, Z$2 = 0, fj = 0, ej = Uf(0), T = 0, pk = null, rh = 0, qk = 0, rk = 0, sk = null, tk = null, fk = 0, Gj = Infinity, uk = null, Oi = false, Pi = null, Ri = null, vk = false, wk = null, xk = 0, yk = 0, zk = null, Ak = -1, Bk$3 = 0;
+  var lk = Math.ceil, mk = ua.ReactCurrentDispatcher, nk = ua.ReactCurrentOwner, ok = ua.ReactCurrentBatchConfig, K$2 = 0, Q = null, Y = null, Z$3 = 0, fj = 0, ej = Uf(0), T = 0, pk = null, rh = 0, qk = 0, rk = 0, sk = null, tk = null, fk = 0, Gj = Infinity, uk = null, Oi = false, Pi = null, Ri = null, vk = false, wk = null, xk = 0, yk = 0, zk = null, Ak = -1, Bk$3 = 0;
   function R() {
     return 0 !== (K$2 & 6) ? B() : -1 !== Ak ? Ak : Ak = B();
   }
   function yi(a) {
     if (0 === (a.mode & 1)) return 1;
-    if (0 !== (K$2 & 2) && 0 !== Z$2) return Z$2 & -Z$2;
+    if (0 !== (K$2 & 2) && 0 !== Z$3) return Z$3 & -Z$3;
     if (null !== Kg.transition) return 0 === Bk$3 && (Bk$3 = yc()), Bk$3;
     a = C$1;
     if (0 !== a) return a;
@@ -14086,12 +14128,12 @@ var ZentraleUI = function(exports) {
   function gi(a, b, c, d) {
     if (50 < yk) throw yk = 0, zk = null, Error(p$1(185));
     Ac(a, c, d);
-    if (0 === (K$2 & 2) || a !== Q) a === Q && (0 === (K$2 & 2) && (qk |= c), 4 === T && Ck(a, Z$2)), Dk(a, d), 1 === c && 0 === K$2 && 0 === (b.mode & 1) && (Gj = B() + 500, fg && jg());
+    if (0 === (K$2 & 2) || a !== Q) a === Q && (0 === (K$2 & 2) && (qk |= c), 4 === T && Ck(a, Z$3)), Dk(a, d), 1 === c && 0 === K$2 && 0 === (b.mode & 1) && (Gj = B() + 500, fg && jg());
   }
   function Dk(a, b) {
     var c = a.callbackNode;
     wc(a, b);
-    var d = uc(a, a === Q ? Z$2 : 0);
+    var d = uc(a, a === Q ? Z$3 : 0);
     if (0 === d) null !== c && bc(c), a.callbackNode = null, a.callbackPriority = 0;
     else if (b = d & -d, a.callbackPriority !== b) {
       null != c && bc(c);
@@ -14127,7 +14169,7 @@ var ZentraleUI = function(exports) {
     if (0 !== (K$2 & 6)) throw Error(p$1(327));
     var c = a.callbackNode;
     if (Hk() && a.callbackNode !== c) return null;
-    var d = uc(a, a === Q ? Z$2 : 0);
+    var d = uc(a, a === Q ? Z$3 : 0);
     if (0 === d) return null;
     if (0 !== (d & 30) || 0 !== (d & a.expiredLanes) || b) b = Ik(a, d);
     else {
@@ -14135,7 +14177,7 @@ var ZentraleUI = function(exports) {
       var e = K$2;
       K$2 |= 2;
       var f2 = Jk();
-      if (Q !== a || Z$2 !== b) uk = null, Gj = B() + 500, Kk(a, b);
+      if (Q !== a || Z$3 !== b) uk = null, Gj = B() + 500, Kk(a, b);
       do
         try {
           Lk();
@@ -14147,7 +14189,7 @@ var ZentraleUI = function(exports) {
       $g();
       mk.current = f2;
       K$2 = e;
-      null !== Y ? b = 0 : (Q = null, Z$2 = 0, b = T);
+      null !== Y ? b = 0 : (Q = null, Z$3 = 0, b = T);
     }
     if (0 !== b) {
       2 === b && (e = xc(a), 0 !== e && (d = e, b = Nk(a, e)));
@@ -14344,7 +14386,7 @@ var ZentraleUI = function(exports) {
     }
     Q = a;
     Y = a = Pg(a.current, null);
-    Z$2 = fj = b;
+    Z$3 = fj = b;
     T = 0;
     pk = null;
     rk = qk = rh = 0;
@@ -14391,7 +14433,7 @@ var ZentraleUI = function(exports) {
         }
         a: {
           var f2 = a, g = c.return, h2 = c, k2 = b;
-          b = Z$2;
+          b = Z$3;
           h2.flags |= 32768;
           if (null !== k2 && "object" === typeof k2 && "function" === typeof k2.then) {
             var l2 = k2, m2 = h2, q2 = m2.tag;
@@ -14474,13 +14516,13 @@ var ZentraleUI = function(exports) {
   }
   function tj() {
     if (0 === T || 3 === T || 2 === T) T = 4;
-    null === Q || 0 === (rh & 268435455) && 0 === (qk & 268435455) || Ck(Q, Z$2);
+    null === Q || 0 === (rh & 268435455) && 0 === (qk & 268435455) || Ck(Q, Z$3);
   }
   function Ik(a, b) {
     var c = K$2;
     K$2 |= 2;
     var d = Jk();
-    if (Q !== a || Z$2 !== b) uk = null, Kk(a, b);
+    if (Q !== a || Z$3 !== b) uk = null, Kk(a, b);
     do
       try {
         Tk();
@@ -14494,7 +14536,7 @@ var ZentraleUI = function(exports) {
     mk.current = d;
     if (null !== Y) throw Error(p$1(261));
     Q = null;
-    Z$2 = 0;
+    Z$3 = 0;
     return T;
   }
   function Tk() {
@@ -14566,7 +14608,7 @@ var ZentraleUI = function(exports) {
     a.callbackPriority = 0;
     var f2 = c.lanes | c.childLanes;
     Bc(a, f2);
-    a === Q && (Y = Q = null, Z$2 = 0);
+    a === Q && (Y = Q = null, Z$3 = 0);
     0 === (c.subtreeFlags & 2064) && 0 === (c.flags & 2064) || vk || (vk = true, Fk(hc, function() {
       Hk();
       return null;
@@ -14763,7 +14805,7 @@ var ZentraleUI = function(exports) {
     null !== d && d.delete(b);
     b = R();
     a.pingedLanes |= a.suspendedLanes & c;
-    Q === a && (Z$2 & c) === c && (4 === T || 3 === T && (Z$2 & 130023424) === Z$2 && 500 > B() - fk ? Kk(a, 0) : rk |= c);
+    Q === a && (Z$3 & c) === c && (4 === T || 3 === T && (Z$3 & 130023424) === Z$3 && 500 > B() - fk ? Kk(a, 0) : rk |= c);
     Dk(a, b);
   }
   function Yk(a, b) {
@@ -15561,7 +15603,7 @@ var ZentraleUI = function(exports) {
   const ARTEN$2 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross"];
   const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee klein", kaffeegross: "Kaffee groß" };
   const KO = {}, laedt = {}, geladen$1 = {};
-  let ausstehend = 0, letzte = 0, zuletzt = 0;
+  let ausstehend = 0, letzte$1 = 0, zuletzt = 0;
   const SPEICHER = "zentrale_koe_1" + (typeof location !== "undefined" ? location.pathname : "");
   let gelesen = false;
   function speicherLesen() {
@@ -15628,11 +15670,11 @@ var ZentraleUI = function(exports) {
     if (!erzwingen && KO[iso] && !KO[iso].leer && Date.now() - (geladen$1[iso] || 0) < 6e4) return;
     if (!erzwingen && K$1.fehlt && Date.now() - (geladen$1[iso] || 0) < 3e5) return;
     laedt[iso] = true;
-    const nr = letzte;
+    const nr = letzte$1;
     A$2.server("appKoerper", iso).then((d) => {
       geladen$1[iso] = Date.now();
       K$1.fehlt = false;
-      if (!d || ausstehend > 0 || nr !== letzte) return;
+      if (!d || ausstehend > 0 || nr !== letzte$1) return;
       KO[iso] = d.fehlt ? Object.assign(leer$1(iso), { leer: false, fehlt: true }) : d;
       if (!d.fehlt) bonusNehmen(d);
       speichern();
@@ -15681,7 +15723,7 @@ var ZentraleUI = function(exports) {
   function nach(fn, ...args) {
     A$2.offen = A$2.offen + 1;
     ausstehend++;
-    letzte++;
+    letzte$1++;
     let erg = null;
     A$2.kette = A$2.kette.then(() => A$2.serverSicher(fn, ...args).then((d) => {
       erg = d;
@@ -15710,7 +15752,7 @@ var ZentraleUI = function(exports) {
     const d = new Date(ms);
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   };
-  const nachtWert = (z2) => (z2 < "04:00" ? "1" : "0") + z2;
+  const nachtWert = (z3) => (z3 < "04:00" ? "1" : "0") + z3;
   const zeitFolge = (x2, y2) => nachtWert(x2).localeCompare(nachtWert(y2));
   function meldung(art, a, iso) {
     if (art === "widerstanden") return A$2.melden(a.n ? "Widerstanden. Stark." : "Widerstanden zurückgenommen");
@@ -15726,7 +15768,7 @@ var ZentraleUI = function(exports) {
     return new Date(y2, m2 - 1, d, 23, 59, 0, 0).getTime() + jetzt % 6e4;
   }
   function zeitenText(zeiten, trenner) {
-    const echt = (zeiten || []).filter((z2) => z2 !== NACHTRAG), n2 = (zeiten || []).length - echt.length;
+    const echt = (zeiten || []).filter((z3) => z3 !== NACHTRAG), n2 = (zeiten || []).length - echt.length;
     return echt.concat(n2 ? [(n2 > 1 ? n2 + "× " : "") + "nachgetragen"] : []).join(trenner || " · ");
   }
   function uebernehmen(p2) {
@@ -15788,7 +15830,7 @@ var ZentraleUI = function(exports) {
     ]).catch(() => {
     });
   }
-  const Z$1 = {
+  const Z$2 = {
     get C() {
       return C;
     },
@@ -16111,15 +16153,15 @@ var ZentraleUI = function(exports) {
   }
   const min = (m2) => m2 >= 60 ? Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0") + " h" : m2 + " Min";
   function ZahlText({ d }) {
-    const z2 = F.cosKopfZahl(d);
+    const z3 = F.cosKopfZahl(d);
     if (d.pz != null && !d.menge) return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
       "kein Plan",
-      z2.plus > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "tg-mehr", "aria-label": z2.plus + " Kästchen ohne Plan", children: "+" + z2.plus }) : null
+      z3.plus > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "tg-mehr", "aria-label": z3.plus + " Kästchen ohne Plan", children: "+" + z3.plus }) : null
     ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: z2.voll ? "ueber" : "", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z2.gehalten }),
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: z3.voll ? "ueber" : "", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3.gehalten }),
       " von " + d.menge,
-      z2.plus > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "tg-mehr", "aria-label": z2.plus + " Kästchen über der Menge", children: "+" + z2.plus }) : null
+      z3.plus > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "tg-mehr", "aria-label": z3.plus + " Kästchen über der Menge", children: "+" + z3.plus }) : null
     ] });
   }
   function Zahl$2({ d, k: k2 }) {
@@ -16133,7 +16175,7 @@ var ZentraleUI = function(exports) {
   let bahnAlt = null, bahnFx = null, fxGesehen = 0;
   const pz$1 = (a) => Math.round(Math.max(0, Math.min(1, a)) * 1e3) / 10 + "%";
   function bahnFxVon(d, k2, B2) {
-    const m2 = B2.summe || 0, jetzt = Date.now(), lf2 = Z$1.laufFx, proj = {};
+    const m2 = B2.summe || 0, jetzt = Date.now(), lf2 = Z$2.laufFx, proj = {};
     const dran = lf2 && (lf2.art === "dran" || lf2.art === "nach") && lf2.t !== fxGesehen && jetzt - lf2.t < BAHN_MS;
     if (dran) fxGesehen = lf2.t;
     (d.chips || []).concat(d.sysChips || []).forEach((c) => {
@@ -16182,16 +16224,16 @@ var ZentraleUI = function(exports) {
     }
     let i2 = 0;
     const zellen = [];
-    B2.gruppen.concat(B2.plus).forEach((gr, gi2) => gr.felder.forEach((z2, j) => {
-      const alt = fx && fx.wachs && fx.proj ? Math.max(0, Math.min(30, (fx.proj[z2.pid || gr.p.id] || 0) - z2.ab)) : z2.m, waechst = alt !== z2.m;
+    B2.gruppen.concat(B2.plus).forEach((gr, gi2) => gr.felder.forEach((z3, j) => {
+      const alt = fx && fx.wachs && fx.proj ? Math.max(0, Math.min(30, (fx.proj[z3.pid || gr.p.id] || 0) - z3.ab)) : z3.m, waechst = alt !== z3.m;
       const erstPlus = gr.plus && gi2 === B2.gruppen.length && B2.n > 0;
-      const kl2 = "tg-fz" + (gr.plus ? " plus" : "") + (j === 0 ? " erst" : "") + (j === gr.felder.length - 1 ? " letzt" : "") + (j === 0 && gi2 > 0 ? erstPlus ? " luecke" : " gruppe" : "") + (z2.lauf && !still ? " lauf" : "");
-      const fs = { width: pz$1(z2.m / 30), "--i": (i2 * 0.1).toFixed(2) + "s" };
+      const kl2 = "tg-fz" + (gr.plus ? " plus" : "") + (j === 0 ? " erst" : "") + (j === gr.felder.length - 1 ? " letzt" : "") + (j === 0 && gi2 > 0 ? erstPlus ? " luecke" : " gruppe" : "") + (z3.lauf && !still ? " lauf" : "");
+      const fs = { width: pz$1(z3.m / 30), "--i": (i2 * 0.1).toFixed(2) + "s" };
       if (waechst) fs["--von"] = pz$1(alt / 30);
       zellen.push(
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: kl2 + (gr.frei ? " frei" : ""), style: { "--pf": z2.farbe || gr.farbe }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-ffuell" + (z2.m > 0 ? " an" : "") + (waechst ? " wachs" : ""), style: fs, children: B2.q >= 0.5 && z2.m > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "tg-fglanz" }) : null }, waechst ? "w" + fx.t : "f"),
-          z2.g > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-fwart", style: { left: pz$1(z2.m / 30), width: pz$1(z2.g / 30) } }) : null
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: kl2 + (gr.frei ? " frei" : ""), style: { "--pf": z3.farbe || gr.farbe }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-ffuell" + (z3.m > 0 ? " an" : "") + (waechst ? " wachs" : ""), style: fs, children: B2.q >= 0.5 && z3.m > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "tg-fglanz" }) : null }, waechst ? "w" + fx.t : "f"),
+          z3.g > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-fwart", style: { left: pz$1(z3.m / 30), width: pz$1(z3.g / 30) } }) : null
         ] }, (gr.plus ? "p" : "") + gr.p.id + j)
       );
       i2++;
@@ -16323,7 +16365,7 @@ var ZentraleUI = function(exports) {
     return f2.art === "offen" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: kl2, style: stil2, onClick: () => F.cosSitzungOeffnen(f2.key), "aria-label": label2, children: innen }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: kl2, style: stil2, "aria-label": label2, children: innen });
   }
   function Kalender({ d }) {
-    const k2 = F.cosKalender(d), offen2 = k2.termine.find((t2) => !t2.vorbei && Z$1.terminOffen === t2.key);
+    const k2 = F.cosKalender(d), offen2 = k2.termine.find((t2) => !t2.vorbei && Z$2.terminOffen === t2.key);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hk-kal", style: { height: k2.hoehe + "px" }, children: [
         k2.stunden.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
@@ -16338,7 +16380,7 @@ var ZentraleUI = function(exports) {
               t2.t,
               t2.unter ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hk-unter", children: t2.unter }) : null
             ] });
-            return t2.vorbei ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: kl2, style: st, children: innen }, t2.key + t2.top) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: kl2, style: st, onClick: () => F.cosTerminTippen(t2.s), "aria-expanded": String(Z$1.terminOffen === t2.key), "aria-label": "Termin " + t2.t + ": fix oder flexibel", children: innen }, t2.key + t2.top);
+            return t2.vorbei ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: kl2, style: st, children: innen }, t2.key + t2.top) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: kl2, style: st, onClick: () => F.cosTerminTippen(t2.s), "aria-expanded": String(Z$2.terminOffen === t2.key), "aria-label": "Termin " + t2.t + ": fix oder flexibel", children: innen }, t2.key + t2.top);
           }),
           k2.fokus.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(FokusBlock, { f: f2 }, f2.key))
         ] }),
@@ -16383,7 +16425,7 @@ var ZentraleUI = function(exports) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "jz-h", children: "Jetzt" });
   }
   function LaufKasten({ x: x2, d }) {
-    const b = x2.b, [, tick] = reactExports.useState(0), ref = reactExports.useRef(null), zeitAuf = zeitAufKey === b.key;
+    const b = x2.b, [, tick] = reactExports.useState(0), ref = reactExports.useRef(null), zeitAuf2 = zeitAufKey === b.key;
     reactExports.useEffect(() => {
       const t2 = setInterval(() => tick((n2) => n2 + 1), 15e3);
       return () => clearInterval(t2);
@@ -16393,9 +16435,9 @@ var ZentraleUI = function(exports) {
       if (!v2 || !el2 || Date.now() - v2.t > 2500) return;
       cosFlugVon = null;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches || !el2.animate) return;
-      const z2 = el2.getBoundingClientRect(), dx = v2.r.left - z2.left, dy = v2.r.top - z2.top, sx = v2.r.width / z2.width;
+      const z3 = el2.getBoundingClientRect(), dx = v2.r.left - z3.left, dy = v2.r.top - z3.top, sx = v2.r.width / z3.width;
       el2.animate(
-        [{ transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + Math.min(1, v2.r.height / z2.height) + ")", opacity: 0.6 }, { transform: "none", opacity: 1 }],
+        [{ transform: "translate(" + dx + "px," + dy + "px) scale(" + sx + "," + Math.min(1, v2.r.height / z3.height) + ")", opacity: 0.6 }, { transform: "none", opacity: 1 }],
         { duration: 700, easing: "cubic-bezier(.34,1.4,.64,1)" }
       );
     }, []);
@@ -16442,11 +16484,11 @@ var ZentraleUI = function(exports) {
             {
               className: "jz-zeit" + (warm || voll2 ? " warm" : ""),
               onClick: () => {
-                zeitAufKey = zeitAuf ? null : b.key;
+                zeitAufKey = zeitAuf2 ? null : b.key;
                 F.haptik();
                 tick((n2) => n2 + 1);
               },
-              "aria-expanded": String(zeitAuf),
+              "aria-expanded": String(zeitAuf2),
               "aria-label": voll2 ? "Projekt voll, Zeit ändern" : seit + " Minuten seit Dran, Zeit ändern",
               children: voll2 ? "Projekt voll" : seit + " Min"
             }
@@ -16463,8 +16505,8 @@ var ZentraleUI = function(exports) {
         HAKEN_G,
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: e.titel })
       ] }, e.id)) }) : null,
-      zeitAuf && i2 >= 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "jz-zeitfeld", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Seit, { iso: A$2.heute(), i: i2, text: "Früher angefangen?" }) }) : null,
-      Z$1.davorAuf ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz-neu lk-davor-feld", children: [
+      zeitAuf2 && i2 >= 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "jz-zeitfeld", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Seit, { iso: A$2.heute(), i: i2, text: "Früher angefangen?" }) }) : null,
+      Z$2.davorAuf ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz-neu lk-davor-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           "input",
           {
@@ -16499,7 +16541,7 @@ var ZentraleUI = function(exports) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-termin", children: "dann " + t2.titel + ", " + wann });
   }
   function AltFrage() {
-    const a = Z$1.altFrage, b = a && F.bloeckeVon(A$2.heute()).find((x2) => x2.key === a.key);
+    const a = Z$2.altFrage, b = a && F.bloeckeVon(A$2.heute()).find((x2) => x2.key === a.key);
     if (!b) return null;
     const w2 = F.cosAltWahl(b), p2 = F.cosLaufInfo(b).p, farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz jz-alt", style: { "--pf": farbe2 }, role: "group", "aria-label": "Der Block von " + b.gestartet + " läuft noch", children: [
@@ -16575,9 +16617,9 @@ var ZentraleUI = function(exports) {
     const n2 = F.cosUeberMarke(sid);
     return n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "td-ac-ueber", children: n2 + "× übernommen" }) : null;
   }
-  function TodoZeile({ z: z2, busy, c }) {
-    const p2 = z2.p, farbe2 = F.cosProjektFarbe(p2), auf2 = Z$1.todoAuf === p2.id, name = p2.name, erst = Z$1.todoErst === p2.id;
-    const drin = c ? Math.round(c.bMin) % K.MIN : 0, s0 = z2.schritte[0];
+  function TodoZeile({ z: z3, busy, c }) {
+    const p2 = z3.p, farbe2 = F.cosProjektFarbe(p2), auf2 = Z$2.todoAuf === p2.id, name = p2.name, erst = Z$2.todoErst === p2.id;
+    const drin = c ? Math.round(c.bMin) % K.MIN : 0, s0 = z3.schritte[0];
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac", "data-pid": p2.id, style: { "--pf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac-o", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "td-ac-was", onClick: () => F.cosTodoAufZu(p2.id), "aria-expanded": String(auf2), children: [
@@ -16588,8 +16630,8 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "td-ac-los", onClick: () => F.cosTodoLos(p2.id), disabled: busy, "aria-label": "Los: " + name, children: PLAY })
       ] }),
       auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac-auf", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-info", children: (z2.modul ? z2.modul.name + " · " : "") + z2.uebrig + " Kästchen offen" + (drin ? " · " + drin + " Min drin" : "") }),
-        s0 ? z2.schritte.map((s, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "td-ac-s" + (i2 ? " leise" : ""), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-info", children: (z3.modul ? z3.modul.name + " · " : "") + z3.uebrig + " Kästchen offen" + (drin ? " · " + drin + " Min drin" : "") }),
+        s0 ? z3.schritte.map((s, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "td-ac-s" + (i2 ? " leise" : ""), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(s.id), "aria-label": "abhaken: " + s.titel }),
           s.titel,
           /* @__PURE__ */ jsxRuntimeExports.jsx(Ueber, { sid: s.id })
@@ -16628,21 +16670,21 @@ var ZentraleUI = function(exports) {
     ] });
   }
   function ToDo({ d, busy }) {
-    const zeilen = F.cosTodoZeilen(d).filter((z2) => !z2.laeuft), gehalten = d.chips.filter((c) => c.ok).map((c) => c.p.name);
+    const zeilen = F.cosTodoZeilen(d).filter((z3) => !z3.laeuft), gehalten = d.chips.filter((c) => c.ok).map((c) => c.p.name);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "td td-acl", "aria-label": "To Do", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(ModulFrage, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac-k", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { children: "To Do" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "td-ac-plus", onClick: () => F.plusOeffnen(), "aria-label": "Kästchen einplanen", children: "+" })
       ] }),
-      zeilen.map((z2) => /* @__PURE__ */ jsxRuntimeExports.jsx(TodoZeile, { z: z2, busy, c: d.chips.find((c) => c.p.id === z2.p.id) }, z2.p.id)),
+      zeilen.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(TodoZeile, { z: z3, busy, c: d.chips.find((c) => c.p.id === z3.p.id) }, z3.p.id)),
       !zeilen.length && !d.menge ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-leer", children: "Heute nichts vorgenommen." }) : null,
       gehalten.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "td-ac-gehalten", children: "✓ " + gehalten.join(", ") + " gehalten" }) : null
     ] });
   }
   function TagNeu() {
     F.cosBelegtLaden(false);
-    Z$1.naechsterJetzt = null;
+    Z$2.naechsterJetzt = null;
     const d = F.cosTagDaten(), h2 = d.h, g = d.g, k2 = F.cosKopf(d);
     let moment = null;
     if (g.tag === true) {
@@ -16651,7 +16693,7 @@ var ZentraleUI = function(exports) {
         F.cosMomentFeiern("Tag gehalten. " + serie, true);
         moment = "Tag gehalten. Alles, was du dir vorgenommen hast. " + serie;
         setTimeout(() => {
-          if (!Z$1.blatt) F.cosZurWoche();
+          if (!Z$2.blatt) F.cosZurWoche();
         }, 1800);
       }
     } else d.chips.filter((c) => c.ok).forEach((c) => {
@@ -16669,7 +16711,7 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsx(FokusKopf, { d, k: k2 }),
         momente,
         /* @__PURE__ */ jsxRuntimeExports.jsx(JetztKopf, {}),
-        Z$1.altFrage ? /* @__PURE__ */ jsxRuntimeExports.jsx(AltFrage, {}) : lauf ? /* @__PURE__ */ jsxRuntimeExports.jsx(LaufKasten, { x: lauf.x, d }, "lk" + lauf.x.b.key.split("|")[0]) : /* @__PURE__ */ jsxRuntimeExports.jsx(AlsNaechstes, { d }),
+        Z$2.altFrage ? /* @__PURE__ */ jsxRuntimeExports.jsx(AltFrage, {}) : lauf ? /* @__PURE__ */ jsxRuntimeExports.jsx(LaufKasten, { x: lauf.x, d }, "lk" + lauf.x.b.key.split("|")[0]) : /* @__PURE__ */ jsxRuntimeExports.jsx(AlsNaechstes, { d }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(ToDo, { d, busy })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Heute" }),
@@ -16682,12 +16724,12 @@ var ZentraleUI = function(exports) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr", children: l2 });
   }
   function Erledigt({ x: x2 }) {
-    const b = x2.b, p2 = x2.s && F.cosNachName(x2.s.projekt), fm = F.fokusMin(A$2.heute(), b), z2 = F.zaehlt(b);
+    const b = x2.b, p2 = x2.s && F.cosNachName(x2.s.projekt), fm = F.fokusMin(A$2.heute(), b), z3 = F.zaehlt(b);
     const unter = [
       p2 ? p2.name : b.bereich === "Sonstiges" ? "" : b.bereich,
       b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "",
       b.nach ? "nachgetragen" : "",
-      z2 ? "" : "zählt nicht"
+      z3 ? "" : "zählt nicht"
     ].filter(Boolean).join(" · ");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tr erl", style: { "--pf": F.cosTrFarbe(x2) }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tr-zeit", children: b.gestartet || b.start }),
@@ -16696,7 +16738,7 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: F.cosTrTitel(x2) }),
         unter ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter }) : null
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tr-min" + (fm > 0 && z2 ? "" : " null"), children: fm > 0 ? "✓ " + A$2.hm(fm) : "–" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tr-min" + (fm > 0 && z3 ? "" : " null"), children: fm > 0 ? "✓ " + A$2.hm(fm) : "–" })
     ] });
   }
   function Block({ x: x2, jm, dran }) {
@@ -16719,7 +16761,7 @@ var ZentraleUI = function(exports) {
       ] });
     }
     const unter = (weiter ? weiter + " · " : "") + (s && p2 ? p2.name : b.bereich === "Sonstiges" ? "aus dem Kalender" : b.bereich + " · aus dem Kalender") + (b.lokal ? " · wird angelegt …" : "");
-    const fb2 = Z$1.frischB, frisch = fb2 && Date.now() - fb2.t < 1200 && s && fb2.ids.indexOf(s.id) >= 0;
+    const fb2 = Z$2.frischB, frisch = fb2 && Date.now() - fb2.t < 1200 && s && fb2.ids.indexOf(s.id) >= 0;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tr plan" + (frisch ? " frisch" : ""), style: { "--pf": f2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-tr-in", onClick: oeffnen2, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tr-zeit", children: b.start }),
@@ -16734,7 +16776,7 @@ var ZentraleUI = function(exports) {
     ] });
   }
   function Termin({ t: t2, jm }) {
-    const bis = t2.e < 24 * 60 ? " bis " + F.cosUhr(t2.e) : "", vorbei = t2.e <= jm, auf2 = !vorbei && Z$1.terminOffen === t2.key;
+    const bis = t2.e < 24 * 60 ? " bis " + F.cosUhr(t2.e) : "", vorbei = t2.e <= jm, auf2 = !vorbei && Z$2.terminOffen === t2.key;
     const innen = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tr-zeit", children: F.cosUhr(t2.s) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tr-strich" }),
@@ -16750,7 +16792,7 @@ var ZentraleUI = function(exports) {
     ] });
   }
   function Morgen() {
-    const v2 = F.cosPlanAktuell(), aktiv = Z$1.C.projekte.filter((p2) => p2.status === "aktiv"), n2 = aktiv.reduce((a, p2) => a + (v2[p2.id] || 0), 0);
+    const v2 = F.cosPlanAktuell(), aktiv = Z$2.C.projekte.filter((p2) => p2.status === "aktiv"), n2 = aktiv.reduce((a, p2) => a + (v2[p2.id] || 0), 0);
     const teile = aktiv.filter((p2) => v2[p2.id]).map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: F.cosProjektFarbe(p2) } }),
       F.cosKurz(p2.name, 16) + " ",
@@ -16767,7 +16809,7 @@ var ZentraleUI = function(exports) {
   }
   function HeuteListe({ laufX }) {
     if (!F.cosTagAn()) return null;
-    Z$1.naechsterJetzt = null;
+    Z$2.naechsterJetzt = null;
     const h2 = A$2.heute(), jm = A$2.jetztMin(), da2 = !!F.cosPlanLesen(h2), zeit2 = [];
     F.cosHeuteBloecke().forEach((x2) => {
       const b = x2.b;
@@ -16784,13 +16826,13 @@ var ZentraleUI = function(exports) {
     F.cosTermine().forEach((t2, j) => zeit2.push({ t: t2.s, termin: true, el: /* @__PURE__ */ jsxRuntimeExports.jsx(Termin, { t: t2, jm }, "t" + j) }));
     zeit2.sort((a, b) => a.t - b.t || (a.termin ? -1 : 0) + (b.termin ? 1 : 0));
     if (zeit2.length) {
-      const i2 = zeit2.findIndex((z2) => z2.t >= jm), jetzt = { el: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-jetzt", "aria-label": "Jetzt " + F.cosUhr(jm), children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: F.cosUhr(jm) }) }, "jetzt") };
+      const i2 = zeit2.findIndex((z3) => z3.t >= jm), jetzt = { el: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-jetzt", "aria-label": "Jetzt " + F.cosUhr(jm), children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: F.cosUhr(jm) }) }, "jetzt") };
       if (i2 < 0) zeit2.push(jetzt);
       else zeit2.splice(i2, 0, jetzt);
     }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tl", children: [
       da2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Morgen, {}),
-      zeit2.map((z2) => z2.el)
+      zeit2.map((z3) => z3.el)
     ] });
   }
   function WannChips({ sid, k: k2, mitOhne, klasse }) {
@@ -16832,7 +16874,7 @@ var ZentraleUI = function(exports) {
     const da2 = !!F.cosPlanLesen(h2), tp = da2 ? F.cosTagPlan(true) : null, n2 = tp ? tp.n : 0;
     const laeuft = F.bloeckeVon(h2).some((b) => F.zaehlt(b) && b.gestartet && !b.beendet && !b.status && jm < A$2.minVon(b.ende));
     const p2 = Math.min(1, summe / ziel), q2 = Math.min(1, n2 / K.FB_N);
-    const fa2 = Z$1.fbAlt, alt = fa2 && fa2.iso === h2 ? fa2.p : null, voll2 = summe >= ziel;
+    const fa2 = Z$2.fbAlt, alt = fa2 && fa2.iso === h2 ? fa2.p : null, voll2 = summe >= ziel;
     if (voll2 && !(alt != null && alt >= 1)) {
       let schon = "";
       try {
@@ -16840,14 +16882,14 @@ var ZentraleUI = function(exports) {
       } catch (e) {
       }
       if (schon !== h2) {
-        Z$1.fbFeier = true;
+        Z$2.fbFeier = true;
         try {
           localStorage.setItem("zentrale_fb_voll", h2);
         } catch (e) {
         }
       }
     }
-    Z$1.fbAlt = { iso: h2, p: p2 };
+    Z$2.fbAlt = { iso: h2, p: p2 };
     requestAnimationFrame(() => requestAnimationFrame(() => F.cosFbAnimieren()));
     const w2 = (x2) => (x2 * 100).toFixed(2) + "%", kz = Math.floor(summe / K.MIN);
     let stand2 = null;
@@ -16904,8 +16946,8 @@ var ZentraleUI = function(exports) {
     return { oben, knoepfe };
   }
   function naechstes(jetzt, laeuft, kommend, jm) {
-    Z$1.naechsterJetzt = null;
-    if (!Z$1.C || Z$1.startet || laeuft) return null;
+    Z$2.naechsterJetzt = null;
+    if (!Z$2.C || Z$2.startet || laeuft) return null;
     if (jetzt && kommend.indexOf(jetzt) === -1) return null;
     if (jetzt && A$2.minVon(jetzt.b.start) - jm <= 30) return null;
     const l2 = F.cosKandidatenJetzt();
@@ -16917,10 +16959,10 @@ var ZentraleUI = function(exports) {
       min2 = Math.min(min2, Math.max(1, tp.restK(x2.s)) * K.MIN);
       if (rest > 0) min2 = Math.min(min2, rest * K.MIN);
     }
-    Z$1.naechsterJetzt = { id: x2.s.id, k: min2 / K.MIN };
+    Z$2.naechsterJetzt = { id: x2.s.id, k: min2 / K.MIN };
     const zw = K.ZAEHLT_NICHT.indexOf(x2.p.bereich) === -1 ? F.zuwachsText(F.tagZuwachs(h2, min2)) : "";
     if (F.cosTagAn()) {
-      const nxId = "nx:" + x2.s.id, nxAuf = Z$1.wannAuf === nxId;
+      const nxId = "nx:" + x2.s.id, nxAuf = Z$2.wannAuf === nxId;
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-nx" + F.cosReinKl(), id: "cosNx", style: { "--pf": farbe2 }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-nx-in", onClick: () => F.cosWannAufZu(nxId), "aria-expanded": String(nxAuf), children: [
@@ -16965,7 +17007,7 @@ var ZentraleUI = function(exports) {
   }
   let zeit = 0;
   function doch(b) {
-    const v2 = Z$1.verlauf, a = v2[v2.length - 1];
+    const v2 = Z$2.verlauf, a = v2[v2.length - 1];
     if (!a || !(a.art === "start" && a.key === b.key) && !(a.art === "cosPlan" && a.keys.indexOf(b.key) >= 0)) return null;
     clearTimeout(zeit);
     zeit = setTimeout(() => {
@@ -16982,17 +17024,17 @@ var ZentraleUI = function(exports) {
     const nb2 = fertig.length, nt = tasks.length;
     const pkt = iso >= K.TASK_PUNKTE_AB, tsum = tasks.reduce((x2, t2) => x2 + A$2.taskPunkte(t2), 0);
     const sum = [nb2 ? nb2 + (nb2 === 1 ? " Block" : " Blöcke") : "", nt ? nt + (nt === 1 ? " Task" : " Tasks") : "", pkt && nt ? tsum + (tsum === 1 ? " Punkt" : " Punkte") : ""].filter(Boolean).join(" · ");
-    Z$1.erTasks[iso] = tasks;
-    const sn = Z$1.stufeNeu;
+    Z$2.erTasks[iso] = tasks;
+    const sn = Z$2.stufeNeu;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "er-kopf", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "h", children: "Erledigt" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "s", children: sum })
       ] }),
       nb2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "er-bloecke", children: fertig.map((x2) => {
-        const b = x2.b, fm = F.fokusMin(iso, b), z2 = F.zaehlt(b);
-        const art = b.status === "nicht" ? "er-nicht" : !z2 ? "er-aus" : b.status === "teils" ? "er-halb" : "er-ganz";
-        const unter = [b.bereich === "Sonstiges" ? "" : b.bereich, b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "", b.nach ? "nachgetragen" : "", z2 ? "" : "zählt nicht"].filter(Boolean).join(" · ");
+        const b = x2.b, fm = F.fokusMin(iso, b), z3 = F.zaehlt(b);
+        const art = b.status === "nicht" ? "er-nicht" : !z3 ? "er-aus" : b.status === "teils" ? "er-halb" : "er-ganz";
+        const unter = [b.bereich === "Sonstiges" ? "" : b.bereich, b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "", b.nach ? "nachgetragen" : "", z3 ? "" : "zählt nicht"].filter(Boolean).join(" · ");
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "er-block " + art + (b.nach ? " er-nach" : ""), onClick: () => F.blockSetzen(iso, x2.i, ""), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-zeit", children: b.start }),
@@ -17026,7 +17068,7 @@ var ZentraleUI = function(exports) {
         if (!t2.ref || A$2.taskNeu && A$2.taskNeu(iso)) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "er-task mit", children: zeile }, j);
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "er-task mit", onClick: () => F.stufeAuf(iso, j), children: zeile }),
-          Z$1.stufeOffen === t2.ref ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          Z$2.stufeOffen === t2.ref ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen-frage", children: "Wie zäh war das?" + (t2.bonus ? t2.dringend ? " Musste bald, gibt +1 dazu." : " Lag lange rum, gibt +1 dazu." : "") }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen", children: K.STUFEN.map(([st, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: (t2.stufe || 1) === st ? "an" : "", onClick: () => F.stufeSetzen(iso, j, st), children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
@@ -17192,7 +17234,7 @@ var ZentraleUI = function(exports) {
   }
   function BlockZeile({ iso, b, i: i2 }) {
     const kann = F.begonnen(iso, b);
-    const knopf = (st, z2, k2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: k2 + (b.status === st ? " an" : ""), onClick: () => F.blockTippen(iso, i2, st), "aria-label": st, children: z2 });
+    const knopf = (st, z3, k2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: k2 + (b.status === st ? " an" : ""), onClick: () => F.blockTippen(iso, i2, st), "aria-label": st, children: z3 });
     const fm = b.status || b.gestartet ? F.fokusMin(iso, b) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "block" + (kann ? "" : " spaeter"), children: [
@@ -17221,7 +17263,7 @@ var ZentraleUI = function(exports) {
     const name = /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hz-titel", children: F.blockName(b) });
     const dauerZeile = /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hz-meta", children: F.dauerText(b.min) + " · " + b.start + " bis " + b.ende });
     const schritt = t2.schritt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hz-meta", children: "Erster Schritt: " + t2.schritt }) : null;
-    const dm = Z$1.dranMeldung, meld = dm && dm.key === b.key && Date.now() - dm.t < 6e4 ? dm : null;
+    const dm = Z$2.dranMeldung, meld = dm && dm.key === b.key && Date.now() - dm.t < 6e4 ? dm : null;
     const meldEl = meld ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hz-melde" + (meld.ja ? " lob hops" : ""), children: meld.text }) : null;
     let box, feier = false;
     if (istLauf && b.gestartet) {
@@ -17293,7 +17335,7 @@ var ZentraleUI = function(exports) {
       return /* @__PURE__ */ jsxRuntimeExports.jsx(FokusLeer, {});
     }
     const summe = A$2.fokusTagMin(iso), geplant = l2.reduce((n2, x2) => n2 + (x2.b.min || 0), 0);
-    const dm = Z$1.dranMeldung, frisch = iso === h2 && dm && dm.ja && Date.now() - dm.t < 2500 ? dm : null;
+    const dm = Z$2.dranMeldung, frisch = iso === h2 && dm && dm.ja && Date.now() - dm.t < 2500 ? dm : null;
     const cosAn = iso === h2 && da("cosTagAn") && F.cosTagAn();
     const hzKopf = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hz-kopf", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: "Fokus" }),
@@ -17351,7 +17393,7 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-t", children: F.dauerKurz(x2.b.min) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-t", children: x2.b.start })
     ] }, "n" + x2.i));
-    const ht = Z$1.heuteTasks || [];
+    const ht = Z$2.heuteTasks || [];
     const fuer = ht.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "hz-k2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "h", children: "Für heute" }),
@@ -39019,9 +39061,9 @@ img.ProseMirror-separator {
       };
     }
   });
-  function zeileZuInhalt(z2) {
+  function zeileZuInhalt(z3) {
     const out = [];
-    String(z2).split(/(\*\*(?:\\\*|[^*])+?\*\*)/).forEach((t2, i2) => {
+    String(z3).split(/(\*\*(?:\\\*|[^*])+?\*\*)/).forEach((t2, i2) => {
       if (!t2) return;
       const fett = i2 % 2 === 1, roh = (fett ? t2.slice(2, -2) : t2).replace(/\\\*/g, "*");
       if (roh) out.push(fett ? { type: "text", text: roh, marks: [{ type: "bold" }] } : { type: "text", text: roh });
@@ -39031,8 +39073,8 @@ img.ProseMirror-separator {
   function mdZuJson(md2) {
     const inhalt2 = [];
     let liste = null;
-    String(md2 == null ? "" : md2).replace(/\r\n?/g, "\n").split("\n").forEach((z2) => {
-      const p2 = /^- (.*)$/.exec(z2);
+    String(md2 == null ? "" : md2).replace(/\r\n?/g, "\n").split("\n").forEach((z3) => {
+      const p2 = /^- (.*)$/.exec(z3);
       if (p2) {
         if (!liste) {
           liste = { type: "bulletList", content: [] };
@@ -39042,8 +39084,8 @@ img.ProseMirror-separator {
         return;
       }
       liste = null;
-      const h2 = /^## (.*)$/.exec(z2);
-      inhalt2.push(h2 ? { type: "heading", attrs: { level: 2 }, content: zeileZuInhalt(h2[1]) } : { type: "paragraph", content: zeileZuInhalt(z2) });
+      const h2 = /^## (.*)$/.exec(z3);
+      inhalt2.push(h2 ? { type: "heading", attrs: { level: 2 }, content: zeileZuInhalt(h2[1]) } : { type: "paragraph", content: zeileZuInhalt(z3) });
     });
     const leer2 = (k2) => {
       if (k2.content && !k2.content.length) delete k2.content;
@@ -39077,7 +39119,7 @@ img.ProseMirror-separator {
   const mdBloecke = (md2) => mdZuJson(md2).content;
   const erweiterungen = (platz2) => [src_default$4, src_default$3, src_default$2, src_default$1.configure({ levels: [2] }), src_default, BulletList, ListItem, UndoRedo, Placeholder.configure({ placeholder: platz2 || "" })];
   const LISTE = { type: "doc", content: [{ type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph" }] }] }] };
-  const ohneLeere = (md2) => md2.split("\n").filter((z2) => z2.trim() !== "-").join("\n");
+  const ohneLeere = (md2) => md2.split("\n").filter((z3) => z3.trim() !== "-").join("\n");
   const KNOEPFE = [
     { name: "Überschrift", an: (e) => e.isActive("heading"), tun: (c) => c.toggleHeading({ level: 2 }), bild: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "notiz-h", children: "Ü" }) },
     { name: "Fett", an: (e) => e.isActive("bold"), tun: (c) => c.toggleBold(), bild: /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "F" }) },
@@ -39364,10 +39406,10 @@ img.ProseMirror-separator {
     return bereiche.filter((b) => b.felder.some((f2) => f2.typ === "bloecke") || b.felder.some((f2) => !feldLeer(f2))).map((b) => Object.assign(b, { bloecke: b.felder.some((f2) => f2.typ === "bloecke"), unten: b.felder.some((f2) => f2.typ === "mac") }));
   }
   const spalten = () => A$2.macSpalten();
-  const ZEILE = { 1: 0, 0: 1, 2: 2 }, NAME_B$1 = 52, ABSTAND = 20;
+  const ZEILE$1 = { 1: 0, 0: 1, 2: 2 }, NAME_B$1 = 52, ABSTAND = 20;
   function RingeSvg({ stand: stand2 }) {
     if (!stand2) return null;
-    const S2 = A$2.SAEULE, L2 = S2.unten - S2.oben, y2 = (i2) => 10 + ZEILE[i2] * ABSTAND;
+    const S2 = A$2.SAEULE, L2 = S2.unten - S2.oben, y2 = (i2) => 10 + ZEILE$1[i2] * ABSTAND;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer", viewBox: "0 0 " + (NAME_B$1 + L2 + 6) + " 60", "aria-hidden": "true", children: [
       A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", "data-name": i2, x: "0", y: y2(i2), dominantBaseline: "central", fill: r2[2], children: r2[1] }, "n" + i2)),
       /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "7", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
@@ -39561,7 +39603,7 @@ img.ProseMirror-separator {
       ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Kommt bald." })
     ] });
   }
-  const ZAEHLER = [
+  const ZAEHLER$1 = [
     ["rauchen", "Zigaretten", ""],
     ["nikotin", "Nikotin", "Pouch oder Kaugummi"],
     ["kaffeeklein", "Kaffee klein", "Espresso oder kleine Tasse"],
@@ -39576,7 +39618,7 @@ img.ProseMirror-separator {
     const d = stand$1(A$2.tagIso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME }),
-      ZAEHLER.map(([art, name, zusatz]) => {
+      ZAEHLER$1.map(([art, name, zusatz]) => {
         const a = d.arten[art];
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": art, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zeile", children: [
@@ -39786,6 +39828,168 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
+  const Z$1 = { auf: false, neu: false, art: "", name: "", eintragen: null, h: 0, m: 0 };
+  const ZEILE = 40, STUNDEN = Array.from({ length: 24 }, (_, i2) => (i2 + 4) % 24), MINUTEN = Array.from({ length: 12 }, (_, i2) => i2 * 5);
+  const z2 = (n2) => String(n2).padStart(2, "0");
+  function msVon(h2, m2) {
+    const [y2, mo, d] = A$2.tagIso.split("-").map(Number);
+    return new Date(y2, mo - 1, d + (h2 < 4 ? 1 : 0), h2, m2, 0, 0).getTime() + Date.now() % 6e4;
+  }
+  const heute$1 = () => A$2.tagIso === A$2.heute();
+  function zeitAuf(art, name, eintragen) {
+    const d = /* @__PURE__ */ new Date();
+    Object.assign(Z$1, { auf: true, neu: true, art, name, eintragen, h: heute$1() ? d.getHours() : 21, m: heute$1() ? Math.floor(d.getMinutes() / 5) * 5 : 0 });
+    document.body.style.overflow = "hidden";
+    A$2.haptik();
+    A$2.zeichnen();
+  }
+  function zeitZu() {
+    Z$1.auf = false;
+    document.body.style.overflow = "";
+    A$2.zeichnen();
+  }
+  function Rad({ werte, wert, onWahl, label: label2 }) {
+    const el2 = reactExports.useRef(null), timer = reactExports.useRef(null);
+    reactExports.useLayoutEffect(() => {
+      const i2 = werte.indexOf(wert);
+      if (el2.current && i2 >= 0) el2.current.scrollTop = i2 * ZEILE;
+    }, [wert]);
+    const scroll = () => {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        const i2 = Math.max(0, Math.min(werte.length - 1, Math.round(el2.current.scrollTop / ZEILE)));
+        if (werte[i2] !== wert) onWahl(werte[i2]);
+      }, 90);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zt-rad", ref: el2, onScroll: scroll, "aria-label": label2, role: "listbox", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-luft" }),
+      werte.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { role: "option", "aria-selected": w2 === wert, className: "zt-wert" + (w2 === wert ? " an" : ""), onClick: () => onWahl(w2), children: z2(w2) }, w2)),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-luft" })
+    ] });
+  }
+  function ZeitBlatt() {
+    if (!Z$1.auf) return /* @__PURE__ */ jsxRuntimeExports.jsx(Blatt, { ort: "zeitBlatt", art: "zt-blatt", auf: false, zug: 0 });
+    const neu2 = Z$1.neu;
+    Z$1.neu = false;
+    const ms = msVon(Z$1.h, Z$1.m), zukunft = heute$1() && ms > Date.now();
+    const setze = (h2, m2) => {
+      Z$1.h = h2;
+      Z$1.m = m2;
+      A$2.haptik();
+      A$2.zeichnen();
+    };
+    const vor = (min2) => {
+      const d = new Date(Date.now() - min2 * 6e4);
+      setze(d.getHours(), Math.floor(d.getMinutes() / 5) * 5);
+    };
+    const los = () => {
+      if (zukunft) return;
+      const f2 = Z$1.eintragen;
+      zeitZu();
+      f2(ms);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Blatt, { ort: "zeitBlatt", art: "zt-blatt", auf: true, neu: neu2, zug: 0, hg: zeitZu, label: Z$1.name + " nachtragen", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-bk", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: zeitZu, children: "Schließen" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: Z$1.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: los, disabled: zukunft, children: "+1" })
+      ] }),
+      heute$1() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-schnell", children: [[15, "vor 15 Min"], [30, "vor 30 Min"], [60, "vor 1 Std"]].map(([n2, t2]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => vor(n2), children: t2 }, n2)) }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zt-raeder", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-linse", "aria-hidden": "true" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Rad, { werte: STUNDEN, wert: Z$1.h, onWahl: (h2) => setze(h2, Z$1.m), label: "Stunde" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zt-doppel", children: ":" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Rad, { werte: MINUTEN, wert: Z$1.m, onWahl: (m2) => setze(Z$1.h, m2), label: "Minute" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-satz", children: zukunft ? "Liegt in der Zukunft" : Z$1.name + " um " + z2(Z$1.h) + ":" + z2(Z$1.m) + " eintragen" })
+    ] });
+  }
+  const ZAEHLER = [["rauchen", "Zigaretten"], ["nikotin", "Nikotin"], ["kaffeeklein", "Kaffee klein"], ["kaffeegross", "Kaffee groß"]];
+  const letzte = (a) => {
+    const z3 = a && a.zeiten || [];
+    const t2 = z3[z3.length - 1];
+    return !t2 ? "" : t2 === NACHTRAG ? "nachgetragen" : t2;
+  };
+  function Kachel({ art, name, n: n2, zeit: zeit2, onPlus, onMinus, onUm, leer: leer2 }) {
+    const t2 = reactExports.useRef(null), gehalten = reactExports.useRef(false);
+    const ab2 = () => {
+      gehalten.current = false;
+      clearTimeout(t2.current);
+      t2.current = setTimeout(() => {
+        gehalten.current = true;
+        zeitAuf(art, name, onUm);
+      }, 450);
+    };
+    const weg2 = () => clearTimeout(t2.current);
+    const klick = () => {
+      if (gehalten.current) {
+        gehalten.current = false;
+        return;
+      }
+      A$2.haptik();
+      onPlus();
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-kachel" + (n2 ? "" : " leer"), "data-koe": art, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          className: "mo-plus",
+          onClick: klick,
+          onPointerDown: ab2,
+          onPointerUp: weg2,
+          onPointerLeave: weg2,
+          onPointerCancel: weg2,
+          onContextMenu: (e) => e.preventDefault(),
+          "aria-label": name + " plus eins, halten für Uhrzeit",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: leer2 ? "–" : n2 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mo-zeit", children: zeit2 || " " })
+          ]
+        }
+      ),
+      n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "mo-minus", onClick: onMinus, "aria-label": name + " minus eins", children: "−" }) : null
+    ] });
+  }
+  const momentFeld = (f2) => ["drinks", "ott"].indexOf(A$2.kleinName(f2)) !== -1;
+  function Moment() {
+    const P2 = A$2.P, d = K$1.fehlt ? null : stand$1(A$2.tagIso);
+    const drinks = P2.felder.find((f2) => A$2.kleinName(f2) === "drinks"), ott = P2.felder.find((f2) => A$2.kleinName(f2) === "ott");
+    const k2 = [];
+    if (d) ZAEHLER.forEach(([art, name]) => {
+      const a = d.arten[art];
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => minus(art) }, art));
+    });
+    if (drinks) {
+      const id2 = feldId(drinks), w2 = A$2.wertVon(drinks.spalte), n2 = typeof w2 === "number" ? w2 : 0;
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: "drink", name: "Drinks", n: n2, leer: w2 == null || w2 === "", zeit: d ? letzte(d.arten.drink) : "", onPlus: () => A$2.setzen(id2, n2 + 1), onUm: (ms) => {
+        const w22 = A$2.wertVon(drinks.spalte);
+        A$2.setzenUm(id2, (typeof w22 === "number" ? w22 : 0) + 1, ms);
+      }, onMinus: () => A$2.setzen(id2, n2 ? n2 - 1 : 0) }, "drink"));
+    }
+    let wid = null;
+    if (ott) {
+      const id2 = feldId(ott), ja2 = A$2.wertVon(ott.spalte) === true, o = d ? d.arten.ott : null, n2 = ja2 ? Math.max(1, o && o.n || 0) : 0;
+      const neu2 = () => ja2 && d && A$2.tagIso >= A$2.OTT_AB ? plus("ott", false, void 0, ott.spalte) : A$2.setzen(id2, true);
+      const weg2 = () => n2 > 1 && d ? minus("ott", false, ott.spalte) : A$2.setzen(id2, false);
+      const neuUm = (ms) => ja2 && d && A$2.tagIso >= A$2.OTT_AB ? plus("ott", false, ms, ott.spalte) : A$2.setzenUm(id2, true, ms);
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: "ott", name: "Ott", n: n2, zeit: o ? letzte(o) : "", onPlus: neu2, onUm: neuUm, onMinus: weg2 }, "ott"));
+      const wi2 = d && A$2.tagIso >= A$2.OTT_AB ? d.arten.widerstanden : null;
+      if (wi2 && (!ja2 || wi2.n)) wid = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-wid", "data-koe": "widerstanden", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Starkes Bedürfnis, nicht gemacht" }),
+        wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille", children: "✓ " + (wi2.zeiten[0] === NACHTRAG ? "nachgetragen" : wi2.zeiten[0]) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => plus("widerstanden"), children: "Widerstanden" })
+      ] });
+    }
+    const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt mo-null", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) : null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte mo-karte", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: "Heute", symbol: "Nikotin & Koffein", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mo-hinweis", children: "tippen = +1 · halten = Uhrzeit" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mo-kacheln", children: k2 }),
+      K$1.fehlt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Zigaretten und Kaffee kommen mit dem nächsten Server." }) : null,
+      wid,
+      null0,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ZeitBlatt, {})
+    ] });
+  }
   function vorKoe() {
     A$2.tagKopf(true);
     if (!A$2.werteVon()) return;
@@ -39820,10 +40024,10 @@ img.ProseMirror-separator {
       return i2 === -1 ? 99 : i2;
     };
     const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => rang2(a) - rang2(b)).concat(alle2.filter((b) => b.unten && !b.bloecke));
-    const moment = [/* @__PURE__ */ jsxRuntimeExports.jsx(Rauchen, {}, "rauchen")], koerper = [], eingetragen = [];
+    const moment = [/* @__PURE__ */ jsxRuntimeExports.jsx(Moment, {}, "moment")], koerper = [], eingetragen = [];
     karten.forEach((b) => {
       const schlaf = b.name === "Schlaf", bew = b.name === "Bewegung";
-      const ein = b.felder.filter(eingetragenFeld), rest = b.felder.filter((f2) => !eingetragenFeld(f2));
+      const ein = b.felder.filter(eingetragenFeld), rest = b.felder.filter((f2) => !eingetragenFeld(f2) && !momentFeld(f2));
       eingetragen.push(...ein);
       if (!rest.length && !bew) return;
       const k2 = Object.assign({}, b, { felder: rest });
@@ -39979,7 +40183,7 @@ img.ProseMirror-separator {
   }
   function Innen$1() {
     if (A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vortag, { iso: A$2.tagIso });
-    const h2 = A$2.heute(), ht = Z$1.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
+    const h2 = A$2.heute(), ht = Z$2.heuteTasks || [], zeiten = F.cosMerk("tz|" + h2) || {};
     const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tasks-k", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link", onClick: () => F.heuteWahlOeffnen(), children: ht.length ? ht.length + (ruhe() ? " für heute · wählen" : " von " + K.HEUTE_MAX + " · wählen") : "Wählen" })
@@ -39994,7 +40198,7 @@ img.ProseMirror-separator {
       ] });
     }
     const erl = erledigt(h2, []);
-    if (Z$1.heuteTasks == null) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    if (Z$2.heuteTasks == null) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-laedt", children: "Tasks kommen gleich." }),
       erl
@@ -40004,9 +40208,9 @@ img.ProseMirror-separator {
       erl ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", style: { padding: "var(--abstand-1) 0 var(--abstand-5)" }, children: "Noch keine Tasks für heute. Wähl bis zu " + (da("heuteMax") ? F.heuteMax() : K.HEUTE_MAX) + " kleine Dinge und gib ihnen eine Uhrzeit." }),
       erl
     ] });
-    const vorher = F.stufeVorher(), sn = Z$1.stufeNeu;
+    const vorher = F.stufeVorher(), sn = Z$2.stufeNeu;
     const zeilen = ht.map((t2, i2) => ({ t: t2, i: i2, z: zeiten[t2.ref] || "" })).sort((a, b) => (a.z || "99").localeCompare(b.z || "99")).map((x2) => {
-      const st = x2.t.stufe || 1, auf2 = vorher && Z$1.stufeOffenCos === x2.t.ref;
+      const st = x2.t.stufe || 1, auf2 = vorher && Z$2.stufeOffenCos === x2.t.ref;
       const pkt = vorher ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(x2.i), "aria-label": "Stufe: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st + (sn && sn.ref === x2.t.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(x2.t) }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: x2.t });
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
@@ -40042,7 +40246,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks cos-dringend", children: [
       kopf2,
       l2.map((t2) => {
-        const auf2 = Z$1.stufeOffenCos === t2.ref, sn = Z$1.stufeNeu;
+        const auf2 = Z$2.stufeOffenCos === t2.ref, sn = Z$2.stufeNeu;
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
@@ -40077,12 +40281,12 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "version", children: [A$2.versionName, zeit2].filter(Boolean).join(" · ") });
   }
   function Erinnern() {
-    const z2 = A$2.ernPushZustand();
-    if (!z2) return null;
-    if (z2 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11, 16 und 21 Uhr, wenn etwas fehlt" });
-    if (z2 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
+    const z3 = A$2.ernPushZustand();
+    if (!z3) return null;
+    if (z3 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11, 16 und 21 Uhr, wenn etwas fehlt" });
+    if (z3 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z2 === "laeuft", onClick: () => A$2.ernPushAn(), children: z2 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z3 === "laeuft", onClick: () => A$2.ernPushAn(), children: z3 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11, 16 und 21 Uhr, wenn etwas fehlt" })
     ] });
   }
@@ -40296,7 +40500,7 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  const Zahlen = ({ l: l2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen wk-vier", children: l2.map(([n2, z2, e, f2]) => /* @__PURE__ */ jsxRuntimeExports.jsx(Stat, { name: n2, zahl: z2, einheit: e, farbe: f2 }, n2)) });
+  const Zahlen = ({ l: l2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zahlen wk-vier", children: l2.map(([n2, z3, e, f2]) => /* @__PURE__ */ jsxRuntimeExports.jsx(Stat, { name: n2, zahl: z3, einheit: e, farbe: f2 }, n2)) });
   function Leiste$4({ l: l2 }) {
     const breite = 100 / 30;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste-wrap", children: [
@@ -40398,15 +40602,15 @@ img.ProseMirror-separator {
   }
   const morgenAn = () => F.cosRasterAn() && (!!F.cosPlanLesen(A$2.heute()) || F.cosNachtFrei(A$2.heute()));
   function Innen() {
-    const pp = Z$1.planPop, pop = pp && Date.now() - pp.t < 700 ? pp : null;
-    if (!pop) Z$1.planPop = null;
+    const pp = Z$2.planPop, pop = pp && Date.now() - pp.t < 700 ? pp : null;
+    if (!pop) Z$2.planPop = null;
     const pl2 = F.cosPlanAktuell(), da2 = !!F.cosPlanLesen(A$2.heute()), g = F.cosTag(A$2.heute()).farben.length;
-    const aktiv = Z$1.C.projekte.filter((p2) => p2.status === "aktiv"), summe = aktiv.reduce((a, p2) => a + pl2[p2.id], 0), minP = {};
+    const aktiv = Z$2.C.projekte.filter((p2) => p2.status === "aktiv"), summe = aktiv.reduce((a, p2) => a + pl2[p2.id], 0), minP = {};
     F.cosHeuteBloecke().forEach((x2) => {
       if (x2.s) minP[x2.s.projekt] = (minP[x2.s.projekt] || 0) + F.fokusMin(A$2.heute(), x2.b);
     });
     const zeilen = aktiv.map((p2) => {
-      const s = Z$1.C.schritte.find((x2) => x2.projekt === p2.name && F.cosOffen(x2)), k2 = pl2[p2.id], gp = Math.floor((minP[p2.name] || 0) / K.MIN + 0.01);
+      const s = Z$2.C.schritte.find((x2) => x2.projekt === p2.name && F.cosOffen(x2)), k2 = pl2[p2.id], gp = Math.floor((minP[p2.name] || 0) / K.MIN + 0.01);
       const unter = (gp ? gp + " geschafft · " : "") + (s ? F.cosKurz(s.titel, 30) : "nichts offen") + (p2.deadline ? " · bis " + F.cosWt(p2.deadline) + " " + F.cosDatum(p2.deadline) : "");
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pl" + (k2 ? "" : " null") + (pop && pop.pid === p2.id ? " pop" : ""), style: { "--pf": F.cosProjektFarbe(p2) }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-streif" }),
@@ -40582,7 +40786,7 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  const istAuf = (key, std) => std ? !Z$1.auf[key + "zu"] : !!Z$1.auf[key];
+  const istAuf = (key, std) => std ? !Z$2.auf[key + "zu"] : !!Z$2.auf[key];
   const klappen = (key, std) => F.cosKlappen(std ? key + "zu" : key);
   function Zeile$1({ iso, pl: pl2, tok, e, haupt, klein, auf: auf2, offen: offen2, std }) {
     const n2 = pl2.ein.filter((x2) => F.cosWbEintragVon(x2, tok)).length, neu2 = F.cosWbFrisch(iso, tok);
@@ -40634,9 +40838,9 @@ img.ProseMirror-separator {
   };
   const klickGesperrt = () => Date.now() < ZB.sperre;
   function minuteBei(st) {
-    const z2 = document.querySelector('.wb-zeit[data-iso="' + st.iso + '"]');
-    if (!z2) return st.t;
-    const r2 = z2.getBoundingClientRect(), von = Number(z2.dataset.von), px = Number(z2.dataset.px);
+    const z3 = document.querySelector('.wb-zeit[data-iso="' + st.iso + '"]');
+    if (!z3) return st.t;
+    const r2 = z3.getBoundingClientRect(), von = Number(z3.dataset.von), px = Number(z3.dataset.px);
     return von + (st.y - st.griff - r2.top) / px * 60;
   }
   function rechnen(st) {
@@ -40787,7 +40991,7 @@ img.ProseMirror-separator {
     const x2 = pl2.zu[s.id], p2 = s.p, kurz2 = p2 ? F.cosRasKurzName(p2) : "";
     if (x2 && x2.art === "h") return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tx", children: "Platz gehalten" });
     if (x2 && x2.art === "s") {
-      const sch = Z$1.C.schritte.find((y2) => y2.id === x2.sid);
+      const sch = Z$2.C.schritte.find((y2) => y2.id === x2.sid);
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tx", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz2 }),
         sch ? sch.titel : ""
@@ -41246,8 +41450,8 @@ img.ProseMirror-separator {
     ] });
   }
   function ProjektZeile({ p: p2 }) {
-    const z2 = F.pjZahlen(p2, F.cosAlleBloecke()), farbe2 = F.cosProjektFarbe(p2), anteil = z2.gesamt ? Math.round(z2.geschafft / z2.gesamt * 100) : 0;
-    const unter = z2.geschafft + " von " + z2.gesamt + " · " + (z2.nKonkret ? z2.nKonkret + " konkret" : "noch nichts konkret") + (z2.frei ? ", " + z2.frei + " frei" : "");
+    const z3 = F.pjZahlen(p2, F.cosAlleBloecke()), farbe2 = F.cosProjektFarbe(p2), anteil = z3.gesamt ? Math.round(z3.geschafft / z3.gesamt * 100) : 0;
+    const unter = z3.geschafft + " von " + z3.gesamt + " · " + (z3.nKonkret ? z3.nKonkret + " konkret" : "noch nichts konkret") + (z3.frei ? ", " + z3.frei + " frei" : "");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pz", "data-zieh": "p", "data-id": p2.id, style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff cos-pz-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Rang von " + p2.name + " ändern. Ziehen oder Pfeiltasten", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-pz-in", onClick: () => F.cosOeffnenId(p2.id), children: [
@@ -41264,7 +41468,7 @@ img.ProseMirror-separator {
     ] });
   }
   function ParkListe() {
-    const park = Z$1.C.projekte.filter((p2) => p2.status === "parkplatz"), fertig = Z$1.C.projekte.filter((p2) => p2.status === "fertig");
+    const park = Z$2.C.projekte.filter((p2) => p2.status === "parkplatz"), fertig = Z$2.C.projekte.filter((p2) => p2.status === "fertig");
     const zeile = (p2, knopf) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-zeile", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: F.cosProjektFarbe(p2) } }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "t", style: { textAlign: "left", minHeight: "44px" }, onClick: () => F.cosOeffnenId(p2.id), children: p2.name }),
@@ -41276,7 +41480,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "t", children: "Regal" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "s", children: fertig.length ? fertig.length + (fertig.length === 1 ? " fertiges Projekt" : " fertige Projekte") : "Fertige Projekte" })
       ] }),
-      Z$1.auf.fertig ? fertig.map((p2) => zeile(p2, "Zurückholen")) : null
+      Z$2.auf.fertig ? fertig.map((p2) => zeile(p2, "Zurückholen")) : null
     ] });
   }
   const RundeLink = () => /* @__PURE__ */ jsxRuntimeExports.jsx("a", { className: "cos-runde", target: "_blank", rel: "noopener", href: K.CLAUDE, children: "Wochenrunde mit Claude" });
@@ -41316,7 +41520,7 @@ img.ProseMirror-separator {
     return p2.deadline ? "bis " + F.pjDatum(p2.deadline) : p2.status === "parkplatz" ? "Parkplatz" : p2.status === "fertig" ? "Fertig" : "";
   }
   function ProjektListe({ offenP, seitlich }) {
-    const aktiv = Z$1.C.projekte.filter((p2) => p2.status === "aktiv"), liste = offenP && aktiv.indexOf(offenP) < 0 ? aktiv.concat([offenP]) : aktiv;
+    const aktiv = Z$2.C.projekte.filter((p2) => p2.status === "aktiv"), liste = offenP && aktiv.indexOf(offenP) < 0 ? aktiv.concat([offenP]) : aktiv;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-liste" + (seitlich ? " seitlich" : ""), role: "group", "aria-label": "Projekte", children: [
       seitlich ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-liste-h", children: "Projekte" }) : null,
       liste.map((p2) => {
@@ -41330,16 +41534,16 @@ img.ProseMirror-separator {
         ] }, p2.id);
       }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-liste-f", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosKlappen("park"), "aria-expanded": String(!!Z$1.auf.park), children: "Parkplatz · " + F.cosParkZahl() }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosKlappen("park"), "aria-expanded": String(!!Z$2.auf.park), children: "Parkplatz · " + F.cosParkZahl() }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link pj-neu", onClick: () => F.cosProjektNeu(), children: "+ Projekt" })
       ] }),
-      Z$1.auf.park ? /* @__PURE__ */ jsxRuntimeExports.jsx(ParkListe, {}) : null
+      Z$2.auf.park ? /* @__PURE__ */ jsxRuntimeExports.jsx(ParkListe, {}) : null
     ] });
   }
   const PFEIL$1 = /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M6 9l6 6 6-6" }) });
   const TAGE = 5;
   function Verlauf({ p: p2, farbe: farbe2, alle: alle2, offen: offen2 }) {
-    const tage = F.cosVerlaufTage(p2, alle2), auf2 = offen2 || !!Z$1.auf.verlauf, mehr = cosZeitAlle, zeigen2 = mehr ? tage : tage.slice(0, TAGE);
+    const tage = F.cosVerlaufTage(p2, alle2), auf2 = offen2 || !!Z$2.auf.verlauf, mehr = cosZeitAlle, zeigen2 = mehr ? tage : tage.slice(0, TAGE);
     const kq2 = tage.reduce((n2, t2) => n2 + t2.n, 0), erl = tage.reduce((n2, t2) => n2 + t2.schritte.length, 0);
     const summe = tage.length ? kq2 + " Kästchen · " + erl + (erl === 1 ? " Schritt abgehakt" : " Schritte abgehakt") : "noch nichts";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pj-ab pj-verlauf" + (auf2 ? " auf" : ""), children: [
@@ -41490,7 +41694,7 @@ img.ProseMirror-separator {
     /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "19", cy: "12", r: "1.8" })
   ] });
   function Kopf$3({ p: p2, b, wahl, tempo }) {
-    const auf2 = wahl && !!Z$1.auf.wahl, name = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    const auf2 = wahl && !!Z$2.auf.wahl, name = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "pj-punkt" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p2.name })
     ] });
@@ -41548,7 +41752,7 @@ img.ProseMirror-separator {
   function Modul({ p: p2, m: m2, dran, auf: auf2, farbe: farbe2, alle: alle2, ziehen }) {
     const modell = F.cosModellAn(), t2 = F.cosModulText(m2), sort = pjm.sort === m2.id, kurz2 = pjm.hakKurz, alleSchritte = m2.offen.slice();
     if (kurz2 && Date.now() - kurz2.t < 4e3) {
-      const s = Z$1.C.schritte.find((x2) => x2.id === kurz2.sid);
+      const s = Z$2.C.schritte.find((x2) => x2.id === kurz2.sid);
       if (s && m2.erledigt.indexOf(s) >= 0) alleSchritte.unshift({ kurz: true, s });
     }
     const [feld, setFeld] = React$2.useState(false);
@@ -41580,7 +41784,7 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-kreis an", children: HAKEN }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pj-sz-t", children: x2.s.titel }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModHakenZurueck(), children: "Rückgängig" })
-        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (dran && x2 === m2.offen[0] ? " erst" : "") + (sort ? " bearb" : "") + (Z$1.frisch[x2.id] && Date.now() - Z$1.frisch[x2.id] < 1500 ? " frisch" : ""), ...sort ? { "data-zieh": "s", "data-id": x2.id } : {}, children: [
+        ] }, "k" + x2.s.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-sz" + (dran && x2 === m2.offen[0] ? " erst" : "") + (sort ? " bearb" : "") + (Z$2.frisch[x2.id] && Date.now() - Z$2.frisch[x2.id] < 1500 ? " frisch" : ""), ...sort ? { "data-zieh": "s", "data-id": x2.id } : {}, children: [
           sort && m2.offen.length > 1 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff pj-sz-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Reihenfolge von " + x2.titel + " ändern. Ziehen oder Pfeiltasten", children: GRIFF }) : null,
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(x2.id), "aria-label": "abhaken: " + x2.titel }),
           sort ? /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -41707,7 +41911,7 @@ img.ProseMirror-separator {
   function Module({ p: p2, b, farbe: farbe2 }) {
     const md2 = F.cosModellAn() ? F.cosModulDran(p2) : null, dran = md2 ? b.mods.find((m2) => m2.id === md2.id) : b.mods.find((m2) => m2.offen.length);
     const auf2 = F.cosModOffen(p2), offene = b.mods.filter((m2) => !m2.fertig), fertige = b.mods.filter((m2) => m2.fertig), alle2 = b.mods.filter((o) => !o.allg);
-    const fAuf = Z$1.auf.modFertig === void 0 ? fertige.some((m2) => auf2.indexOf(m2.id) >= 0) : !!Z$1.auf.modFertig;
+    const fAuf = Z$2.auf.modFertig === void 0 ? fertige.some((m2) => auf2.indexOf(m2.id) >= 0) : !!Z$2.auf.modFertig;
     const ziehen = F.cosModellAn() && offene.filter((m2) => !m2.allg).length > 1, dn = pjm.dranNeu;
     const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe: farbe2, alle: alle2, ziehen }, m2.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pj-module", children: [
@@ -41756,24 +41960,24 @@ img.ProseMirror-separator {
     ] });
   }
   function vorChief() {
-    if (Z$1.zieh) {
-      Z$1.spaeter = true;
+    if (Z$2.zieh) {
+      Z$2.spaeter = true;
       return false;
     }
     if (notizTippt()) {
-      Z$1.spaeter = true;
+      Z$2.spaeter = true;
       return false;
     }
     A$2.kopf({ titel: "Chief of Staff", datum: "KW " + F.cosKw() });
     return true;
   }
   function chiefWoche() {
-    return Z$1.macAnsicht === "woche";
+    return Z$2.macAnsicht === "woche";
   }
   const Woche = ({ mac: mac2 }) => F.cosRasterAn() ? /* @__PURE__ */ jsxRuntimeExports.jsx(WocheBand, { mac: mac2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte, {});
   function Chief() {
-    const C2 = Z$1.C;
-    if (Z$1.fehlt && !C2) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
+    const C2 = Z$2.C;
+    if (Z$2.fehlt && !C2) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Der Server kennt den Chief of Staff noch nicht." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: 'Einmal im Terminal: ./bereitstellen.sh server "Chief of Staff"' })
     ] });
@@ -41783,10 +41987,10 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(RundeLink, {})
     ] });
     const alt = F.cosServerAlt() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-hinweis", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Der Server ist noch alt, Bearbeiten geht erst danach. Einmal: ./bereitstellen.sh server" }) }) : null;
-    let offenP = Z$1.projekt ? F.cosPid(Z$1.projekt) : null;
+    let offenP = Z$2.projekt ? F.cosPid(Z$2.projekt) : null;
     if (!offenP) {
       offenP = C2.projekte.find((p2) => p2.status === "aktiv") || C2.projekte[0] || null;
-      Z$1.projekt = offenP ? offenP.id : null;
+      Z$2.projekt = offenP ? offenP.id : null;
     }
     const spalten2 = A$2.macSpalten();
     const seite = offenP ? /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt, { p: offenP, spalten: spalten2, ueber: /* @__PURE__ */ jsxRuntimeExports.jsx(UeberKarte, {}) }, offenP.id) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
@@ -41794,7 +41998,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Leg dein erstes an." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link pj-neu", onClick: () => F.cosProjektNeu(), children: "+ Projekt" })
     ] });
-    const an = Z$1.macAnsicht, knopf = (a, text) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: an === a ? "an" : "", onClick: () => F.cosMacZeig(a), "aria-pressed": String(an === a), children: text });
+    const an = Z$2.macAnsicht, knopf = (a, text) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: an === a ? "an" : "", onClick: () => F.cosMacZeig(a), "aria-pressed": String(an === a), children: text });
     const heuteVn = morgenAn() ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Vornehmen, {});
     const woche = spalten2 < 2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       heuteVn,
@@ -42986,7 +43190,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Schritt({ b }) {
-    const d = b.d, C2 = Z$1.C, s = C2.schritte.find((x2) => x2.id === b.sid), p2 = s && F.cosNachName(s.projekt);
+    const d = b.d, C2 = Z$2.C, s = C2.schritte.find((x2) => x2.id === b.sid), p2 = s && F.cosNachName(s.projekt);
     if (!s || !p2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Schritt", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Den Schritt gibt es nicht mehr." })
@@ -43059,7 +43263,7 @@ img.ProseMirror-separator {
     ] });
   }
   function ProjektBlatt({ b }) {
-    const d = b.d, C2 = Z$1.C;
+    const d = b.d, C2 = Z$2.C;
     const aktiv = C2.projekte.filter((p2) => p2.status === "aktiv"), rang2 = aktiv.findIndex((p2) => p2.id === d.id) + 1;
     const offen2 = b.neu ? 0 : F.cosZahlen(F.cosPid(d.id) ? F.cosPid(d.id).name : d.name).offen;
     const artModus = !d.deadline ? "keine" : d.art === "extern" ? "extern" : "ziel";
@@ -43132,7 +43336,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Zerlegen({ b }) {
-    const C2 = Z$1.C, s = C2.schritte.find((x2) => x2.id === b.sid), p2 = s && F.cosNachName(s.projekt);
+    const C2 = Z$2.C, s = C2.schritte.find((x2) => x2.id === b.sid), p2 = s && F.cosNachName(s.projekt);
     if (!s || !p2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Zerlegen", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Den Schritt gibt es nicht mehr." })
@@ -43186,7 +43390,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Weiter({ b }) {
-    const C2 = Z$1.C, s = C2.schritte.find((x2) => x2.id === b.sid), p2 = F.cosPid(b.pid), z2 = b.zid ? C2.schritte.find((x2) => x2.id === b.zid) : null;
+    const C2 = Z$2.C, s = C2.schritte.find((x2) => x2.id === b.sid), p2 = F.cosPid(b.pid), z3 = b.zid ? C2.schritte.find((x2) => x2.id === b.zid) : null;
     const kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-bk", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
@@ -43206,14 +43410,14 @@ img.ProseMirror-separator {
       ] }),
       ok2
     ] });
-    if (!z2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    if (!z3) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Kein offener Schritt mehr" + (p2 ? " in " + p2.name : "") + "." }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-unten", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-primaer", onClick: () => F.cosWeiterFertig(), children: "Projekt durch" }) })
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       kopf2,
-      z2 !== s ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Geht an den nächsten Schritt: " + z2.titel }) : null,
+      z3 !== s ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Geht an den nächsten Schritt: " + z3.titel }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "cbWeiterBei", children: "Wo steigst du das nächste Mal ein?" }),
         feld(200)
@@ -43222,7 +43426,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Sitzung({ b }) {
-    const C2 = Z$1.C, bl2 = b.key ? F.bloeckeVon(A$2.heute()).find((x2) => x2.key === b.key) : null;
+    const C2 = Z$2.C, bl2 = b.key ? F.bloeckeVon(A$2.heute()).find((x2) => x2.key === b.key) : null;
     const s = b.sid ? C2.schritte.find((x2) => x2.id === b.sid) : null, p2 = s && F.cosNachName(s.projekt);
     if (b.key && !bl2 || !b.key && !s) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Wann?", fertig: null }),
@@ -43546,7 +43750,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Art, { b });
   }
   function ChiefBlatt({ zug: zug2, neu: neu2 }) {
-    const b = Z$1.blatt;
+    const b = Z$2.blatt;
     const nurZu = b && ["zerlegen", "sitzung", "einplanen", "taskwann", "inhalt", "morgen", "taskk"].indexOf(b.art) >= 0;
     const hg2 = !b || b.art === "weiter" ? null : nurZu ? () => F.cosBlattZu() : () => F.cosBlattFertig();
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Blatt, { ort: "cosBlatt", art: "cos-blatt", auf: !!b, neu: neu2, zug: zug2, hg: hg2, label: b ? b.titel || "Bearbeiten" : void 0, fokus: b && b.fokus, fokusMs: 60, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-griffleiste" }), children: b ? /* @__PURE__ */ jsxRuntimeExports.jsx(ChiefBlattInhalt, { b }) : null });
@@ -43878,7 +44082,7 @@ img.ProseMirror-separator {
       bonus ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "bonus", children: bonus }) : null
     ] });
   }
-  function Fenster({ z: z2 }) {
+  function Fenster({ z: z3 }) {
     const plan2 = PL.plan, h2 = A$2.heute(), m2 = A$2.tagPlus(h2, 1);
     const anzahl2 = plan2.belegt && plan2.belegt.tag === plan2.tag ? plan2.belegt.liste.filter((x2) => x2.art === "block").length : PL.bloeckeVon(plan2.tag).length;
     const anders = !plan2.nach && plan2.tag !== h2 && plan2.tag !== m2;
@@ -43896,8 +44100,8 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bereich", children: "Wie lange" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wahl raster", children: [
-          plan2.dauern.map((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z2.weich, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { "data-min": d, className: plan2.min === d ? "an" : "", onClick: () => PL.setzen("min", d), children: PL.dauerKurz(d) }) }, d)),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z2.weich, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(WertNach, { weich, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          plan2.dauern.map((d) => /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z3.weich, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { "data-min": d, className: plan2.min === d ? "an" : "", onClick: () => PL.setzen("min", d), children: PL.dauerKurz(d) }) }, d)),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z3.weich, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(WertNach, { weich, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
             Eingabe,
             {
               type: "time",
@@ -43920,20 +44124,20 @@ img.ProseMirror-separator {
               /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "date", min: h2, defaultValue: anders ? plan2.tag : "", beiAenderung: (v2) => PL.tagFrei(v2), "aria-label": "Anderer Tag" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z2.weich, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", id: "startFrei", className: "dauerfrei" + (plan2.start ? " an" : ""), step: "300", defaultValue: plan2.start, beiAenderung: (v2) => PL.start(v2), "aria-label": "Eigene Startzeit" }) })
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z3.weich, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", id: "startFrei", className: "dauerfrei" + (plan2.start ? " an" : ""), step: "300", defaultValue: plan2.start, beiAenderung: (v2) => PL.start(v2), "aria-label": "Eigene Startzeit" }) })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "leisteBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z2.leiste, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste, {}, z2.leiste) }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "leisteBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z3.leiste, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste, {}, z3.leiste) }) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bereich", children: "Was" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "planWasBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z2.was, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(WasBox, {}, z2.was) }) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { id: "planWasBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z3.was, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(WasBox, {}, z3.was) }) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bereich", children: "Erster Schritt" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", placeholder: "Was tust du in den ersten 5 Minuten?", defaultValue: plan2.schritt, onInput: (e) => PL.text("schritt", e.target.value) })
       ] }),
       anzahl2 >= 3 && !plan2.nach ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "warnung", children: "An dem Tag stehen schon " + anzahl2 + " Blöcke. Mehr als drei sind meist zu viel." }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z2.knopf, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf, {}) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Teil, { z: z3.knopf, mach: () => /* @__PURE__ */ jsxRuntimeExports.jsx(Knopf, {}) })
     ] });
   }
   function WertNach({ weich, children }) {
@@ -43947,8 +44151,8 @@ img.ProseMirror-separator {
     });
     return children;
   }
-  function PlanFenster({ z: z2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Fenster, { z: z2 }, z2.ganz);
+  function PlanFenster({ z: z3 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Fenster, { z: z3 }, z3.ganz);
   }
   const STIFT = /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { width: "15", height: "15", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M4 20h4L19 9l-4-4L4 16v4z" }),
@@ -43961,13 +44165,13 @@ img.ProseMirror-separator {
     /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M9 7V4h6v3" })
   ] });
   function Waehlen({ t: t2, i: i2, an, dr, hoch }) {
-    const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "", z2 = [];
+    const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "", z3 = [];
     const ic2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-ic " + (ja2 ? "gruen" : "leer"), children: ja2 ? "✓" : "" });
     const st = PL.stufe(t2), mitStufe = ja2 && PL.stufeVorher();
     const morgen2 = PL.hwahl && PL.hwahl.tag > A$2.heute();
     const p2 = PL.offenPunkte(Object.assign({}, t2, { stufe: st }, dr ? { d: 1 } : { d: 0 }, morgen2 ? { v: 1 } : {}));
     const rechts = mitStufe ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st, children: "+" + p2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: t2 });
-    z2.push(
+    z3.push(
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-wahl", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "hz-row2" + temp + (mitStufe || hatAltPill(t2) ? " mit-alt" : ""), onClick: () => PL.wahlTippen(i2), children: [
           ic2,
@@ -43978,26 +44182,26 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf tw-flamme" + (dr ? " an" : ""), onClick: () => PL.dringendUmschalten(i2), "aria-label": dr ? "Raus aus Muss bald" : "Muss bald", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, { an: dr }) })
       ] }, "t" + i2)
     );
-    if (mitStufe) z2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen tw-stufen", children: PL.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => PL.stufeSetzen(i2, n2), children: [
+    if (mitStufe) z3.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stufen tw-stufen", children: PL.STUFEN.map(([n2, nm]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: st === n2 ? "an" : "", onClick: () => PL.stufeSetzen(i2, n2), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: nm }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + n2 })
     ] }, n2)) }, "s" + i2));
-    return z2;
+    return z3;
   }
   function Dringend() {
     const w2 = PL.hwahl, an = w2.an[w2.tag];
     if (w2.tasks === null || !an || w2.bearbeiten) return null;
-    const dr = PL.dringend(), z2 = [];
+    const dr = PL.dringend(), z3 = [];
     dr.forEach((ref, k2) => {
       const i2 = w2.tasks.findIndex((t2) => t2.ref === ref);
-      if (i2 >= 0) z2.push(...Waehlen({ t: w2.tasks[i2], i: i2, an, dr: true, hoch: k2 > 0 }));
+      if (i2 >= 0) z3.push(...Waehlen({ t: w2.tasks[i2], i: i2, an, dr: true, hoch: k2 > 0 }));
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte tw-dringend", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-kopf", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "bereich", children: "Muss bald" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: dr.length + " von " + (typeof window.dringendMax === "function" ? window.dringendMax() : PL.DRINGEND_MAX) })
       ] }),
-      z2.length ? z2 : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Tipp die Flamme an einem Task. Dann steht er immer über deinen Tasks für heute, bis er erledigt ist." })
+      z3.length ? z3 : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Tipp die Flamme an einem Task. Dann steht er immer über deinen Tasks für heute, bis er erledigt ist." })
     ] });
   }
   function Lueften() {
@@ -44033,12 +44237,12 @@ img.ProseMirror-separator {
     });
     const auf2 = { has: (l2) => aufG.has(l2) || !bearb && !!gewaehlt[l2] && !zu.has(l2) };
     let letzte2 = null;
-    const z2 = [];
+    const z3 = [];
     w2.tasks.forEach((t2, i2) => {
       if (dr.has(t2.ref)) return;
       if (t2.liste !== letzte2) {
         const offen2 = auf2.has(t2.liste);
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste, !offen2), "aria-expanded": offen2, children: [
+        z3.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "unterkopf tw-liste-k" + (offen2 ? " auf" : ""), onClick: () => PL.listeAuf(t2.liste, !offen2), "aria-expanded": offen2, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.liste }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-zahl", children: zahl2[t2.liste] + (gewaehlt[t2.liste] ? " · " + gewaehlt[t2.liste] + " gewählt" : "") }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tw-pfeil", children: offen2 ? "⌃" : "⌄" })
@@ -44049,12 +44253,12 @@ img.ProseMirror-separator {
       const ja2 = an.has(t2.ref), temp = t2.temp ? " tw-temp" : "";
       const ic2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "hz-ic " + (ja2 ? "gruen" : "leer"), children: ja2 ? "✓" : "" });
       if (!bearb) {
-        z2.push(...Waehlen({ t: t2, i: i2, an, dr: false, hoch: null }));
+        z3.push(...Waehlen({ t: t2, i: i2, an, dr: false, hoch: null }));
         return;
       }
       const unter = t2.unter ? " unter" : "";
       if (w2.edit === t2.ref) {
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter, children: [
+        z3.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter, children: [
           ic2,
           /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "twEdit", defaultValue: t2.titel, enterKeyHint: "done", onKeyDown: (e) => PL.taste(e.nativeEvent), onBlur: () => PL.editFertig(true) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
@@ -44062,7 +44266,7 @@ img.ProseMirror-separator {
         ] }, "e" + i2));
         return;
       }
-      z2.push(
+      z3.push(
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter + temp, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => PL.wahlTippen(i2), children: ic2 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-titel", onClick: () => PL.edit(i2), children: t2.titel }),
@@ -44072,13 +44276,13 @@ img.ProseMirror-separator {
       );
       if (w2.frage === t2.ref) {
         const n2 = PL.unterZahl(i2);
-        z2.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-frage", children: [
+        z3.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-frage", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Mit " + n2 + " Unteraufgabe" + (n2 === 1 ? "" : "n") + " löschen?" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => PL.weg(i2), children: "Löschen" })
         ] }, "f" + i2));
       }
     });
-    return z2;
+    return z3;
   }
   function Inhalt() {
     const w2 = PL.hwahl, h2 = A$2.heute(), m2 = A$2.tagPlus(h2, 1), an = w2.an[w2.tag], l2 = PL.liste();
@@ -44118,8 +44322,8 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "planknopf", onClick: () => PL.wahlFertig(), disabled: !!w2.sendet, children: "Übernehmen" })
     ] });
   }
-  function TasksVormerken({ z: z2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Inhalt, {}, z2.ganz);
+  function TasksVormerken({ z: z3 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Inhalt, {}, z3.ganz);
   }
   const Z = { ganz: 0, leiste: 0, was: 0, knopf: 0, weich: 0 };
   function planenTeil(teil2) {
@@ -44134,8 +44338,8 @@ img.ProseMirror-separator {
       if (platz2) platz2.classList.toggle("offen", offen2);
     });
     if (!platz2 || !offen2) return null;
-    const z2 = Object.assign({}, Z);
-    return reactDomExports.createPortal(PL.hwahl ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksVormerken, { z: z2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PlanFenster, { z: z2 }), platz2);
+    const z3 = Object.assign({}, Z);
+    return reactDomExports.createPortal(PL.hwahl ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksVormerken, { z: z3 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PlanFenster, { z: z3 }), platz2);
   }
   function uhr(m2) {
     const u2 = F.cosUhr(m2);
@@ -44158,17 +44362,17 @@ img.ProseMirror-separator {
     );
   }
   function Raster() {
-    Z$1.C;
-    const w2 = Z$1.rasWoche, diese = w2 === "jetzt", tage = F.cosRasTage(w2), h2 = A$2.heute(), kap = F.cosKap();
-    const proj = F.cosRasZeilen(), rw = Z$1.rasWahl, sel = rw && rw.w === w2 ? rw : null;
-    const istWahl = (z2, iso) => sel && sel.z === z2 && sel.iso === iso;
-    const zelle2 = (z2, iso, i2, text, extra, groesse, label2) => {
+    Z$2.C;
+    const w2 = Z$2.rasWoche, diese = w2 === "jetzt", tage = F.cosRasTage(w2), h2 = A$2.heute(), kap = F.cosKap();
+    const proj = F.cosRasZeilen(), rw = Z$2.rasWahl, sel = rw && rw.w === w2 ? rw : null;
+    const istWahl = (z3, iso) => sel && sel.z === z3 && sel.iso === iso;
+    const zelle2 = (z3, iso, i2, text, extra, groesse, label2) => {
       const we2 = i2 > 4;
       let css = extra || (we2 ? "background:var(--ras-we);color:var(--ras-we-text)" : "background:var(--chip);color:var(--text)");
-      if (istWahl(z2, iso)) css += ";box-shadow:inset 0 0 0 2px var(--akzent)";
-      const klick = z2 === "summe" || z2 === "erg" ? null : () => F.cosRasWaehle(z2, iso);
-      const kl2 = z2 === "start" ? "start" : z2 === "summe" || z2 === "erg" ? z2 : "menge";
-      return /* @__PURE__ */ jsxRuntimeExports.jsx(Zelle, { css, text, label: label2 + " " + K.RAS_KURZ[i2] + " " + F.cosDatum(iso), klick, groesse, kl: kl2 }, z2 + iso);
+      if (istWahl(z3, iso)) css += ";box-shadow:inset 0 0 0 2px var(--akzent)";
+      const klick = z3 === "summe" || z3 === "erg" ? null : () => F.cosRasWaehle(z3, iso);
+      const kl2 = z3 === "start" ? "start" : z3 === "summe" || z3 === "erg" ? z3 : "menge";
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(Zelle, { css, text, label: label2 + " " + K.RAS_KURZ[i2] + " " + F.cosDatum(iso), klick, groesse, kl: kl2 }, z3 + iso);
     };
     const tagKl = (iso, i2) => "ras-tag" + (diese && iso === h2 ? " heute" : i2 > 4 ? " we" : "");
     const zeilen = [/* @__PURE__ */ jsxRuntimeExports.jsx("span", {}, "leer"), ...tage.map((iso, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: tagKl(iso, i2), children: K.RAS_KURZ[i2] }, "t" + i2))];
@@ -44239,7 +44443,7 @@ img.ProseMirror-separator {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-gitter", children: zeilen }),
       auswahl,
-      auswahl && Date.now() - Z$1.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
+      auswahl && Date.now() - Z$2.vnHinweis < 8e3 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ras-hinweis", role: "status", children: K.HINWEIS_JOKER }) : null,
       fuss
     ] });
   }
@@ -44391,17 +44595,17 @@ img.ProseMirror-separator {
     ] });
   }
   const NOTIZ_PROBE = "## Szene 34\nIbo geht **allein** zum Auto.\n- kürzen\n- Mireya fragen\nAlter Text bleibt, wie er ist.";
-  const aktivP = () => Z$1.C && Z$1.C.projekte.find((p2) => p2.status === "aktiv") || null;
+  const aktivP = () => Z$2.C && Z$2.C.projekte.find((p2) => p2.status === "aktiv") || null;
   function rasterZellen(el2) {
     const tmp = document.createElement("div"), r2 = createRoot(tmp), seen = {};
     reactDomExports.flushSync(() => r2.render(/* @__PURE__ */ jsxRuntimeExports.jsx(Raster, {})));
-    const z2 = [...tmp.querySelectorAll(".ras-z")].filter((e) => {
+    const z3 = [...tmp.querySelectorAll(".ras-z")].filter((e) => {
       const k2 = e.className + "|" + e.getAttribute("style");
       if (seen[k2]) return false;
       seen[k2] = 1;
       return true;
     });
-    el2.innerHTML = '<div class="ras-gitter" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + z2.slice(0, 12).map((e) => e.outerHTML).join("") + "</div>";
+    el2.innerHTML = '<div class="ras-gitter" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + z3.slice(0, 12).map((e) => e.outerHTML).join("") + "</div>";
     r2.unmount();
   }
   function fokusStueck(el2, was) {
@@ -44453,7 +44657,7 @@ img.ProseMirror-separator {
       return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sieben, { f: g }) : null;
     },
     "blatt:schritt": () => {
-      const sch = (Z$1.C.schritte || []).find((x2) => x2.status !== "fertig") || Z$1.C.schritte[0];
+      const sch = (Z$2.C.schritte || []).find((x2) => x2.status !== "fertig") || Z$2.C.schritte[0];
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-blatt offen wb-blatt", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-blatt-hg" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-blatt-in", role: "dialog", "aria-modal": "true", "aria-label": "Schritt", children: [
@@ -44469,7 +44673,7 @@ img.ProseMirror-separator {
     "chief:projekt-handy": () => aktivP() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt, { p: aktivP(), spalten: 1 }) : null,
     "chief:projekt-mac": () => aktivP() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt, { p: aktivP(), spalten: 2 }) : null,
     "blatt:morgen": () => {
-      const proj = (Z$1.C.projekte || []).filter((p2) => p2.status === "aktiv" && p2.bereich !== "System"), menge = {};
+      const proj = (Z$2.C.projekte || []).filter((p2) => p2.status === "aktiv" && p2.bereich !== "System"), menge = {};
       proj.forEach((p2, i2) => {
         menge[p2.id] = i2 < 3 ? 2 : 0;
       });
@@ -44514,7 +44718,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx(Kq, { farbe: f2, klasse: "ue" })
       ] });
       else if (kl2 === "schritt") {
-        const sch = (Z$1.C.schritte || []).find((x2) => x2.status !== "fertig") || Z$1.C.schritte[0];
+        const sch = (Z$2.C.schritte || []).find((x2) => x2.status !== "fertig") || Z$2.C.schritte[0];
         teil2 = /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "kr", children: schrittKq(sch, f2, F.cosMin(sch, F.cosAlleBloecke())) });
       } else {
         const tl2 = t2 === "" ? null : Number(t2);
@@ -44588,7 +44792,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612180903';
+const PWA_VERSION = '202612181138';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48127,7 +48331,8 @@ function nameVon(f) { return f.spalte.replace(' 1/10', ''); }
 /* 17.12.2026 (Alltags-Prüfung 2-04): wer nicht auf heute steht, liest den Tag in jeder Meldung ("Stimmung 8 für gestern gespeichert") */
 function tagWort(iso) { const t = iso || tagIso, h = heute(); return t === h ? '' : t === tagPlus(h, -1) ? ' für gestern' : ' für ' + label(t); }
 
-function setzen(id, wert, ohneVerlauf) {
+/* zeitMs (18.12.2026, Zeitrad in Im Moment): Drinks und Ott mit nachgetragener Uhrzeit statt jetzt */
+function setzen(id, wert, ohneVerlauf, zeitMs) {
   const f = feldVon(id);
   if (f.typ === 'zahl' && wert < 0) wert = 0;
   if (!ohneVerlauf) {
@@ -48140,12 +48345,12 @@ function setzen(id, wert, ohneVerlauf) {
   let lauf = null;   // Antwort des Servers: wahr, wenn gespeichert
   if (ueberKoe) {
     const d = (Number(wert) || 0) - (Number(wertVon(f.spalte)) || 0);
-    for (let k = 0; k < Math.abs(d); k++) { lauf = d > 0 ? koePlus('drink', true, undefined, f.spalte) : koeMinus('drink', true, f.spalte); }
+    for (let k = 0; k < Math.abs(d); k++) { lauf = d > 0 ? koePlus('drink', true, zeitMs, f.spalte) : koeMinus('drink', true, f.spalte); }
   }
   // Ott seit 01.12.2026 mit Uhrzeit: Ja merkt die Uhrzeit (Signale) und setzt die Spalte in derselben Anfrage, Nein nimmt alle Uhrzeiten des Tages zurück
   const ueberOtt = f.typ === 'kaestchen' && kleinName(f) === 'ott' && !koeFehlt && tagIso >= OTT_AB;
   if (ueberOtt && (wert === true) !== (wertVon(f.spalte) === true)) {
-    if (wert === true) lauf = koePlus('ott', true, undefined, f.spalte);
+    if (wert === true) lauf = koePlus('ott', true, zeitMs, f.spalte);
     else for (let k = Math.max(1, koeAnzahl('ott')); k > 0; k--) lauf = koeMinus('ott', true, f.spalte);
   }
   const vor = ansicht === 'sensi' ? tagWertRechnen(tagIso, tagIso === heute() && tagIso >= ZEIT_AB ? fokusTagMin(tagIso) : undefined) : null;
@@ -48468,7 +48673,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 09:03</div>
+<div id="testband">TEST 11:38</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
