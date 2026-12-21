@@ -40626,11 +40626,15 @@ img.ProseMirror-separator {
     sichern(o);
   }
   const REITER = ["tag", "rueck", "sensi", "chief"];
+  function reiterListe(spalten2) {
+    return spalten2 < 2 ? REITER : REITER.filter((x2) => x2 !== "rueck");
+  }
   function reiterArt(spalten2) {
     return spalten2 < 2 ? "reiter-handy" : "reiter-mac";
   }
   function reiter(spalten2) {
-    return anwenden(reiterArt(spalten2), [REITER], REITER)[0];
+    const l2 = reiterListe(spalten2);
+    return anwenden(reiterArt(spalten2), [l2], l2)[0];
   }
   const tagArt = (spalten2) => spalten2 < 2 ? "tag-handy" : "tag-mac" + spalten2;
   function imBearbeiten() {
@@ -40743,7 +40747,7 @@ img.ProseMirror-separator {
       const neu2 = knoepfe.map((b) => b.dataset.reiter);
       neu2.splice(k2, 0, z3.id);
       if (neu2.join() === reiter(z3.n).join()) return;
-      speichern(reiterArt(z3.n), [neu2], [REITER]);
+      speichern(reiterArt(z3.n), [neu2], [reiterListe(z3.n)]);
       A$2.haptik();
       gerust();
     };
@@ -40778,7 +40782,7 @@ img.ProseMirror-separator {
       fn();
     };
     const K2 = {
-      tag: ["navTag", a === "tag" || a === "koe", ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
+      tag: ["navTag", a === "tag" || a === "koe" || a === "woche" && n2 > 1, ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
       rueck: ["navRueck", a === "woche", false, () => A$2.wocheOeffnen(), "Rückblick"],
       sensi: ["navSensi", a === "sensi", false, () => {
         if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
@@ -41103,85 +41107,6 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function vorTag() {
-    A$2.tagKopf(false);
-    if (!A$2.werteVon()) return;
-    if (A$2.tagIso === A$2.heute()) vorladen(A$2.tagIso);
-    laden(A$2.tagIso, false);
-    sportLaden();
-  }
-  function teil(b, titel, ohneTasks) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0 }),
-      b.bloecke && ohneTasks !== true ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
-    ] }, b.name);
-  }
-  function standard(n2, rest, unten) {
-    if (n2 < 2) return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", "eingetragen", "koerper", ...rest, ...unten]];
-    if (n2 === 3) return [["ein", "jetzt"], ["tageszahl", "notizen", ...rest, ...unten], ["tasks", "eingetragen", "moment", "koerper"]];
-    return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", ...unten], ["eingetragen", "koerper", ...rest]];
-  }
-  function Tag() {
-    if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
-    const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
-    const oben = P2.felder.filter((f2) => f2.typ === "oben" && !A$2.koeFeld(f2));
-    const kopf2 = gross.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Tageszahl, { f: f2, oben }, f2.spalte));
-    const listen = offeneListen(oben).map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(ListenKarte, { o }, "l" + o.spalte));
-    const alle2 = bereicheBilden(false);
-    const fokus = alle2.filter((b) => b.bloecke), unten = alle2.filter((b) => b.unten && !b.bloecke);
-    const name = (b) => String(b.name || "").toLowerCase();
-    const karten = alle2.filter((b) => !b.bloecke && !b.unten);
-    const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
-    const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
-    const koe = koeTeile();
-    const einFelder = [].concat(...kopfK.map((b) => b.felder)).concat(koe.eingetragen);
-    const n2 = spalten();
-    const ab2 = (titel) => /* @__PURE__ */ jsxRuntimeExports.jsx(Abschnitt, { titel }, "ab-" + titel);
-    const TITEL = { geld: "Ausgaben" };
-    const T2 = {};
-    const setz = (id2, nameA, inhalt22) => {
-      if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
-    };
-    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, ...listen] : listen);
-    setz("ein", "Hinweis Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein")]);
-    setz("jetzt", "Jetzt", fokus.length ? [ab2("Jetzt"), ...fokus.map((b) => teil(b, void 0, true))] : []);
-    setz("tasks", "Tasks", fokus.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
-    setz("notizen", "Notizen", notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : []);
-    setz("moment", "Im Moment", [ab2("Im Moment"), ...koe.moment]);
-    setz("eingetragen", "Eingetragen", einFelder.length ? [ab2("Eingetragen"), /* @__PURE__ */ jsxRuntimeExports.jsx(Eingetragen, { felder: einFelder, farbe: kopfK.length ? kopfK[0].farbe : void 0 }, "eingetragen")] : []);
-    setz("koerper", "Körper", koe.koerper.length ? [ab2("Körper"), ...koe.koerper] : []);
-    const restIds = rest.map((b) => {
-      const id2 = "b:" + name(b);
-      setz(id2, b.name, [ab2(b.name), teil(b, TITEL[name(b)])]);
-      return id2;
-    });
-    const untenIds = unten.map((b) => {
-      const id2 = "u:" + name(b);
-      setz(id2, b.name, [teil(b)]);
-      return id2;
-    });
-    const std = standard(n2, restIds, untenIds), art = tagArt(n2);
-    const sp = anwenden(art, std, Object.keys(T2));
-    const schluss = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(AnordnenLink, {}),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
-    ] });
-    if (imBearbeiten()) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Anordnen, { art, standard: std, spalten: sp.map((x2) => x2.map((id2) => ({ id: id2, name: T2[id2].name, inhalt: T2[id2].inhalt }))), n: n2 }),
-      schluss
-    ] });
-    const inhalt2 = sp.map((x2) => [].concat(...x2.map((id2) => T2[id2].inhalt)));
-    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      inhalt2[0],
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
-      schluss
-    ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: inhalt2, klasse: "tag-spalten" }),
-      schluss
-    ] });
-  }
   const SCHWELLE = {
     abendGelb: 3,
     abendRot: 5,
@@ -41360,6 +41285,86 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
+  function vorTag() {
+    A$2.tagKopf(false);
+    if (!A$2.werteVon()) return;
+    if (A$2.tagIso === A$2.heute()) vorladen(A$2.tagIso);
+    laden(A$2.tagIso, false);
+    sportLaden();
+  }
+  function teil(b, titel, ohneTasks) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { b, titel: typeof titel === "string" ? titel : void 0 }),
+      b.bloecke && ohneTasks !== true ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
+    ] }, b.name);
+  }
+  function standard(n2, rest, unten) {
+    if (n2 < 2) return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", "eingetragen", "koerper", ...rest, ...unten]];
+    if (n2 === 3) return [["ein", "jetzt"], ["tageszahl", "notizen", "woche", ...rest, ...unten], ["tasks", "eingetragen", "moment", "koerper"]];
+    return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", "woche", ...unten], ["eingetragen", "koerper", ...rest]];
+  }
+  function Tag() {
+    if (!A$2.werteVon()) return /* @__PURE__ */ jsxRuntimeExports.jsx(LeerKarte, {});
+    const P2 = A$2.P, gross = P2.felder.filter((f2) => f2.typ === "gross");
+    const oben = P2.felder.filter((f2) => f2.typ === "oben" && !A$2.koeFeld(f2));
+    const kopf2 = gross.map((f2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Tageszahl, { f: f2, oben }, f2.spalte));
+    const listen = offeneListen(oben).map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(ListenKarte, { o }, "l" + o.spalte));
+    const alle2 = bereicheBilden(false);
+    const fokus = alle2.filter((b) => b.bloecke), unten = alle2.filter((b) => b.unten && !b.bloecke);
+    const name = (b) => String(b.name || "").toLowerCase();
+    const karten = alle2.filter((b) => !b.bloecke && !b.unten);
+    const kopfK = karten.filter((b) => name(b) === "kopf"), notizK = karten.filter((b) => name(b) === "notiz");
+    const rest = karten.filter((b) => kopfK.indexOf(b) === -1 && notizK.indexOf(b) === -1);
+    const koe = koeTeile();
+    const einFelder = [].concat(...kopfK.map((b) => b.felder)).concat(koe.eingetragen);
+    const n2 = spalten();
+    const ab2 = (titel) => /* @__PURE__ */ jsxRuntimeExports.jsx(Abschnitt, { titel }, "ab-" + titel);
+    const TITEL = { geld: "Ausgaben" };
+    const T2 = {};
+    const setz = (id2, nameA, inhalt22) => {
+      if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
+    };
+    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, ...listen] : listen);
+    setz("ein", "Hinweis Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein")]);
+    setz("jetzt", "Jetzt", fokus.length ? [ab2("Jetzt"), ...fokus.map((b) => teil(b, void 0, true))] : []);
+    setz("tasks", "Tasks", fokus.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
+    setz("notizen", "Notizen", notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : []);
+    setz("moment", "Im Moment", [ab2("Im Moment"), ...koe.moment]);
+    setz("eingetragen", "Eingetragen", einFelder.length ? [ab2("Eingetragen"), /* @__PURE__ */ jsxRuntimeExports.jsx(Eingetragen, { felder: einFelder, farbe: kopfK.length ? kopfK[0].farbe : void 0 }, "eingetragen")] : []);
+    if (n2 >= 2) setz("woche", "Woche", [ab2("Woche"), /* @__PURE__ */ jsxRuntimeExports.jsx(WocheKarte$1, {}, "woche")]);
+    setz("koerper", "Körper", koe.koerper.length ? [ab2("Körper"), ...koe.koerper] : []);
+    const restIds = rest.map((b) => {
+      const id2 = "b:" + name(b);
+      setz(id2, b.name, [ab2(b.name), teil(b, TITEL[name(b)])]);
+      return id2;
+    });
+    const untenIds = unten.map((b) => {
+      const id2 = "u:" + name(b);
+      setz(id2, b.name, [teil(b)]);
+      return id2;
+    });
+    const std = standard(n2, restIds, untenIds), art = tagArt(n2);
+    const sp = anwenden(art, std, Object.keys(T2));
+    const schluss = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(AnordnenLink, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(EintragBlatt, {})
+    ] });
+    if (imBearbeiten()) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Anordnen, { art, standard: std, spalten: sp.map((x2) => x2.map((id2) => ({ id: id2, name: T2[id2].name, inhalt: T2[id2].inhalt }))), n: n2 }),
+      schluss
+    ] });
+    const inhalt2 = sp.map((x2) => [].concat(...x2.map((id2) => T2[id2].inhalt)));
+    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      inhalt2[0],
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
+      schluss
+    ] });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: inhalt2, klasse: "tag-spalten" }),
+      schluss
+    ] });
+  }
   function vorWoche() {
     A$2.kopf({ titel: "Rückblick", datum: "" });
   }
@@ -41394,7 +41399,7 @@ img.ProseMirror-separator {
       woche,
       liste
     ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: n2 === 3 ? [woche, liste, []] : [woche, liste], klasse: "tag-spalten" });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: n2 === 3 ? [liste, [], []] : [liste, []], klasse: "tag-spalten" });
   }
   const morgenAn = () => F.cosRasterAn() && (!!F.cosPlanLesen(A$2.heute()) || F.cosNachtFrei(A$2.heute()));
   function Innen() {
@@ -45461,7 +45466,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612211222';
+const PWA_VERSION = '202612211252';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -49440,7 +49445,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:23</div>
+<div id="testband">TEST 12:52</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <style id="wbStil">
