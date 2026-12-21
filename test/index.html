@@ -45444,7 +45444,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612211222';
+const PWA_VERSION = '202612211145';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -45522,6 +45522,32 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     document.body.appendChild(k);
   }
   if (document.body) knopfAn(); else addEventListener('DOMContentLoaded', knopfAn);
+
+  /* Anordnung in live übernehmen (Sandro 21.12.2026: "Test Anordnung in live übernehmen", "Handy bleibt wie es ist"): kopiert die auf der
+     Testseite gezogene Anordnung für den Mac (tag-mac2, tag-mac3, reiter-mac) in den Speicher der Live-App im selben Browser.
+     Handy-Anordnungen bleiben in live, wie sie sind. Knopf nur, wenn die Testseite eine eigene Anordnung hat */
+  const ORDNUNG = 'zentrale_ordnung';
+  const json = t => { try { return JSON.parse(t || '{}') || {}; } catch (e) { return {}; } };
+  function ordnungUebernehmen() {
+    const test = json(lesen.call(localStorage, VOR + ORDNUNG)), live = json(lesen.call(localStorage, ORDNUNG));
+    const mac = Object.keys(test).filter(k => !/handy/.test(k));
+    if (!mac.length) { if (typeof melden === 'function') melden('Testseite: keine eigene Mac-Anordnung'); return; }
+    mac.forEach(k => { live[k] = test[k]; });
+    schreiben.call(localStorage, ORDNUNG, JSON.stringify(live));
+    if (typeof melden === 'function') melden('Mac-Anordnung in live übernommen. Live einmal neu laden.');
+  }
+  window.__ordnungUebernehmen = ordnungUebernehmen;
+  function ordnungKnopfAn() {
+    if (navigator.webdriver || lesen.call(localStorage, VOR + ORDNUNG) == null) return;
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.textContent = 'Anordnung in live';
+    k.setAttribute('aria-label', 'Mac-Anordnung der Testseite in die Live-App übernehmen');
+    k.style.cssText = 'position:fixed;right:var(--abstand-4);bottom:calc(env(safe-area-inset-bottom) + var(--abstand-10) * 3);z-index:99999;padding:var(--abstand-2) var(--abstand-5);border-radius:var(--radius-rund);font-size:var(--schrift-klein);font-weight:600;background:var(--meldung-grund);color:var(--weiss);opacity:.85';
+    k.addEventListener('click', ordnungUebernehmen);
+    document.body.appendChild(k);
+  }
+  if (document.body) ordnungKnopfAn(); else addEventListener('DOMContentLoaded', ordnungKnopfAn);
 
   /* ?szene=geraet (04.12., zwei Geräte): Knopf "Anderes Gerät: Pause" pausiert das laufende Kästchen in der Spielwelt, ohne dass diese
      Seite es merkt (wie das iPhone, wenn am Mac pausiert wurde). Danach hier Pause oder X: der Server lehnt ab, die App holt frisch.
@@ -49423,7 +49449,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:23</div>
+<div id="testband">TEST 11:45</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
