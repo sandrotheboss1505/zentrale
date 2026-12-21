@@ -6591,7 +6591,12 @@ function cosEinplanenFuersProjekt(b) {
   const t = String(b.neu || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   if (!t && b.ohne) return;
   cosBlattZu();
-  if (!t) { cosBlockFrei(b, COS_FARBEN[p.bereich] ? p.bereich : 'Sonstiges', p.name); return; }
+  if (!t) {   // 21.12.2026: ohne Aufgabe am nächsten offenen Schritt des Dran-Moduls (vorher Block nur mit Bereich, zählte nicht als Kästchen)
+    const m = cosModellAn() ? cosModulDran(p) : null, s = m && m.offen.length ? m.offen[0] : null;
+    if (b.jetzt) { cosModLos(p.id); return; }
+    if (s) { cosEinplanen([{ id: s.id, start: cosUhr(b.start), k: b.k, erinnern: b.erinnern !== false }]); return; }
+    cosBlockFrei(b, COS_FARBEN[p.bereich] ? p.bereich : 'Sonstiges', p.name); return;
+  }
   const neu = { id: cosId('s'), abschnitt: '', titel: t, k: b.k, fertigWenn: '', status: 'offen', weiterBei: '', wann: b.ohne || b.jetzt ? h : '', verschoben: 0, min: 0, bl: {}, modul: cosModulNeuZiel(p) };
   cosGruppe('Neue Aufgabe', () => {
     cosFrisch[neu.id] = Date.now();
@@ -16087,9 +16092,6 @@ var ZentraleUI = function(exports) {
     get DRAN_VOR() {
       return COS_DRAN_VOR;
     },
-    get BEREICHE() {
-      return COS_BEREICHE;
-    },
     get PFARBEN() {
       return COS_PFARBEN_NAMEN;
     },
@@ -16571,7 +16573,7 @@ var ZentraleUI = function(exports) {
     const li2 = F.cosLaufInfo(b), s = x2.s, p2 = li2.p || s && F.cosNachName(s.projekt), farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(b.bereich);
     const oben = li2.s, seit = F.cosSeitDran(b), warm = seit >= WARM;
     const c = p2 && d ? d.chips.find((y2) => y2.p.id === p2.id) : null, voll2 = F.cosProjektVoll(d, c);
-    const i2 = F.bloeckeVon(A$2.heute()).indexOf(b), name = p2 ? p2.name : b.bereich;
+    const i2 = F.bloeckeVon(A$2.heute()).indexOf(b), name = p2 ? p2.name : b.titel || "Ohne Projekt";
     const hak = hakFx && performance.now() - hakFx.t < HAK_MS ? hakFx : null, hakStil = hak ? { "--hd": -Math.round(performance.now() - hak.t) + "ms" } : null;
     const haken = (s2) => {
       hakFx = { titel: s2.titel, t: performance.now() };
@@ -16675,7 +16677,7 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "jz-o", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-p", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "jz-punkt", "aria-hidden": "true" }),
-          p2 ? p2.name : b.bereich
+          p2 ? p2.name : b.titel || "Ohne Projekt"
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jz-weg", onClick: () => F.cosAltZu(), "aria-label": "Nicht jetzt", children: "×" })
       ] }),
@@ -16853,7 +16855,7 @@ var ZentraleUI = function(exports) {
   function Erledigt({ x: x2 }) {
     const b = x2.b, p2 = x2.s && F.cosNachName(x2.s.projekt), fm = F.fokusMin(A$2.heute(), b), z3 = F.zaehlt(b);
     const unter = [
-      p2 ? p2.name : b.bereich === "Sonstiges" ? "" : b.bereich,
+      p2 ? p2.name : "",
       b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "",
       b.nach ? "nachgetragen" : "",
       z3 ? "" : "zählt nicht"
@@ -16887,7 +16889,7 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-anf", onClick: () => F.cosAnfangen(b.key), "aria-label": "Anfangen: " + F.cosTrTitel(x2), children: "Anfangen" })
       ] });
     }
-    const unter = (weiter ? weiter + " · " : "") + (s && p2 ? p2.name : b.bereich === "Sonstiges" ? "aus dem Kalender" : b.bereich + " · aus dem Kalender") + (b.lokal ? " · wird angelegt …" : "");
+    const unter = (weiter ? weiter + " · " : "") + (s && p2 ? p2.name : "aus dem Kalender") + (b.lokal ? " · wird angelegt …" : "");
     const fb2 = Z$2.frischB, frisch = fb2 && Date.now() - fb2.t < 1200 && s && fb2.ids.indexOf(s.id) >= 0;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-tr plan" + (frisch ? " frisch" : ""), style: { "--pf": f2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-tr-in", onClick: oeffnen2, children: [
@@ -17161,13 +17163,13 @@ var ZentraleUI = function(exports) {
       nb2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "er-bloecke", children: fertig.map((x2) => {
         const b = x2.b, fm = F.fokusMin(iso, b), z3 = F.zaehlt(b);
         const art = b.status === "nicht" ? "er-nicht" : !z3 ? "er-aus" : b.status === "teils" ? "er-halb" : "er-ganz";
-        const unter = [b.bereich === "Sonstiges" ? "" : b.bereich, b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "", b.nach ? "nachgetragen" : "", z3 ? "" : "zählt nicht"].filter(Boolean).join(" · ");
+        const unter = [b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "", b.nach ? "nachgetragen" : "", z3 ? "" : "zählt nicht"].filter(Boolean).join(" · ");
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "er-block " + art + (b.nach ? " er-nach" : ""), onClick: () => F.blockSetzen(iso, x2.i, ""), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-zeit", children: b.start }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-strich" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "er-was", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: F.titelTeile(b).was || b.bereich }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: F.titelTeile(b).was || "Ohne Projekt" }),
               unter ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter }) : null
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-min", children: fm > 0 ? A$2.hm(fm) : "–" })
@@ -17367,8 +17369,8 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "block" + (kann ? "" : " spaeter"), children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: b.start }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "was", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: b.titel || b.bereich }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.bereich + " · " + F.dauerText(b.min) + (b.geplant ? "" : " · nachgetragen") + (b.task && b.taskFertig ? " · Task erledigt" : "") })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: b.titel || "Ohne Projekt" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: F.dauerText(b.min) + (b.geplant ? "" : " · nachgetragen") + (b.task && b.taskFertig ? " · Task erledigt" : "") })
         ] }),
         fm != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pkt" + (fm > 0 ? " plus" : ""), children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "pkt-" + iso + "-" + i2, children: A$2.hm(fm) }) }) : null,
         kann ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "stat", children: [
@@ -44070,19 +44072,12 @@ img.ProseMirror-separator {
         }, autoComplete: "off" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "l", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Bereich" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-bereiche", children: K.BEREICHE.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: d.bereich === x2 ? "an" : "", style: { "--kf": F.cosFarbe(x2) }, onClick: () => F.cosBlattBereich(x2), "aria-pressed": String(d.bereich === x2), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: F.cosFarbe(x2) } }),
-          x2
-        ] }, x2)) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "l", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Farbe" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: d.farbe ? "" : "wie Bereich" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: d.farbe ? "" : "Standard" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-farben", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wie" + (d.farbe ? "" : " an"), style: { "--kf": F.cosFarbe(d.bereich) }, onClick: () => F.cosBlattFarbe(""), "aria-label": "wie Bereich", "aria-pressed": String(!d.farbe) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wie" + (d.farbe ? "" : " an"), style: { "--kf": F.cosFarbe(d.bereich) }, onClick: () => F.cosBlattFarbe(""), "aria-label": "Standardfarbe", "aria-pressed": String(!d.farbe) }),
           K.PFARBEN.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: d.farbe === x2 ? "an" : "", style: { "--kf": F.cosProjektFarbe({ farbe: x2 }) }, onClick: () => F.cosBlattFarbe(x2), "aria-label": x2, "aria-pressed": String(d.farbe === x2) }, x2))
         ] })
       ] }),
@@ -44227,8 +44222,8 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Das gibt es nicht mehr." })
     ] });
     const farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(bl2.bereich);
-    const titel = s ? s.titel : F.titelTeile(bl2).was || bl2.bereich;
-    const unter = s && p2 ? p2.name + " · " + F.cosGrund(p2, F.cosUeber(F.cosAlleBloecke())) : bl2.bereich === "Sonstiges" ? "Aus dem Kalender" : bl2.bereich + " · aus dem Kalender";
+    const titel = s ? s.titel : F.titelTeile(bl2).was || "Ohne Projekt";
+    const unter = s && p2 ? p2.name + " · " + F.cosGrund(p2, F.cosUeber(F.cosAlleBloecke())) : "Aus dem Kalender";
     const geaendert = !b.key || b.start !== b.alt || b.k !== b.altK || b.jetzt || !!b.zuordnen;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Wann?", fertig: null }),
@@ -44587,13 +44582,13 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-vg-karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bereich", children: "Vergessen zu starten?" }),
       l2.map((b) => {
-        const s = F.cosSchrittVon(b), p2 = s && F.cosNachName(s.projekt), titel = s ? s.titel : b.titel || b.bereich;
+        const s = F.cosSchrittVon(b), p2 = s && F.cosNachName(s.projekt), titel = s ? s.titel : b.titel || "Ohne Projekt";
         const zw = F.zuwachsText(F.tagZuwachs(iso, Math.round(b.min * K.NACH_FAKTOR)));
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-vg", onClick: () => F.cosVergessenNach(iso, b.key), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-vg-zeit", children: b.start }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cos-vg-t", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: titel }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: (p2 ? p2.name : b.bereich) + " · " + F.dauerText(b.min) + " · zählt halb" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: (p2 ? p2.name + " · " : "") + F.dauerText(b.min) + " · zählt halb" })
           ] }),
           zw ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-vg-plus", children: zw }) : null
         ] }, b.key);
@@ -45449,7 +45444,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612211216';
+const PWA_VERSION = '202612211220';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -49425,7 +49420,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:16</div>
+<div id="testband">TEST 12:20</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
