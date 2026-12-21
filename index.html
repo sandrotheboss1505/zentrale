@@ -701,6 +701,21 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   nav.ordnen { box-shadow: inset 0 0 0 2px var(--akzent); }
   nav.ordnen button { touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   nav.ordnen button.zieht { color: var(--akzent); background: var(--akzent-hell); cursor: grabbing; box-shadow: none; }
+/* drigo (20.12.2026, ui/src/felder/Drigo.jsx): Zeile im Blatt Heute eingetragen, klappt die Liste auf */
+.dg-feld > .zeile { cursor: pointer; }
+.dg-auf { min-height: 44px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); font-weight: 600; color: var(--akzent); }
+.dg-pillen { display: flex; flex-wrap: wrap; gap: var(--abstand-3); margin-top: var(--abstand-3); }
+.dg-pille { display: inline-flex; align-items: center; gap: var(--abstand-3); padding: var(--abstand-2) var(--abstand-2) var(--abstand-2) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-text); font-weight: 600; }
+.dg-pille small { font-size: var(--schrift-mini); color: var(--leise); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dg-pille button { min-width: 32px; min-height: 32px; color: var(--leise); }
+.dg-wahl { display: flex; flex-direction: column; gap: var(--abstand-3); margin-top: var(--abstand-4); }
+.dg-zeit { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); font-size: var(--schrift-text); color: var(--leise); }
+.dg-knopf { min-height: 48px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); text-align: left; font-size: var(--schrift-text); font-weight: 600; }
+.dg-knopf:disabled, .dg-los:disabled { opacity: .45; }
+.dg-frei { display: flex; gap: var(--abstand-3); }
+.dg-frei input { flex: 1; min-width: 0; min-height: 48px; }
+.dg-los { min-height: 48px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--akzent); color: var(--weiss); font-weight: 600; }
+.dg-hinweis { font-size: var(--schrift-mini); color: var(--leise); }
   /* ── Mac: breites Layout (Klasse mac ab 760 px mit Maus oder Trackpad, mac3 ab 1100 px). Handy bleibt einspaltig ── */
   body.mac { padding-bottom: 92px; }
   body.mac .logo { padding: var(--abstand-6) var(--abstand-7); }
@@ -8656,11 +8671,11 @@ var ZentraleUI = function(exports) {
   }, enqueueForceUpdate: function() {
   }, enqueueReplaceState: function() {
   }, enqueueSetState: function() {
-  } }, C$2 = Object.assign, D$1 = {};
+  } }, C$2 = Object.assign, D$2 = {};
   function E$2(a, b, e) {
     this.props = a;
     this.context = b;
-    this.refs = D$1;
+    this.refs = D$2;
     this.updater = e || B$1;
   }
   E$2.prototype.isReactComponent = {};
@@ -8677,7 +8692,7 @@ var ZentraleUI = function(exports) {
   function G$2(a, b, e) {
     this.props = a;
     this.context = b;
-    this.refs = D$1;
+    this.refs = D$2;
     this.updater = e || B$1;
   }
   var H$1 = G$2.prototype = new F$1();
@@ -10830,7 +10845,7 @@ var ZentraleUI = function(exports) {
     }
     if (Qb) throw a = Rb, Qb = false, Rb = null, a;
   }
-  function D(a, b) {
+  function D$1(a, b) {
     var c = b[of];
     void 0 === c && (c = b[of] = /* @__PURE__ */ new Set());
     var d = a + "__bubble";
@@ -13057,7 +13072,7 @@ var ZentraleUI = function(exports) {
           l2,
           c
         )), c = k2;
-        else "dangerouslySetInnerHTML" === l2 ? (k2 = k2 ? k2.__html : void 0, h2 = h2 ? h2.__html : void 0, null != k2 && h2 !== k2 && (f2 = f2 || []).push(l2, k2)) : "children" === l2 ? "string" !== typeof k2 && "number" !== typeof k2 || (f2 = f2 || []).push(l2, "" + k2) : "suppressContentEditableWarning" !== l2 && "suppressHydrationWarning" !== l2 && (ea.hasOwnProperty(l2) ? (null != k2 && "onScroll" === l2 && D("scroll", a), f2 || h2 === k2 || (f2 = [])) : (f2 = f2 || []).push(l2, k2));
+        else "dangerouslySetInnerHTML" === l2 ? (k2 = k2 ? k2.__html : void 0, h2 = h2 ? h2.__html : void 0, null != k2 && h2 !== k2 && (f2 = f2 || []).push(l2, k2)) : "children" === l2 ? "string" !== typeof k2 && "number" !== typeof k2 || (f2 = f2 || []).push(l2, "" + k2) : "suppressContentEditableWarning" !== l2 && "suppressHydrationWarning" !== l2 && (ea.hasOwnProperty(l2) ? (null != k2 && "onScroll" === l2 && D$1("scroll", a), f2 || h2 === k2 || (f2 = [])) : (f2 = f2 || []).push(l2, k2));
       }
       c && (f2 = f2 || []).push("style", c);
       var l2 = f2;
@@ -13137,43 +13152,43 @@ var ZentraleUI = function(exports) {
             a = 0 !== (b.mode & 1);
             switch (c) {
               case "dialog":
-                D("cancel", d);
-                D("close", d);
+                D$1("cancel", d);
+                D$1("close", d);
                 break;
               case "iframe":
               case "object":
               case "embed":
-                D("load", d);
+                D$1("load", d);
                 break;
               case "video":
               case "audio":
-                for (e = 0; e < lf.length; e++) D(lf[e], d);
+                for (e = 0; e < lf.length; e++) D$1(lf[e], d);
                 break;
               case "source":
-                D("error", d);
+                D$1("error", d);
                 break;
               case "img":
               case "image":
               case "link":
-                D(
+                D$1(
                   "error",
                   d
                 );
-                D("load", d);
+                D$1("load", d);
                 break;
               case "details":
-                D("toggle", d);
+                D$1("toggle", d);
                 break;
               case "input":
                 Za(d, f2);
-                D("invalid", d);
+                D$1("invalid", d);
                 break;
               case "select":
                 d._wrapperState = { wasMultiple: !!f2.multiple };
-                D("invalid", d);
+                D$1("invalid", d);
                 break;
               case "textarea":
-                hb(d, f2), D("invalid", d);
+                hb(d, f2), D$1("invalid", d);
             }
             ub(c, f2);
             e = null;
@@ -13183,7 +13198,7 @@ var ZentraleUI = function(exports) {
                 d.textContent,
                 h2,
                 a
-              ), e = ["children", "" + h2]) : ea.hasOwnProperty(g) && null != h2 && "onScroll" === g && D("scroll", d);
+              ), e = ["children", "" + h2]) : ea.hasOwnProperty(g) && null != h2 && "onScroll" === g && D$1("scroll", d);
             }
             switch (c) {
               case "input":
@@ -13215,43 +13230,43 @@ var ZentraleUI = function(exports) {
               g = vb(c, d);
               switch (c) {
                 case "dialog":
-                  D("cancel", a);
-                  D("close", a);
+                  D$1("cancel", a);
+                  D$1("close", a);
                   e = d;
                   break;
                 case "iframe":
                 case "object":
                 case "embed":
-                  D("load", a);
+                  D$1("load", a);
                   e = d;
                   break;
                 case "video":
                 case "audio":
-                  for (e = 0; e < lf.length; e++) D(lf[e], a);
+                  for (e = 0; e < lf.length; e++) D$1(lf[e], a);
                   e = d;
                   break;
                 case "source":
-                  D("error", a);
+                  D$1("error", a);
                   e = d;
                   break;
                 case "img":
                 case "image":
                 case "link":
-                  D(
+                  D$1(
                     "error",
                     a
                   );
-                  D("load", a);
+                  D$1("load", a);
                   e = d;
                   break;
                 case "details":
-                  D("toggle", a);
+                  D$1("toggle", a);
                   e = d;
                   break;
                 case "input":
                   Za(a, d);
                   e = Ya(a, d);
-                  D("invalid", a);
+                  D$1("invalid", a);
                   break;
                 case "option":
                   e = d;
@@ -13259,12 +13274,12 @@ var ZentraleUI = function(exports) {
                 case "select":
                   a._wrapperState = { wasMultiple: !!d.multiple };
                   e = A({}, d, { value: void 0 });
-                  D("invalid", a);
+                  D$1("invalid", a);
                   break;
                 case "textarea":
                   hb(a, d);
                   e = gb(a, d);
-                  D("invalid", a);
+                  D$1("invalid", a);
                   break;
                 default:
                   e = d;
@@ -13273,7 +13288,7 @@ var ZentraleUI = function(exports) {
               h2 = e;
               for (f2 in h2) if (h2.hasOwnProperty(f2)) {
                 var k2 = h2[f2];
-                "style" === f2 ? sb(a, k2) : "dangerouslySetInnerHTML" === f2 ? (k2 = k2 ? k2.__html : void 0, null != k2 && nb(a, k2)) : "children" === f2 ? "string" === typeof k2 ? ("textarea" !== c || "" !== k2) && ob(a, k2) : "number" === typeof k2 && ob(a, "" + k2) : "suppressContentEditableWarning" !== f2 && "suppressHydrationWarning" !== f2 && "autoFocus" !== f2 && (ea.hasOwnProperty(f2) ? null != k2 && "onScroll" === f2 && D("scroll", a) : null != k2 && ta(a, f2, k2, g));
+                "style" === f2 ? sb(a, k2) : "dangerouslySetInnerHTML" === f2 ? (k2 = k2 ? k2.__html : void 0, null != k2 && nb(a, k2)) : "children" === f2 ? "string" === typeof k2 ? ("textarea" !== c || "" !== k2) && ob(a, k2) : "number" === typeof k2 && ob(a, "" + k2) : "suppressContentEditableWarning" !== f2 && "suppressHydrationWarning" !== f2 && "autoFocus" !== f2 && (ea.hasOwnProperty(f2) ? null != k2 && "onScroll" === f2 && D$1("scroll", a) : null != k2 && ta(a, f2, k2, g));
               }
               switch (c) {
                 case "input":
@@ -15675,8 +15690,8 @@ var ZentraleUI = function(exports) {
     if (a.nachher) a.nachher();
     return true;
   }
-  const ARTEN$2 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross"];
-  const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee", kaffeegross: "Kaffee" };
+  const ARTEN$2 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross", "drigo"];
+  const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee", kaffeegross: "Kaffee", drigo: "drigo" };
   const KO = {}, laedt = {}, geladen$1 = {};
   let ausstehend = 0, letzte$1 = 0, zuletzt = 0;
   const SPEICHER = "zentrale_koe_1" + (typeof location !== "undefined" ? location.pathname : "");
@@ -15718,6 +15733,7 @@ var ZentraleUI = function(exports) {
     ARTEN$2.forEach((k2) => {
       a[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
     });
+    a.drigo.liste = [];
     return { datum: iso, arten: a, leer: true };
   }
   function stand$1(iso) {
@@ -15726,6 +15742,7 @@ var ZentraleUI = function(exports) {
     ARTEN$2.forEach((k2) => {
       if (!s.arten[k2]) s.arten[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
     });
+    if (!s.arten.drigo.liste) s.arten.drigo.liste = [];
     return s;
   }
   const anzahl = (art) => stand$1(A$2.tagIso).arten[art].n;
@@ -15897,6 +15914,31 @@ var ZentraleUI = function(exports) {
       if (r2) eintrag.zeit = r2.zeit;
       return r2;
     });
+  }
+  function drigo(iso) {
+    return stand$1(iso || A$2.tagIso).arten.drigo;
+  }
+  function drigoPlus(was, t2) {
+    const iso = A$2.tagIso, a = drigo(iso);
+    was = String(was || "").replace(/\s+/g, " ").trim().slice(0, 40) || "anderes";
+    a.n++;
+    a.liste = a.liste.concat({ zeit: uhr$2(t2), ms: t2, was }).sort((x2, y2) => x2.ms - y2.ms);
+    a.zeiten = a.liste.map((x2) => x2.zeit);
+    A$2.haptik();
+    A$2.zeichnen();
+    A$2.melden(was + " um " + uhr$2(t2) + " eingetragen");
+    return nach("appKoerperPlus", "drigo", iso, t2, null, was);
+  }
+  function drigoWeg(ms) {
+    const iso = A$2.tagIso, a = drigo(iso), x2 = a.liste.find((e) => e.ms === ms);
+    if (!x2) return Promise.resolve(null);
+    a.liste = a.liste.filter((e) => e !== x2);
+    a.n = a.liste.length;
+    a.zeiten = a.liste.map((e) => e.zeit);
+    A$2.haptik();
+    A$2.zeichnen();
+    A$2.melden(x2.was + " " + x2.zeit + " gelöscht");
+    return nach("appKoerperMinus", "drigo", iso, "", ms);
   }
   function rueck(a) {
     A$2.ansicht = "tag";
@@ -39762,6 +39804,97 @@ img.ProseMirror-separator {
       platz2
     );
   }
+  const DRIGO_LISTE = ["Tetro", "Midma"];
+  const D = { auf: false, frei: false, text: "", zeit: "" };
+  const z2$1 = (n2) => String(n2).padStart(2, "0");
+  const jetztText = () => {
+    const d = /* @__PURE__ */ new Date();
+    return z2$1(d.getHours()) + ":" + z2$1(d.getMinutes());
+  };
+  const heute$2 = () => A$2.tagIso === A$2.heute();
+  function drigoMs(hm2) {
+    const [h2, m2] = String(hm2).split(":").map(Number), [y2, mo, d] = A$2.tagIso.split("-").map(Number);
+    return new Date(y2, mo - 1, d + (h2 < 4 ? 1 : 0), h2, m2, 0, 0).getTime() + Date.now() % 6e4;
+  }
+  const halt = (e) => e.stopPropagation();
+  function drigoZu() {
+    D.auf = false;
+    D.frei = false;
+    D.text = "";
+  }
+  function Drigo() {
+    const a = drigo(), liste = a.liste || [];
+    const umklappen2 = () => {
+      D.auf = !D.auf;
+      D.frei = false;
+      D.text = "";
+      D.zeit = heute$2() ? jetztText() : "22:00";
+      A$2.haptik();
+      A$2.zeichnen();
+    };
+    const ms = D.auf ? drigoMs(D.zeit || jetztText()) : 0, zukunft = heute$2() && ms > Date.now() + 6e4;
+    const nimm = (was) => {
+      if (zukunft || !String(was).trim()) return;
+      drigoZu();
+      drigoPlus(was, ms);
+    };
+    const rechts = /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dg-auf", onClick: (e) => {
+      e.stopPropagation();
+      umklappen2();
+    }, "aria-expanded": D.auf, children: D.auf ? "zu" : liste.length ? "+" : "eintragen" });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      FeldZeile,
+      {
+        id: "drigo",
+        name: "drigo",
+        rechts,
+        klasse: "dg-feld" + (D.auf ? " auf" : ""),
+        onClick: umklappen2,
+        children: [
+          liste.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dg-pillen", onClick: halt, children: liste.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "dg-pille", children: [
+            x2.was,
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.zeit }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => drigoWeg(x2.ms), "aria-label": x2.was + " " + x2.zeit + " löschen", children: "✕" })
+          ] }, x2.ms)) }) : null,
+          D.auf ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "dg-wahl", onClick: halt, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "dg-zeit", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", defaultValue: D.zeit, beiAenderung: (v2) => {
+                if (v2) {
+                  D.zeit = v2;
+                  A$2.zeichnen();
+                }
+              } }, D.zeit)
+            ] }),
+            DRIGO_LISTE.map((n2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dg-knopf", onClick: () => nimm(n2), disabled: zukunft, children: n2 }, n2)),
+            D.frei ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "dg-frei", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  type: "text",
+                  autoFocus: true,
+                  maxLength: 40,
+                  placeholder: "was?",
+                  defaultValue: D.text,
+                  onInput: (e) => {
+                    D.text = e.target.value;
+                  },
+                  onKeyDown: (e) => {
+                    if (e.key === "Enter") nimm(D.text);
+                  }
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dg-los", onClick: () => nimm(D.text), disabled: zukunft, children: "Eintragen" })
+            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dg-knopf", onClick: () => {
+              D.frei = true;
+              A$2.zeichnen();
+            }, children: "anderes" }),
+            zukunft ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "dg-hinweis", children: "Liegt in der Zukunft" }) : null
+          ] }) : null
+        ]
+      }
+    );
+  }
   const E = { auf: false, neu: false, zeilen: [], fertigGemeldet: false, alle: false };
   const RUNDEN = ["Morgens", "Abends"];
   const RUNDE_NAME = { Morgens: "Morgens", Mittags: "Mittags", Abends: "Abends" };
@@ -39820,7 +39953,9 @@ img.ProseMirror-separator {
   function eintragenAlle(felder) {
     const liste = felder.map((f2) => ({ name: f2.name || f2.spalte, bereich: A$2.koeFeld(f2) ? "koe" : "tag", spalte: f2.spalte, tag: "heute" }));
     if (A$2.tagIso === A$2.heute() && vbGestern()) liste.push({ name: "Vb gestern", bereich: "tag", spalte: "Vb", tag: "gestern" });
+    liste.push({ name: "drigo", bereich: "koe", spalte: "drigo", tag: "heute" });
     liste.sort((a, b) => rang(a) - rang(b));
+    drigoZu();
     E.auf = true;
     E.neu = true;
     E.zeilen = liste;
@@ -39829,6 +39964,7 @@ img.ProseMirror-separator {
     A$2.zeichnen();
   }
   const hatWert = (x2) => {
+    if (x2.spalte === "drigo") return drigo().n > 0;
     const w2 = x2.tag === "gestern" ? A$2.wertVon(x2.spalte, A$2.vorabendIso()) : A$2.wertVon(x2.spalte);
     return !(w2 == null || w2 === "" || Array.isArray(w2) && !w2.length);
   };
@@ -39929,6 +40065,7 @@ img.ProseMirror-separator {
       setTimeout(() => A$2.melden(lob), 1600);
     }
     const zeilen = E.zeilen.map((x2) => {
+      if (x2.spalte === "drigo") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Drigo, {}) }, "drigo");
       const f2 = felder.find((y2) => y2.spalte === x2.spalte), ok2 = !o[schluessel(x2)];
       if (!f2) return null;
       const inhalt2 = x2.spalte === "Notiz" ? /* @__PURE__ */ jsxRuntimeExports.jsx(NotizSprung, {}) : x2.tag === "gestern" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: x2.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, name: x2.name });
@@ -40946,16 +41083,22 @@ img.ProseMirror-separator {
       A$2.haptik();
       eintragenAlle(felder);
     };
-    const drin = felder.filter((f2) => wertText(f2)).length;
+    const drin = felder.filter((f2) => wertText(f2)).length, dg2 = drigo().n;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte eg-karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: farbe2, name: A$2.tagIso === A$2.heute() ? "Heute" : A$2.label(A$2.tagIso), children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "eg-aendern", onClick: auf2, children: drin ? "ändern" : "eintragen" }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "eg-kacheln", onClick: auf2, "aria-label": "Eingetragen ändern", children: felder.map((f2) => {
-        const w2 = wertText(f2);
-        return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer"), children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz(f2) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2 || "–" })
-        ] }, f2.spalte);
-      }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "eg-kacheln", onClick: auf2, "aria-label": "Eingetragen ändern", children: [
+        felder.map((f2) => {
+          const w2 = wertText(f2);
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer"), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz(f2) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2 || "–" })
+          ] }, f2.spalte);
+        }),
+        dg2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "drigo" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: dg2 })
+        ] }) : null
+      ] })
     ] });
   }
   function vorTag() {
@@ -41513,7 +41656,7 @@ img.ProseMirror-separator {
       window.removeEventListener("pointermove", zug2, true);
       window.removeEventListener("pointerup", los, true);
       window.removeEventListener("pointercancel", abbruch, true);
-      document.removeEventListener("touchmove", halt, { capture: true });
+      document.removeEventListener("touchmove", halt2, { capture: true });
       document.removeEventListener("keydown", taste, true);
       el2.removeEventListener("touchmove", tzug);
       el2.removeEventListener("touchend", los);
@@ -41586,7 +41729,7 @@ img.ProseMirror-separator {
         rechnen(st);
       }
     };
-    const halt = (e) => {
+    const halt2 = (e) => {
       if (st.an && e.cancelable) e.preventDefault();
     };
     const taste = (e) => {
@@ -41600,7 +41743,7 @@ img.ProseMirror-separator {
     window.addEventListener("pointermove", zug2, true);
     window.addEventListener("pointerup", los, true);
     window.addEventListener("pointercancel", abbruch, true);
-    document.addEventListener("touchmove", halt, { passive: false, capture: true });
+    document.addEventListener("touchmove", halt2, { passive: false, capture: true });
     document.addEventListener("keydown", taste, true);
     if (touch) {
       el2.addEventListener("touchmove", tzug, { passive: false });
@@ -45306,8 +45449,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612181712';
-const PWA_NAME = "V214 Kaffee ein Zähler, Tasks rechts am Mac, Abschnitte und Reiter frei anordnen";
+const PWA_VERSION = '202612211217';
+const PWA_NAME = "V215 drigo im Blatt Eintragen: Tetro, Midma, anderes mit Uhrzeit";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
