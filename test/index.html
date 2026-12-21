@@ -45444,7 +45444,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612211220';
+const PWA_VERSION = '202612211222';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48295,9 +48295,12 @@ function tasksWeiterText() {
 }
 /* 08.12.2026: zu nur an Tagen mit Kästchen im Plan (pt|heute), sonst bliebe sie an Tagen ohne Kästchen ganz zu */
 function tasksMitPlan() { const pt = typeof cosMerk === 'function' ? cosMerk('pt|' + heute()) : null; return !!pt && Object.keys(pt).some(k => Number(pt[k]) > 0); }
-/* 'lauf': ein Kästchen läuft (nur eine Zeile), 'vor': vor dem ersten fertigen Kästchen, sonst false */
+/* 'lauf': ein Kästchen läuft (nur eine Zeile), 'vor': vor dem ersten fertigen Kästchen, sonst false.
+   21.12.2026 (Sandro "Tasks immer anzeigen"): die Karte ist immer ganz offen, vor dem ersten Kästchen und im laufenden Kästchen.
+   Der alte Weg bleibt unten stehen, falls er zurück soll (TASKS_IMMER = false) */
+const TASKS_IMMER = true;
 function tasksKarteZu() {
-  if (!taskRuhe() || tagIso !== heute()) return false;
+  if (TASKS_IMMER || !taskRuhe() || tagIso !== heute()) return false;
   const k = tasksLaufKey();
   if (k && tasksAufLauf !== k) return 'lauf';
   const r = tasksMitPlan() && !tasksErstLos() && tasksAufHeute !== heute() && !k ? 'vor' : false;
@@ -49420,7 +49423,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 12:20</div>
+<div id="testband">TEST 12:23</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
