@@ -45776,7 +45776,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612221906';
+const PWA_VERSION = '202612221926';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -45818,11 +45818,13 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
   // Eigene Namen im Browserspeicher: Live und Test liegen bei GitHub auf derselben Adresse und teilen sich den Speicher
   const VOR = 'zentrale_test:';
   const sp = Storage.prototype, lesen = sp.getItem, schreiben = sp.setItem, weg = sp.removeItem;
-  // Anordnung (21.12.2026, Sandro: "Testseite hat andere Anordnung als live"): solange die Testseite keine eigene hat, gilt die von live.
-  // Nur lesen, Ziehen auf der Testseite speichert weiter unter dem eigenen Namen
-  const WIE_LIVE = ['zentrale_ordnung'];
+  // Anordnung (22.12.2026, Sandro: "Test Anordnung immer an live anpassen"): die Testseite beginnt bei jedem Laden mit der Anordnung von live.
+  // Ziehen auf der Testseite gilt nur bis zum Neuladen (unter eigenem Namen) oder bis live sich ändert, live selbst bleibt unberührt.
+  // __ordnungBehalten setzt nur browser_anordnen.js: es prüft an der Testseite, dass die App die Anordnung über das Neuladen behält
+  const ORDNUNG = 'zentrale_ordnung', WIE_LIVE = [ORDNUNG];
+  if (!window.__ordnungBehalten) weg.call(localStorage, VOR + ORDNUNG);
   sp.getItem = function (k) { const v = lesen.call(this, VOR + k); return v == null && WIE_LIVE.indexOf(k) !== -1 ? lesen.call(this, k) : v; };
-  sp.setItem = function (k, v) { return schreiben.call(this, VOR + k, v); };
+  sp.setItem = function (k, v) { schreiben.call(this, VOR + k, v); if (k === ORDNUNG) ordnungKnopf(); };
   sp.removeItem = function (k) { return weg.call(this, VOR + k); };
 
   // Uhr der Testseite: Knopf "+10 Min" unten rechts über der Leiste stellt sie vor, damit sich ein Verlauf (laufender Block, Pause, Tagesende) prüfen lässt.
@@ -45857,8 +45859,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
 
   /* Anordnung in live übernehmen (Sandro 21.12.2026: "Test Anordnung in live übernehmen", "Handy bleibt wie es ist"): kopiert die auf der
      Testseite gezogene Anordnung für den Mac (tag-mac2, tag-mac3, reiter-mac) in den Speicher der Live-App im selben Browser.
-     Handy-Anordnungen bleiben in live, wie sie sind. Knopf nur, wenn die Testseite eine eigene Anordnung hat */
-  const ORDNUNG = 'zentrale_ordnung';
+     Handy-Anordnungen bleiben in live, wie sie sind. Knopf nur, solange die Testseite eine eigene Mac-Anordnung hat (nach dem Ziehen, bis zum Neuladen) */
   const json = t => { try { return JSON.parse(t || '{}') || {}; } catch (e) { return {}; } };
   function ordnungUebernehmen() {
     const test = json(lesen.call(localStorage, VOR + ORDNUNG)), live = json(lesen.call(localStorage, ORDNUNG));
@@ -45869,9 +45870,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     if (typeof melden === 'function') melden('Mac-Anordnung in live übernommen. Live einmal neu laden.');
   }
   window.__ordnungUebernehmen = ordnungUebernehmen;
-  function ordnungKnopfAn() {
-    if (navigator.webdriver || lesen.call(localStorage, VOR + ORDNUNG) == null) return;
-    const k = document.createElement('button');
+  let ordKnopf = null;
+  function ordnungKnopf() {
+    const eigene = Object.keys(json(lesen.call(localStorage, VOR + ORDNUNG))).some(k => !/handy/.test(k));
+    if (!eigene) { if (ordKnopf) { ordKnopf.remove(); ordKnopf = null; } return; }
+    if (ordKnopf || navigator.webdriver) return;
+    const k = ordKnopf = document.createElement('button');
     k.type = 'button';
     k.textContent = 'Anordnung in live';
     k.setAttribute('aria-label', 'Mac-Anordnung der Testseite in die Live-App übernehmen');
@@ -45879,7 +45883,12 @@ if ('serviceWorker' in navigator) window.addEventListener('load', () => navigato
     k.addEventListener('click', ordnungUebernehmen);
     document.body.appendChild(k);
   }
-  if (document.body) ordnungKnopfAn(); else addEventListener('DOMContentLoaded', ordnungKnopfAn);
+  // Live in einem anderen Tab umgezogen: die offene Testseite zieht sofort nach
+  addEventListener('storage', e => {
+    if (e.key !== ORDNUNG) return;
+    weg.call(localStorage, VOR + ORDNUNG); ordnungKnopf();
+    if (typeof zeichnen === 'function') zeichnen();
+  });
 
   /* ?szene=geraet (04.12., zwei Geräte): Knopf "Anderes Gerät: Pause" pausiert das laufende Kästchen in der Spielwelt, ohne dass diese
      Seite es merkt (wie das iPhone, wenn am Mac pausiert wurde). Danach hier Pause oder X: der Server lehnt ab, die App holt frisch.
@@ -49791,7 +49800,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 19:06</div>
+<div id="testband">TEST 19:26</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
