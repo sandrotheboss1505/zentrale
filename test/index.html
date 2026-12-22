@@ -780,6 +780,11 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .er-kopf { display: flex; justify-content: space-between; align-items: baseline; margin: var(--abstand-8) 0 var(--abstand-4); }
   .er-kopf .h { font-size: var(--schrift-klein); font-weight: 600; }
   .er-kopf .s { font-size: var(--schrift-klein); color: var(--leise); }
+  /* Tasks heute (22.12.2026): eine Zeile zum Aufklappen */
+  .er-kopf.klapp { width: 100%; min-height: 36px; align-items: center; gap: var(--abstand-4); margin: var(--abstand-4) 0 0; text-align: left; }
+  .er-kopf.klapp .s { margin-left: auto; }
+  .er-pfeil { color: var(--leise); transition: transform .2s; }
+  .er-kopf.klapp[aria-expanded="true"] .er-pfeil { transform: rotate(90deg); }
   .er-bloecke { display: grid; gap: var(--abstand-3); }
   .er-block { display: grid; grid-template-columns: 38px 4px minmax(0, 1fr) auto; gap: var(--abstand-5); align-items: center; width: 100%; text-align: left;
     padding: var(--abstand-4) var(--abstand-6) var(--abstand-4) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); }
@@ -17334,7 +17339,18 @@ var ZentraleUI = function(exports) {
     }, 12500);
     return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-doch", onClick: () => F.cosDochNicht(b.key), children: "Doch nicht starten" }, "doch");
   }
-  function erledigt(iso, l2) {
+  function Kopf$5({ sum, klapp }) {
+    const innen = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "h", children: "Erledigt" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "s", children: sum })
+    ] });
+    if (!klapp) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "er-kopf", children: innen });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "er-kopf klapp", onClick: klapp.um, "aria-expanded": klapp.auf, children: [
+      innen,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pfeil", "aria-hidden": "true", children: "›" })
+    ] });
+  }
+  function erledigt(iso, l2, klapp) {
     const tf2 = A$2.P.felder.find((x2) => x2.typ === "tasks");
     const tasks = (tf2 ? (A$2.zelle(tf2.spalte, iso) || {}).tasks || [] : []).slice().sort((a, b) => String(a.zeit).localeCompare(String(b.zeit)));
     const vorbei = (x2) => x2.b.gestartet && (x2.b.beendet || iso < A$2.heute() || A$2.minVon(x2.b.ende) <= A$2.jetztMin());
@@ -17344,12 +17360,11 @@ var ZentraleUI = function(exports) {
     const pkt = iso >= K.TASK_PUNKTE_AB, tsum = tasks.reduce((x2, t2) => x2 + A$2.taskPunkte(t2), 0);
     const sum = [nb2 ? nb2 + (nb2 === 1 ? " Block" : " Blöcke") : "", nt ? nt + (nt === 1 ? " Task" : " Tasks") : "", pkt && nt ? tsum + (tsum === 1 ? " Punkt" : " Punkte") : ""].filter(Boolean).join(" · ");
     Z$2.erTasks[iso] = tasks;
+    if (klapp && !klapp.auf && !(A$2.taskNeu && A$2.taskNeu(iso)) && tasks.some((t2) => t2.ref && t2.ref === Z$2.stufeOffen)) klapp = { ...klapp, auf: true };
+    if (klapp && !klapp.auf) return /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$5, { sum, klapp }, "erledigt");
     const sn = Z$2.stufeNeu;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "er-kopf", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "h", children: "Erledigt" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "s", children: sum })
-      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$5, { sum, klapp }),
       nb2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "er-bloecke", children: fertig.map((x2) => {
         const b = x2.b, fm = F.fokusMin(iso, b), z3 = F.zaehlt(b);
         const art = b.status === "nicht" ? "er-nicht" : !z3 ? "er-aus" : b.status === "teils" ? "er-halb" : "er-ganz";
@@ -40663,7 +40678,7 @@ img.ProseMirror-separator {
         " · nach dem ersten Kästchen"
       ] }) : "Nach dem ersten Kästchen." });
     }
-    const erl = erledigt(h2, []);
+    const erl = erledigt(h2, [], da("erledigtUmschalten") ? { auf: F.erledigtAuf(), um: () => F.erledigtUmschalten() } : null);
     if (Z$2.heuteTasks == null) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       teil2,
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp cos-tasks-laedt", children: "Tasks kommen gleich." }),
@@ -45782,7 +45797,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612222131';
+const PWA_VERSION = '202612222139';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -48721,6 +48736,11 @@ function taskBonusVoll(vor, nach) {
   if (vor < 6 && nach >= 6 && taskBonusGemeldet !== heute()) { taskBonusGemeldet = heute(); setTimeout(() => melden('Task Bonus für heute voll. Alles Weitere ist Kür.'), 1600); }
 }
 
+/* 22.12.2026 (Sandro): Erledigt in der Karte Tasks ist heute zu, antippen klappt auf. Nur bis zum Neuladen gemerkt */
+let erledigtAufTag = '';
+function erledigtAuf() { return erledigtAufTag === heute(); }
+function erledigtUmschalten() { erledigtAufTag = erledigtAuf() ? '' : heute(); haptik(); heuteNeu(); }
+
 /* ── 1 Von gestern offen ── */
 /* 18.12.2026 (Paket A, 13-04, 15-03): als eine Zeile, aufgeklappt ein Task nach dem anderen. Nur bis zum Neuladen gemerkt */
 let liegenAufTag = '';
@@ -49806,7 +49826,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 21:31</div>
+<div id="testband">TEST 21:39</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
