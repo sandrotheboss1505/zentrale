@@ -10,7 +10,7 @@ Aufruf: python3 web/bauen.py        (Live Seite web/index.html)
         python3 web/bauen.py entwicklung   (nur für ui/entwicklung/vite.js: Testseite mit Spieldaten nach ui/.entwicklung/,
                                     React Teil als Modul vom Vite Server statt gebaut, schreibt sonst nichts)
 """
-import io, json, os, re, sys, time
+import io, json, os, re, subprocess, sys, time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec'
@@ -60,6 +60,7 @@ SEITEN = [
             '../ErinnernRegeln.js',       # Seit 05.12.2026: welche Einträge fehlen (ERN), dieselbe Datei wie im Apps Script
             'tag/erinnern.js',            # Fehlende Einträge: Badge, Punkt am Reiter, Zähler an der Karte, Mitteilungen einschalten
             'basis/aktionen.js',          # Aktionen: Speichern, Rückgängig, Einträge, Blättern, Aktualisieren
+            'basis/blatt.js',             # Blätter: offen?, Escape, Seite dahinter ruht, Zeile Neue Version
             'basis/start.js',             # Mac Layout und Tasten, Ort, Start, Abfragen im Takt, Räder
         ],
         'basis/ende.html',                # Ende der Seite
@@ -84,6 +85,7 @@ SEITEN = [
             'chief/woche.js',             # V95 Raster ändern: Zelle wählen, Mengen, Startzeit, Verteilen, Joker, Momente
             'chief/blaetter.js',          # Blätter: Schritt, Projekt, Zerlegen, Weiter bei (Handlungen, gezeichnet in React)
             'chief/ziehen.js',            # Ziehen am Griff mit Pointer Events (Rang), Pfeiltasten
+            'chief/laufend.js',           # Laufendes Kästchen über Mitternacht, welcher Schritt oben steht, was Rückgängig noch darf
             'chief/fokus.js',             # Fokus Karte: Merken, Termine fix oder flexibel, Anfangen, Los, Weiter +30
             'chief/vornehmen.js',         # Heute vornehmen, Vergessen, Einplanen, Verschieben, Blatt Wann (Handlungen)
             'chief/dochnicht.js',         # Doch nicht gemacht: geschafftes Kästchen raus, kurz Rückgängig
@@ -337,12 +339,27 @@ def entw_seite(t):
     i = t.index('<script type="module" src="/src/entwicklung.jsx"></script>')
     return t[:i] + re.sub(r'(?m)^<script>$', '<script type="zentrale/spaeter">', t[i:])
 
+def ohne_kommentare(t):
+    # 24.12.2026 (Prüfung 06-07): die gebaute Seite ist öffentlich, Kommentare aus CSS, JS und HTML bleiben draußen. Namen und Ablauf unverändert (esbuild ohne Kürzen)
+    esbuild = os.path.join(UI, 'node_modules', '.bin', 'esbuild')
+    if not os.path.exists(esbuild):
+        sys.exit('bauen.py: esbuild fehlt (cd ui && npm install), ohne geht die Seite mit Kommentaren raus')
+    def js(m):
+        r = subprocess.run([esbuild, '--loader=js', '--charset=utf8', '--legal-comments=none', '--target=esnext', '--log-level=error'], input=m.group(2), capture_output=True, text=True, encoding='utf-8')
+        if r.returncode:
+            sys.exit('bauen.py: Kommentare entfernen: ' + r.stderr[:400])
+        return m.group(1) + '\n' + r.stdout.replace('</script', '<\\/script') + '</script>'
+    t = re.sub(r'(<script>)(.*?)</script>', js, t, flags=re.S)
+    t = re.sub(r'(<style[^>]*>)(.*?)</style>', lambda m: m.group(1) + re.sub(r'\n\s*\n+', '\n', re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S)) + '</style>', t, flags=re.S)
+    return re.sub(r'<!--.*?-->', '', t, flags=re.S) if '<!--' in t else t
+
 if not ENTW:
     for verboten in NUR_ENTWICKLUNG:
         if verboten in s:
             sys.exit('bauen.py: ' + verboten + ' (nur Entwicklungsmodus) steht in der Seite')
 
-io.open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(entw_seite(s) if ENTW else s)
+fertig = entw_seite(s) if ENTW else ohne_kommentare(s)   # erst rechnen, dann schreiben: bei einem Fehler bleibt die alte Seite
+io.open(os.path.join(ZIEL, 'index.html'), 'w', encoding='utf-8').write(fertig)
 
 # ── Stufe 2: Werkbank (nur Testseite) unter web/test/werkbank/ ──
 # Dieselbe gebaute Seite wie die Testseite (gleiche CSS, gleiche JS, Spielwelt aus tests/spieldaten.js),
@@ -397,7 +414,7 @@ if TEST:
     wers('</body>', '<style id="wbStil">\n' + wl('werkbank/werkbank.css') + '</style>\n<script>\nwindow.__wbQuellen = ' + qjs + ';\nwindow.__wbVergleich = ' + json.dumps(vergleich) + ';\n' +
          ''.join(wl(n) for n in WERKBANK if n.endswith('.js') and n != 'werkbank/uhr.js') + '</script>\n</body>')
     os.makedirs(os.path.join(ZIEL, 'werkbank'), exist_ok=True)
-    io.open(os.path.join(ZIEL, 'werkbank', 'index.html'), 'w', encoding='utf-8').write(entw_seite(w) if ENTW else w)
+    io.open(os.path.join(ZIEL, 'werkbank', 'index.html'), 'w', encoding='utf-8').write(entw_seite(w) if ENTW else ohne_kommentare(w))
 
 if ENTW:
     print('Entwicklungsseite und Werkbank gebaut')

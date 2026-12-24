@@ -21,7 +21,9 @@ self.addEventListener('fetch', e => {
   // cache: 'no-cache' fragt GitHub jedes Mal, ob es Neues gibt (sonst hält der Browser die Seite bis zu 10 Minuten, max-age=600).
   // Unverändert antwortet GitHub kurz mit 304, das kostet kaum etwas.
   let ablegen = null;
+  let schlecht = null;   // 24.12.2026 (03-06): Fehlerseite von GitHub (404, 503) weder ablegen noch zeigen, solange eine gute Kopie da ist
   const netz = fetch(r, { cache: 'no-cache' }).then(antwort => {
+    if (!antwort.ok) { schlecht = antwort; throw new Error('Antwort ' + antwort.status); }
     const kopie = antwort.clone();
     ablegen = caches.open(CACHE).then(c => c.put(r, kopie)).catch(() => {});
     return antwort;
@@ -33,7 +35,7 @@ self.addEventListener('fetch', e => {
     const uhr = setTimeout(() => speicher().then(gib), NETZ_MS);   // Netz hängt: Seite aus dem Speicher (gibt es noch keine, weiter warten)
     netz.then(a => { clearTimeout(uhr); gib(a); }, () => {
       clearTimeout(uhr);
-      speicher().then(x => { if (x) gib(x); else if (!fertig) nein(new TypeError('Kein Netz und nichts im Speicher')); });
+      speicher().then(x => { if (x) gib(x); else if (schlecht) gib(schlecht); else if (!fertig) nein(new TypeError('Kein Netz und nichts im Speicher')); });
     });
   }));
   e.waitUntil(netz.then(() => ablegen, () => {}));   // auch nach der Antwort aus dem Speicher fertig laden, damit die neue Seite beim nächsten Öffnen da ist
