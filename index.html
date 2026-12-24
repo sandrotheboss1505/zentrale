@@ -734,6 +734,11 @@
 .mo-wid { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); margin-top: var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
 .mo-wid button { padding: var(--abstand-2) var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); color: var(--gruen-fertig); font-weight: 600; }
 .mo-null { margin-top: var(--abstand-5); }
+/* Rauchfrei-Timer (24.12.2026, ui/src/koeoe/RauchFrei.jsx): eine Kachel über die ganze Breite, über den Zählern */
+.mo-frei { display: flex; flex-direction: column; gap: var(--abstand-1); margin-bottom: var(--abstand-3); padding: var(--abstand-4); border-radius: var(--radius-gross); background: var(--chip); font-variant-numeric: tabular-nums; }
+.mo-frei-kopf { display: flex; justify-content: space-between; gap: var(--abstand-3); font-size: var(--schrift-mini); color: var(--leise); }
+.mo-frei-zeit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--abstand-4); font-size: var(--schrift-mini); color: var(--leise); }
+.mo-frei-zeit b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 600; color: var(--gruen-fertig); }
 /* Zeitrad zum Nachtragen (18.12.2026, ui/src/koeoe/ZeitRad.jsx): Blatt wie Eintragen, zwei Räder mit Einrasten */
 .mo-plus { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .zt-blatt { position: fixed; inset: 0; z-index: 41; display: none; }
@@ -16006,6 +16011,7 @@ var ZentraleUI = function(exports) {
         if (s.ko[iso] && s.ko[iso].arten) KO[iso] = Object.assign({}, s.ko[iso], { leer: false });
       });
       if (s.sport) K$1.sport = s.sport;
+      if (s.nikotin) K$1.nikotin = s.nikotin;
     } catch (e) {
     }
   }
@@ -16015,13 +16021,16 @@ var ZentraleUI = function(exports) {
       isos.forEach((i2) => {
         ko[i2] = KO[i2];
       });
-      localStorage.setItem(SPEICHER, JSON.stringify({ ko, sport: K$1.sportFehlt ? null : K$1.sport }));
+      localStorage.setItem(SPEICHER, JSON.stringify({ ko, sport: K$1.sportFehlt ? null : K$1.sport, nikotin: K$1.nikotin }));
     } catch (e) {
     }
   }
   const K$1 = {
     fehlt: false,
     // alter Server ohne Koerper.js
+    nikotin: 0,
+    nikotinVor: 0,
+    // letzte Zigarette oder letztes Nikotin (ms), und der Stand vor dem letzten Plus
     sport: null,
     sportFehlt: false,
     sportLaedt: false,
@@ -16060,6 +16069,18 @@ var ZentraleUI = function(exports) {
     if (!k2.n) return minus("kaffeegross");
     return minus(zeitFolge(k2.zeiten[k2.zeiten.length - 1], g.zeiten[g.zeiten.length - 1]) >= 0 ? "kaffeeklein" : "kaffeegross");
   }
+  const RAUCHFREI_AB = Date.UTC(2026, 11, 22, 17, 0);
+  const rauchfreiSeit = () => {
+    speicherLesen();
+    return Math.max(RAUCHFREI_AB, K$1.nikotin || 0);
+  };
+  const istNikotin = (art) => art === "rauchen" || art === "nikotin";
+  function nikotinNehmen(p2) {
+    if (p2 && "letztesNikotin" in p2) {
+      K$1.nikotin = p2.letztesNikotin || 0;
+      K$1.nikotinVor = 0;
+    }
+  }
   function bonusNehmen(p2) {
     if (p2 && p2.arten && p2.arten.widerstanden) A$2.pktWiderstandenSetzen(p2.datum, p2.arten.widerstanden.n);
   }
@@ -16078,7 +16099,10 @@ var ZentraleUI = function(exports) {
       K$1.fehlt = false;
       if (!d || ausstehend > 0 || nr !== letzte$1) return;
       KO[iso] = d.fehlt ? Object.assign(leer$1(iso), { leer: false, fehlt: true }) : d;
-      if (!d.fehlt) bonusNehmen(d);
+      if (!d.fehlt) {
+        bonusNehmen(d);
+        nikotinNehmen(d);
+      }
       speichern$1();
       neuZeichnen(iso);
     }).catch((e) => {
@@ -16139,6 +16163,7 @@ var ZentraleUI = function(exports) {
       if (erg && erg.paket && ausstehend === 0) {
         KO[erg.paket.datum] = erg.paket;
         bonusNehmen(erg.paket);
+        nikotinNehmen(erg.paket);
         speichern$1();
         neuZeichnen(erg.paket.datum);
       } else if (!erg && ausstehend === 0) laden(A$2.tagIso, true);
@@ -16177,6 +16202,7 @@ var ZentraleUI = function(exports) {
     if (!p2 || !p2.datum || !p2.arten || ausstehend > 0) return;
     KO[p2.datum] = p2;
     bonusNehmen(p2);
+    nikotinNehmen(p2);
     speichern$1();
     neuZeichnen(p2.datum);
   }
@@ -16186,6 +16212,10 @@ var ZentraleUI = function(exports) {
     const t2 = zeitMs || (iso !== A$2.heute() ? nachtragMs(iso, jetzt) : jetzt);
     a.n++;
     a.zeiten = a.zeiten.concat(uhr$2(t2)).sort(zeitFolge);
+    if (istNikotin(art) && t2 > K$1.nikotin) {
+      K$1.nikotinVor = K$1.nikotin;
+      K$1.nikotin = t2;
+    }
     if (art === "widerstanden") A$2.pktWiderstandenSetzen(iso, a.n);
     if (!ohneVerlauf) A$2.merken({ art: "koe", tag: iso, was: art, plus: true, name: NAMEN[art], spalte });
     if (art !== "drink") {
@@ -16202,6 +16232,10 @@ var ZentraleUI = function(exports) {
     if (a.n) {
       a.n--;
       a.zeiten = a.zeiten.slice(0, -1);
+    }
+    if (istNikotin(art) && K$1.nikotinVor) {
+      K$1.nikotin = K$1.nikotinVor;
+      K$1.nikotinVor = 0;
     }
     if (art === "widerstanden") A$2.pktWiderstandenSetzen(iso, a.n);
     if (!ohneVerlauf) A$2.merken(eintrag);
@@ -40396,6 +40430,28 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
+  const TAGE$1 = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  function RauchFrei() {
+    const [, tick] = reactExports.useState(0);
+    reactExports.useEffect(() => {
+      const t22 = setInterval(() => tick((n2) => n2 + 1), 15e3);
+      return () => clearInterval(t22);
+    }, []);
+    const seit = rauchfreiSeit(), jetzt = Date.now(), min2 = Math.max(0, Math.floor((jetzt - seit) / 6e4));
+    if (A$2.tagIso !== A$2.heute() || jetzt < RAUCHFREI_AB) return null;
+    const t2 = Math.floor(min2 / 1440), h2 = Math.floor(min2 / 60) % 24, m2 = min2 % 60, d = new Date(seit);
+    const teile = (t2 ? [[t2, t2 === 1 ? "Tag" : "Tage"]] : []).concat(t2 || h2 ? [[h2, "Std"]] : [], [[m2, "Min"]]);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-frei", role: "timer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-frei-kopf", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Rauchfrei und nikotinfrei" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "seit " + TAGE$1[d.getDay()] + " " + d.getDate() + "." + (d.getMonth() + 1) + "." })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mo-frei-zeit", children: teile.map(([z3, e]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3 }),
+        " " + e
+      ] }, e)) })
+    ] });
+  }
   const Z$1 = { auf: false, neu: false, art: "", name: "", eintragen: null, h: 0, m: 0 };
   const ZEILE = 40, STUNDEN = Array.from({ length: 24 }, (_, i2) => (i2 + 4) % 24), MINUTEN = Array.from({ length: 12 }, (_, i2) => i2 * 5);
   const z2 = (n2) => String(n2).padStart(2, "0");
@@ -40553,6 +40609,7 @@ img.ProseMirror-separator {
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt mo-null", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte mo-karte", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: "Heute", symbol: "Nikotin & Koffein", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mo-hinweis", children: "tippen = +1 · halten = Uhrzeit" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(RauchFrei, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mo-kacheln", children: k2 }),
       K$1.fehlt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Zigaretten und Kaffee kommen mit dem nächsten Server." }) : null,
       wid,
@@ -46451,8 +46508,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612241234';
-const PWA_NAME = "V220 Zeitzone folgt dem iPhone";
+const PWA_VERSION = '202612241250';
+const PWA_NAME = "V221 Rauchfrei-Timer in Im Moment";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
