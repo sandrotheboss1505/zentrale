@@ -46451,8 +46451,8 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec';
-const PWA_VERSION = '202612231853';
-const PWA_NAME = "V219 Ausführlicher Rückblick, erledigte Tasks zu, Kacheln gleich groß";
+const PWA_VERSION = '202612241234';
+const PWA_NAME = "V220 Zeitzone folgt dem iPhone";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
   // Einmal mit https://…/#k=SCHLUESSEL öffnen, dann ist er auf dem Gerät gespeichert
@@ -46491,7 +46491,7 @@ const ABFRAGE_SEKUNDEN = 30;   // so oft wird geschaut, ob sich in der Tabelle e
 const SPEICHER = 'zentrale_paket_6';
 const START = null;
 // Aufrufe, die nur lesen (wie APP.NUR_LESEN am Server): ohne keepalive
-const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appWochenTermine', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren', 'appPushSchluessel', 'appTasksPaket']);   // 08.12.2026: appTasksPaket liest nur
+const NUR_LESEN = new Set(['appAlles', 'appLaden', 'appChief', 'appKoerper', 'appSport', 'appSensi', 'appPlanDaten', 'appFreierSlot', 'appWochenTermine', 'appTasksAlle', 'appTasksFuer', 'appTasksWahl', 'appHeuteTasks', 'appAktualisieren', 'appPushSchluessel', 'appTasksPaket', 'appZone']);   // 08.12.2026: appTasksPaket liest nur
 
 let P = null;                  // Datenpaket vom Server
 let tagIso = null;             // angezeigter Tag
@@ -46573,7 +46573,7 @@ function googleEinfuegen(p) {
    zählte die Eingabe als unterwegs, und die App holte nichts Neues. Jetzt bricht der Aufruf ab: Lesen nach 25 s, Schreiben nach 45 s
    (der Server wartet selbst bis 20 s auf seine Sperre), Aktualisieren nach 2 Minuten (holt Schlaf, Geld und Termine) */
 let GRENZE_LESEN_MS = 25000, GRENZE_SCHREIBEN_MS = 45000;
-const GRENZE_LANG_MS = 120000, LANG_FN = new Set(['appAktualisieren']);
+const GRENZE_LANG_MS = 120000, LANG_FN = new Set(['appAktualisieren', 'appZone']);
 function grenzeVon(fn) { return LANG_FN.has(fn) ? GRENZE_LANG_MS : NUR_LESEN.has(fn) ? GRENZE_LESEN_MS : GRENZE_SCHREIBEN_MS; }
 
 /* ── Server: in der alten Web App über google.script.run, in der PWA (ZENTRALE_API aus web/bauen.py) über die Schnittstelle doPost ── */
@@ -49405,6 +49405,22 @@ function ortMelden() {
   } else entscheiden('prompt');
 }
 
+/* ── Zeitzone (24.12.2026) ── Der Server zeigt Kästchen, Schlaf und Termine in der Ortszeit des iPhones (basisZone_ in Basis.js).
+   Nur das iPhone meldet sie: ein Mac, der zu Hause offen steht, soll auf Reisen nicht dazwischenfunken. Neue Zone sofort, sonst einmal pro Stunde */
+const ZONE_SPEICHER = 'zentrale_zone', ZONE_MS = 3600000;
+function zoneMelden() {
+  if (typeof ZENTRALE_API !== 'string' || ZENTRALE_API === 'spielwelt' || !/iPhone/.test(navigator.userAgent)) return;
+  let tz = '', alt = null;
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return; }
+  try { alt = JSON.parse(localStorage.getItem(ZONE_SPEICHER) || 'null'); } catch (e) { alt = null; }
+  if (!tz || (alt && alt.tz === tz && Date.now() - alt.ms < ZONE_MS)) return;
+  const ms = Date.now();
+  server('appZone', tz).then(d => {
+    try { localStorage.setItem(ZONE_SPEICHER, JSON.stringify({ tz: tz, ms: ms })); } catch (e) { /* kein Speicher, egal */ }
+    if (d && d.neu) abfragen(true);
+  }).catch(e => console.info('Zeitzone: ' + e.message));   // beim nächsten Öffnen wieder
+}
+
 /* ── Start ── */
 function starttag() {
   return heute();   // seit 01.12.2026 wechselt heute() selbst erst um 4 Uhr
@@ -49428,6 +49444,7 @@ document.addEventListener('visibilitychange', () => {
   pruefStarten();   // 04.12.: Pause und X kurz gesperrt, bis der frische Stand da ist
   abfragen();
   ortMelden();
+  zoneMelden();
   heuteNeu();
   tasksVorladen(false);
 });
@@ -49532,6 +49549,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
     if (offen > 0) kette = kette.then(() => { abfragen(); });   // wurde nachgesendet, wartet die Abfrage darauf: danach holen (Chief, Tasks)
   }
   ortMelden();
+  zoneMelden();
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
