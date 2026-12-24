@@ -737,8 +737,8 @@
 /* Rauchfrei-Timer (24.12.2026, ui/src/koeoe/RauchFrei.jsx): eine Kachel über die ganze Breite, über den Zählern */
 .mo-frei { display: flex; flex-direction: column; gap: var(--abstand-1); margin-bottom: var(--abstand-3); padding: var(--abstand-4); border-radius: var(--radius-gross); background: var(--chip); font-variant-numeric: tabular-nums; }
 .mo-frei-kopf { display: flex; justify-content: space-between; gap: var(--abstand-3); font-size: var(--schrift-mini); color: var(--leise); }
-.mo-frei-zeit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--abstand-4); font-size: var(--schrift-klein); color: var(--leise); }
-.mo-frei-zeit b { font-size: var(--schrift-zahl); font-family: var(--zahlschrift); font-weight: 600; color: var(--gruen-fertig); }
+.mo-frei-zeit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--abstand-4); font-size: var(--schrift-mini); color: var(--leise); }
+.mo-frei-zeit b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 600; color: var(--gruen-fertig); }
 /* Zeitrad zum Nachtragen (18.12.2026, ui/src/koeoe/ZeitRad.jsx): Blatt wie Eintragen, zwei Räder mit Einrasten */
 .mo-plus { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .zt-blatt { position: fixed; inset: 0; z-index: 41; display: none; }
@@ -46508,7 +46508,7 @@ img.ProseMirror-separator {
 <script>
 /* ── PWA (aus web/bauen.py) ── */
 const ZENTRALE_API = 'spielwelt';
-const PWA_VERSION = '202612240838';
+const PWA_VERSION = '202612240840';
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = 'zentrale_k';
 (function () {
@@ -50629,7 +50629,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
   setTimeout(() => tasksVorladen(false), 1500);   // Tasks schon mal holen, damit das Plus Fenster sofort steht. Aus dem Server Cache (10 Minuten), frisch holen die Fenster beim Öffnen selbst
 })();
 </script>
-<div id="testband">TEST 08:38</div>
+<div id="testband">TEST 08:40</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
