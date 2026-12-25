@@ -8995,8 +8995,6 @@ function cosMorgenReiheVon(iso) {
   .sen-thk-name { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; min-height: 32px; }
   .sen-thk-rechts { min-height: 32px; font-size: var(--schrift-klein); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--f); }
   .sen-thk-spur { display: flex; gap: var(--abstand-2); min-height: 32px; align-items: center; }
-  .sen-thk-spur .sen-ring.klein .fl { fill: var(--f-pille); }
-  .sen-thk-spur .sen-ring.klein .z { stroke: var(--f); }
   .sen-thk-spur .neu { animation: ciein .4s ease-out; }
   .sen-thk-rein { min-height: 52px; border-radius: var(--radius-gross); border: 1px dashed var(--f); color: var(--f); font-size: var(--schrift-klein); font-weight: 600; }
   .sen-thk-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--abstand-1); min-height: 64px; margin-bottom: var(--abstand-6);
@@ -9019,17 +9017,19 @@ function cosMorgenReiheVon(iso) {
   .sen-feld input + input { margin-top: var(--abstand-3); }
   .sen-thk-frage { margin-top: calc(-1 * var(--abstand-3)); text-align: left; font-size: var(--schrift-text); font-weight: 600; line-height: 1.3; color: var(--text); }
   @media (prefers-reduced-motion: reduce) { .sen-thk-spur .neu { animation: none; } }
-  .sen-ring { flex: none; display: block; width: 76px; height: 76px; }
-  .sen-ring .sp { fill: none; stroke: var(--f-pille, var(--sen-hell)); stroke-width: 6; }
-  .sen-ring .lauf { fill: none; stroke: var(--f, var(--sen)); stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray .8s cubic-bezier(.2, .8, .2, 1); }
-  .sen-ring .in { fill: var(--f-pille, var(--sen-hell)); }
-  .sen-ring .z { fill: none; stroke: var(--f, var(--sen)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .sen-ring.klein { width: 26px; height: 26px; }
-  .sen-ring.klein .fl { fill: var(--f, var(--sen)); }
-  .sen-ring.klein .z { stroke: var(--f-flaeche, var(--karte)); stroke-width: 2.4; }
-  .sen-th-zeile .sen-ring.klein { width: 30px; height: 30px; }
-  .sen-thk-spur > span { display: block; }
-  @media (prefers-reduced-motion: reduce) { .sen-ring .lauf { transition: none; } }
+  .sen-ring { flex: none; display: block; width: 26px; height: 26px; }
+  .sen-ring .fl { fill: var(--f-pille, var(--sen-hell)); }
+  .sen-ring .z { fill: none; stroke: var(--f, var(--sen)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sen-bild { position: relative; flex: none; display: block; width: 48px; height: 48px; border-radius: var(--radius-mittel); overflow: hidden; --grund: var(--f-flaeche, var(--karte)); }
+  .sen-bild.klein { width: 34px; height: 34px; }
+  .sen-bild svg, .sen-bild img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .sen-bild img { object-fit: cover; }
+  .sen-bild::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
+  .sen-bild .h { fill: color-mix(in srgb, var(--f, var(--sen)) 20%, var(--grund)); }
+  .sen-bild .m { fill: color-mix(in srgb, var(--f, var(--sen)) 50%, var(--grund)); }
+  .sen-bild .d { fill: color-mix(in srgb, var(--f, var(--sen)) 88%, var(--grund)); }
+  .sen-fort { display: inline-block; vertical-align: middle; width: 48px; height: 4px; margin-right: var(--abstand-3); border-radius: var(--radius-rund); overflow: hidden; background: var(--f-pille, var(--sen-hell)); }
+  .sen-fort i { display: block; height: 100%; border-radius: inherit; background: var(--f, var(--sen)); }
   .sen-ab { display: flex; align-items: baseline; gap: var(--abstand-7); }
   .sen-ab .abschnitt { flex: 1; }
   .sen-ab button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); }
@@ -9055,7 +9055,6 @@ function cosMorgenReiheVon(iso) {
   .sen-ohne .sen-thk-satz + .sen-thk-satz { border-top: 1px solid var(--linie); }
   .sen-neben .sen-buch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--abstand-5); align-items: center; }
   .sen-neben-t { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--abstand-6); align-items: center; min-height: 44px; text-align: left; }
-  .sen-neben-t .sen-ring { width: 52px; height: 52px; }
   .sen-neben-t .t { min-width: 0; display: grid; gap: var(--abstand-1); }
   .sen-neben-t b { font-size: var(--schrift-text); font-weight: 600; line-height: 1.25; }
   .sen-neben-t small { font-size: var(--schrift-klein); color: var(--leise); }
@@ -9087,11 +9086,8 @@ function cosMorgenReiheVon(iso) {
   .sen-sache + .sen-sache, .sen-mehr { border-top: 1px solid var(--f-pille); }
   .sen-sache .los { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--abstand-5); min-height: 64px; padding: var(--abstand-3) 0; text-align: left; }
   .sen-sache .los:active { transform: scale(.98); }
-  .sen-sache-los { position: relative; flex: none; }
-  .sen-sache-los .sen-ring { width: 48px; height: 48px; }
-  .sen-sache-los i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-rund); background: var(--f); color: var(--karte); }
-  .sen-sache-los .sen-zeichen.voll { width: 11px; height: 11px; }
-  .sen-sache .t, .sen-vz .t { min-width: 0; flex: 1; display: grid; gap: var(--abstand-1); }
+  .sen-sache .t small .sen-zeichen { width: 11px; height: 11px; margin-right: var(--abstand-2); color: var(--f); }
+  .sen-sache .t, .sen-vz .t > span:last-child { min-width: 0; flex: 1; display: grid; gap: var(--abstand-1); }
   .sen-sache .t b { font-size: var(--schrift-text); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
   .sen-sache .t small, .sen-vz .t small { font-size: var(--schrift-klein); color: var(--leise); }
   .sen-sache .schon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: calc(-1 * var(--abstand-3)); }
@@ -9119,6 +9115,7 @@ function cosMorgenReiheVon(iso) {
   .sen-bleibt textarea { width: 100%; padding: var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font: inherit; font-size: var(--schrift-gross); line-height: 1.35; resize: none; }
   .sen-rein input { width: 100%; text-align: left; height: 44px; padding: 0 var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font-size: var(--schrift-gross); }
   .sen-rein input + input { margin-top: var(--abstand-4); }
+  .sen-rein.aendern { margin-left: 0; }   
   .sen-rein.aendern .sen-paar { margin-top: var(--abstand-5); }
   .sen-vorb .sen-thk .bereich { align-items: center; }
   .sen-vorb span.sen-thk-name { min-height: 0; }
@@ -9137,10 +9134,13 @@ function cosMorgenReiheVon(iso) {
   .sen-vg .kopf button { width: 44px; height: 44px; font-size: var(--schrift-titel); color: var(--leise); margin-right: calc(-1 * var(--abstand-7)); }
   .sen-vg + .sen-vg { border-top: 1px solid var(--f-pille); }
   .sen-vz { display: flex; align-items: center; gap: var(--abstand-4); min-height: 52px; padding: var(--abstand-2) 0; }
+  .sen-vz .sen-bild { width: 40px; height: 40px; }
   .sen-vz .t b { font-size: var(--schrift-klein); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
   .sen-vz button:not(.t) { flex: none; width: 44px; height: 44px; font-size: var(--schrift-text); color: var(--leise); }
   .sen-vz button.weg { margin-right: calc(-1 * var(--abstand-7)); }
-  .sen-vz button.t { min-height: 44px; align-content: center; text-align: left; }
+  .sen-vz button.t { display: flex; align-items: center; gap: var(--abstand-5); flex: 1; min-width: 0; min-height: 44px; text-align: left; }
+  .sen-rein-bild { display: flex; align-items: center; gap: var(--abstand-5); margin-top: var(--abstand-4); }
+  .sen-rein-bild button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 600; color: var(--f); }
   .sen-vz button:not(.t) + button { margin-left: calc(-1 * var(--abstand-3)); }
   .sen-vorb .sen-thk { gap: var(--abstand-4); }
   .sen-park .sen-thk-rechts { margin-left: auto; min-height: 44px; color: var(--sen); }
@@ -10665,6 +10665,19 @@ function senSacheAendernZu() {
   senReinLeer();
   haptik();
   zeichnen();
+}
+function senSacheBild(id) {
+  const s = senSacheL(id);
+  if (!s) return;
+  const weg = !!s.x.cover, titel = s.x.titel;
+  senSacheTipp();
+  haptik();
+  melden(weg ? "Ohne Bild." : "Ich suche ein Bild.");
+  senListeRuf("aendern", { id: s.x.id, bild: weg ? "weg" : "suchen" }, (weg ? "Ohne Bild: " : "Bild: ") + titel, senSacheLokal(s.x.id, (offen2, y) => {
+    if (weg) y.cover = "";
+  })).then((r) => {
+    if (!weg && r && r.meldung) melden(r.meldung);
+  });
 }
 function senSacheAendernSichern() {
   const b = senRein, s = senSacheL(b.id), el = $("senLTitel"), k = $("senLKapitel");
@@ -45540,6 +45553,8 @@ img.ProseMirror-separator {
     sacheTipp: () => senSacheTipp(),
     sacheAendern: (id2) => senSacheAendern(id2),
     sacheAendernZu: () => senSacheAendernZu(),
+    sacheBild: (id2) => senSacheBild(id2),
+    sache: (id2) => (senSacheL(id2) || {}).x || null,
     get rein() {
       return senRein;
     },
@@ -45668,31 +45683,54 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktion", children: unten })
     ] });
   }
-  const ZEICHEN = {
-    Buch: "M4 6.5c2.6-1.2 5.3-1.2 8 0 2.7-1.2 5.4-1.2 8 0v12c-2.6-1.2-5.3-1.2-8 0-2.7-1.2-5.4-1.2-8 0z M12 6.5v12",
-    Film: "M4 9.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z M4 9.5l1.2-4.5h13.6a1 1 0 0 1 1 1.2L19.5 9.5 M9.5 5l-1.2 4.5 M14.5 5l-1.2 4.5",
-    Podcast: "M5 15.5v-3.5a7 7 0 0 1 14 0v3.5 M5 14.5h2.5v5H6a1 1 0 0 1-1-1z M19 14.5h-2.5v5H18a1 1 0 0 0 1-1z",
-    Artikel: "M6.5 4h11v16h-11z M9.5 8.5h5 M9.5 12h5 M9.5 15.5h3",
-    Album: "M9 17.5V6.5l10-2v11 M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
-    Sonst: "M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
+  const PODCAST = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M0 0h48v48H0z" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "m", cx: "0", cy: "48", r: "42" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "h", cx: "0", cy: "48", r: "28" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "d", cx: "0", cy: "48", r: "14" })
+  ] });
+  const GRAFIK = {
+    Podcast: PODCAST,
+    "Hörbuch": PODCAST,
+    Film: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M0 18L48 2V46L0 30z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M22 10.7L48 2V46L22 37.3z" })
+    ] }),
+    Buch: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M0 0h24v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M24 0a24 24 0 0 0 0 48z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M24 0a24 24 0 0 1 0 48z" })
+    ] }),
+    Artikel: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M0 0h48v20H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { className: "m", x: "8", y: "27", width: "32", height: "4", rx: "2" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { className: "m", x: "8", y: "36", width: "20", height: "4", rx: "2" })
+    ] }),
+    Album: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "d", cx: "24", cy: "24", r: "20" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "m", cx: "24", cy: "24", r: "9" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "h", cx: "24", cy: "24", r: "3" })
+    ] }),
+    Sonst: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M0 48L48 0v48z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "d", cx: "30", cy: "30", r: "10" })
+    ] })
   };
-  const UMFANG = 2 * Math.PI * 34;
-  const zeichenPfad = (art) => ZEICHEN[art] || (art === "Hörbuch" ? ZEICHEN.Podcast : ZEICHEN.Sonst);
-  function Ring({ w: w2, klein }) {
-    const d = zeichenPfad(w2.art);
-    if (klein) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring klein", viewBox: "0 0 26 26", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "fl", cx: "13", cy: "13", r: "13" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d, transform: "translate(5 5) scale(.667)" })
-      ] });
-    }
-    const anteil = w2.art === "Buch" && w2.kapitel > 0 ? Math.min(1, Math.max(0, (w2.kapFertig || 0) / w2.kapitel)) : 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring", viewBox: "0 0 76 76", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "sp", cx: "38", cy: "38", r: "34" }),
-      anteil > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "lauf", cx: "38", cy: "38", r: "34", strokeDasharray: (anteil * UMFANG).toFixed(1) + " " + UMFANG.toFixed(1), transform: "rotate(-90 38 38)" }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "in", cx: "38", cy: "38", r: "26" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d, transform: "translate(25 25) scale(1.083)" })
+  function Bild({ w: w2, klein }) {
+    const [kaputt, setKaputt] = reactExports.useState(""), cover = /^(https:|data:image\/)/.test(w2.cover || "") ? w2.cover : "";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-bild" + (klein ? " klein" : ""), "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { viewBox: "0 0 48 48", children: GRAFIK[w2.art] || GRAFIK.Sonst }),
+      cover && cover !== kaputt ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: cover, alt: "", loading: "lazy", decoding: "async", referrerPolicy: "no-referrer", onError: () => setKaputt(cover) }) : null
     ] });
+  }
+  function Fortschritt({ ist, von }) {
+    if (!(ist > 0 && von > 0)) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "sen-fort", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: Math.min(100, Math.round(ist / von * 100)) + "%" } }) });
   }
   function uhrText() {
     const u2 = S.uhr, s = u2 ? Math.max(0, Math.floor((Date.now() - u2.start) / 1e3)) : 0;
@@ -45734,11 +45772,12 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(QuellKopf, { i: 0, name: "Nebenbei gelesen", punkte: quellen(d)[0] }),
       haupt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-buch", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-neben-t", onClick: () => S.buchBlatt(haupt.id), "aria-label": "Buch bearbeiten: " + haupt.titel, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: { art: "Buch", kapitel: haupt.umfang, kapFertig: haupt.seite } }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: { art: "Buch", cover: haupt.cover } }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: haupt.titel }),
             haupt.von ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: haupt.von }) : null,
             /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Fortschritt, { ist: haupt.seite, von: haupt.umfang }),
               "S. " + (haupt.seite || 0) + (haupt.umfang ? " von " + haupt.umfang : ""),
               heuteText ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
                 " · ",
@@ -45809,6 +45848,21 @@ img.ProseMirror-separator {
       ] }, g.schluessel)) }) : null
     ] });
   }
+  const ZEICHEN = {
+    Buch: "M4 6.5c2.6-1.2 5.3-1.2 8 0 2.7-1.2 5.4-1.2 8 0v12c-2.6-1.2-5.3-1.2-8 0-2.7-1.2-5.4-1.2-8 0z M12 6.5v12",
+    Film: "M4 9.5h16v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z M4 9.5l1.2-4.5h13.6a1 1 0 0 1 1 1.2L19.5 9.5 M9.5 5l-1.2 4.5 M14.5 5l-1.2 4.5",
+    Podcast: "M5 15.5v-3.5a7 7 0 0 1 14 0v3.5 M5 14.5h2.5v5H6a1 1 0 0 1-1-1z M19 14.5h-2.5v5H18a1 1 0 0 0 1-1z",
+    Artikel: "M6.5 4h11v16h-11z M9.5 8.5h5 M9.5 12h5 M9.5 15.5h3",
+    Album: "M9 17.5V6.5l10-2v11 M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
+    Sonst: "M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
+  };
+  const zeichenPfad = (art) => ZEICHEN[art] || (art === "Hörbuch" ? ZEICHEN.Podcast : ZEICHEN.Sonst);
+  function Ring({ w: w2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring", viewBox: "0 0 26 26", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "fl", cx: "13", cy: "13", r: "13" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d: zeichenPfad(w2.art), transform: "translate(5 5) scale(.667)" })
+    ] });
+  }
   const themenDa = (d) => !!d.themen;
   const datum$1 = (iso) => {
     const t2 = String(iso || "").split("-");
@@ -45831,13 +45885,14 @@ img.ProseMirror-separator {
   function Sache({ x: x2, g }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-sache", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "los", onClick: () => S.losgehen(x2.id), "aria-label": (x2.link ? "Öffnen: " : "Anfangen: ") + x2.titel, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-sache-los", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2 }),
-          x2.link ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Los, {}) }) : null
-        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter(x2) })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+            x2.link ? /* @__PURE__ */ jsxRuntimeExports.jsx(Los, {}) : null,
+            kapitel(x2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Fortschritt, { ist: x2.kapFertig, von: x2.kapitel }) : null,
+            unter(x2)
+          ] })
         ] })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schon", onClick: () => S.losgehen(x2.id, true), "aria-label": "Schon " + GETAN[g] + ": " + x2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}) })
@@ -45926,7 +45981,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-name", onClick: () => S.themaBlatt(t2.id), "aria-label": "Thema " + t2.name, children: t2.name }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-thk-kopf-r", children: [
-          l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: y2, klein: true }) }, y2.id)) }) : null,
+          l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: y2 }) }, y2.id)) }) : null,
           t2.rueckblick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rechts", onClick: () => S.rueckblick(t2.id), children: "Rückblick" }) : null
         ] })
       ] }),
@@ -45989,11 +46044,16 @@ img.ProseMirror-separator {
   };
   const Kapitel = ({ b }) => /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLKapitel", type: "number", inputMode: "numeric", min: "0", placeholder: "Wie viele Kapitel? (frei)", "aria-label": "Kapitel", defaultValue: b.kapitel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 });
   function Aendern$1({ b }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-rein aendern", children: [
+    const x2 = S.sache(b.id);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-rein aendern" + (x2 ? " " + farbe(x2.thema) : ""), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Titel und Link ändern" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLTitel", type: "text", autoComplete: "off", placeholder: "Titel oder Link", "aria-label": "Titel und Link", defaultValue: b.titel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 }),
-        b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kapitel, { b }) : null
+        b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kapitel, { b }) : null,
+        x2 && (x2.cover || x2.link || x2.art === "Buch") ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-rein-bild", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheBild(x2.id), children: x2.cover ? "Bild weglassen" : "Bild suchen" })
+        ] }) : null
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-paar", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ja", onClick: () => S.sacheAnlegen(), children: "Sichern" }),
@@ -46026,8 +46086,11 @@ img.ProseMirror-separator {
   function Zeile$1({ x: x2, erste }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vz", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.sacheAendern(x2.id), "aria-label": "Titel oder Link ändern: " + x2.titel, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter(x2) })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter(x2) })
+        ] })
       ] }),
       erste ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("vorne", x2.id, "„" + x2.titel + "“ steht oben."), "aria-label": "Nach oben: " + x2.titel, children: "↑" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.sacheOp("weg", x2.id, "„" + x2.titel + "“ entfernt."), "aria-label": "Entfernen: " + x2.titel, children: "×" })
@@ -46308,7 +46371,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Was bleibt?", rechts: "Sichern", fn: () => S.satzSichern(), links: b.werk ? "Später" : "Abbrechen" }),
       b.werk ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-satz-werk", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: b.werk, klein: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: b.werk, klein: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
           b.werk.titel,
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.werk.art })
@@ -46351,7 +46414,7 @@ img.ProseMirror-separator {
     return alle2.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Geschafft" }),
       alle2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2, klein: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "t", children: x2.titel }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: datum(x2.fertigAm || x2.ende) })
       ] }, x2.id))
@@ -46453,7 +46516,7 @@ img.ProseMirror-separator {
       alt.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Liegt seit sechs Wochen. Noch Lust?" }),
         alt.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-th-alt", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2, klein: true }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
             x2.titel,
             /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.art })
@@ -48018,7 +48081,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612250826";
+const PWA_VERSION = "202612250840";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -48600,9 +48663,9 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
       }
     }
     const KATALOG = [
-      { isbn: "9783596211715", title: "Schachnovelle", authors: ["Stefan Zweig"], publishedDate: "1942", pageCount: 112, google: true },
+      { isbn: "9783596211715", title: "Schachnovelle", authors: ["Stefan Zweig"], publishedDate: "1942", pageCount: 112, google: true, bild: "http://books.google.com/schach.jpg" },
       { isbn: "9783518366752", title: "Der Steppenwolf", authors: ["Hermann Hesse"], publishedDate: "1927", pageCount: 288, google: true },
-      { isbn: "9783462050325", title: "Die Wand", authors: ["Marlen Haushofer"], publishedDate: "1963", pageCount: 276, google: false }
+      { isbn: "9783462050325", title: "Die Wand", authors: ["Marlen Haushofer"], publishedDate: "1963", pageCount: 276, google: false, cover: 77 }
     ];
     function netz(url) {
       const antwort = (code, text) => ({ getResponseCode: () => code, getContentText: () => text });
@@ -48615,6 +48678,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
           authors: b.authors,
           publishedDate: b.publishedDate,
           pageCount: b.pageCount,
+          imageLinks: b.bild ? { thumbnail: b.bild } : void 0,
           industryIdentifiers: [{ type: "ISBN_13", identifier: b.isbn }]
         } })) }));
       }
@@ -48623,7 +48687,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
           title: b.title,
           author_name: b.authors,
           first_publish_year: Number(b.publishedDate),
-          number_of_pages_median: b.pageCount
+          number_of_pages_median: b.pageCount,
+          cover_i: b.cover
         })) }));
       }
       if (url.indexOf("api.spotify.com/v1/albums/") >= 0) {
@@ -48694,19 +48759,25 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
           ["tlicht", "Licht bei Vermeer", "", "parkplatz", "", "", "", vor(5), ""],
           ["tschach", "Schach Eröffnungen", "", "parkplatz", "", "", "", vor(2), ""]
         ]);
+        const BILD = {
+          paterson: "https://images.mubicdn.net/images/film/149803/cache-130610-1745492713/image-w1280.jpg",
+          tokyo: "https://images.mubicdn.net/images/film/284/cache-8063-1764756226/image-w1280.jpg",
+          stick: "https://covers.openlibrary.org/b/isbn/9780674729018-M.jpg",
+          brain: "https://image-cdn-ak.spotifycdn.com/image/ab6765630000ba8ac54a32040a270e68dbabbeb2"
+        };
         const L = (id, th, art, titel, von, rang, status, seit, fertig, kap, kapF, nj, cover) => [id, th, art, titel, von, art === "Film" ? "https://mubi.com/de/films/" + titel.toLowerCase().replace(/[^a-z]+/g, "-") : art === "Podcast" && id !== "sg1" ? "https://open.spotify.com/search/" + encodeURIComponent(titel) : "", cover || "", rang, status, vor(seit), fertig == null ? "" : vor(fertig), kap || "", kapF || "", nj == null ? "" : vor(nj)];
         blaetterThemen.Themenliste = new Blatt("Themenliste", [
           ["    THEMENLISTE"],
           ["ID", "Thema ID", "Art", "Titel", "Von", "Link", "Cover", "Rang", "Status", "Seit", "Fertig am", "Kapitel", "Kapitel fertig", "Nicht jetzt"],
-          L("sl1", "tstille", "Film", "Paterson", "Jim Jarmusch", 1, "offen", 12),
-          L("sl2", "tstille", "Film", "Tokyo Story", "Yasujiro Ozu", 2, "offen", 12),
+          L("sl1", "tstille", "Film", "Paterson", "Jim Jarmusch", 1, "offen", 12, null, 0, 0, null, BILD.paterson),
+          L("sl2", "tstille", "Film", "Tokyo Story", "Yasujiro Ozu", 2, "offen", 12, null, 0, 0, null, BILD.tokyo),
           L("sl3", "tstille", "Podcast", "Die Geschichte des Stummfilms", "Filmpodcast", 3, "offen", 10),
           L("sl4", "tstille", "Buch", "Die Zeit gestalten", "Andrej Tarkowski", 4, "offen", 9, null, 12, 0),
           L("sl5", "tstille", "Film", "Jeanne Dielman", "Chantal Akerman", 5, "offen", 8),
           L("sl6", "tstille", "Film", "Der Spiegel", "Andrej Tarkowski", 6, "offen", 5),
           L("sl7", "tstille", "Film", "Perfect Days", "Wim Wenders", 0, "fertig", 20, 20),
-          L("sp1", "tlernen", "Buch", "Make It Stick", "Brown, Roediger, McDaniel", 1, "offen", 20, null, 10, 4),
-          L("sp2", "tlernen", "Podcast", "Hidden Brain: Lernen", "NPR", 2, "offen", 15),
+          L("sp1", "tlernen", "Buch", "Make It Stick", "Brown, Roediger, McDaniel", 1, "offen", 20, null, 10, 4, null, BILD.stick),
+          L("sp2", "tlernen", "Podcast", "Hidden Brain: Lernen", "NPR", 2, "offen", 15, null, 0, 0, null, BILD.brain),
           L("sp3", "tlernen", "Artikel", "Ten Lessons I Wish I Had Been Taught", "Gian-Carlo Rota", 3, "offen", 4),
           L("sp4", "tlernen", "Podcast", "Wie wir lernen", "Ein Gespräch", 0, "fertig", 6, 3),
           L("sg1", "tgeo", "Podcast", "Georgien und die Supra", "Deutschlandfunk", 1, "offen", 45, null, 0, 0, 0),
@@ -51876,6 +51947,17 @@ function senBuchSuchen_(suche) {
   return treffer.slice(0, 5);
 }
 
+/** Cover zu einem Buchtitel (Themen, seit 25.12.2026): nur wenn der Titel wirklich passt, sonst nichts. Lieber kein Bild als ein falsches.
+ *  Erlaubt sind Untertitel, Zusatz in Klammern und der Name dahinter ("Die Wand Haushofer"). Antwort: { cover, von } oder null */
+function senBuchBild_(titel) {
+  const glatt = s => String(s || '').toLowerCase().replace(/[^a-z0-9\\u00c0-\\uffff]+/g, ' ').trim(), kurz = s => glatt(String(s || '').replace(/\\([^)]*\\)/g, ' ').split(/[:–]/)[0]);
+  const t = glatt(titel), k = kurz(titel);
+  if (!k) return null;
+  return senBuchSuchen_(titel).filter(b => /^https:/.test(b.cover)).find(b => {
+    const n = kurz(b.titel), von = glatt(b.von).split(' ');
+    return n && (n === k || glatt(b.titel) === t || (t.indexOf(n + ' ') === 0 && t.slice(n.length + 1).split(' ').every(w => von.indexOf(w) >= 0)));
+  }) || null;
+}
 function senGoogleBooks_(q) {
   const r = UrlFetchApp.fetch('https://www.googleapis.com/books/v1/volumes?maxResults=5&printType=books&q=' + encodeURIComponent(q), { muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode());
@@ -52392,6 +52474,11 @@ function sthSacheSchreiben_(x) {
   b.getRange(x.zeile, 1, 1, STH.KOPF_L.length).setValues([[x.id, x.thema, x.art, x.titel, x.von || '', x.link || '', x.cover || '', x.rang, x.status,
     d(x.seit), d(x.fertigAm), x.kapitel || '', x.kapFertig || '', d(x.nichtJetzt)]]);
 }
+/** Originalbild einer Sache: aus der Seite hinter dem Link, beim Buch sonst das Cover zum Titel. Leer: die App zeigt ihre Grafik. */
+function sthBild_(x) {
+  const og = x.link ? sthText_(senOgLesen_(x.link).bild, 1000) : '';
+  return og || (x.art === 'Buch' ? (senBuchBild_(x.titel) || {}).cover : '') || '';
+}
 function sthSacheKurz_(x) {
   return { id: x.id, thema: x.thema, art: x.art, titel: x.titel, von: x.von, link: x.link, cover: x.cover, rang: x.rang, status: x.status,
     seit: x.seit, fertigAm: x.fertigAm, kapitel: x.kapitel, kapFertig: x.kapFertig, nichtJetzt: x.nichtJetzt, angefangen: x.angefangen || '' };
@@ -52417,7 +52504,7 @@ function sthOffen_(liste, themaId) {
 
 /**
  * Liste eines Themas ändern. op: neu { thema, art, titel, von, link, cover, kapitel }, haken { id, schluessel, ganz }, angefangen { id } (zählt je Sache einmal am Tag),
- * nichtjetzt { id } (nur noch für alte Apps),  * hoch { id }, vorne { id }, hinten { id }, behalten { id }, aendern { id, titel, von, link, kapitel }, weg { id }, setzen (nur Rückgängig).
+ * nichtjetzt { id } (nur noch für alte Apps),  * hoch { id }, vorne { id }, hinten { id }, behalten { id }, aendern { id, titel, von, link, kapitel, bild: weg oder suchen }, weg { id }, setzen (nur Rückgängig).
  * Jeder Schritt gibt den Gegenschritt als zurueck mit. Punkte geben nur haken und angefangen (über den Tag, senTagWerte_), nie neu.
  */
 function appSensiListe(op, daten) {
@@ -52434,6 +52521,7 @@ function appSensiListe(op, daten) {
       const link = /^https:\\/\\/\\S+$/i.test(String(daten.link || '')) ? String(daten.link).slice(0, 1000) : '';
       let titel = sthText_(daten.titel, 200), cover = sthText_(daten.cover, 1000), von = sthText_(daten.von, 120);
       if (link && (!titel || !cover)) { const og = senOgLesen_(link) || {}; titel = titel || sthText_(og.titel, 200); cover = cover || sthText_(og.bild, 1000); }
+      if (!cover && titel && daten.art === 'Buch') { const b = senBuchBild_(titel); if (b) { cover = b.cover; von = von || sthText_(b.von, 120); } }
       if (!titel && link) titel = link.replace(/^https:\\/\\/(www\\.)?/i, '').split(/[?#]/)[0].slice(0, 60);   // 25.12.2026: Seite ohne Titel (Sperre, Netz): lieber die Adresse als weg, umbenennen geht in Vorbereiten
       if (!titel) throw new Error('Titel fehlt.');
       const art = STH.ARTEN_L.indexOf(daten.art) >= 0 ? daten.art : 'Sonst';
@@ -52473,12 +52561,18 @@ function appSensiListe(op, daten) {
       else {
         if (daten.titel !== undefined && sthText_(daten.titel, 200)) x.titel = sthText_(daten.titel, 200);
         if (daten.von !== undefined) x.von = sthText_(daten.von, 120);
-        if (daten.link !== undefined) x.link = /^https:\\/\\/\\S+$/i.test(String(daten.link)) ? String(daten.link).slice(0, 1000) : '';
+        if (daten.link !== undefined) {
+          const vorher = x.link;
+          x.link = /^https:\\/\\/\\S+$/i.test(String(daten.link)) ? String(daten.link).slice(0, 1000) : '';
+          if (x.link && x.link !== vorher) x.cover = sthBild_(x);   // anderer Link, anderes Bild
+        }
+        if (daten.bild === 'weg') x.cover = '';
+        else if (daten.bild === 'suchen') x.cover = sthBild_(x);
         if (daten.kapitel !== undefined && x.art === 'Buch') x.kapitel = Math.max(x.kapFertig, Math.min(500, Math.round(Number(daten.kapitel) || 0)));
       }
       sthSacheSchreiben_(x);
       erg = { sache: sthSacheKurz_(x), zurueck: zurueck(alt),
-        meldung: ({ nichtjetzt: 'Heute nicht. Morgen steht es wieder oben.', hoch: 'Nach oben.', vorne: 'Nach vorne.', hinten: 'Nach Später.', behalten: 'Bleibt.', weg: '„' + x.titel + '“ entfernt.', aendern: 'Gespeichert.' })[op] };
+        meldung: ({ nichtjetzt: 'Heute nicht. Morgen steht es wieder oben.', hoch: 'Nach oben.', vorne: 'Nach vorne.', hinten: 'Nach Später.', behalten: 'Bleibt.', weg: '„' + x.titel + '“ entfernt.', aendern: daten.bild === 'suchen' ? (x.cover ? 'Bild gefunden.' : 'Kein passendes Bild gefunden.') : 'Gespeichert.' })[op] };
     } else if (op === 'setzen') {
       (daten.sachen || []).forEach(a => {
         const x = liste.find(y => y.id === String(a.id || ''));
@@ -57259,7 +57353,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 08:26</div>
+<div id="testband">TEST 08:40</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
