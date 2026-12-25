@@ -9093,15 +9093,18 @@ function cosMorgenReiheVon(iso) {
   .sen-frisch.neu em { animation: hzpop .5s ease-out; }
   .sen-bleibt > b { font-size: var(--schrift-klein); font-weight: 600; }
   .sen-bleibt textarea { width: 100%; padding: var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font: inherit; font-size: var(--schrift-gross); line-height: 1.35; resize: none; }
-  .sen-rein input { width: 100%; text-align: left; height: 44px; padding: 0 var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font-size: var(--schrift-gross); }
-  .sen-rein input + input { margin-top: var(--abstand-4); }
+  .sen-rein input { width: 100%; font-family: inherit; text-align: left; height: 44px; padding: 0 var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font-size: var(--schrift-gross); }
+  .sen-zahlen { display: flex; gap: var(--abstand-4); margin-top: var(--abstand-4); }
+  .sen-zahlen input { appearance: textfield; -moz-appearance: textfield; }
+  .sen-zahlen input::-webkit-inner-spin-button { appearance: none; }
+  .sen-zahlen label { position: relative; flex: 1; min-width: 0; }
+  .sen-zahlen span { position: absolute; right: var(--abstand-5); top: 0; line-height: 44px; font-size: var(--schrift-klein); color: var(--leise); pointer-events: none; }
   .sen-rein.aendern { margin-left: 0; }   
   .sen-rein.aendern .sen-paar { margin-top: var(--abstand-5); }
   .sen-vorb .sen-thk .bereich { align-items: center; }
   .sen-vorb span.sen-thk-name { min-height: 0; }
   .sen-rein > .sen-feld:first-child { margin-top: 0; }
   .sen-rein small.da { color: var(--sen); animation: ciein .4s ease-out; }
-  .sen-rein .sen-arten + input { margin-top: var(--abstand-4); }
   body.mac .sen-rein .sen-ziele { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.mac .sen-rein .sen-ziele button { min-height: 44px; font-size: var(--schrift-klein); }
   body.mac3 .sen-rein { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--abstand-10) + 2 * var(--abstand-7)); }   
@@ -9183,7 +9186,7 @@ function senUebernehmen(d) {
     senReinZeichnen();
     return;
   }
-  if (/^(senBleibt|senLTitel|senLKapitel)$/.test((document.activeElement || {}).id || "")) {
+  if (/^(senBleibt|senLTitel|senLKapitel|senLLaenge)$/.test((document.activeElement || {}).id || "")) {
     spaeterZeichnen = true;
     return;
   }
@@ -10611,9 +10614,16 @@ function senArtVonLink(link) {
   if (/books\.google|openlibrary|goodreads|isbn|buch/i.test(link)) return "Buch";
   return "Artikel";
 }
-let senRein = { id: "", titel: "", kapitel: "", link: "", sart: "", selbst: false, thema: "", erkannt: "", da: "" };
+const senEinheit = (art) => art === "Podcast" || art === "Film" ? "Minuten" : art === "Buch" || art === "Artikel" ? "Seiten" : "";
+function senLaengeText(x) {
+  const n = Number(x.laenge) || 0, e = senEinheit(x.art);
+  if (!n || !e) return "";
+  if (e === "Seiten") return n + (n === 1 ? " Seite" : " Seiten");
+  return n < 60 ? n + " Min" : Math.floor(n / 60) + " Std" + (n % 60 ? " " + n % 60 + " Min" : "");
+}
+let senRein = { id: "", titel: "", kapitel: "", laenge: "", link: "", sart: "", selbst: false, thema: "", erkannt: "", da: "" };
 function senReinLeer(themaId, g) {
-  senRein = { id: "", titel: "", kapitel: "", link: "", sart: g && SEN_GRUPPEN[g] ? SEN_GRUPPEN[g][0] : "", selbst: !!g, thema: themaId || "", erkannt: "", da: "" };
+  senRein = { id: "", titel: "", kapitel: "", laenge: "", link: "", sart: g && SEN_GRUPPEN[g] ? SEN_GRUPPEN[g][0] : "", selbst: !!g, thema: themaId || "", erkannt: "", da: "" };
 }
 function senReinZeichnen(fokus) {
   const a = document.activeElement, id = fokus || a && a.id, pos = a && !fokus && a.type === "text" ? a.selectionStart : null;
@@ -10636,7 +10646,7 @@ function senSacheAendern(id) {
   const s = senSacheL(id);
   if (!s || String(s.x.id).indexOf("neu") === 0) return;
   senReinLeer();
-  Object.assign(senRein, { id: s.x.id, titel: s.x.titel + (s.x.link ? " " + s.x.link : ""), kapitel: s.x.kapitel || "", sart: s.x.art, selbst: true, link: s.x.link, erkannt: s.x.link ? senArtVonLink(s.x.link) : "" });
+  Object.assign(senRein, { id: s.x.id, titel: s.x.titel + (s.x.link ? " " + s.x.link : ""), kapitel: s.x.kapitel || "", laenge: s.x.laenge || "", sart: s.x.art, selbst: true, link: s.x.link, erkannt: s.x.link ? senArtVonLink(s.x.link) : "" });
   haptik();
   senReinZeichnen("senLTitel");
   window.scrollTo(0, 0);
@@ -10660,16 +10670,18 @@ function senSacheBild(id) {
   });
 }
 function senSacheAendernSichern() {
-  const b = senRein, s = senSacheL(b.id), el = $("senLTitel"), k = $("senLKapitel");
+  const b = senRein, s = senSacheL(b.id), el = $("senLTitel"), k = $("senLKapitel"), n = $("senLLaenge");
   if (!s) {
     senSacheAendernZu();
     return;
   }
   const r = senReinLesen(el ? el.value : b.titel), x = s.x, neu = { titel: r.titel || x.titel, link: r.link };
   if (x.art === "Buch") neu.kapitel = Math.max(x.kapFertig || 0, Math.round(Number(k ? k.value : b.kapitel) || 0));
+  const lang = Math.max(0, Math.round(Number(n ? n.value : b.laenge) || 0));
+  if (senEinheit(x.art) && lang !== (Number(x.laenge) || 0)) neu.laenge = lang;
   senReinLeer();
   haptik();
-  if (neu.titel === x.titel && neu.link === x.link && (neu.kapitel === void 0 || neu.kapitel === x.kapitel)) {
+  if (neu.titel === x.titel && neu.link === x.link && neu.laenge === void 0 && (neu.kapitel === void 0 || neu.kapitel === x.kapitel)) {
     zeichnen();
     return;
   }
@@ -10679,9 +10691,10 @@ function senSacheAendernSichern() {
   }));
 }
 function senSacheTipp() {
-  const b = senRein, el = $("senLTitel"), k = $("senLKapitel");
+  const b = senRein, el = $("senLTitel"), k = $("senLKapitel"), n = $("senLLaenge");
   if (el) b.titel = el.value;
   if (k) b.kapitel = k.value;
+  if (n) b.laenge = n.value;
   if (b.id) return;
   const r = senReinLesen(b.titel), art = r.link ? senArtVonLink(r.link) : "";
   if (art === b.erkannt) return;
@@ -10725,7 +10738,7 @@ function senSacheAnlegen(ziel) {
     melden("Wohin? Ein Tipp auf das Thema legt es ab.");
     return;
   }
-  const kapitel = sart === "Buch" ? Math.max(0, Math.round(Number(b.kapitel) || 0)) : 0;
+  const kapitel = sart === "Buch" ? Math.max(0, Math.round(Number(b.kapitel) || 0)) : 0, laenge = senEinheit(sart) ? Math.max(0, Math.round(Number(b.laenge) || 0)) : 0;
   const l = senListeVon(th.id), offen2 = l.vorne.concat(l.spaeter);
   const tmp = {
     id: "neu" + Date.now(),
@@ -10742,6 +10755,7 @@ function senSacheAnlegen(ziel) {
     kapitel,
     kapFertig: 0,
     nichtJetzt: "",
+    laenge: laenge || "",
     angefangen: ""
   };
   senVorlaeufig[tmp.id] = { thema: th.id, titel: tmp.titel, link };
@@ -10750,7 +10764,7 @@ function senSacheAnlegen(ziel) {
   senNeuBis = Date.now() + 900;
   haptik();
   melden((titel ? "„" + titel + "“ liegt bei " : "Liegt bei ") + th.name + ".");
-  senListeRuf("neu", { thema: th.id, art: sart, titel, link, kapitel }, "Dazu: " + tmp.titel, (t) => {
+  senListeRuf("neu", { thema: th.id, art: sart, titel, link, kapitel, laenge }, "Dazu: " + tmp.titel, (t) => {
     const z = t.aktiv.find((y) => y.id === th.id);
     if (!z) return;
     z.liste = z.liste || senListeLeer();
@@ -18512,7 +18526,7 @@ var ZentraleUI = function(exports) {
       z3.plus > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "tg-mehr", "aria-label": z3.plus + " Kästchen über der Menge", children: "+" + z3.plus }) : null
     ] });
   }
-  function Zahl$3({ d, k: k2 }) {
+  function Zahl$4({ d, k: k2 }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-kopf", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { "data-s": "fokus", children: "Fokus" }),
       k2.art === "leer" ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "keine Kästchen" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ZahlText, { d })
@@ -18643,7 +18657,7 @@ var ZentraleUI = function(exports) {
   }
   function FokusLeer({ alt, d }) {
     if (alt) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d: {}, k: { art: "leer" } }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$4, { d: {}, k: { art: "leer" } }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d: {}, k: { art: "leer" }, still: true })
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg", children: [
@@ -18661,7 +18675,7 @@ var ZentraleUI = function(exports) {
   function FokusKopf({ d, k: k2 }) {
     if (k2.art === "leer") {
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$4, { d, k: k2 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Gestern, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-leerzeile", children: [
@@ -18673,7 +18687,7 @@ var ZentraleUI = function(exports) {
     const unverteilt = d.pz != null && d.menge > 0 && !(d.tp && d.tp.planP && F.cosPlanSumme(d.tp.planP) > 0) && d.h === F.heute() && !F.tagAlsAn() && !F.cosLaeuftEtwas(), kopie = !unverteilt && F.cosPlanKopiert(d.h);
     const leise = unverteilt && (/* @__PURE__ */ new Date()).getHours() >= 17;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$4, { d, k: k2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gestern, {}),
       unverteilt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-leerzeile", children: [
@@ -19307,7 +19321,7 @@ var ZentraleUI = function(exports) {
       ] }, c.p.id);
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$4, { d, k: k2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-bahn", role: "img", "aria-label": d.ist + " von " + d.menge + " Kästchen geschafft", children: zeigen2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-fuell" + (k2.ueber ? " ueber" : ""), style: stil2 }) : null }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Start, { d }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-mengen", children: [
@@ -19343,12 +19357,12 @@ var ZentraleUI = function(exports) {
     ] });
     let kopf2;
     if (k2.art === "leer") kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$4, { d, k: k2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-bahn leer", role: "img", "aria-label": "Keine Kästchen festgelegt" })
     ] });
     else if (stand2 === "v96") kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf96, { d });
     else if (stand2 === "ac") kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$4, { d, k: k2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2, still: true })
     ] });
     else kopf2 = /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf104, { d, k: k2, minuten: stand2 === "v111" });
@@ -19512,7 +19526,7 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: onPlus, children: "+" })
     ] });
   }
-  function Zahl$2({ f: f2, id: id2, name, w: w2, s }) {
+  function Zahl$3({ f: f2, id: id2, name, w: w2, s }) {
     const n2 = typeof w2 === "number" ? w2 : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Zaehler, { text: n2 == null ? "" : String(n2), ton: A$2.ton(f2, s), onMinus: () => A$2.setzen(id2, n2 ? n2 - 1 : 0), onPlus: () => A$2.setzen(id2, (n2 || 0) + 1) }) });
   }
@@ -41375,7 +41389,7 @@ img.ProseMirror-separator {
       case "wahl":
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Wahl, { ...p2 });
       case "zahl":
-        return /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$2, { ...p2 });
+        return /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { ...p2 });
       case "kaestchen":
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Schalter, { ...p2 });
       case "uhrzeit":
@@ -41430,7 +41444,7 @@ img.ProseMirror-separator {
       r2[1] + " " + Math.round((stand2.teile[i2] || 0) * 100) + "%"
     ] }, i2)) });
   }
-  function Zahl$1({ text: text2, css }) {
+  function Zahl$2({ text: text2, css }) {
     const ref = reactExports.useRef(null);
     reactExports.useLayoutEffect(() => {
       const el2 = ref.current;
@@ -41465,7 +41479,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben links" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ringe-kreis", id: "tagRinge", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(RingeSvg, { stand: ringe }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { css: A$2.ton(f2, s) || "background:var(--chip)", text: live != null ? live.toFixed(1).replace(".", ",") : A$2.anzeigeVon(f2.spalte) || "–" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$2, { css: A$2.ton(f2, s) || "background:var(--chip)", text: live != null ? live.toFixed(1).replace(".", ",") : A$2.anzeigeVon(f2.spalte) || "–" })
       ] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "neben", children: [
         koe ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Schnitt, { f: f2 }),
@@ -43238,7 +43252,7 @@ img.ProseMirror-separator {
     const fertig = tage2.filter((t2) => !t2.heute && t2.wert != null).map((t2) => t2.wert);
     return { f: f2, tage: tage2, schnitt: schnitt$1(fertig), nFertig: fertig.length, alt: h2 !== A$2.heute(), zahlen: zahlen$1(h2), leiste: leiste(h2) };
   }
-  const Zahl = ({ n: n2, farbe: farbe2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe2 || void 0, children: n2 });
+  const Zahl$1 = ({ n: n2, farbe: farbe2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe2 || void 0, children: n2 });
   function Leiste$2({ l: l2 }) {
     const breite = 100 / 30;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste-wrap", children: [
@@ -43288,7 +43302,7 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-name", children: "Schlaf davor" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wk-name", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { n: z3.drinks.n, farbe: z3.drinks.farbe }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { n: z3.drinks.n, farbe: z3.drinks.farbe }),
             " ",
             z3.drinks.einheit
           ] })
@@ -43305,7 +43319,7 @@ img.ProseMirror-separator {
         ] }, t2.iso)) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zeile", children: z3.woche.map(([n2, name, farbe2]) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { n: n2, farbe: farbe2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { n: n2, farbe: farbe2 }),
         " ",
         name
       ] }, name)) }),
@@ -43318,9 +43332,9 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-zeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           "Ott ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { ...z3.ott30 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { ...z3.ott30 }),
           " × in 30 Tagen, ",
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { ...z3.ott7 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { ...z3.ott7 }),
           " × in 7"
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: (w2.alt ? zuletztAlt : zuletztText)(z3.zuletzt) })
@@ -45533,6 +45547,8 @@ img.ProseMirror-separator {
     sacheTipp: () => senSacheTipp(),
     sacheAendern: (id2) => senSacheAendern(id2),
     sacheAendernZu: () => senSacheAendernZu(),
+    einheit: (art) => senEinheit(art),
+    laenge: (x2) => senLaengeText(x2),
     sacheBild: (id2) => senSacheBild(id2),
     sache: (id2) => (senSacheL(id2) || {}).x || null,
     get rein() {
@@ -45857,7 +45873,8 @@ img.ProseMirror-separator {
   const kapitel = (x2) => x2.art === "Buch" && x2.kapitel > 0;
   const unter = (x2) => [
     kapitel(x2) ? x2.kapFertig || x2.angefangen ? "Kapitel " + Math.min(x2.kapFertig + 1, x2.kapitel) + " von " + x2.kapitel : x2.kapitel + " Kapitel" : x2.angefangen ? "angefangen" : "",
-    x2.von || (kapitel(x2) || x2.angefangen ? "" : x2.art)
+    S.laenge(x2),
+    (kapitel(x2) && x2.kapFertig && S.laenge(x2) ? "" : x2.von) || (kapitel(x2) || x2.angefangen || S.laenge(x2) ? "" : x2.art)
   ].filter(Boolean).join(" · ");
   function Auswahl({ t: t2, a }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-wahl", "data-th": t2.id, role: "group", "aria-label": "Auswahl für " + t2.name, children: GRUPPEN.filter(([g]) => g !== "sonst" || a.anzahl.sonst).map(([g, name]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: (a.g === g ? "an" : "") + (a.anzahl[g] ? "" : " leer"), "aria-pressed": a.g === g, onClick: () => S.artWahl(t2.id, g), children: name }, g)) });
@@ -46022,14 +46039,25 @@ img.ProseMirror-separator {
   const enter$2 = (e) => {
     if (e.key === "Enter") S.sacheAnlegen();
   };
-  const Kapitel = ({ b }) => /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLKapitel", type: "number", inputMode: "numeric", min: "0", placeholder: "Wie viele Kapitel? (frei)", "aria-label": "Kapitel", defaultValue: b.kapitel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 });
+  const Zahl = ({ id: id2, name, wert }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: id2, type: "number", inputMode: "numeric", min: "0", placeholder: "frei", "aria-label": name, defaultValue: wert, onInput: () => S.sacheTipp(), onKeyDown: enter$2 }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: name })
+  ] });
+  function Zahlen({ b, laenge }) {
+    const e = laenge ? S.einheit(b.sart) : "";
+    if (!e && b.sart !== "Buch") return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zahlen", children: [
+      b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { id: "senLKapitel", name: "Kapitel", wert: b.kapitel }) : null,
+      e ? /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl, { id: "senLLaenge", name: e, wert: b.laenge }, e) : null
+    ] });
+  }
   function Aendern$1({ b }) {
     const x2 = S.sache(b.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-rein aendern" + (x2 ? " " + farbe(x2.thema) : ""), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Titel und Link ändern" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: S.einheit(b.sart) ? "Titel, Link und Länge ändern" : "Titel und Link ändern" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLTitel", type: "text", autoComplete: "off", placeholder: "Titel oder Link", "aria-label": "Titel und Link", defaultValue: b.titel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 }),
-        b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kapitel, { b }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { b, laenge: true }),
         x2 && (x2.cover || x2.link || x2.art === "Buch") ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-rein-bild", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheBild(x2.id), children: x2.cover ? "Bild weglassen" : "Bild suchen" })
@@ -46052,7 +46080,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.link && !b.selbst ? "Aus dem Link erkannt" : "Was ist es?" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips sen-arten", children: ARTEN$2.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: b.sart === a ? "an" : "", "aria-pressed": b.sart === a, onClick: () => S.sacheSetzen("sart", a), children: a }, a)) }),
-        b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kapitel, { b }) : null
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahlen, { b, laenge: !b.link })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wohin? Ein Tipp legt es ab" }),
@@ -48061,8 +48089,8 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec";
-const PWA_VERSION = "202612251253";
-const PWA_NAME = "V223 Sensi Aussuchen und Vorbereiten, Vorschaubilder, Kopieren in die Tabelle";
+const PWA_VERSION = "202612251304";
+const PWA_NAME = "V224 Sensi mit Dauer und Seiten";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
   const m = location.hash.match(/k=([0-9a-f]{32})/);
