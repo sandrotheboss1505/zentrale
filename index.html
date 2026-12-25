@@ -8924,72 +8924,29 @@ function cosMorgenReiheVon(iso) {
   .sen-blatt textarea { display: block; margin: 0; padding: var(--abstand-5) var(--abstand-6); font-size: var(--schrift-text); }
   .sen-blatt input[type=time] { width: 100%; height: 46px; font-size: var(--schrift-text); }
   @media (prefers-reduced-motion: reduce) { .sen-kopf .ring, .sen-kopf .zahl, .sen-uhr, .sen-gang, .sen-zeile.neu, .sen-blatt.neu .sen-blatt-in, .sen-punkt { animation: none; } }
-  body.mac .sen-unten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--abstand-10); margin-top: var(--abstand-6); }
-  body.mac3 .sen-unten { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body.mac .sen-unten > h2 { grid-column: 1 / -1; }
-  body.mac .sen-unten .tageszahl:has(#senRinge) { max-width: none; margin: 0; }
-  .sen-th-park { margin-left: auto; min-height: 32px; padding: 0 var(--abstand-2); font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); text-transform: none; letter-spacing: 0; }
-  .sen-th-reihe { display: grid; gap: var(--abstand-4); margin-top: var(--abstand-4); }
-  body.mac .sen-th-reihe { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6); align-items: stretch; }
-  .sen-th { display: flex; flex-direction: column; gap: var(--abstand-4); width: 100%; min-height: 44px; padding: var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
-  .sen-th-kopf { display: flex; flex-direction: column; gap: var(--abstand-2); text-align: left; min-height: 44px; }
-  .sen-th b { font-size: var(--schrift-gross); line-height: 1.2; }
-  .sen-th b em { margin-left: var(--abstand-4); padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); background: var(--sen-hell); color: var(--sen); font-style: normal; font-weight: 600; font-size: var(--schrift-mini); vertical-align: middle; }
-  .sen-th i { font-size: var(--schrift-klein); color: var(--leise); line-height: 1.35; }
-  .sen-th q, .sen-th-lose q, .sen-th-satz q { display: block; font-size: var(--schrift-text); line-height: 1.4; quotes: '„' '“'; }
-  .sen-th q { margin-top: var(--abstand-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .sen-th q.neu { animation: ciein .4s ease-out; }
-  .sen-th > small { font-size: var(--schrift-klein); color: var(--leise); }
-  .sen-th-weiter { margin-top: auto; padding-top: var(--abstand-3); font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); }
-  .sen-th-weiter.an { align-self: flex-start; margin-top: var(--abstand-3); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-rund); background: var(--sen); color: var(--sen-auf); }
-  .sen-th.leer { align-items: center; justify-content: center; background: none; border: 1px dashed var(--linie); color: var(--sen); font-weight: 600; font-size: var(--schrift-klein); }
+  .sen-th-lose q, .sen-th-satz q { display: block; font-size: var(--schrift-text); line-height: 1.4; quotes: '„' '“'; }
   .sen-th-cover { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-2); }
   .sen-th-cover.gross { flex-wrap: wrap; margin-top: 0; }
-  .sen-th-offen { margin-top: var(--abstand-7); }
-  .sen-th-offen > small { display: block; font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); margin-bottom: var(--abstand-2); }
-  .sen-th-pfeil { padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-rund); background: var(--sen-hell); color: var(--sen); font-weight: 600; font-size: var(--schrift-klein); }
   .sen-th-zeile { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: var(--abstand-5); align-items: center; width: 100%; min-height: 44px; text-align: left; padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); font-size: var(--schrift-klein); }
   .sen-th-zeile .t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sen-th-zeile .t small { display: block; color: var(--leise); }
   .sen-th-lose { padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
   .sen-th-lose .sen-chips { margin-top: var(--abstand-4); }
   .sen-chips button.weg { flex: 0 0 auto; background: none; color: var(--leise); }
-  .sen-th-unten { margin-top: var(--abstand-7); }
-  .sen-th-unten.sen-chips.klein button { flex: 1 1 auto; height: 44px; background: var(--sen-hell); color: var(--sen); }
   .sen-th-satz { padding: var(--abstand-4) 0; border-top: 1px solid var(--linie); }
   .sen-th-satz:first-of-type { border-top: 0; }
   .sen-th-satz small { display: block; margin-top: var(--abstand-1); font-size: var(--schrift-klein); color: var(--leise); }
   .sen-th-pz { min-height: 44px; }
   .sen-satz-werk { margin-top: var(--abstand-2); border-top: 0; }
   .sen-blatt .sen-leise { padding-top: var(--abstand-7); }
-  .sen-th-oben { display: flex; flex-direction: column; gap: var(--abstand-4); }
-  .sen-th-sache { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--abstand-5); align-items: center; text-align: left; min-height: 44px; }
-  .sen-th-sache .t { min-width: 0; font-size: var(--schrift-text); font-weight: 600; line-height: 1.3; }
-  .sen-th-sache .t small { display: block; margin-top: var(--abstand-1); font-size: var(--schrift-klein); font-weight: 400; color: var(--leise); }
-  .sen-th-knoepfe { display: flex; gap: var(--abstand-3); }
-  .sen-th-knoepfe button { flex: 1 1 auto; height: 44px; padding: 0 var(--abstand-5); border-radius: var(--radius-rund); font-size: var(--schrift-klein); font-weight: 600; background: none; color: var(--leise); }
-  .sen-th-knoepfe button.an { background: var(--sen); color: var(--sen-auf); }
-  .sen-th-rein { margin-top: auto; min-height: 44px; border-radius: var(--radius-gross); border: 1px dashed var(--linie); color: var(--sen); font-size: var(--schrift-klein); font-weight: 600; }
-  .sen-th-spur { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); min-height: 44px; text-align: left; }
-  .sen-th-spur .sen-th-cover { margin-top: 0; }
-  .sen-th-spur small { font-size: var(--schrift-klein); color: var(--leise); }
   .sen-th-cover .neu { animation: ciein .4s ease-out; }
-  .sen-th.leer.zu { cursor: default; border-style: dotted; color: var(--leise); font-weight: 400; }
-  .sen-th.leer.zu small { color: var(--leise); }
-  .sen-th-plus { margin-top: var(--abstand-4); }
-  .sen-th-zwischen { display: block; margin: var(--abstand-6) 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); }
   .sen-th-zeile button.t { text-align: left; min-height: 44px; }
   .sen-th-zeile .sen-chips.klein { flex-wrap: nowrap; }
   .sen-th-alt { grid-template-columns: 34px minmax(0, 1fr); }
   .sen-th-alt .sen-drei { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); }
   .sen-klein { display: flex; gap: var(--abstand-4); margin: 0 0 var(--abstand-7); overflow-x: auto; }
-  .sen-klein button { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--abstand-1); padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
-  .sen-klein button b { font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); }
-  .sen-klein button span { font-size: var(--schrift-klein); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .sen-klein button.an { background: var(--sen-hell); }
-  .sen-klein button.an b { color: var(--sen); }
   body.mac .sen-klein { gap: var(--abstand-10); margin-bottom: var(--abstand-6); }
-  @media (prefers-reduced-motion: reduce) { .sen-th q.neu, .sen-th-cover .neu { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .sen-th-cover .neu { animation: none; } }
   :root {
     --sen-f1: #8B2A2A; --sen-f1-flaeche: #FBF3F2; --sen-f1-pille: #F1DEDB;
     --sen-f2: #46653F; --sen-f2-flaeche: #F3F7F1; --sen-f2-pille: #DDE8D9;
@@ -9007,57 +8964,24 @@ function cosMorgenReiheVon(iso) {
   .sen-f3 { --f: var(--sen-f3); --f-flaeche: var(--sen-f3-flaeche); --f-pille: var(--sen-f3-pille); }
   .sen-f4 { --f: var(--sen-f4); --f-flaeche: var(--sen-f4-flaeche); --f-pille: var(--sen-f4-pille); }
   .sen-thks { display: grid; gap: 0; }
-  body.mac .sen-thks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); align-items: stretch; margin-bottom: var(--abstand-6); }
+  body.mac .sen-thks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); align-items: start; margin-bottom: var(--abstand-6); }
+  body.mac:not(.mac3) .sen-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.mac:not(.mac3) :is(.sen-thks, .sen-raster) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   body.mac3 .sen-thks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body.mac .sen-thks > * { margin-bottom: 0; }
-  .sen-thk { display: flex; flex-direction: column; gap: var(--abstand-5); background: var(--f-flaeche); }
+  .sen-thk { --kf: var(--f); display: flex; flex-direction: column; gap: var(--abstand-5); background: var(--f-flaeche); }
   .sen-thk .bereich .punkt { background: var(--f); }
   .sen-thk > .bereich { margin-bottom: 0; }
   .sen-thk-name { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; min-height: 32px; }
-  .sen-thk-rechts { margin-left: auto; min-height: 32px; font-size: var(--schrift-klein); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--f); }
-  .sen-thk-frage { margin-top: calc(-1 * var(--abstand-4)); text-align: left; font-size: var(--schrift-klein); line-height: 1.35; color: var(--leise); }
-  .sen-thk-sache { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--abstand-6); align-items: center; text-align: left; min-height: 44px; }
-  .sen-thk-sache .sen-cover { width: 72px; height: 104px; background: var(--f-pille); color: var(--f); }
-  .sen-thk-sache .t { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-1); }
-  .sen-thk-sache .t b { font-size: var(--schrift-gross); font-weight: 700; line-height: 1.25; }
-  .sen-thk-sache .t small { font-size: var(--schrift-klein); color: var(--leise); }
-  .sen-thk-unten { display: flex; align-items: center; gap: var(--abstand-5); margin-top: auto; min-height: 44px; }
-  .sen-thk-pille { height: 44px; padding: 0 var(--abstand-6); border-radius: var(--radius-rund); background: var(--f-pille); color: var(--f); font-size: var(--schrift-klein); font-weight: 700; white-space: nowrap; }
-  .sen-thk-leise { min-height: 44px; padding: 0 var(--abstand-2); font-size: var(--schrift-klein); color: var(--leise); white-space: nowrap; }
-  .sen-thk-spur { margin-left: auto; display: flex; gap: var(--abstand-2); min-height: 44px; align-items: center; }
-  .sen-thk-spur .sen-cover.klein { width: 26px; height: 38px; background: var(--f-pille); color: var(--f); font-size: var(--schrift-mini); }
+  .sen-thk-rechts { min-height: 32px; font-size: var(--schrift-klein); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--f); }
+  .sen-thk-spur { display: flex; gap: var(--abstand-2); min-height: 32px; align-items: center; }
   .sen-thk-spur .neu { animation: ciein .4s ease-out; }
   .sen-thk-rein { min-height: 52px; border-radius: var(--radius-gross); border: 1px dashed var(--f); color: var(--f); font-size: var(--schrift-klein); font-weight: 600; }
   .sen-thk-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--abstand-1); min-height: 64px; margin-bottom: var(--abstand-6);
     border-radius: var(--radius-karte); border: 1px dashed var(--linie); color: var(--sen); font-size: var(--schrift-klein); font-weight: 600; }
   .sen-thk-leer.zu { border-style: dotted; color: var(--leise); font-weight: 400; }
   .sen-thk-leer small { color: var(--leise); }
-  .sen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-7); margin: 0 0 var(--abstand-6); padding: 0 var(--abstand-2); }
-  body.mac .sen-leiste:not(.mit) { margin-bottom: var(--abstand-6); padding: 0; }   
-  .sen-leiste-offen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3) var(--abstand-5); min-width: 0; }
-  .sen-leiste-offen > small { font-size: var(--schrift-klein); color: var(--leise); }
-  .sen-leiste-werk { display: inline-flex; align-items: center; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); }
-  .sen-leiste-werk .sen-cover.klein { width: 26px; height: 38px; font-size: var(--schrift-mini); }
-  .sen-leiste-werk em { font-style: normal; font-weight: 700; color: var(--sen); }
-  .sen-leiste-wege { display: flex; gap: var(--abstand-6); margin-left: auto; }
-  .sen-leiste.mit { display: block; padding: var(--abstand-4) var(--abstand-7) var(--abstand-3); margin: 0 0 var(--abstand-6); }
-  .sen-leiste.mit .sen-leiste-offen { display: block; }
-  .sen-leiste.mit .sen-leiste-werk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--abstand-5); width: 100%; padding: var(--abstand-3) 0; border-top: 1px solid var(--linie); font-size: var(--schrift-text); text-align: left; }
-  .sen-leiste.mit .sen-leiste-werk:first-child { border-top: 0; }
-  .sen-leiste.mit .sen-leiste-werk span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sen-leiste.mit .sen-leiste-werk em { font-size: var(--schrift-mini); font-weight: 500; color: var(--leise); }
-  .sen-leiste.mit .sen-leiste-wege { margin-left: 0; border-top: 1px solid var(--linie); }
-  .sen-leiste.mit .sen-th-lose:first-child { border-top: 0; }
-  .sen-leiste-wege button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); }
-  .sen-leiste .sen-th-lose { flex: 1 1 100%; }
-  .sen-klein button { background: var(--karte); box-shadow: var(--schatten); }
   #senKlein > .sen-klein { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6); overflow: visible; }
-  #senKlein > .sen-klein > button:last-child:nth-child(odd) { grid-column: 1 / -1; }   
-  .sen-klein button { justify-content: flex-start; padding: var(--abstand-6) var(--abstand-7); border-radius: var(--radius-karte); gap: var(--abstand-2); }
-  .sen-klein button b { font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); }
-  .sen-klein button span { font: 700 var(--schrift-titel)/1.15 var(--zahlschrift); white-space: normal; }
-  .sen-klein button span small { display: block; margin-top: var(--abstand-1); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-size: var(--schrift-mini); font-weight: 400; line-height: 1.2; color: var(--leise); }
-  .sen-klein button.an { background: var(--karte); box-shadow: inset 0 0 0 2px var(--sen-hell); }
   .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); overflow: visible; }
   .sen-klein-sp { min-width: 0; display: flex; flex-direction: column; gap: var(--abstand-6); }
   .sen-klein-sp > button { width: 100%; flex: none; }
@@ -9067,32 +8991,143 @@ function cosMorgenReiheVon(iso) {
   .sen-thb-kopf .t { flex: 1; font-size: var(--schrift-gross); line-height: 1.35; color: var(--text); }
   .sen-thb-kopf .t small { display: block; margin-top: var(--abstand-1); font-size: var(--schrift-klein); color: var(--leise); }
   .sen-thb-kopf button { min-height: 32px; font-size: var(--schrift-klein); font-weight: 700; color: var(--f); }
-  .sen-thb-zeile { grid-template-columns: 34px minmax(0, 1fr) auto; }
-  .sen-thb-wege { display: flex; align-items: center; gap: var(--abstand-2); }
-  .sen-thb-wege button { min-width: 44px; min-height: 44px; padding: 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); }
-  .sen-thb-wege button.pfeil { font-size: var(--schrift-text); color: var(--sen); }
-  .sen-thb-spaeter, .sen-thb-dazu { display: block; min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); text-align: left; }
+  .sen-thb-dazu { display: block; min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); text-align: left; }
   .sen-thb-farbe .sen-cover { background: var(--f-pille); color: var(--f); }
-  .sen-thb-farbe .sen-thb-wege button.pfeil, .sen-thb-farbe .sen-thb-dazu, .sen-thb-farbe .sen-thb-zurueck button { color: var(--f); }
-  .sen-thb-zurueck { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); color: var(--leise); }
-  .sen-thb-zurueck button { min-height: 44px; font-weight: 700; color: var(--sen); }
-  .sen-thb-spaeter { width: 100%; border-top: 1px solid var(--linie); color: var(--leise); font-weight: 600; }
+  .sen-thb-farbe .sen-thb-dazu { color: var(--f); }
   .sen-feld input + input { margin-top: var(--abstand-3); }
-  .sen-thk-frage { margin-top: calc(-1 * var(--abstand-3)); font-size: var(--schrift-text); font-weight: 600; line-height: 1.3; color: var(--text); }
-  .sen-thk-sache .sen-cover { width: 44px; height: 60px; font-size: var(--schrift-gross); }
-  .sen-thk-sache .t b { font-size: var(--schrift-text); font-weight: 500; }
+  .sen-thk-frage { margin-top: calc(-1 * var(--abstand-3)); text-align: left; font-size: var(--schrift-text); font-weight: 600; line-height: 1.3; color: var(--text); }
   @media (prefers-reduced-motion: reduce) { .sen-thk-spur .neu { animation: none; } }
-  .sen-ring { flex: none; display: block; width: 76px; height: 76px; }
-  .sen-ring .sp { fill: none; stroke: var(--f-pille, var(--sen-hell)); stroke-width: 6; }
-  .sen-ring .lauf { fill: none; stroke: var(--f, var(--sen)); stroke-width: 6; stroke-linecap: round; transition: stroke-dasharray .8s cubic-bezier(.2, .8, .2, 1); }
-  .sen-ring .in { fill: var(--f-pille, var(--sen-hell)); }
-  .sen-ring .z { fill: none; stroke: var(--f, var(--sen)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .sen-ring.klein { width: 26px; height: 26px; }
-  .sen-ring.klein .fl { fill: var(--f, var(--sen)); }
-  .sen-ring.klein .z { stroke: var(--f-flaeche, var(--karte)); stroke-width: 2.4; }
-  .sen-th-zeile .sen-ring.klein { width: 30px; height: 30px; }
-  .sen-thk-spur > span { display: block; }
-  @media (prefers-reduced-motion: reduce) { .sen-ring .lauf { transition: none; } }
+  .sen-ring { flex: none; display: block; width: 26px; height: 26px; }
+  .sen-ring .fl { fill: var(--f-pille, var(--sen-hell)); }
+  .sen-ring .z { fill: none; stroke: var(--f, var(--sen)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sen-bild { position: relative; flex: none; display: block; width: 48px; height: 48px; border-radius: var(--radius-mittel); overflow: hidden; --grund: var(--f-flaeche, var(--karte)); }
+  .sen-bild.klein { width: 34px; height: 34px; }
+  .sen-bild svg, .sen-bild img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .sen-bild img { object-fit: cover; }
+  .sen-bild::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent); }
+  .sen-bild .h { fill: color-mix(in srgb, var(--f, var(--sen)) 20%, var(--grund)); }
+  .sen-bild .m { fill: color-mix(in srgb, var(--f, var(--sen)) 50%, var(--grund)); }
+  .sen-bild .d { fill: color-mix(in srgb, var(--f, var(--sen)) 88%, var(--grund)); }
+  .sen-fort { display: inline-block; vertical-align: middle; width: 48px; height: 4px; margin-right: var(--abstand-3); border-radius: var(--radius-rund); overflow: hidden; background: var(--f-pille, var(--sen-hell)); }
+  .sen-fort i { display: block; height: 100%; border-radius: inherit; background: var(--f, var(--sen)); }
+  .sen-ab { display: flex; align-items: baseline; gap: var(--abstand-7); }
+  .sen-ab .abschnitt { flex: 1; }
+  .sen-ab button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--sen); }
+  .sen-ab button.leise { font-weight: 600; color: var(--leise); }
+  .sen-thk-kopf-r { margin-left: auto; display: flex; align-items: center; gap: var(--abstand-5); }
+  .sen-wahl { display: flex; gap: var(--abstand-1); padding: var(--abstand-1); border-radius: var(--radius-rund); background: var(--f-pille); }
+  .sen-wahl button { flex: 1 1 0; min-width: 0; height: 44px; border-radius: var(--radius-rund); font-size: var(--schrift-klein); font-weight: 600; color: var(--f); }
+  .sen-wahl button.leer { font-weight: 400; color: var(--leise); }
+  .sen-wahl button.an { background: var(--karte); font-weight: 700; color: var(--text); }
+  @media (prefers-color-scheme: dark) { .sen-wahl button.an { background: color-mix(in srgb, var(--f) 34%, var(--f-flaeche)); } }
+  .sen-zeichen { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .sen-zeichen.voll { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+  .sen-thk-bleibt { border-top: 1px solid var(--f-pille); }
+  .sen-sachen:has(.sen-mehr) + .sen-thk-bleibt { margin-top: calc(-1 * var(--abstand-3)); }
+  .sen-thk-satz { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); width: 100%; min-height: 44px; text-align: left; font-size: var(--schrift-klein); font-weight: 600; }
+  .sen-thk-satz span { min-width: 0; overflow-wrap: anywhere; }
+  .sen-thk-satz .dazu { flex: none; min-height: 44px; }
+  .sen-thk-satz em { flex: none; font-style: normal; font-weight: 600; color: var(--f, var(--sen)); }
+  .sen-thk-satz.leise span { font-weight: 400; color: var(--leise); }
+  .sen-thk-zitat { flex: 1; min-width: 0; min-height: 44px; padding: var(--abstand-2) 0; text-align: left; }
+  .sen-thk-zitat q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--schrift-klein); font-weight: 400; line-height: 1.35; color: var(--leise); quotes: '„' '“'; }
+  .sen-thk-zitat.neu { animation: ciein .4s ease-out; }
+  .sen-ohne .sen-thk-satz + .sen-thk-satz { border-top: 1px solid var(--linie); }
+  .sen-neben .sen-buch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--abstand-5); align-items: center; }
+  .sen-neben-t { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--abstand-6); align-items: center; min-height: 44px; text-align: left; }
+  .sen-neben-t .t { min-width: 0; display: grid; gap: var(--abstand-1); }
+  .sen-neben-t b { font-size: var(--schrift-text); font-weight: 600; line-height: 1.25; }
+  .sen-neben-t small { font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-neben-plus { height: 44px; padding: 0 var(--abstand-6); border-radius: var(--radius-rund); background: var(--sen-hell); color: var(--sen); font-size: var(--schrift-klein); font-weight: 700; white-space: nowrap; }
+  .sen-kl { min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--abstand-2); padding: var(--abstand-6) var(--abstand-7); border-radius: var(--radius-karte); background: var(--karte); text-align: left; }
+  .sen-kl > b { font-size: var(--schrift-klein); font-weight: 600; color: var(--sen); }
+  .sen-kl > span { max-width: 100%; font: 700 var(--schrift-titel)/1.15 var(--zahlschrift); }
+  .sen-kl i { font-style: normal; }
+  .sen-kl i.pop { display: inline-block; animation: hzpop .5s ease-out; }
+  .sen-kl small { display: block; margin-top: var(--abstand-1); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-size: var(--schrift-mini); font-weight: 400; line-height: 1.2; color: var(--leise); }
+  .sen-kl.an { box-shadow: inset 0 0 0 2px var(--sen-hell); }
+  .sen-raster { margin-bottom: var(--abstand-6); }
+  .sen-raster .sen-kl { flex: 1; padding-top: var(--abstand-7); }
+  .sen-raster.offen { align-items: start; }
+  .sen-raster.offen .sen-kl { flex: none; }
+  .sen-raster .sen-klein-sp .sen-kopf .tageszahl { max-width: none; margin: 0; }
+  .sen-chips.sen-arten { flex-wrap: nowrap; gap: var(--abstand-3); }
+  .sen-chips.sen-arten button { min-width: 0; padding: 0 var(--abstand-3); }
+  .sen-ziele { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-4); }
+  .sen-ziele button { min-height: 56px; padding: var(--abstand-4) var(--abstand-5); border-radius: var(--radius-gross); background: var(--f-pille, var(--chip)); color: var(--f, var(--leise)); font-size: var(--schrift-text); font-weight: 700; overflow-wrap: anywhere; }
+  .sen-ziele button.an { background: var(--f); color: var(--karte); }
+  @media (prefers-reduced-motion: reduce) { .sen-thk-zitat.neu, .sen-kl i.pop { animation: none; } }
+  .sen-ab { align-items: flex-end; margin-bottom: var(--abstand-4); }
+  .sen-ab .abschnitt { margin-bottom: 0; line-height: 44px; }
+  .sen-ab button.sen-umschalt { height: 44px; padding: 0 var(--abstand-7); border-radius: var(--radius-rund); background: var(--sen-hell); color: var(--sen); }
+  .sen-ab button.sen-umschalt.an { background: var(--sen); color: var(--sen-auf); }
+  .sen-sachen { margin: calc(-1 * var(--abstand-2)) 0; }
+  .sen-sache { display: flex; align-items: center; }
+  .sen-sache + .sen-sache, .sen-mehr { border-top: 1px solid var(--f-pille); }
+  .sen-sache .los { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--abstand-5); min-height: 64px; padding: var(--abstand-3) 0; text-align: left; }
+  .sen-sache .los:active { transform: scale(.98); }
+  .sen-sache .t small .sen-zeichen { width: 11px; height: 11px; margin-right: var(--abstand-2); color: var(--f); }
+  .sen-sache .t, .sen-vz .t > span:last-child { min-width: 0; flex: 1; display: grid; gap: var(--abstand-1); }
+  .sen-sache .t b { font-size: var(--schrift-text); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+  .sen-sache .t small, .sen-vz .t small { font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-sache .schon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: calc(-1 * var(--abstand-3)); }
+  .sen-sache .schon i { width: 24px; height: 24px; border: 2px solid var(--f); border-radius: var(--radius-rund); opacity: .45; }
+  .sen-mehr { width: 100%; min-height: 44px; font-size: var(--schrift-klein); font-weight: 600; color: var(--f); text-align: left; }
+  .sen-frage, .sen-bleibt { display: grid; gap: var(--abstand-3); padding: var(--abstand-6); border-radius: var(--radius-gross); background: var(--karte); }
+  .sen-frage-t { display: flex; align-items: center; gap: var(--abstand-3); min-height: 32px; text-align: left; font-size: var(--schrift-klein); font-weight: 600; color: var(--f); }
+  .sen-frage-t span { min-width: 0; overflow-wrap: anywhere; }
+  .sen-frage > small { font-size: var(--schrift-klein); color: var(--leise); overflow-wrap: anywhere; }
+  .sen-frage > b { font-size: var(--schrift-gross); font-weight: 700; }
+  .sen-paar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); margin-top: var(--abstand-2); }
+  .sen-paar button { height: 48px; border-radius: var(--radius-rund); background: var(--f-pille); color: var(--f); font-size: var(--schrift-klein); font-weight: 700; white-space: nowrap; }
+  .sen-paar button.ja { background: var(--f); color: var(--karte); }
+  .sen-paar button:active { transform: scale(.97); }
+  .sen-paar em { margin-left: var(--abstand-3); font: 700 var(--schrift-klein)/1 var(--zahlschrift); }
+  .sen-frage-leise { display: flex; justify-content: space-between; gap: var(--abstand-4); margin-bottom: calc(-1 * var(--abstand-4)); }
+  .sen-frage-leise button { min-height: 44px; font-size: var(--schrift-klein); color: var(--leise); }
+  .sen-frage-leise em { margin-left: var(--abstand-2); font-style: normal; font-weight: 700; color: var(--f); }
+  .sen-frage-leise button:only-child { margin: 0 auto; }
+  .sen-frisch { display: flex; align-items: center; gap: var(--abstand-3); min-height: 44px; font-size: var(--schrift-klein); font-weight: 700; color: var(--f); }
+  .sen-frisch span { min-width: 0; overflow-wrap: anywhere; }
+  .sen-frisch em { flex: none; margin-left: auto; padding: var(--abstand-2) var(--abstand-5); border-radius: var(--radius-rund); background: var(--f); color: var(--karte); font: 700 var(--schrift-text)/1.1 var(--zahlschrift); }
+  .sen-frisch.neu em { animation: hzpop .5s ease-out; }
+  .sen-bleibt > b { font-size: var(--schrift-klein); font-weight: 600; }
+  .sen-bleibt textarea { width: 100%; padding: var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font: inherit; font-size: var(--schrift-gross); line-height: 1.35; resize: none; }
+  .sen-rein input { width: 100%; text-align: left; height: 44px; padding: 0 var(--abstand-5); border: 0; border-radius: var(--radius-gross); background: var(--chip); color: var(--text); font-size: var(--schrift-gross); }
+  .sen-rein input + input { margin-top: var(--abstand-4); }
+  .sen-rein.aendern { margin-left: 0; }   
+  .sen-rein.aendern .sen-paar { margin-top: var(--abstand-5); }
+  .sen-vorb .sen-thk .bereich { align-items: center; }
+  .sen-vorb span.sen-thk-name { min-height: 0; }
+  .sen-rein > .sen-feld:first-child { margin-top: 0; }
+  .sen-rein small.da { color: var(--sen); animation: ciein .4s ease-out; }
+  .sen-rein .sen-arten + input { margin-top: var(--abstand-4); }
+  body.mac .sen-rein .sen-ziele { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.mac .sen-rein .sen-ziele button { min-height: 44px; font-size: var(--schrift-klein); }
+  body.mac3 .sen-rein { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--abstand-10) + 2 * var(--abstand-7)); }   
+  body.mac3 .sen-rein .sen-feld { margin-top: 0; }
+  body.mac3 .sen-rein .sen-arten button { padding: 0 var(--abstand-2); }
+  body.mac3 .sen-rein.aendern { grid-template-columns: 2fr 1fr; align-items: end; }
+  body.mac3 .sen-rein.aendern .sen-paar { margin: 0; }
+  .sen-vg .kopf { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .sen-vg .kopf small { font-size: var(--schrift-klein); font-weight: 600; color: var(--f); }
+  .sen-vg .kopf button { width: 44px; height: 44px; font-size: var(--schrift-titel); color: var(--leise); margin-right: calc(-1 * var(--abstand-7)); }
+  .sen-vg + .sen-vg { border-top: 1px solid var(--f-pille); }
+  .sen-vz { display: flex; align-items: center; gap: var(--abstand-4); min-height: 52px; padding: var(--abstand-2) 0; }
+  .sen-vz .sen-bild { width: 40px; height: 40px; }
+  .sen-vz .t b { font-size: var(--schrift-klein); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+  .sen-vz button:not(.t) { flex: none; width: 44px; height: 44px; font-size: var(--schrift-text); color: var(--leise); }
+  .sen-vz button.weg { margin-right: calc(-1 * var(--abstand-7)); }
+  .sen-vz button.t { display: flex; align-items: center; gap: var(--abstand-5); flex: 1; min-width: 0; min-height: 44px; text-align: left; }
+  .sen-rein-bild { display: flex; align-items: center; gap: var(--abstand-5); margin-top: var(--abstand-4); }
+  .sen-rein-bild button { min-height: 44px; font-size: var(--schrift-klein); font-weight: 600; color: var(--f); }
+  .sen-vz button:not(.t) + button { margin-left: calc(-1 * var(--abstand-3)); }
+  .sen-vorb .sen-thk { gap: var(--abstand-4); }
+  .sen-park .sen-thk-rechts { margin-left: auto; min-height: 44px; color: var(--sen); }
+  @media (prefers-reduced-motion: reduce) { .sen-frisch.neu em, .sen-rein small.da { animation: none; } }
+  .sen-themen:not(.sen-vorb) .sen-thk-frage { font-size: var(--schrift-klein); font-weight: 400; line-height: 1.35; color: var(--leise); }
+  body.mac .sen-sache .los:hover b, body.mac .sen-frage-t:hover span, body.mac .sen-vz button.t:hover b { color: var(--f); }
+  body.mac .sen-sache .schon:hover i { opacity: 1; }
 </style>
 <div id="senBlatt" class="sen-blatt"></div>
 <script>
@@ -9143,7 +9178,16 @@ function senUebernehmen(d) {
   });
   if (!d.fehlt && senAusstehend === 0) senUhrSetzenL(d.uhr || null);
   senSpeichern();
-  if (ansicht === "sensi" && tagIso === d.datum) zeichneSensi();
+  if (ansicht !== "sensi" || tagIso !== d.datum) return;
+  if (senVorb && document.body.classList.contains("mac")) {
+    senReinZeichnen();
+    return;
+  }
+  if (/^(senBleibt|senLTitel|senLKapitel)$/.test((document.activeElement || {}).id || "")) {
+    spaeterZeichnen = true;
+    return;
+  }
+  zeichneSensi();
 }
 function senSpeichern() {
   try {
@@ -9163,7 +9207,7 @@ function senNach(fn, ...args) {
   senAusstehend++;
   senLetzte++;
   let erg = null;
-  kette = kette.then(() => (NOCHMAL_FN.has(fn) ? serverSicher : server)(fn, ...args).then((d) => {
+  kette = kette.then(() => (nochmalGeht(fn, args) ? serverSicher : server)(fn, ...args).then((d) => {
     erg = d;
   }).catch((e) => {
     erg = null;
@@ -9224,7 +9268,7 @@ function senGewinn(iso, punkte, text, teil) {
     (d.teile = d.teile || []).push(teil);
     senNeuBis = Date.now() + 900;
   }
-  melden(text + (punkte > 0 ? " · +" + senZahl(punkte) + " Tiefe · " + senZahl(vorher) + " → " + senZahl(d.tiefe) : ""));
+  if (text) melden(text + (punkte > 0 ? " · +" + senZahl(punkte) + " · " + senZahl(vorher) + " → " + senZahl(d.tiefe) : ""));
   if (punkte > 0) {
     senPopBis = Date.now() + 1200;
     senFliegt(punkte);
@@ -9234,9 +9278,13 @@ function senFliegt(p) {
   const von = letzterTipp;
   if (!von || !document.body.animate) return;
   setTimeout(() => {
-    const ziel = $("senHeute");
+    let ziel = $("senHeute"), r = ziel && ziel.getBoundingClientRect();
+    if (ziel && (r.top > innerHeight || r.bottom < 0)) {
+      ziel = document.querySelector(".sen-frisch em") || ziel;
+      r = ziel.getBoundingClientRect();
+    }
     if (!ziel) return;
-    const r = ziel.getBoundingClientRect(), el = document.createElement("div");
+    const el = document.createElement("div");
     el.className = "flug-plus";
     el.style.background = "var(--sen)";
     el.style.color = "var(--sen-auf)";
@@ -10000,6 +10048,9 @@ function senGangRueck(a) {
 }
 function sensiOeffnen() {
   if (senB) senBlattZu();
+  senVorb = false;
+  senFrisch = null;
+  senZuklappen();
   ansicht = "sensi";
   zeichnen();
   senLaden(tagIso, true);
@@ -10013,6 +10064,209 @@ function sensiOeffnen() {
     if (document.visibilityState === "visible" && ansicht === "sensi") senLaden(tagIso, true);
   });
 })();
+let senVorb = false;
+function senVorbereiten(an) {
+  senVorb = !!an;
+  senReinLeer();
+  senBleibtL = null;
+  senFrisch = null;
+  haptik();
+  zeichnen();
+  window.scrollTo(0, 0);
+  if (an) senMacFokus("senLTitel");
+}
+function senMacFokus(id) {
+  const el = document.body.classList.contains("mac") && $(id);
+  if (el) el.focus({ preventScroll: true });
+}
+const SEN_GRUPPEN = { hoeren: ["Podcast", "Album", "Hörbuch"], gucken: ["Film", "Serie"], lesen: ["Buch", "Artikel"] };
+const senWahl = {}, senAlle = {};
+function senGruppe(art) {
+  return Object.keys(SEN_GRUPPEN).find((g) => SEN_GRUPPEN[g].includes(art)) || "sonst";
+}
+function senBegonnen(l) {
+  return l.filter((x) => x.angefangen || x.kapFertig > 0).sort((a, b) => (a.angefangen || "") < (b.angefangen || "") ? 1 : (a.angefangen || "") > (b.angefangen || "") ? -1 : a.rang - b.rang)[0] || null;
+}
+function senAuswahl(themaId) {
+  const th = senThemaL(themaId), l = th && th.liste || senListeLeer(), fragt = senFrageJetzt(themaId).map((f) => f.x.id);
+  const alle = l.vorne.concat(l.spaeter), da = alle.filter((x) => !fragt.includes(x.id)), anzahl = { hoeren: 0, gucken: 0, lesen: 0, sonst: 0 };
+  da.forEach((x) => {
+    anzahl[senGruppe(x.art)] += 1;
+  });
+  const w = senWahl[themaId], g = w && (w !== "sonst" || anzahl.sonst) ? w : da.length ? senGruppe((senBegonnen(da) || da[0]).art) : "hoeren";
+  const gr = da.filter((x) => senGruppe(x.art) === g), vorn = senBegonnen(gr), hier = vorn ? [vorn].concat(gr.filter((x) => x !== vorn)) : gr;
+  return { g, anzahl, hier: senAlle[themaId + g] ? hier : hier.slice(0, 3), mehr: senAlle[themaId + g] ? 0 : Math.max(0, hier.length - 3) };
+}
+function senArtWahl(themaId, g) {
+  const t = senThemenL(), oben = () => {
+    const el = document.querySelector('.sen-wahl[data-th="' + themaId + '"]');
+    return el ? el.getBoundingClientRect().top : 0;
+  }, vor = oben();
+  (t ? t.aktiv : []).forEach((x) => {
+    if (x.id === themaId || senAuswahl(x.id).anzahl[g]) senWahl[x.id] = g;
+  });
+  senFrisch = null;
+  senZuklappen();
+  haptik();
+  zeichnen();
+  window.scrollBy(0, oben() - vor);
+}
+function senZuklappen() {
+  Object.keys(senAlle).forEach((k) => {
+    delete senAlle[k];
+  });
+}
+function senAlleZeigen(themaId, g) {
+  senAlle[themaId + g] = true;
+  haptik();
+  zeichnen();
+}
+const SEN_LAEUFT = "zentrale_sensi_laeuft_1" + (typeof location !== "undefined" ? location.pathname : ""), SEN_ZURUECK_MS = 4 * 36e5;
+let senLaeuftL = [];
+try {
+  senLaeuftL = (JSON.parse(localStorage.getItem(SEN_LAEUFT) || "[]") || []).filter((x) => x && x.id && Date.now() - x.t < 14 * 864e5);
+} catch (e) {
+  senLaeuftL = [];
+}
+function senLaeuftSetzen(l) {
+  senLaeuftL = l;
+  try {
+    localStorage.setItem(SEN_LAEUFT, JSON.stringify(l));
+  } catch (e) {
+  }
+}
+function senFragen(themaId) {
+  const th = senThemaL(themaId), l = th && th.liste || senListeLeer(), alle = l.vorne.concat(l.spaeter);
+  return senLaeuftL.map((f) => ({ f, x: f.th === themaId && (alle.find((y) => y.id === f.id) || alle.find((y) => y.titel === f.titel)) })).filter((y) => y.x);
+}
+function senFrageJetzt(themaId) {
+  return senBleibtL && senBleibtL.th === themaId ? [] : senFragen(themaId).slice(0, 1);
+}
+function senWann(ms) {
+  const iso = tagVon(ms), t = iso.split("-").map(Number);
+  return iso >= heute() ? "" : iso === tagPlus(heute(), -1) ? "gestern" : new Date(t[0], t[1] - 1, t[2]).toLocaleDateString("de-DE", { weekday: "long" });
+}
+function senFragtNoch() {
+  let t = null;
+  try {
+    t = senThemenL();
+  } catch (e) {
+    return false;
+  }
+  return t ? t.aktiv.some((x) => senFragen(x.id).length > 0) : senLaeuftL.length > 0;
+}
+function senKommtZurueck() {
+  return senLaeuftL.some((f) => Date.now() - f.t < SEN_ZURUECK_MS);
+}
+function senZurFrage() {
+  const alle = [...document.querySelectorAll(".sen-frage")], el = senLaeuftL.map((f) => alle.find((e) => e.dataset.sache === f.id)).find(Boolean) || alle[0];
+  if (el) el.scrollIntoView({ block: "center" });
+}
+function senLinkAuf(link) {
+  const m = navigator.standalone && link.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(episode|show|track|album|playlist)\/(\w+)/);
+  if (!m) {
+    window.open(link, "_blank", "noopener");
+    return;
+  }
+  location.href = "spotify:" + m[1] + ":" + m[2];
+  setTimeout(() => {
+    if (document.visibilityState === "visible" && document.hasFocus()) window.open(link, "_blank", "noopener");
+  }, 2e3);
+}
+function senLosgehen(id, ohne) {
+  const s = senSacheL(id);
+  if (!s) return;
+  id = s.x.id;
+  senFrisch = null;
+  senBleibtL = null;
+  senWahl[s.th.id] = senGruppe(s.x.art);
+  senLaeuftSetzen([{ id, th: s.th.id, titel: s.x.titel, t: Date.now() }].concat(senLaeuftL.filter((f) => f.id !== id)).slice(0, 9));
+  haptik();
+  zeichnen();
+  if (s.x.link && !ohne) senLinkAuf(s.x.link);
+}
+let senFrisch = null;
+function senSachePkt(x, was) {
+  const t = senThemenL(), p = t && t.punkte, d = SN[tagIso];
+  if (!p || tagIso !== heute() || tagIso < p.seit) return 0;
+  if (p.neu && tagIso >= p.neu.seit) return was === "angefangen" && x.angefangen === tagIso ? 0 : p.neu[was] || 0;
+  return was === "angefangen" || (senThemaL(x.thema) || { liste: {} }).liste.heute || !d ? 0 : p.tag;
+}
+function senAntwort(id, was) {
+  const s = senSacheL(id);
+  if (!s) return;
+  const x = s.x, g = senGruppe(x.art);
+  id = x.id;
+  if (String(x.id).indexOf("neu") === 0) {
+    melden("Einen Moment, das wird noch gespeichert.");
+    return;
+  }
+  senLaeuftSetzen(senLaeuftL.filter((f) => f.id !== id && f.titel !== x.titel));
+  haptik();
+  if (was === "nein") {
+    zeichnen();
+    return;
+  }
+  const kap = was === "kapitel", fertig = was === "ende" || kap && x.kapFertig + 1 >= x.kapitel, art = fertig ? "fertig" : kap ? "kapitel" : "angefangen";
+  const plus = senSachePkt(x, art), text = fertig ? "„" + x.titel + "“ zu Ende" : kap ? "Kapitel " + (x.kapFertig + 1) + " geschafft" : "„" + x.titel + "“ angefangen";
+  senFrisch = { th: s.th.id, plus, text: fertig ? x.titel + " zu Ende" : kap ? "Kapitel " + (x.kapFertig + 1) + " geschafft" : "Angefangen, liegt vorn bereit" };
+  senBleibtL = fertig ? { th: s.th.id, werk: { id: x.id, art: x.art, titel: x.titel, von: x.von, cover: x.cover, liste: true }, text: "" } : null;
+  senNeuBis = Date.now() + 1500;
+  const liste = senSacheLokal(id, (offen2, y, l) => {
+    if (art === "angefangen") {
+      y.angefangen = tagIso;
+      return;
+    }
+    l.heute = true;
+    if (kap) y.kapFertig += 1;
+    if (!fertig) return;
+    y.status = "fertig";
+    y.fertigAm = tagIso;
+    l.fertig.unshift(Object.assign({}, y));
+    l.anzahlFertig += 1;
+  });
+  senListeRuf(art === "angefangen" ? "angefangen" : "haken", { id, schluessel: art === "angefangen" ? "an|" + id + "|" + tagIso : senSchluesselNeu("haken"), ganz: was === "ende" }, text, (t) => {
+    if (plus) senGewinn(tagIso, plus, "", { art: "thema", text, punkte: plus });
+    liste(t);
+    if (fertig && !t.offen.some((w) => w.id === x.id)) t.offen.unshift({ id: x.id, art: x.art, titel: x.titel, von: x.von, cover: x.cover, status: "fertig", ende: tagIso, thema: s.th.id, liste: true });
+    if (!senAuswahl(s.th.id).anzahl[g]) delete senWahl[s.th.id];
+  });
+  if (fertig) senMacFokus("senBleibt");
+}
+let senBleibtL = null;
+function senBleibtAuf(themaId, werkId) {
+  const t = senThemenL(), w = werkId && t.offen.find((x) => x.id === werkId);
+  senFrisch = null;
+  senBleibtL = { th: themaId, werk: w || null, text: "" };
+  haptik();
+  zeichnen();
+  const el = $("senBleibt");
+  if (el) el.focus();
+}
+function senBleibtZu() {
+  senBleibtL = null;
+  senFrisch = null;
+  haptik();
+  zeichnen();
+}
+function senBleibtSichern() {
+  const b = senBleibtL, th = b && senThemaL(b.th);
+  if (!th) return;
+  const satz = String(senLies("senBleibt") || b.text).replace(/\s+/g, " ").trim();
+  if (!satz) {
+    melden("Ein Satz fehlt noch.");
+    const el = $("senBleibt");
+    if (el) el.focus();
+    return;
+  }
+  senBleibtL = null;
+  senFrisch = null;
+  haptik();
+  senSatzSchreiben(b.werk, th, satz, "");
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && ansicht === "sensi" && !senB) setTimeout(senZurFrage, 50);
+});
 const SEN_SATZ_FELDER = [["senSatz", "satz"], ["senSSchritt", "schritt"]];
 const SEN_THEMA_FELDER = [["senTName", "name"], ["senTFrage", "leitfrage"], ["senTSchritt", "schritt"], ["senTIdee", "idee"]];
 const SEN_RUECK_FELDER = [["senRSatz", "satz"], ["senRErgebnis", "ergebnis"]];
@@ -10051,6 +10305,8 @@ function senThemaRueck(a) {
     return false;
   }
   if (a.vorher) SN[a.iso] = a.vorher;
+  senFrisch = null;
+  senBleibtL = null;
   zeichnen();
   senNach(a.fn, a.zurueck.op, Object.assign({ tag: a.iso }, a.zurueck.daten));
   return true;
@@ -10083,9 +10339,20 @@ function senSatzSichern() {
     if (el) el.focus();
     return;
   }
-  const key = senSchluesselNeu("satz"), w = b.werk, th = senThemaL(b.thema), jetzt = Date.now();
-  const eintrag = { schluessel: key, zeit: jetzt, tag: tagIso, art: "satz", thema: th ? th.id : "", werk: w ? w.id : "", werkTitel: w ? w.titel : "", satz, schritt: th ? schritt : "", ergebnis: "" };
+  const th = senThemaL(b.thema);
+  senBlattZu();
+  haptik();
+  senSatzSchreiben(b.werk, th, satz, th ? schritt : "", b.wartet);
+}
+function senSatzPkt() {
+  const p = senThemenL() && senThemenL().punkte, d = SN[tagIso];
+  return p && tagIso === heute() && tagIso >= p.seit && !(d.teile || []).some((t) => t.art === "satz") ? p.satz : 0;
+}
+function senSatzSchreiben(w, th, satz, schritt, wartet) {
+  const key = senSchluesselNeu("satz"), plus = senSatzPkt(), text = th ? "Notiert bei „" + th.name + "“" : "Notiert";
+  const eintrag = { schluessel: key, zeit: Date.now(), tag: tagIso, art: "satz", thema: th ? th.id : "", werk: w ? w.id : "", werkTitel: w ? w.titel : "", satz, schritt, ergebnis: "" };
   const lokal = (t) => {
+    if (plus) senGewinn(tagIso, plus, text, { art: "satz", text: "Ein Satz aus dem Kopf", punkte: plus });
     if (w) t.offen = t.offen.filter((x) => x.id !== w.id);
     const ziel = th && t.aktiv.find((x) => x.id === th.id);
     if (!ziel) {
@@ -10094,14 +10361,12 @@ function senSatzSichern() {
     }
     ziel.spur.unshift(eintrag);
     if (schritt) ziel.schritt = schritt;
-    if (w && w.id && !ziel.werke.some((x) => x.id === w.id)) ziel.werke.unshift(Object.assign({}, w, { thema: ziel.id }));
+    if (w && w.id && !w.liste && !ziel.werke.some((x) => x.id === w.id)) ziel.werke.unshift(Object.assign({}, w, { thema: ziel.id }));
   };
-  senBlattZu();
-  haptik();
   senNeuBis = Date.now() + 1500;
-  melden(th ? "Notiert bei „" + th.name + "“." : "Notiert.");
-  const senden = (id) => senThemaRuf("appSensiSatz", "neu", { schluessel: key, satz, thema: th ? th.id : "", werk: id || "", werkTitel: w ? w.titel : "", schritt: th ? schritt : "" }, "Satz notiert", lokal);
-  if (b.wartet) b.wartet.then((r) => senden(r && r.werk ? r.werk.id : ""));
+  if (!plus) melden(text + ".");
+  const senden = (id) => senThemaRuf("appSensiSatz", "neu", { schluessel: key, satz, thema: th ? th.id : "", werk: id || "", werkTitel: w ? w.titel : "", schritt }, "Satz notiert", lokal);
+  if (wartet) wartet.then((r) => senden(r && r.werk ? r.werk.id : ""));
   else senden(w ? w.id : "");
 }
 function senSatzZuordnen(schluessel, themaId) {
@@ -10166,10 +10431,10 @@ function senThemaAnlegen() {
     }
   );
 }
-function senThemaBlatt(id) {
+function senThemaBlatt(id, aendern) {
   const t = senThemaL(id);
   if (!t || String(id).indexOf("neu") === 0) return;
-  senBlattAuf({ art: "thema", id, name: t.name, leitfrage: t.leitfrage, schritt: t.schritt, leicht: t.leicht });
+  senBlattAuf({ art: "thema", id, name: t.name, leitfrage: t.leitfrage, schritt: t.schritt, leicht: t.leicht, aendern: !!aendern, direkt: !!aendern });
 }
 function senThemaSichern() {
   const b = senB, t = b && senThemaL(b.id);
@@ -10217,6 +10482,13 @@ function senThemaStatus(id, status) {
 function senParkplatz() {
   if (senThemenL()) senBlattAuf({ art: "parkplatz", idee: "" });
 }
+function senIdeeParken(name) {
+  haptik();
+  melden("„" + name + "“ steht auf dem Parkplatz.");
+  senThemaRuf("appSensiThema", "neu", { name, status: "parkplatz" }, "Geparkt: " + name, (t) => {
+    t.parkplatz.push({ id: "neu" + Date.now(), name, leitfrage: "" });
+  });
+}
 function senParken() {
   const b = senB;
   if (!b || b.art !== "parkplatz") return;
@@ -10228,11 +10500,7 @@ function senParken() {
     return;
   }
   b.idee = "";
-  haptik();
-  melden("„" + name + "“ steht auf dem Parkplatz.");
-  senThemaRuf("appSensiThema", "neu", { name, status: "parkplatz" }, "Geparkt: " + name, (t) => {
-    t.parkplatz.push({ id: "neu" + Date.now(), name, leitfrage: "" });
-  });
+  senIdeeParken(name);
   senBlattZeichnen();
   const el = $("senTIdee");
   if (el) el.focus();
@@ -10272,7 +10540,6 @@ function senRueckblickSenden() {
     }
   });
 }
-const SEN_LISTE_FELDER = [["senLTitel", "titel"], ["senLLink", "link"], ["senLKapitel", "kapitel"]];
 function senListeLeer() {
   return { oben: null, weitere: false, vorne: [], spaeter: [], fertig: [], anzahlFertig: 0, alt: [], heute: false };
 }
@@ -10287,11 +10554,12 @@ function senListeVon(themaId) {
   const t = senThemaL(themaId);
   return t ? t.liste || (t.liste = senListeLeer()) : null;
 }
+const senVorlaeufig = {};
 function senSacheL(id) {
-  const t = senThemenL();
+  const t = senThemenL(), v = senVorlaeufig[id];
   if (!t) return null;
   for (const th of t.aktiv) {
-    const l = th.liste || senListeLeer(), x = l.vorne.concat(l.spaeter).find((y) => y.id === id);
+    const l = th.liste || senListeLeer(), x = l.vorne.concat(l.spaeter).find((y) => y.id === id || v && String(y.id).indexOf("neu") !== 0 && y.thema === v.thema && (v.link ? y.link === v.link : y.titel === v.titel));
     if (x) return { th, x };
   }
   return null;
@@ -10308,36 +10576,14 @@ function senSacheLokal(id, f) {
     senListeOrdnen(th.liste, offen2.filter((z) => z.status === "offen"));
   };
 }
-function senSacheOeffnen(id) {
-  const s = senSacheL(id);
-  if (s && s.x.link) window.open(s.x.link, "_blank", "noopener");
-  else if (s) senThemaBlatt(s.th.id);
-}
-function senSacheHaken(id, ganz) {
-  const s = senSacheL(id);
-  if (!s) return;
-  const x = s.x, kap = x.art === "Buch" && x.kapitel > 0 && !ganz, fertig = !kap || x.kapFertig + 1 >= x.kapitel;
-  const erst = !s.th.liste.heute && senThemenL().punkte && tagIso >= senThemenL().punkte.seit;
-  const key = senSchluesselNeu("haken"), liste = senSacheLokal(id, (offen2, y, l) => {
-    l.heute = true;
-    if (kap) y.kapFertig += 1;
-    if (!fertig) return;
-    y.status = "fertig";
-    y.fertigAm = tagIso;
-    l.fertig.unshift(Object.assign({}, y));
-    l.anzahlFertig += 1;
-  });
-  haptik();
-  senNeuBis = Date.now() + 1500;
-  melden((kap && !fertig ? "Kapitel " + (x.kapFertig + 1) + " geschafft" : "„" + x.titel + "“ geschafft") + (erst ? " · +1 Tiefe" : "") + (fertig ? ". Ein Satz dazu geht unter Was bleibt?" : "."));
-  senListeRuf("haken", { id, schluessel: key, ganz: !!ganz }, kap && !fertig ? "Kapitel: " + x.titel : "Geschafft: " + x.titel, (t) => {
-    liste(t);
-    if (fertig && !t.offen.some((w) => w.id === x.id)) t.offen.unshift({ id: x.id, art: x.art, titel: x.titel, von: x.von, cover: x.cover, status: "fertig", ende: tagIso, thema: s.th.id, liste: true });
-  });
-}
 function senSacheOp(op, id, text) {
   const s = senSacheL(id);
   if (!s) return;
+  id = s.x.id;
+  if (String(id).indexOf("neu") === 0) {
+    melden("Einen Moment, das wird noch gespeichert.");
+    return;
+  }
   haptik();
   if (text) melden(text);
   senListeRuf(op, { id }, text || op, senSacheLokal(id, (offen2, x) => {
@@ -10352,28 +10598,168 @@ function senSacheOp(op, id, text) {
     else if (op === "behalten") x.seit = tagIso;
     else if (op === "weg") x.status = "weg";
   }));
-  if (senB && senB.art === "thema") senB.weg = op === "weg" ? s.x.titel : "";
   if (senB) senBlattZeichnen();
 }
-function senWegZurueck() {
-  if (senB) senB.weg = "";
-  rueckgaengig();
-  if (senB) senBlattZeichnen();
+function senReinLesen(text) {
+  const t = String(text || "").trim(), m = t.match(/https?:\/\/\S+/i) || t.match(/^(?:www\.)?[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\/\S+$/i);
+  if (!m) return { titel: t, link: "" };
+  return { titel: t.replace(m[0], "").replace(/\s+/g, " ").trim(), link: "https://" + m[0].replace(/^https?:\/\//i, "") };
 }
-function senNichtJetzt(id) {
-  senSacheOp("nichtjetzt", id, "Heute nicht. Morgen steht es wieder oben.");
+function senArtVonLink(link) {
+  if (/spotify\.com\/([\w-]+\/)?(episode|show)|podcasts\.apple\.com|overcast|pocketcasts|ardaudiothek|deutschlandfunk|podcast/i.test(link)) return "Podcast";
+  if (/mubi\.com|letterboxd|imdb\.com|themoviedb|filmportal|youtube\.com|youtu\.be|vimeo\.com|netflix\.com|arte\.tv|ardmediathek|zdf\.de/i.test(link)) return "Film";
+  if (/books\.google|openlibrary|goodreads|isbn|buch/i.test(link)) return "Buch";
+  return "Artikel";
 }
-function senSacheNeu(themaId) {
-  const t = senThemenL(), th = themaId ? senThemaL(themaId) : t && t.aktiv[0];
-  if (th) senBlattAuf({ art: "sacheneu", thema: th.id, wohin: !themaId, sart: "Podcast", titel: "", link: "", kapitel: "", fokus: "senLTitel" });
+let senRein = { id: "", titel: "", kapitel: "", link: "", sart: "", selbst: false, thema: "", erkannt: "", da: "" };
+function senReinLeer(themaId, g) {
+  senRein = { id: "", titel: "", kapitel: "", link: "", sart: g && SEN_GRUPPEN[g] ? SEN_GRUPPEN[g][0] : "", selbst: !!g, thema: themaId || "", erkannt: "", da: "" };
 }
-function senSacheWohin(id) {
-  const b = senB;
-  if (!b || b.art !== "sacheneu" || !senThemaL(id)) return;
-  senFelderLesen(b, SEN_LISTE_FELDER);
-  b.thema = id;
+function senReinZeichnen(fokus) {
+  const a = document.activeElement, id = fokus || a && a.id, pos = a && !fokus && a.type === "text" ? a.selectionStart : null;
+  zeichnen();
+  const el = id && $(id);
+  if (el) {
+    el.focus({ preventScroll: true });
+    if (pos != null) el.setSelectionRange(pos, pos);
+  }
+}
+function senSacheNeu(themaId, g) {
+  if (!senThemenL()) return;
+  senReinLeer(themaId, g);
+  senVorb = true;
   haptik();
-  senBlattZeichnen();
+  senReinZeichnen("senLTitel");
+  window.scrollTo(0, 0);
+}
+function senSacheAendern(id) {
+  const s = senSacheL(id);
+  if (!s || String(s.x.id).indexOf("neu") === 0) return;
+  senReinLeer();
+  Object.assign(senRein, { id: s.x.id, titel: s.x.titel + (s.x.link ? " " + s.x.link : ""), kapitel: s.x.kapitel || "", sart: s.x.art, selbst: true, link: s.x.link, erkannt: s.x.link ? senArtVonLink(s.x.link) : "" });
+  haptik();
+  senReinZeichnen("senLTitel");
+  window.scrollTo(0, 0);
+}
+function senSacheAendernZu() {
+  senReinLeer();
+  haptik();
+  zeichnen();
+}
+function senSacheBild(id) {
+  const s = senSacheL(id);
+  if (!s) return;
+  const weg = !!s.x.cover, titel = s.x.titel;
+  senSacheTipp();
+  haptik();
+  melden(weg ? "Ohne Bild." : "Ich suche ein Bild.");
+  senListeRuf("aendern", { id: s.x.id, bild: weg ? "weg" : "suchen" }, (weg ? "Ohne Bild: " : "Bild: ") + titel, senSacheLokal(s.x.id, (offen2, y) => {
+    if (weg) y.cover = "";
+  })).then((r) => {
+    if (!weg && r && r.meldung) melden(r.meldung);
+  });
+}
+function senSacheAendernSichern() {
+  const b = senRein, s = senSacheL(b.id), el = $("senLTitel"), k = $("senLKapitel");
+  if (!s) {
+    senSacheAendernZu();
+    return;
+  }
+  const r = senReinLesen(el ? el.value : b.titel), x = s.x, neu = { titel: r.titel || x.titel, link: r.link };
+  if (x.art === "Buch") neu.kapitel = Math.max(x.kapFertig || 0, Math.round(Number(k ? k.value : b.kapitel) || 0));
+  senReinLeer();
+  haptik();
+  if (neu.titel === x.titel && neu.link === x.link && (neu.kapitel === void 0 || neu.kapitel === x.kapitel)) {
+    zeichnen();
+    return;
+  }
+  melden("Gespeichert.");
+  senListeRuf("aendern", Object.assign({ id: x.id }, neu), "Geändert: " + neu.titel, senSacheLokal(x.id, (offen2, y) => {
+    Object.assign(y, neu);
+  }));
+}
+function senSacheTipp() {
+  const b = senRein, el = $("senLTitel"), k = $("senLKapitel");
+  if (el) b.titel = el.value;
+  if (k) b.kapitel = k.value;
+  if (b.id) return;
+  const r = senReinLesen(b.titel), art = r.link ? senArtVonLink(r.link) : "";
+  if (art === b.erkannt) return;
+  const passt = !b.selbst || art && b.sart && senGruppe(art) === senGruppe(b.sart);
+  b.erkannt = art;
+  b.link = r.link;
+  if (passt) b.sart = art || (b.selbst ? b.sart : "");
+  senReinZeichnen();
+}
+function senSacheSetzen(k, v) {
+  senRein[k] = v;
+  if (k === "sart") senRein.selbst = true;
+  haptik();
+  senReinZeichnen();
+}
+function senSacheAnlegen(ziel) {
+  const b = senRein, enter = !ziel;
+  if (b.id) {
+    senSacheAendernSichern();
+    return;
+  }
+  senSacheTipp();
+  const r = senReinLesen(b.titel), titel = r.titel, link = r.link;
+  if (!titel && !link) {
+    melden("Titel oder Link fehlt.");
+    const el = $("senLTitel");
+    if (el) el.focus();
+    return;
+  }
+  if (ziel === "parkplatz") {
+    senReinLeer();
+    senIdeeParken(titel);
+    return;
+  }
+  const th = senThemaL(ziel || b.thema), sart = b.sart || (link ? senArtVonLink(link) : "");
+  if (!sart) {
+    melden("Was ist es? Podcast, Film, Buch, Artikel oder Sonst.");
+    return;
+  }
+  if (!th) {
+    melden("Wohin? Ein Tipp auf das Thema legt es ab.");
+    return;
+  }
+  const kapitel = sart === "Buch" ? Math.max(0, Math.round(Number(b.kapitel) || 0)) : 0;
+  const l = senListeVon(th.id), offen2 = l.vorne.concat(l.spaeter);
+  const tmp = {
+    id: "neu" + Date.now(),
+    thema: th.id,
+    art: sart,
+    titel: titel || link,
+    von: "",
+    link,
+    cover: "",
+    rang: offen2.reduce((a, z) => Math.min(a, z.rang), 1) - 1,
+    status: "offen",
+    seit: tagIso,
+    fertigAm: "",
+    kapitel,
+    kapFertig: 0,
+    nichtJetzt: "",
+    angefangen: ""
+  };
+  senVorlaeufig[tmp.id] = { thema: th.id, titel: tmp.titel, link };
+  senReinLeer();
+  Object.assign(senRein, { da: titel || sart, sart, thema: th.id });
+  senNeuBis = Date.now() + 900;
+  haptik();
+  melden((titel ? "„" + titel + "“ liegt bei " : "Liegt bei ") + th.name + ".");
+  senListeRuf("neu", { thema: th.id, art: sart, titel, link, kapitel }, "Dazu: " + tmp.titel, (t) => {
+    const z = t.aktiv.find((y) => y.id === th.id);
+    if (!z) return;
+    z.liste = z.liste || senListeLeer();
+    senListeOrdnen(z.liste, z.liste.vorne.concat(z.liste.spaeter, [tmp]));
+  });
+  if (enter) {
+    const el = $("senLTitel");
+    if (el) el.focus({ preventScroll: true });
+  } else senMacFokus("senLTitel");
 }
 function senThemaFarbe(id) {
   const t = senThemenL(), alle = t ? t.aktiv.map((x) => x.id) : [], vergeben = {};
@@ -10396,51 +10782,6 @@ function senThemaFarbe(id) {
     return false;
   });
   return erg + 1;
-}
-function senSacheSetzen(k, v) {
-  const b = senB;
-  if (!b) return;
-  b[k] = v;
-  haptik();
-  senFelderZeichnen(b, SEN_LISTE_FELDER);
-}
-function senSacheAnlegen() {
-  const b = senB, th = b && senThemaL(b.thema);
-  if (!b || b.art !== "sacheneu" || !th) return;
-  senFelderLesen(b, SEN_LISTE_FELDER);
-  const titel = String(b.titel || "").trim(), link = String(b.link || "").trim(), kapitel = b.sart === "Buch" ? Math.max(0, Math.round(Number(b.kapitel) || 0)) : 0;
-  if (!titel && !/^https:\/\//i.test(link)) {
-    melden("Titel oder Link fehlt.");
-    const el = $("senLTitel");
-    if (el) el.focus();
-    return;
-  }
-  const l = senListeVon(th.id), offen2 = l.vorne.concat(l.spaeter);
-  const tmp = {
-    id: "neu" + Date.now(),
-    thema: th.id,
-    art: b.sart,
-    titel: titel || link,
-    von: "",
-    link: /^https:\/\//i.test(link) ? link : "",
-    cover: "",
-    rang: offen2.reduce((a, z) => Math.max(a, z.rang), 0) + 1,
-    status: "offen",
-    seit: tagIso,
-    fertigAm: "",
-    kapitel,
-    kapFertig: 0,
-    nichtJetzt: ""
-  };
-  senBlattZu();
-  haptik();
-  melden("„" + tmp.titel + "“ liegt bei " + th.name + (offen2.length >= 5 ? ", in Später." : "."));
-  senListeRuf("neu", { thema: th.id, art: b.sart, titel, link: tmp.link, kapitel }, "Dazu: " + tmp.titel, (t) => {
-    const z = t.aktiv.find((y) => y.id === th.id);
-    if (!z) return;
-    z.liste = z.liste || senListeLeer();
-    senListeOrdnen(z.liste, z.liste.vorne.concat(z.liste.spaeter, [tmp]));
-  });
 }
 </script>
 
@@ -17666,7 +18007,7 @@ var ZentraleUI = function(exports) {
     if (a.nachher) a.nachher();
     return true;
   }
-  const ARTEN$2 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross", "drigo"];
+  const ARTEN$3 = ["rauchen", "nikotin", "drink", "ott", "widerstanden", "kaffeeklein", "kaffeegross", "drigo"];
   const NAMEN = { rauchen: "Zigarette", nikotin: "Nikotin", drink: "Drink", ott: "Ott", widerstanden: "Widerstanden", kaffeeklein: "Kaffee", kaffeegross: "Kaffee", drigo: "drigo" };
   const KO = {}, laedt = {}, geladen$1 = {};
   let ausstehend = 0, letzte$1 = 0, zuletzt = 0;
@@ -17710,7 +18051,7 @@ var ZentraleUI = function(exports) {
   };
   function leer$1(iso) {
     const a = {};
-    ARTEN$2.forEach((k2) => {
+    ARTEN$3.forEach((k2) => {
       a[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
     });
     a.drigo.liste = [];
@@ -17719,7 +18060,7 @@ var ZentraleUI = function(exports) {
   function stand$1(iso) {
     speicherLesen();
     const s = KO[iso] || (KO[iso] = leer$1(iso));
-    ARTEN$2.forEach((k2) => {
+    ARTEN$3.forEach((k2) => {
       if (!s.arten[k2]) s.arten[k2] = { n: 0, zeiten: [], gestern: 0, schnitt: 0 };
     });
     if (!s.arten.drigo.liste) s.arten.drigo.liste = [];
@@ -18440,7 +18781,8 @@ var ZentraleUI = function(exports) {
   function entwurfWeg(name) {
     delete entwurf[name];
   }
-  function Merkfeld({ name, ...rest }) {
+  function Merkfeld({ name, mehrzeilig, ...rest }) {
+    const Feld2 = mehrzeilig ? "textarea" : "input", art = mehrzeilig ? {} : { type: "text", enterKeyHint: "done" };
     const ref = reactExports.useRef(null);
     reactExports.useLayoutEffect(() => {
       const el2 = ref.current, e = entwurf[name];
@@ -18457,12 +18799,11 @@ var ZentraleUI = function(exports) {
       };
     }, [name]);
     return /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "input",
+      Feld2,
       {
         ref,
-        type: "text",
+        ...art,
         autoComplete: "off",
-        enterKeyHint: "done",
         defaultValue: (entwurf[name] || {}).text || "",
         onInput: (e) => {
           entwurf[name] = { text: e.currentTarget.value, von: 0, aktiv: false };
@@ -18829,14 +19170,14 @@ var ZentraleUI = function(exports) {
       nb2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "er-bloecke", children: fertig.map((x2) => {
         const b = x2.b, fm = F.fokusMin(iso, b), z3 = F.zaehlt(b);
         const art = b.status === "nicht" ? "er-nicht" : !z3 ? "er-aus" : b.status === "teils" ? "er-halb" : "er-ganz";
-        const unter = [b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "", b.nach ? "nachgetragen" : "", z3 ? "" : "zählt nicht"].filter(Boolean).join(" · ");
+        const unter2 = [b.status === "teils" ? "halb" : b.status === "nicht" ? "nicht gemacht" : "", b.nach ? "nachgetragen" : "", z3 ? "" : "zählt nicht"].filter(Boolean).join(" · ");
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "er-block " + art + (b.nach ? " er-nach" : ""), onClick: () => F.blockSetzen(iso, x2.i, ""), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-zeit", children: b.start }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-strich" }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "er-was", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: F.titelTeile(b).was || "Ohne Projekt" }),
-              unter ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter }) : null
+              unter2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter2 }) : null
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-min", children: fm > 0 ? A$2.hm(fm) : "–" })
           ] }),
@@ -32512,7 +32853,7 @@ var ZentraleUI = function(exports) {
     }
     return true;
   };
-  const enter$2 = () => ({ commands }) => {
+  const enter$3 = () => ({ commands }) => {
     return commands.keyboardShortcut("Enter");
   };
   const exitCode$1 = () => ({ state, dispatch }) => {
@@ -34541,7 +34882,7 @@ var ZentraleUI = function(exports) {
     deleteNode: () => deleteNode,
     deleteRange: () => deleteRange,
     deleteSelection: () => deleteSelection,
-    enter: () => enter$2,
+    enter: () => enter$3,
     exitCode: () => exitCode$1,
     extendMarkRange: () => extendMarkRange,
     first: () => first,
@@ -40911,7 +41252,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pbetrag", children: p2.betrag + " €" })
     ] });
   }
-  function Liste$4({ f: f2 }) {
+  function Liste$3({ f: f2 }) {
     const l2 = (A$2.zelle(f2.spalte) || {}).liste || [];
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Einträge." });
     const mitZeit = l2.some((p2) => p2.zeit);
@@ -40961,7 +41302,7 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) })
         ] }),
-        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: f2 }) : null
+        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: f2 }) : null
       ] }),
       f2.spalte === "Ausgaben" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sieben, { f: f2 }) : null
     ] });
@@ -40994,24 +41335,24 @@ img.ProseMirror-separator {
       a ? /* @__PURE__ */ jsxRuntimeExports.jsx(MacListe, { l: l2, anz }) : null
     ] });
   }
-  function Zeile$2({ zeit, titel: titel2, unter, rechts }) {
+  function Zeile$3({ zeit, titel: titel2, unter: unter2, rechts }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "termin", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: zeit }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "was", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: titel2 }),
-        unter != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter }) : null
+        unter2 != null ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter2 }) : null
       ] }),
       rechts
     ] });
   }
   function Termine({ f: f2, id: id2, name, s }) {
     const t2 = A$2.P.termine[A$2.tagIso] || [];
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$2, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$3, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
   }
   function Tasks$1({ f: f2, id: id2, name, s }) {
     const t2 = (A$2.zelle(f2.spalte) || {}).tasks || [];
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Zeile$2,
+      Zeile$3,
       {
         zeit: x2.zeit,
         titel: x2.titel,
@@ -41150,6 +41491,7 @@ img.ProseMirror-separator {
     bewegung: "bewegung",
     "nikotin & koffein": "nikotin",
     lesen: "lesen",
+    "nebenbei gelesen": "lesen",
     audio: "audio",
     handy: "handy",
     "ohne handy": "handy",
@@ -41164,7 +41506,7 @@ img.ProseMirror-separator {
       children
     ] });
   }
-  function Karte$1({ b, nachFeld, unten, titel: titel2, vorabend, vorne }) {
+  function Karte$2({ b, nachFeld, unten, titel: titel2, vorabend, vorne }) {
     const offen2 = b.bloecke ? 0 : A$2.ernKarteOffen(b.felder);
     const ruhig = String(b.name || "").toLowerCase() === "geld";
     const ohneKopf = String(b.name || "").toLowerCase() === "notiz";
@@ -41199,7 +41541,7 @@ img.ProseMirror-separator {
   function ListenKarte({ o }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte klappbar auf", onClick: () => A$2.umklappen(A$2.P.felder.indexOf(o)), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: o.farbe, name: o.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: o })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: o })
     ] });
   }
   const GEHALTEN = /* @__PURE__ */ new Set();
@@ -41762,7 +42104,7 @@ img.ProseMirror-separator {
     const t2 = z3[z3.length - 1];
     return !t2 ? "" : t2 === NACHTRAG ? "nachgetragen" : t2;
   };
-  function Kachel({ art, name, n: n2, zeit, onPlus, onMinus, onUm, leer: leer2 }) {
+  function Kachel$1({ art, name, n: n2, zeit, onPlus, onMinus, onUm, leer: leer2 }) {
     const t2 = reactExports.useRef(null), gehalten = reactExports.useRef(false);
     const ab2 = () => {
       gehalten.current = false;
@@ -41812,11 +42154,11 @@ img.ProseMirror-separator {
     const k2 = [];
     if (d) ZAEHLER.forEach(([art, name]) => {
       const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
-      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: kf2 ? "kaffee" : art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => kf2 ? kaffeeMinus() : minus(art) }, art));
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel$1, { art: kf2 ? "kaffee" : art, name, n: a.n, leer: d.leer && !a.n, zeit: letzte(a), onPlus: () => plus(art), onUm: (ms) => plus(art, false, ms), onMinus: () => kf2 ? kaffeeMinus() : minus(art) }, art));
     });
     if (drinks) {
       const id2 = feldId(drinks), w2 = A$2.wertVon(drinks.spalte), n2 = typeof w2 === "number" ? w2 : 0;
-      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: "drink", name: "Drinks", n: n2, leer: w2 == null || w2 === "", zeit: d ? letzte(d.arten.drink) : "", onPlus: () => A$2.setzen(id2, n2 + 1), onUm: (ms) => {
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel$1, { art: "drink", name: "Drinks", n: n2, leer: w2 == null || w2 === "", zeit: d ? letzte(d.arten.drink) : "", onPlus: () => A$2.setzen(id2, n2 + 1), onUm: (ms) => {
         const w22 = A$2.wertVon(drinks.spalte);
         A$2.setzenUm(id2, (typeof w22 === "number" ? w22 : 0) + 1, ms);
       }, onMinus: () => A$2.setzen(id2, n2 ? n2 - 1 : 0) }, "drink"));
@@ -41827,7 +42169,7 @@ img.ProseMirror-separator {
       const neu2 = () => ja2 && d && A$2.tagIso >= A$2.OTT_AB ? plus("ott", false, void 0, ott.spalte) : A$2.setzen(id2, true);
       const weg2 = () => n2 > 1 && d ? minus("ott", false, ott.spalte) : A$2.setzen(id2, false);
       const neuUm = (ms) => ja2 && d && A$2.tagIso >= A$2.OTT_AB ? plus("ott", false, ms, ott.spalte) : A$2.setzenUm(id2, true, ms);
-      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { art: "ott", name: "Ott", n: n2, zeit: o ? letzte(o) : "", onPlus: neu2, onUm: neuUm, onMinus: weg2 }, "ott"));
+      k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel$1, { art: "ott", name: "Ott", n: n2, zeit: o ? letzte(o) : "", onPlus: neu2, onUm: neuUm, onMinus: weg2 }, "ott"));
       const wi2 = d && A$2.tagIso >= A$2.OTT_AB ? d.arten.widerstanden : null;
       if (wi2 && (!ja2 || wi2.n)) wid = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-wid", "data-koe": "widerstanden", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Starkes Bedürfnis, nicht gemacht" }),
@@ -41886,12 +42228,12 @@ img.ProseMirror-separator {
       eingetragen.push(...ein);
       if (!rest.length && !bew) return;
       const k2 = Object.assign({}, b, { felder: rest });
-      if (schlaf2) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { b: k2, titel: "Letzte Nacht", vorabend: einschlafVorabend, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx(SchlafOben, {}) }, b.name));
-      else if (bew) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { b: k2, titel: "Bewegung", unten: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      if (schlaf2) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b: k2, titel: "Letzte Nacht", vorabend: einschlafVorabend, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx(SchlafOben, {}) }, b.name));
+      else if (bew) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b: k2, titel: "Bewegung", unten: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, { abstand: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: true })
       ] }) }, b.name));
-      else moment.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { b: k2, titel: b.name, nachFeld: drinkZeiten }, b.name));
+      else moment.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b: k2, titel: b.name, nachFeld: drinkZeiten }, b.name));
     });
     if (bewegungOhneFelder()) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {}, "bewegung"));
     return { moment, koerper: koerper2, eingetragen };
@@ -41914,7 +42256,7 @@ img.ProseMirror-separator {
     const wann = (b) => b.name === "Schlaf" ? "Letzte Nacht" : "Heute";
     const teile = karten.map((b) => {
       const bew = b.name === "Bewegung";
-      return ab2(b.name, /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { b, titel: wann(b), vorabend: b.name === "Schlaf" ? einschlafVorabend : null, nachFeld: drinkZeiten, unten: bew ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      return ab2(b.name, /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b, titel: wann(b), vorabend: b.name === "Schlaf" ? einschlafVorabend : null, nachFeld: drinkZeiten, unten: bew ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, { abstand: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: true })
       ] }) : null }));
@@ -42066,7 +42408,7 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function Frage({ t: t2 }) {
+  function Frage$1({ t: t2 }) {
     if (!da("taskFrage") || !F.taskFrage(t2)) return null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task-frage", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Liegt schon eine Weile. Was jetzt?" }),
@@ -42100,7 +42442,7 @@ img.ProseMirror-separator {
           neu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen" }),
           neu2 && !mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link cos-liegen-mehr", onClick: () => F.liegenMehrUmschalten(), children: "mehr" }) : null
         ] }),
-        mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Frage, { t: t2 }) : null,
+        mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Frage$1, { t: t2 }) : null,
         neu2 && mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-liegen-fuss", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen draus" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenAlleZurueck(), children: "Alle zurück" }),
@@ -42167,7 +42509,7 @@ img.ProseMirror-separator {
           wann
         ] }),
         auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: x2.t, wer: x2.i }) : null,
-        frage ? /* @__PURE__ */ jsxRuntimeExports.jsx(Frage, { t: x2.t }) : null
+        frage ? /* @__PURE__ */ jsxRuntimeExports.jsx(Frage$1, { t: x2.t }) : null
       ] }, x2.i);
     });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -42405,7 +42747,7 @@ img.ProseMirror-separator {
     useKlasse(ref, "zieht", zieht);
     return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { ref, id: id2, "data-reiter": reiter2, onClick: fn, onPointerDown: down, children: punkt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "nav-name", children: [
       children,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-punkt", "aria-label": "Einträge fehlen" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "nav-punkt", "aria-label": "Etwas wartet" })
     ] }) : children });
   }
   let navZieh = null;
@@ -42442,7 +42784,7 @@ img.ProseMirror-separator {
     window.addEventListener("pointercancel", ende);
     gerust();
   }
-  function Leiste$4() {
+  function Leiste$3() {
     const a = G.ansicht, ern = A$2.ernLaut();
     let n2 = 1;
     try {
@@ -42462,7 +42804,7 @@ img.ProseMirror-separator {
     };
     const K2 = {
       tag: ["navTag", a === "tag" || a === "koe" || a === "woche", ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
-      sensi: ["navSensi", a === "sensi", false, () => {
+      sensi: ["navSensi", a === "sensi", a !== "sensi" && typeof window.senFragtNoch === "function" && window.senFragtNoch(), () => {
         if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
       }, "Sensi"],
       chief: ["navChief", a === "chief", false, () => {
@@ -42516,7 +42858,7 @@ img.ProseMirror-separator {
     const h2 = platz("header"), n2 = platz("nav"), m2 = platz("meldung");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       h2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$2, {}), h2) : null,
-      n2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$4, {}), n2) : null,
+      n2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, {}), n2) : null,
       m2 ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx(Meldung, { platz: m2 }), m2) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsx(Schluessel, {}),
       G.neueVersion ? reactDomExports.createPortal(/* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "neu-version", onClick: () => location.reload(), children: "Neue Version da, neu laden" }), document.body) : null
@@ -42603,12 +42945,12 @@ img.ProseMirror-separator {
       if (!z3) return;
       const { si: si2, k: k2 } = ziel(x2, y2);
       const w2 = z3.werte, eintrag = [].concat(...w2).find((e) => e.id === z3.id);
-      const ohne = w2.map((sp) => sp.filter((e) => e.id !== z3.id));
-      ohne[si2].splice(k2, 0, eintrag);
-      if (JSON.stringify(ohne) === JSON.stringify(w2)) return;
-      z3.werte = ohne;
+      const ohne2 = w2.map((sp) => sp.filter((e) => e.id !== z3.id));
+      ohne2[si2].splice(k2, 0, eintrag);
+      if (JSON.stringify(ohne2) === JSON.stringify(w2)) return;
+      z3.werte = ohne2;
       A$2.haptik();
-      aendern(ohne);
+      aendern(ohne2);
     };
     const rollen = () => {
       const z3 = zieh.current;
@@ -42897,7 +43239,7 @@ img.ProseMirror-separator {
     return { f: f2, tage: tage2, schnitt: schnitt$1(fertig), nFertig: fertig.length, alt: h2 !== A$2.heute(), zahlen: zahlen$1(h2), leiste: leiste(h2) };
   }
   const Zahl = ({ n: n2, farbe: farbe2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: farbe2 || void 0, children: n2 });
-  function Leiste$3({ l: l2 }) {
+  function Leiste$2({ l: l2 }) {
     const breite = 100 / 30;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-leiste-wrap", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-namen", children: [
@@ -42972,7 +43314,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "längste Strecke ohne Ott" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "30 Tage" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$3, { l: l2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { l: l2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-zeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           "Ott ",
@@ -42994,7 +43336,7 @@ img.ProseMirror-separator {
   }
   function teil(b, titel2, ohneTasks) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { b, titel: typeof titel2 === "string" ? titel2 : void 0 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b, titel: typeof titel2 === "string" ? titel2 : void 0 }),
       b.bloecke && ohneTasks !== true ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}) : null
     ] }, b.name);
   }
@@ -43368,7 +43710,7 @@ img.ProseMirror-separator {
       tasks: tasks(tage2)
     };
   }
-  const Karte = ({ farbe: farbe2, name, rechts, klasse, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte rb-karte" + (klasse ? " " + klasse : ""), children: [
+  const Karte$1 = ({ farbe: farbe2, name, rechts, klasse, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte rb-karte" + (klasse ? " " + klasse : ""), children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: farbe2, name, children: rechts ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "rb-rechts", children: rechts }) : null }),
     children
   ] });
@@ -43392,7 +43734,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Entstanden({ e }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte, { farbe: "var(--gruen-fertig)", name: "Fertig geworden", rechts: e.schritte ? mehr(e.schritte, "Schritt", "Schritte") : "", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--gruen-fertig)", name: "Fertig geworden", rechts: e.schritte ? mehr(e.schritte, "Schritt", "Schritte") : "", children: [
       e.module.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-modul", children: [
         m2.name,
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Modul" + (m2.projekt ? " in " + m2.projekt : "") + ", fertig am " + m2.tag })
@@ -43411,7 +43753,7 @@ img.ProseMirror-separator {
     return t2 + (f2.extra ? ", dazu " + f2.extra + " an der Zentrale" : "");
   }
   function Fokus({ f: f2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte, { farbe: "var(--ring-fokus)", name: "Kästchen", rechts: f2.sonst ? "sonst " + Math.round(f2.sonst) : "", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--ring-fokus)", name: "Kästchen", rechts: f2.sonst ? "sonst " + Math.round(f2.sonst) : "", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: f2.n, children: fokusText(f2) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-kaestchen", children: f2.spalten.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "aria-label": s.kurz + ", " + s.n + " Kästchen", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: s.n || "" }),
@@ -43437,7 +43779,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Tage({ r: r2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte, { farbe: "var(--woche)", name: "Dein Urteil und die Tageszahl", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--woche)", name: "Dein Urteil und die Tageszahl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-zwei", children: [
         r2.nVb ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: r2.si + " mal si" }),
@@ -43490,7 +43832,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: name }),
       KURZ.map((k2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(React$2.Fragment, { children: n2.t[i2] ? fn(n2.t[i2]) : /* @__PURE__ */ jsxRuntimeExports.jsx("b", {}) }, k2))
     ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte, { farbe: bereichFarbe("Schlaf", "var(--projekt-indigo)"), name: "Schlaf, Drinks und Ott", klasse: "woche-farben", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: bereichFarbe("Schlaf", "var(--projekt-indigo)"), name: "Schlaf, Drinks und Ott", klasse: "woche-farben", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-zwei", children: [
         n2.dauer ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: schlaf(n2.dauer) }),
@@ -43519,7 +43861,7 @@ img.ProseMirror-separator {
   }
   function Befinden({ l: l2 }) {
     const sonst = l2.some((z3) => z3.sonst);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { farbe: "var(--ring-kopf)", name: "Check-ins", rechts: "Mo bis So, Schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-tab", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-z mit-bild" + (sonst ? " mit-sonst" : ""), children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--ring-kopf)", name: "Check-ins", rechts: "Mo bis So, Schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-tab", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-z mit-bild" + (sonst ? " mit-sonst" : ""), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: z3.name }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "rb-mini", children: KURZ.map((k2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("u", { style: { height: (z3.tage[i2] || 0) * 10 + "%" } }) }, k2)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3.wert }),
@@ -43528,23 +43870,23 @@ img.ProseMirror-separator {
   }
   function Koerper({ l: l2 }) {
     const sonst = l2.some((z3) => z3.sonst);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { farbe: "var(--ring-koerper)", name: "Körper", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-tab", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-z" + (sonst ? " mit-sonst" : ""), children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--ring-koerper)", name: "Körper", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-tab", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-z" + (sonst ? " mit-sonst" : ""), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: z3.name }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3.wert }),
       sonst ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: z3.sonst ? "sonst " + z3.sonst : "" }) : null
     ] }, z3.name)) }) });
   }
   function Sensi$1({ s }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { farbe: "var(--akzent)", name: "Gelesen, gesehen, draußen", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zeilen, { l: s.zeilen }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--akzent)", name: "Gelesen, gesehen, draußen", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zeilen, { l: s.zeilen }) });
   }
   function Geld({ g }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte, { farbe: bereichFarbe("Geld", "var(--gruen)"), name: "Ausgaben", rechts: g.sonst ? "sonst " + g.sonst : "", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: bereichFarbe("Geld", "var(--gruen)"), name: "Ausgaben", rechts: g.sonst ? "sonst " + g.sonst : "", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: g.summe }),
       g.posten.length ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kurzliste, { l: g.posten.map((p2) => ({ name: p2.name, wert: p2.wert })), alle: "Alle " + g.posten.length + " Posten" }) : null
     ] });
   }
   function Tasks({ l: l2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte, { farbe: "var(--gold)", name: "Tasks", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--gold)", name: "Tasks", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: l2.length, children: "abgehakt" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Kurzliste, { l: l2, alle: "Alle " + l2.length + " Tasks" })
     ] });
@@ -43670,12 +44012,12 @@ img.ProseMirror-separator {
     });
     const zeilen2 = aktiv.map((p2) => {
       const s = Z$2.C.schritte.find((x2) => x2.projekt === p2.name && F.cosOffen(x2)), k2 = pl2[p2.id], gp = Math.floor((minP[p2.name] || 0) / K.MIN + 0.01);
-      const unter = (gp ? gp + " geschafft · " : "") + (s ? F.cosKurz(s.titel, 30) : "nichts offen") + (p2.deadline ? " · bis " + F.cosWt(p2.deadline) + " " + F.cosDatum(p2.deadline) : "");
+      const unter2 = (gp ? gp + " geschafft · " : "") + (s ? F.cosKurz(s.titel, 30) : "nichts offen") + (p2.deadline ? " · bis " + F.cosWt(p2.deadline) + " " + F.cosDatum(p2.deadline) : "");
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pl" + (k2 ? "" : " null") + (pop && pop.pid === p2.id ? " pop" : ""), style: { "--pf": F.cosProjektFarbe(p2) }, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-streif" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cos-pl-t", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: F.cosKurz(p2.name, 24) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter2 })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "cos-st", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosPlanSetzen(p2.id, -1), "aria-label": "Weniger " + p2.name, disabled: !k2, children: "−" }),
@@ -43853,7 +44195,7 @@ img.ProseMirror-separator {
   }
   const istAuf = (key, std) => std ? !Z$2.auf[key + "zu"] : !!Z$2.auf[key];
   const klappen = (key, std) => F.cosKlappen(std ? key + "zu" : key);
-  function Zeile$1({ iso, pl: pl2, tok, e, haupt, klein, auf: auf2, offen: offen2, std }) {
+  function Zeile$2({ iso, pl: pl2, tok, e, haupt, klein, auf: auf2, offen: offen2, std }) {
     const n2 = pl2.ein.filter((x2) => F.cosWbEintragVon(x2, tok)).length, neu2 = F.cosWbFrisch(iso, tok);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-br e-" + e, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "wb-br-h", onClick: () => F.cosWbDazu(iso, tok), "aria-label": haupt + ": ein Kästchen mehr", children: [
@@ -43877,18 +44219,18 @@ img.ProseMirror-separator {
         const klein = frist + (!offen2 && drin ? drin + " in Modulen und Schritten" : "nächster: " + (naechst || "Inhalt später"));
         const mods = F.cosModule(p2).filter((m2) => !m2.fertig);
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-bp", style: { "--kf": F.cosProjektFarbe(p2) }, children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$1, { iso, pl: pl2, tok: "p:" + p2.id, e: "p", haupt: p2.name, klein, auf: key, offen: offen2, std }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$2, { iso, pl: pl2, tok: "p:" + p2.id, e: "p", haupt: p2.name, klein, auf: key, offen: offen2, std }),
           offen2 && mods.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-kinder", children: mods.map((m2) => {
             const mk2 = "wbm" + m2.id, mstd = std && dran && dran.id === m2.id, mo = !!m2.offen.length && istAuf(mk2, mstd);
             const mkl = m2.offen.length ? m2.offen.length === 1 ? "1 Schritt" : m2.offen.length + " Schritte" : "ohne Schritte, Inhalt später";
             return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$1, { iso, pl: pl2, tok: "m:" + p2.id + "/" + m2.id, e: "m", haupt: m2.name, klein: mo ? "" : mkl, auf: m2.offen.length ? mk2 : null, offen: mo, std: mstd }),
-              mo ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-mkinder", children: m2.offen.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$1, { iso, pl: pl2, tok: "s:" + s.id, e: "s", haupt: s.titel }, s.id)) }) : null
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$2, { iso, pl: pl2, tok: "m:" + p2.id + "/" + m2.id, e: "m", haupt: m2.name, klein: mo ? "" : mkl, auf: m2.offen.length ? mk2 : null, offen: mo, std: mstd }),
+              mo ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-mkinder", children: m2.offen.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$2, { iso, pl: pl2, tok: "s:" + s.id, e: "s", haupt: s.titel }, s.id)) }) : null
             ] }, m2.id);
           }) }) : null
         ] }, p2.id);
       }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-bp halten-z", style: { "--kf": "var(--wb-halten)" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$1, { iso, pl: pl2, tok: "h", e: "s", haupt: "Nur Platz halten, ohne Projekt", klein: "Füllt später ein geplantes Projekt" }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-bp halten-z", style: { "--kf": "var(--wb-halten)" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$2, { iso, pl: pl2, tok: "h", e: "s", haupt: "Nur Platz halten, ohne Projekt", klein: "Füllt später ein geplantes Projekt" }) })
     ] });
   }
   const ZB = { wahl: null, blatt: false, doch: {}, zieh: null, sperre: 0 };
@@ -44118,7 +44460,7 @@ img.ProseMirror-separator {
       }
     );
   }
-  function Leiste$2({ iso, s }) {
+  function Leiste$1({ iso, s }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-zl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pm", onClick: () => F.cosWbZeit(iso, s.id, s.a - 15, -1), "aria-label": "15 Minuten früher", children: "−" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "zt", children: [
@@ -44162,7 +44504,7 @@ img.ProseMirror-separator {
     });
     if (zieh) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zieh-zeit", style: { top: y2(zieh.t) + (eng ? 18 : 22) }, children: uhr(zieh.t) }, "zz"));
     const gw = kann && !zieh && ZB.wahl ? r2.slots.find((s) => s.id === ZB.wahl) : null;
-    if (gw && !eng) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zl-pop", style: { top: gw.a > 17 * 60 ? y2(gw.a) - 60 : y2(gw.a) + 48 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { iso, s: gw }) }, "zl"));
+    if (gw && !eng) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-zl-pop", style: { top: gw.a > 17 * 60 ? y2(gw.a) - 60 : y2(gw.a) + 48 }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$1, { iso, s: gw }) }, "zl"));
     if (pl2.art === "heute") {
       const j = A$2.jetztMin();
       if (j > von && j < BIS$1) teile.push(/* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-jetzt", style: { top: y2(j) } }, "j"));
@@ -44241,7 +44583,7 @@ img.ProseMirror-separator {
           ] }),
           offen2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-ag-z wb-ag-zl", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$2, { iso, s })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$1, { iso, s })
           ] }) : null
         ] }, s.id) });
         i2++;
@@ -44306,13 +44648,13 @@ img.ProseMirror-separator {
       ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "voll" })
     ] });
     const zieh = ZB.zieh && ZB.zieh.an && ZB.zieh.iso === iso ? ZB.zieh : null, fest = kann ? r2.slots.filter((s) => s.fest).length : 0;
-    let unter = null;
-    if (zieh) unter = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-zieh-hinweis", children: [
+    let unter2 = null;
+    if (zieh) unter2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-zieh-hinweis", children: [
       "Verschieben: ",
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: uhr(zieh.t) }),
       ". Loslassen setzt die Uhrzeit fest."
     ] });
-    else if (fest) unter = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-fest-z", children: [
+    else if (fest) unter2 = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-fest-z", children: [
       PIN,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: fest }),
@@ -44344,7 +44686,7 @@ img.ProseMirror-separator {
         start
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wb-stand", children: stand2 }),
-      unter,
+      unter2,
       we2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wb-we", children: [
         "Hier ist nichts geplant.",
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wb-knopf-leise", onClick: () => {
@@ -44528,7 +44870,7 @@ img.ProseMirror-separator {
   }
   function ProjektZeile({ p: p2 }) {
     const z3 = F.pjZahlen(p2, F.cosAlleBloecke()), farbe2 = F.cosProjektFarbe(p2), anteil = z3.gesamt ? Math.round(z3.geschafft / z3.gesamt * 100) : 0;
-    const unter = z3.geschafft + " von " + z3.gesamt + " · " + (z3.nKonkret ? z3.nKonkret + " konkret" : "noch nichts konkret") + (z3.frei ? ", " + z3.frei + " frei" : "");
+    const unter2 = z3.geschafft + " von " + z3.gesamt + " · " + (z3.nKonkret ? z3.nKonkret + " konkret" : "noch nichts konkret") + (z3.frei ? ", " + z3.frei + " frei" : "");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-pz", "data-zieh": "p", "data-id": p2.id, style: { "--kf": farbe2 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-griff cos-pz-griff", onPointerDown: (e) => F.cosZiehStart(e), onKeyDown: (e) => F.cosGriffTaste(e), "aria-label": "Rang von " + p2.name + " ändern. Ziehen oder Pfeiltasten", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-pz-in", onClick: () => F.cosOeffnenId(p2.id), children: [
@@ -44538,7 +44880,7 @@ img.ProseMirror-separator {
             p2.deadline ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "bis " + F.pjDatum(p2.deadline) }) : null
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-pz-bar", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: anteil + "%" } }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter2 })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { width: "16", height: "16", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2.4", strokeLinecap: "round", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M9 6l6 6-6 6" }) })
       ] })
@@ -45178,7 +45520,7 @@ img.ProseMirror-separator {
     themaNeu: (name) => senThemaNeu(name),
     themaSetzen: (k2, v2) => senThemaSetzen(k2, v2),
     themaAnlegen: () => senThemaAnlegen(),
-    themaBlatt: (id2) => senThemaBlatt(id2),
+    themaBlatt: (id2, aendern) => senThemaBlatt(id2, aendern),
     themaSichern: () => senThemaSichern(),
     themaStatus: (id2, s) => senThemaStatus(id2, s),
     parkplatz: () => senParkplatz(),
@@ -45186,16 +45528,43 @@ img.ProseMirror-separator {
     rueckblick: (id2) => senRueckblick(id2),
     rueckblickSenden: () => senRueckblickSenden(),
     // Liste je Thema (seit 13.12.2026, app/sensi/themen.js)
-    sacheOeffnen: (id2) => senSacheOeffnen(id2),
-    sacheHaken: (id2, ganz2) => senSacheHaken(id2, ganz2),
     sacheOp: (op, id2, text2) => senSacheOp(op, id2, text2),
-    wegZurueck: () => senWegZurueck(),
-    nichtJetzt: (id2) => senNichtJetzt(id2),
-    sacheNeu: (th2) => senSacheNeu(th2),
-    sacheWohin: (id2) => senSacheWohin(id2),
+    sacheNeu: (th2, g) => senSacheNeu(th2, g),
+    sacheTipp: () => senSacheTipp(),
+    sacheAendern: (id2) => senSacheAendern(id2),
+    sacheAendernZu: () => senSacheAendernZu(),
+    sacheBild: (id2) => senSacheBild(id2),
+    sache: (id2) => (senSacheL(id2) || {}).x || null,
+    get rein() {
+      return senRein;
+    },
     farbe: (id2) => senThemaFarbe(id2),
     sacheSetzen: (k2, v2) => senSacheSetzen(k2, v2),
-    sacheAnlegen: () => senSacheAnlegen(),
+    sacheAnlegen: (ziel) => senSacheAnlegen(ziel),
+    // Aussuchen und Rückfrage (seit 25.12.2026, app/sensi/aussuchen.js)
+    get vorb() {
+      return senVorb;
+    },
+    vorbereiten: (an) => senVorbereiten(an),
+    gruppe: (art) => senGruppe(art),
+    auswahl: (id2) => senAuswahl(id2),
+    artWahl: (id2, g) => senArtWahl(id2, g),
+    alleZeigen: (id2, g) => senAlleZeigen(id2, g),
+    losgehen: (id2, ohne2) => senLosgehen(id2, ohne2),
+    frage: (id2) => senFrageJetzt(id2)[0] || null,
+    wann: (ms) => senWann(ms),
+    antwort: (id2, was) => senAntwort(id2, was),
+    sachePkt: (x2, was) => senSachePkt(x2, was),
+    satzPkt: () => senSatzPkt(),
+    get frisch() {
+      return senFrisch;
+    },
+    get bleibt() {
+      return senBleibtL;
+    },
+    bleibtAuf: (th2, w2) => senBleibtAuf(th2, w2),
+    bleibtZu: () => senBleibtZu(),
+    bleibtSichern: () => senBleibtSichern(),
     // Schmale Zeile: Handy, Bildschirm, Gehen aufklappen
     auf: (id2) => !!auf$1[id2],
     klappen: (id2) => {
@@ -45203,21 +45572,21 @@ img.ProseMirror-separator {
       zeichnen();
     }
   };
-  const QUELLE = { lesen: 0, buch: 0, album: 0, film: 0, serie: 0, gang: 1, handyfrei: 2 };
-  const QUELLEN = [["Lesen", "var(--q-lesen)"], ["Gehen", "var(--q-gehen)"], ["Handy", "var(--q-handy)"]];
+  const QUELLE = { lesen: 0, buch: 0, album: 0, film: 0, serie: 0, gang: 1, handyfrei: 2, thema: 3, satz: 3 };
+  const QUELLEN = [["Lesen", "var(--q-lesen)"], ["Gehen", "var(--q-gehen)"], ["Handy", "var(--q-handy)"], ["Themen", "var(--sen)"]];
   function quellen(d) {
-    const p2 = [0, 0, 0];
+    const p2 = QUELLEN.map(() => 0);
     (d.teile || []).forEach((t2) => {
       const i2 = QUELLE[t2.art];
       if (i2 != null) p2[i2] += Number(t2.punkte) || 0;
     });
     return p2.map((x2) => Math.round(x2 * 10) / 10);
   }
-  const L = 82, NAME_B = 52, WERT_B = 26, y = (i2) => 10 + i2 * 20;
+  const L = 82, NAME_B = 58, WERT_B = 26, y = (i2) => 10 + i2 * 20;
   const dash = (p2) => (L * Math.min(10, Math.max(0, p2)) / 10).toFixed(1) + " " + (2 * L).toFixed(1);
-  let stand = { iso: null, p: [0, 0, 0] };
+  let stand = { iso: null, p: QUELLEN.map(() => 0) };
   function Saeulen({ d, p: p2 }) {
-    const alt = stand.iso === d.datum ? stand.p : [0, 0, 0];
+    const alt = stand.iso === d.datum ? stand.p : QUELLEN.map(() => 0);
     stand = { iso: d.datum, p: p2 };
     reactExports.useLayoutEffect(() => {
       if (alt.every((x2, i2) => x2 === p2[i2])) return;
@@ -45230,7 +45599,7 @@ img.ProseMirror-separator {
       }));
     }, []);
     const x0 = NAME_B + 3, breit = NAME_B + L + 6 + WERT_B;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer sen-balken", viewBox: "0 0 " + breit + " 60", "aria-hidden": "true", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer sen-balken", viewBox: "0 0 " + breit + " " + QUELLEN.length * 20, "aria-hidden": "true", children: [
       QUELLEN.map((q2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", x: "0", y: y(i2), dominantBaseline: "central", children: q2[0] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "sen-wert", x: breit, y: y(i2), dominantBaseline: "central", textAnchor: "end", children: S.zahl(p2[i2]) })
@@ -45294,6 +45663,55 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktion", children: unten })
     ] });
   }
+  const PODCAST = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M0 0h48v48H0z" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "m", cx: "0", cy: "48", r: "42" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "h", cx: "0", cy: "48", r: "28" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "d", cx: "0", cy: "48", r: "14" })
+  ] });
+  const GRAFIK = {
+    Podcast: PODCAST,
+    "Hörbuch": PODCAST,
+    Film: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M0 18L48 2V46L0 30z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M22 10.7L48 2V46L22 37.3z" })
+    ] }),
+    Buch: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M0 0h24v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M24 0a24 24 0 0 0 0 48z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M24 0a24 24 0 0 1 0 48z" })
+    ] }),
+    Artikel: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "d", d: "M0 0h48v20H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { className: "m", x: "8", y: "27", width: "32", height: "4", rx: "2" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { className: "m", x: "8", y: "36", width: "20", height: "4", rx: "2" })
+    ] }),
+    Album: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "d", cx: "24", cy: "24", r: "20" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "m", cx: "24", cy: "24", r: "9" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "h", cx: "24", cy: "24", r: "3" })
+    ] }),
+    Sonst: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "h", d: "M0 0h48v48H0z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "m", d: "M0 48L48 0v48z" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "d", cx: "30", cy: "30", r: "10" })
+    ] })
+  };
+  function Bild({ w: w2, klein }) {
+    const [kaputt, setKaputt] = reactExports.useState(""), cover = /^(https:|data:image\/)/.test(w2.cover || "") ? w2.cover : "";
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-bild" + (klein ? " klein" : ""), "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { viewBox: "0 0 48 48", children: GRAFIK[w2.art] || GRAFIK.Sonst }),
+      cover && cover !== kaputt ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: cover, alt: "", loading: "lazy", decoding: "async", referrerPolicy: "no-referrer", onError: () => setKaputt(cover) }) : null
+    ] });
+  }
+  function Fortschritt({ ist, von }) {
+    if (!(ist > 0 && von > 0)) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "sen-fort", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { width: Math.min(100, Math.round(ist / von * 100)) + "%" } }) });
+  }
   function uhrText() {
     const u2 = S.uhr, s = u2 ? Math.max(0, Math.floor((Date.now() - u2.start) / 1e3)) : 0;
     const hh2 = Math.floor(s / 3600), mm = Math.floor(s / 60) % 60, ss = s % 60;
@@ -45330,26 +45748,30 @@ img.ProseMirror-separator {
     const minHeute = (d.lesen || []).reduce((a, x2) => a + (x2.min || 0), 0), seitenHeute = (d.lesen || []).reduce((a, x2) => a + (x2.seiten || 0), 0);
     const heuteText = [minHeute ? minHeute + " min" : "", seitenHeute ? seitenHeute + " S." : ""].filter(Boolean).join(" · ");
     const andere = buecher.filter((b) => b !== haupt), sitz = d.lesen || [];
-    const pr = haupt && haupt.umfang ? Math.min(100, Math.round(haupt.seite / haupt.umfang * 100)) : 0;
-    const unten = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      haupt ? laeuft ? /* @__PURE__ */ jsxRuntimeExports.jsx(Uhr, {}) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-knopf", onClick: () => S.seiteBlatt(haupt.id), "aria-label": "Gelesene Seiten eintragen", children: "+ Seiten" }) : null,
-      haupt ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-link", onClick: () => S.buchNeu(), children: "Buch hinzufügen" })
-    ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Quelle, { unten, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(QuellKopf, { i: 0, name: "Lesen", punkte: quellen(d)[0] }),
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-quelle sen-neben", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(QuellKopf, { i: 0, name: "Nebenbei gelesen", punkte: quellen(d)[0] }),
       haupt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-buch", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Gross, { wert: haupt.titel, onClick: () => S.buchBlatt(haupt.id), label: "Buch bearbeiten" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unter", children: haupt.von || "Buch" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Meta,
-          {
-            links: "S. " + (haupt.seite || 0) + (haupt.umfang ? " von " + haupt.umfang : ""),
-            rechts: heuteText ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-rechts", children: "heute " + heuteText }) : haupt.umfang ? pr + " %" : "",
-            anteil: pr,
-            farbe: "var(--q-lesen)"
-          }
-        )
-      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Noch kein Buch. Mit Buch hinzufügen geht es los." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-neben-t", onClick: () => S.buchBlatt(haupt.id), "aria-label": "Buch bearbeiten: " + haupt.titel, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: { art: "Buch", cover: haupt.cover } }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: haupt.titel }),
+            haupt.von ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: haupt.von }) : null,
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Fortschritt, { ist: haupt.seite, von: haupt.umfang }),
+              "S. " + (haupt.seite || 0) + (haupt.umfang ? " von " + haupt.umfang : ""),
+              heuteText ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                " · ",
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-rechts", children: "heute " + heuteText })
+              ] }) : null
+            ] })
+          ] })
+        ] }),
+        laeuft ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-neben-plus", onClick: () => S.seiteBlatt(haupt.id), "aria-label": "Gelesene Seiten eintragen", children: "+ Seiten" })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Gerade kein Buch nebenbei." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-link", onClick: () => S.buchNeu(), children: "Buch hinzufügen" })
+      ] }),
+      haupt && laeuft ? /* @__PURE__ */ jsxRuntimeExports.jsx(Uhr, {}) : null,
       andere.length || sitz.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-liste", children: [
         andere.map((b) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zeile", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.buchBlatt(b.id), children: [
@@ -45414,22 +45836,11 @@ img.ProseMirror-separator {
     Album: "M9 17.5V6.5l10-2v11 M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z",
     Sonst: "M12 4.5l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"
   };
-  const UMFANG = 2 * Math.PI * 34;
   const zeichenPfad = (art) => ZEICHEN[art] || (art === "Hörbuch" ? ZEICHEN.Podcast : ZEICHEN.Sonst);
-  function Ring({ w: w2, klein }) {
-    const d = zeichenPfad(w2.art);
-    if (klein) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring klein", viewBox: "0 0 26 26", "aria-hidden": "true", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "fl", cx: "13", cy: "13", r: "13" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d, transform: "translate(5 5) scale(.667)" })
-      ] });
-    }
-    const anteil = w2.art === "Buch" && w2.kapitel > 0 ? Math.min(1, Math.max(0, (w2.kapFertig || 0) / w2.kapitel)) : 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring", viewBox: "0 0 76 76", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "sp", cx: "38", cy: "38", r: "34" }),
-      anteil > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "lauf", cx: "38", cy: "38", r: "34", strokeDasharray: (anteil * UMFANG).toFixed(1) + " " + UMFANG.toFixed(1), transform: "rotate(-90 38 38)" }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "in", cx: "38", cy: "38", r: "26" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d, transform: "translate(25 25) scale(1.083)" })
+  function Ring({ w: w2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "sen-ring", viewBox: "0 0 26 26", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { className: "fl", cx: "13", cy: "13", r: "13" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "z", d: zeichenPfad(w2.art), transform: "translate(5 5) scale(.667)" })
     ] });
   }
   const themenDa = (d) => !!d.themen;
@@ -45438,82 +45849,275 @@ img.ProseMirror-separator {
     return t2.length === 3 ? Number(t2[2]) + "." + Number(t2[1]) + "." : "";
   };
   const farbe = (id2) => "sen-f" + S.farbe(id2);
-  function Sache$1({ x: x2 }) {
-    const kap = x2.art === "Buch" && x2.kapitel > 0;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-thk-sache", onClick: () => S.sacheOeffnen(x2.id), "aria-label": "Öffnen: " + x2.titel, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [x2.art, x2.von].filter(Boolean).join(" · ") }),
-        kap ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Kapitel " + Math.min(x2.kapFertig + 1, x2.kapitel) + " von " + x2.kapitel }) : null
+  const Haken$1 = () => /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "sen-zeichen", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M5 12.5l4.5 4.5L19 7.5" }) });
+  const Los = () => /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "sen-zeichen voll", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M8 5.5v13l11-6.5z" }) });
+  const Plus = ({ p: p2 }) => p2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "+" + S.zahl(p2) }) : null;
+  const GRUPPEN = [["hoeren", "Hören"], ["gucken", "Gucken"], ["lesen", "Lesen"], ["sonst", "Sonst"]];
+  const GETAN = { hoeren: "gehört", gucken: "geguckt", lesen: "gelesen", sonst: "gemacht" };
+  const kapitel = (x2) => x2.art === "Buch" && x2.kapitel > 0;
+  const unter = (x2) => [
+    kapitel(x2) ? x2.kapFertig || x2.angefangen ? "Kapitel " + Math.min(x2.kapFertig + 1, x2.kapitel) + " von " + x2.kapitel : x2.kapitel + " Kapitel" : x2.angefangen ? "angefangen" : "",
+    x2.von || (kapitel(x2) || x2.angefangen ? "" : x2.art)
+  ].filter(Boolean).join(" · ");
+  function Auswahl({ t: t2, a }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-wahl", "data-th": t2.id, role: "group", "aria-label": "Auswahl für " + t2.name, children: GRUPPEN.filter(([g]) => g !== "sonst" || a.anzahl.sonst).map(([g, name]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: (a.g === g ? "an" : "") + (a.anzahl[g] ? "" : " leer"), "aria-pressed": a.g === g, onClick: () => S.artWahl(t2.id, g), children: name }, g)) });
+  }
+  function Sache({ x: x2, g }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-sache", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "los", onClick: () => S.losgehen(x2.id), "aria-label": (x2.link ? "Öffnen: " : "Anfangen: ") + x2.titel, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+            x2.link ? /* @__PURE__ */ jsxRuntimeExports.jsx(Los, {}) : null,
+            kapitel(x2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Fortschritt, { ist: x2.kapFertig, von: x2.kapitel }) : null,
+            unter(x2)
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "schon", onClick: () => S.losgehen(x2.id, true), "aria-label": "Schon " + GETAN[g] + ": " + x2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}) })
+    ] });
+  }
+  function Frage({ x: x2, g, t: t2 }) {
+    const kap = kapitel(x2), was = kap ? "kapitel" : "ende", letztes = kap && x2.kapFertig + 1 >= x2.kapitel, titel2 = [x2.titel, S.wann(t2)].filter(Boolean).join(" · ");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-frage", "data-sache": x2.id, children: [
+      x2.link ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-frage-t", onClick: () => S.losgehen(x2.id), "aria-label": "Wieder öffnen: " + x2.titel, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Los, {}),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: titel2 })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: titel2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: kap ? "Kapitel " + (x2.kapFertig + 1) + " zu Ende?" : "Zu Ende " + GETAN[g] + "?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-paar", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ja", onClick: () => S.antwort(x2.id, was), children: [
+          "Ja",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { p: S.sachePkt(x2, was === "ende" || letztes ? "fertig" : "kapitel") })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { onClick: () => S.antwort(x2.id, "an"), children: [
+          "Noch nicht",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { p: S.sachePkt(x2, "angefangen") })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-frage-leise", children: [
+        kap && !letztes ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { onClick: () => S.antwort(x2.id, "ende"), children: [
+          "Ganzes Buch",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { p: S.sachePkt(x2, "fertig") })
+        ] }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.antwort(x2.id, "nein"), children: "Doch nicht " + GETAN[g] })
       ] })
     ] });
   }
-  function Thema$1({ t: t2 }) {
-    const l2 = t2.liste || { oben: null, fertig: [], anzahlFertig: 0 }, x2 = l2.oben, neu2 = Date.now() < S.neuBis;
-    const kap = x2 && x2.art === "Buch" && x2.kapitel > 0, verb = !x2 ? "" : kap ? "Kapitel " + (x2.kapFertig + 1) + " fertig" : x2.art === "Film" ? "Gesehen" : x2.art === "Podcast" ? "Gehört" : x2.art === "Buch" || x2.art === "Artikel" ? "Gelesen" : "Fertig";
+  function Danach({ t: t2 }) {
+    const b = S.bleibt && S.bleibt.th === t2.id ? S.bleibt : null, f2 = S.frisch && S.frisch.th === t2.id ? S.frisch : null;
+    if (!b && !f2) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-bleibt", children: [
+      f2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-frisch" + (Date.now() < S.neuBis ? " neu" : ""), role: "status", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Haken$1, {}),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: f2.text }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { p: f2.plus })
+      ] }) : null,
+      b ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: b.werk && !f2 ? "Was bleibt von " + b.werk.titel + "?" : "Was bleibt?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Merkfeld,
+          {
+            name: "bleibt|" + t2.id + "|" + (b.werk ? b.werk.id : ""),
+            mehrzeilig: true,
+            id: "senBleibt",
+            rows: 2,
+            placeholder: "Ein Satz aus dem Kopf",
+            "aria-label": "Was bleibt?",
+            onKeyDown: (e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                S.bleibtSichern();
+              }
+            }
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-paar", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ja", onClick: () => S.bleibtSichern(), children: [
+            "Sichern",
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { p: S.satzPkt() })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.bleibtZu(), children: b.werk ? "Später" : "Abbrechen" })
+        ] })
+      ] }) : null
+    ] });
+  }
+  function Bleibt({ t: t2, offen: offen2 }) {
+    if (S.bleibt && S.bleibt.th === t2.id) return null;
+    const w2 = offen2[0], s = t2.spur[0], neu2 = Date.now() < S.neuBis;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-thk-bleibt", children: s && (!w2 || neu2) ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-satz", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-zitat" + (neu2 ? " neu" : ""), onClick: () => S.themaBlatt(t2.id), "aria-label": "Alle Sätze: " + t2.name, children: /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz || s.ergebnis }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "dazu", onClick: () => S.bleibtAuf(t2.id), "aria-label": "Satz dazu: " + t2.name, children: /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "+ Satz" }) })
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-thk-satz" + (w2 ? "" : " leise"), onClick: () => S.bleibtAuf(t2.id, w2 && w2.id), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2 ? "Was bleibt von " + w2.titel + "?" : "Was bleibt?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "+ Satz" })
+    ] }) });
+  }
+  function Thema$1({ t: t2, offen: offen2 }) {
+    const l2 = t2.liste || { fertig: [], anzahlFertig: 0 }, a = S.auswahl(t2.id), fr = S.frage(t2.id), neu2 = Date.now() < S.neuBis;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-thk " + farbe(t2.id), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-name", onClick: () => S.themaBlatt(t2.id), "aria-label": "Thema " + t2.name, children: t2.name }),
-        t2.rueckblick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rechts", onClick: () => S.rueckblick(t2.id), children: "Rückblick" }) : null
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-thk-kopf-r", children: [
+          l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: y2 }) }, y2.id)) }) : null,
+          t2.rueckblick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rechts", onClick: () => S.rueckblick(t2.id), children: "Rückblick" }) : null
+        ] })
       ] }),
       t2.leitfrage || t2.leicht ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-frage", onClick: () => S.themaBlatt(t2.id), children: [t2.leitfrage, t2.leicht ? "leicht" : ""].filter(Boolean).join(" · ") }) : null,
-      x2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sache$1, { x: x2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rein", onClick: () => S.sacheNeu(t2.id), children: "+ Leg etwas rein" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-unten", children: [
-        x2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-pille", onClick: () => S.sacheHaken(x2.id), children: verb }) : null,
-        x2 && l2.weitere ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leise", onClick: () => S.nichtJetzt(x2.id), children: "Nicht jetzt" }) : null,
-        l2.anzahlFertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-spur", onClick: () => S.themaBlatt(t2.id), "aria-label": "Spur: " + t2.name, children: l2.fertig.slice(0, 4).map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: neu2 && i2 === 0 ? "neu" : "", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: y2, klein: true }) }, y2.id)) }) : null
-      ] })
+      fr ? /* @__PURE__ */ jsxRuntimeExports.jsx(Frage, { x: fr.x, g: S.gruppe(fr.x.art), t: fr.f.t }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Danach, { t: t2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Auswahl, { t: t2, a }),
+      a.hier.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-sachen", children: [
+        a.hier.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Sache, { x: x2, g: a.g }, x2.id)),
+        a.mehr ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-mehr", onClick: () => S.alleZeigen(t2.id, a.g), children: "Noch " + a.mehr + " zeigen" }) : null
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rein", onClick: () => S.sacheNeu(t2.id, a.g), children: "+ Etwas zum " + GRUPPEN.find((x2) => x2[0] === a.g)[1] + " reinlegen" }),
+      fr ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bleibt, { t: t2, offen: offen2 })
     ] });
   }
-  function Leiste$1({ t: t2 }) {
-    const werke = t2.offen.length ? t2.offen.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-leiste-werk", onClick: () => S.satzOffen(w2.id), "aria-label": "Ein Satz zu " + w2.titel, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: w2, klein: true }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: w2.titel }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "Satz" })
-    ] }, w2.id)) : null;
-    const wege = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-leiste-wege", children: [
-      t2.aktiv.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheNeu(), children: "+ Dazu" }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzBlatt(), children: "Ein Satz" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.parkplatz(), children: "Parkplatz" })
-    ] });
-    const lose = t2.lose.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-lose", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips klein", children: [
-        t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzZuordnen(s.schluessel, x2.id), children: x2.name }, x2.id)),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.satzWeg(s.schluessel), "aria-label": "Satz entfernen", children: "Entfernen" })
-      ] })
-    ] }, s.schluessel));
-    if (!werke && !t2.lose.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leiste", children: wege });
+  function Plaetze({ t: t2, neu: neu2 }) {
+    const zu2 = t2.gesperrt || [], frei = t2.aktiv.length + zu2.length < t2.max;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Was bleibt?" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-leiste mit", children: [
-        werke ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leiste-offen", children: werke }) : null,
-        lose,
-        wege
-      ] })
+      zu2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-leer zu", children: [
+        "Platz frei ab " + datum$1(x2.bis),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.name + " ruht" })
+      ] }, x2.id)),
+      frei && neu2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leer", onClick: () => S.themaNeu(), children: "+ Thema" }) : null
     ] });
   }
   function Themen({ d }) {
-    const t2 = d.themen, zu2 = t2.gesperrt || [], frei = t2.aktiv.length + zu2.length < t2.max;
+    const t2 = d.themen;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-themen", id: "senThemen", children: [
-      t2.aktiv.length || zu2.length ? null : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-ab", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Themen" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-umschalt", onClick: () => S.vorbereiten(true), children: "Vorbereiten" })
+      ] }),
+      t2.aktiv.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-thks", children: t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Thema$1, { t: x2, offen: t2.offen.filter((w2) => w2.thema === x2.id) }, x2.id)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Womit beschäftigst du dich gerade? In Vorbereiten legst du höchstens drei Themen an und was du dazu hören, gucken oder lesen willst." }) })
+    ] });
+  }
+  const ohne = (d) => d.themen ? d.themen.offen.filter((w2) => !d.themen.aktiv.some((t2) => t2.id === w2.thema)) : [];
+  const ohneThemaDa = (d) => !!d.themen && (ohne(d).length > 0 || d.themen.lose.length > 0);
+  function OhneThema({ d }) {
+    const t2 = d.themen;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-ohne", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": "var(--sen)" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
+        "Noch ohne Thema"
+      ] }),
+      ohne(d).map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-thk-satz", onClick: () => S.satzOffen(w2.id), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Was bleibt von " + w2.titel + "?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("em", { children: "+ Satz" })
+      ] }, w2.id)),
+      t2.lose.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-lose", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-chips klein", children: [
+          t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.satzZuordnen(s.schluessel, x2.id), children: x2.name }, x2.id)),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.satzWeg(s.schluessel), "aria-label": "Satz entfernen", children: "Entfernen" })
+        ] })
+      ] }, s.schluessel))
+    ] });
+  }
+  const ARTEN$2 = ["Podcast", "Film", "Buch", "Artikel", "Sonst"];
+  const enter$2 = (e) => {
+    if (e.key === "Enter") S.sacheAnlegen();
+  };
+  const Kapitel = ({ b }) => /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLKapitel", type: "number", inputMode: "numeric", min: "0", placeholder: "Wie viele Kapitel? (frei)", "aria-label": "Kapitel", defaultValue: b.kapitel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 });
+  function Aendern$1({ b }) {
+    const x2 = S.sache(b.id);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-rein aendern" + (x2 ? " " + farbe(x2.thema) : ""), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Titel und Link ändern" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLTitel", type: "text", autoComplete: "off", placeholder: "Titel oder Link", "aria-label": "Titel und Link", defaultValue: b.titel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 }),
+        b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kapitel, { b }) : null,
+        x2 && (x2.cover || x2.link || x2.art === "Buch") ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-rein-bild", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheBild(x2.id), children: x2.cover ? "Bild weglassen" : "Bild suchen" })
+        ] }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-paar", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ja", onClick: () => S.sacheAnlegen(), children: "Sichern" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheAendernZu(), children: "Abbrechen" })
+      ] })
+    ] });
+  }
+  function Rein({ t: t2 }) {
+    const b = S.rein, neu2 = b.da && Date.now() < S.neuBis;
+    if (b.id) return /* @__PURE__ */ jsxRuntimeExports.jsx(Aendern$1, { b });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-rein", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: neu2 ? "da" : "", children: b.da ? (ARTEN$2.includes(b.da) ? b.da : "„" + b.da + "“") + " liegt drin. Noch etwas?" : "Reinlegen" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLTitel", type: "text", autoComplete: "off", placeholder: "Titel oder Link", "aria-label": "Titel oder Link", defaultValue: b.titel, onInput: () => S.sacheTipp(), onKeyDown: enter$2 })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.link && !b.selbst ? "Aus dem Link erkannt" : "Was ist es?" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips sen-arten", children: ARTEN$2.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: b.sart === a ? "an" : "", "aria-pressed": b.sart === a, onClick: () => S.sacheSetzen("sart", a), children: a }, a)) }),
+        b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kapitel, { b }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wohin? Ein Tipp legt es ab" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-ziele", children: [
+          t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-f" + S.farbe(x2.id) + (b.thema === x2.id ? " an" : ""), onClick: () => S.sacheAnlegen(x2.id), children: x2.name }, x2.id)),
+          b.link ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "park", onClick: () => S.sacheAnlegen("parkplatz"), children: "Parkplatz" })
+        ] })
+      ] })
+    ] });
+  }
+  function Zeile$1({ x: x2, erste }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vz", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.sacheAendern(x2.id), "aria-label": "Titel oder Link ändern: " + x2.titel, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.titel }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter(x2) })
+        ] })
+      ] }),
+      erste ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("vorne", x2.id, "„" + x2.titel + "“ steht oben."), "aria-label": "Nach oben: " + x2.titel, children: "↑" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.sacheOp("weg", x2.id, "„" + x2.titel + "“ entfernt."), "aria-label": "Entfernen: " + x2.titel, children: "×" })
+    ] });
+  }
+  function Karte({ t: t2 }) {
+    const l2 = t2.liste || { vorne: [], spaeter: [] }, alle2 = l2.vorne.concat(l2.spaeter);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-thk " + farbe(t2.id), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-thk-name", children: t2.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sen-thk-kopf-r", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rechts", onClick: () => S.themaBlatt(t2.id, true), "aria-label": "Ändern: " + t2.name, children: "Ändern" }) })
+      ] }),
+      t2.leitfrage ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-thk-frage", children: t2.leitfrage }) : null,
+      GRUPPEN.map(([g, name]) => {
+        const hier = alle2.filter((x2) => S.gruppe(x2.art) === g);
+        if (g === "sonst" && !hier.length) return null;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-vg", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheNeu(t2.id, g), "aria-label": "Zum " + name + " reinlegen: " + t2.name, children: "+" })
+          ] }),
+          hier.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$1, { x: x2, erste: i2 === 0 }, x2.id))
+        ] }, g);
+      })
+    ] });
+  }
+  function Vorbereiten({ d }) {
+    const t2 = d.themen, warten = t2.parkplatz.concat(t2.ruht);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-themen sen-vorb", id: "senVorbereiten", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-ab", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Vorbereiten" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-umschalt an", onClick: () => S.vorbereiten(false), children: "Fertig" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Rein, { t: t2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thks", children: [
+        t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { t: x2 }, x2.id)),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Plaetze, { t: t2, neu: true })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-park", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": "var(--sen)" }, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: "var(--sen)" } }),
-          "Themen"
+          "Parkplatz",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-rechts", onClick: () => S.parkplatz(), children: warten.length ? "Öffnen" : "+ Idee" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Womit beschäftigst du dich gerade? Höchstens drei Themen, alles andere wartet auf dem Parkplatz." })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thks", children: [
-        t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Thema$1, { t: x2 }, x2.id)),
-        zu2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-leer zu", children: [
-          "Platz frei ab " + datum$1(x2.bis),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.name + " ruht" })
-        ] }, x2.id)),
-        frei ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leer", onClick: () => S.themaNeu(), children: "+ Thema" }) : null
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Leiste$1, { t: t2 })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: warten.length ? warten.map((x2) => x2.name).join(" · ") : "Hier wartet, was dich auch interessiert." })
+      ] })
     ] });
   }
   const BAND = [8 * 60, 22 * 60];
@@ -45629,39 +46233,45 @@ img.ProseMirror-separator {
     m2 = Math.round(Number(m2) || 0);
     return m2 >= 60 ? Math.floor(m2 / 60) + " h" + (m2 % 60 ? " " + m2 % 60 + " min" : "") : m2 + " min";
   };
+  const PUNKTE = { id: "punkte", name: "Punkte", B: Kopf, text: (d) => {
+    const g = (d.wocheTage || []).find((x2) => x2.tag === A$2.tagPlus(d.datum, -1)), zu2 = !S.auf("punkte");
+    return [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { id: zu2 ? "senHeute" : void 0, className: Date.now() < S.popBis ? "pop" : "", children: S.zahl(d.tiefe) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        "Woche ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { id: zu2 ? "senWoche" : void 0, children: S.zahl(d.woche) }),
+        g ? " · gestern " + S.zahl(g.tiefe) : ""
+      ] })
+    ];
+  } };
   const KLEIN = [
     { id: "handy", name: "Handy", text: (d) => d.handy && d.handy.frei ? [dauer(d.handy.frei.min), "frei"] : ["noch nichts"], B: Handy },
     { id: "gang", name: "Gehen", text: (d) => gangDa(d) && d.gang.length ? [dauer(d.gang.reduce((a, x2) => a + (x2.min || 0), 0))] : ["noch nicht"], da: gangDa, B: Gang },
     { id: "bildschirm", name: "Bildschirm", text: (d) => d.handy && d.handy.zeit != null ? [dauer(d.handy.zeit), "iPhone"] : ["ansehen"], B: BildschirmK }
   ];
+  function Kachel({ k: k2, d }) {
+    const [w2, u2] = k2.text(d);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "sen-kl" + (S.auf(k2.id) ? " an" : ""), onClick: () => S.klappen(k2.id), "aria-expanded": S.auf(k2.id), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2.name }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        w2,
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: u2 || " " })
+      ] })
+    ] });
+  }
+  const Spalte = ({ k: k2, d }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-klein-sp", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { k: k2, d }),
+    S.auf(k2.id) ? /* @__PURE__ */ jsxRuntimeExports.jsx(k2.B, { d }) : null
+  ] });
   function Klein({ d }) {
-    const da2 = KLEIN.filter((k2) => !k2.da || k2.da(d)), mac2 = A$2.macSpalten() >= 3;
-    const knopf = (k2) => {
-      const [w2, u2] = k2.text(d);
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: S.auf(k2.id) ? "an" : "", onClick: () => S.klappen(k2.id), "aria-expanded": S.auf(k2.id), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: k2.name }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          w2,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: u2 ? " " + u2 : " " })
-        ] })
-      ] }, k2.id);
-    };
-    if (mac2) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein mac", id: "senKlein", children: da2.map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-klein-sp", children: [
-      knopf(k2),
-      S.auf(k2.id) ? /* @__PURE__ */ jsxRuntimeExports.jsx(k2.B, { d }) : null
-    ] }, k2.id)) });
+    const mac2 = A$2.macSpalten() >= 3, da2 = (mac2 ? [] : [PUNKTE]).concat(KLEIN).filter((k2) => !k2.da || k2.da(d));
+    if (mac2) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein mac", id: "senKlein", children: da2.map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Spalte, { k: k2, d }, k2.id)) });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { id: "senKlein", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein", children: da2.map(knopf) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-klein", children: da2.map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Kachel, { k: k2, d }, k2.id)) }),
       da2.filter((k2) => S.auf(k2.id)).map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsx(k2.B, { d }, k2.id))
     ] });
   }
-  const ABSCHNITTE = [
-    { id: "themen", breit: true, B: Themen, da: themenDa, titel: "Themen" },
-    { id: "klein", breit: true, B: Klein, titel: "Heute" },
-    { id: "lesen", B: Lesen, mac: 0 },
-    /* Sandro 17.12.2026: Punktezahl (Kopf) erstmal ganz nach unten, oben mehr Platz für die Themen */
-    { id: "kopf", breit: true, unten: true, B: Kopf, titel: "Punkte" }
-  ];
   function vorSensi() {
     const h2 = A$2.heute(), liste = A$2.tageListe(), i2 = liste.indexOf(A$2.tagIso);
     const wann = A$2.tagIso === h2 ? "Heute" : A$2.tagIso === A$2.tagPlus(h2, -1) ? "Gestern" : "";
@@ -45691,28 +46301,27 @@ img.ProseMirror-separator {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Felder, {})
     ] });
-    const teile = ABSCHNITTE.filter((a) => !a.da || a.da(d)).map((a) => ({ a, el: a.titel ? /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: a.titel }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d })
-    ] }, a.id) : /* @__PURE__ */ jsxRuntimeExports.jsx(a.B, { d }, a.id) }));
-    const n2 = A$2.macSpalten(), kopf2 = teile.filter((x2) => x2.a.breit && !x2.a.unten).map((x2) => x2.el), rest = teile.filter((x2) => !x2.a.breit), unten = teile.filter((x2) => x2.a.unten).map((x2) => x2.el);
-    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: teile.map((x2) => x2.el) });
-    if (n2 >= 3) {
-      const plaetze = rest.slice().sort((a, b) => a.a.mac - b.a.mac);
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        kopf2,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-raster", children: plaetze.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-platz", style: { gridColumn: i2 % 3 + 1, gridRow: Math.floor(i2 / 3) + 1 }, children: x2.el }, x2.a.id)) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
-      ] });
-    }
-    const sp = Array.from({ length: n2 }, () => []);
-    rest.forEach((x2, j) => {
-      sp[j % n2].push(x2.el);
-    });
+    const jetzt = A$2.tagIso === A$2.heute();
+    if (jetzt && S.vorb && themenDa(d)) return /* @__PURE__ */ jsxRuntimeExports.jsx(Vorbereiten, { d });
+    const n2 = A$2.macSpalten(), themen = jetzt && themenDa(d) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Themen, { d }) : null, ohne2 = jetzt && ohneThemaDa(d) ? /* @__PURE__ */ jsxRuntimeExports.jsx(OhneThema, { d }) : null;
+    const heute2 = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "abschnitt", children: "Heute" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Klein, { d })
+    ] });
+    if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      themen,
+      ohne2,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Lesen, { d }),
+      heute2
+    ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      kopf2,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Spalten, { spalten: sp }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-unten", children: unten })
+      themen,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-raster" + (S.auf("punkte") ? " offen" : ""), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Lesen, { d }),
+        n2 >= 3 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Spalte, { k: PUNKTE, d }) : null,
+        ohne2
+      ] }),
+      heute2
     ] });
   }
   function Cover({ w: w2, klein }) {
@@ -45730,9 +46339,9 @@ img.ProseMirror-separator {
     const t2 = String(iso || "").split("-");
     return t2.length === 3 ? Number(t2[2]) + "." + Number(t2[1]) + "." : "";
   };
-  function Bk$2({ titel: titel2, rechts, fn, links }) {
+  function Bk$2({ titel: titel2, rechts, fn, links, zurueck }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-bk", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.blattZu(), children: links || "Abbrechen" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: zurueck || (() => S.blattZu()), children: links || "Abbrechen" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: titel2 }),
       rechts ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: fn, children: rechts }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", {})
     ] });
@@ -45742,7 +46351,7 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Was bleibt?", rechts: "Sichern", fn: () => S.satzSichern(), links: b.werk ? "Später" : "Abbrechen" }),
       b.werk ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-satz-werk", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: b.werk, klein: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: b.werk, klein: true }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
           b.werk.titel,
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: b.werk.art })
@@ -45780,73 +46389,40 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: b.frei ? "Höchstens drei Themen laufen gleichzeitig, eins davon darf leicht sein." : "Drei Themen laufen schon. Neue Ideen warten auf dem Parkplatz." })
     ] });
   }
-  function Sache({ x: x2, i: i2, spaeter }) {
-    const kap = x2.art === "Buch" && x2.kapitel > 0 ? " · Kapitel " + x2.kapFertig + " von " + x2.kapitel : "";
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-thb-zeile", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "t", onClick: () => S.sacheOeffnen(x2.id), children: [
-        x2.titel,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: (i2 === 0 && !spaeter ? "jetzt dran · " : "") + x2.art + kap })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-thb-wege", children: [
-        spaeter ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.sacheOp("vorne", x2.id, "Nach vorne."), children: "Nach vorne" }) : i2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pfeil", onClick: () => S.sacheOp("hoch", x2.id), "aria-label": "Nach oben: " + x2.titel, children: "↑" }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.sacheOp("weg", x2.id, "„" + x2.titel + "“ entfernt."), "aria-label": "Entfernen: " + x2.titel, children: "Weg" })
-      ] })
-    ] });
-  }
-  function Liste$3({ t: t2, b }) {
-    const l2 = t2.liste;
-    if (!l2) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Als Nächstes" }),
-      l2.vorne.length ? l2.vorne.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Sache, { x: x2, i: i2 }, x2.id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Noch leer." }),
-      b.weg ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-zurueck", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "„" + b.weg + "“ entfernt" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.wegZurueck(), children: "Rückgängig" })
-      ] }) : null,
-      l2.spaeter.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-spaeter", onClick: () => S.themaSetzen("spaeter", !b.spaeter), children: b.spaeter ? "Später zuklappen" : "Später" }) : null,
-      b.spaeter ? l2.spaeter.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Sache, { x: x2, spaeter: true }, x2.id)) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.sacheNeu(t2.id), children: "+ Dazu legen" })
-    ] });
-  }
   function Spur({ t: t2 }) {
     const l2 = t2.liste || { fertig: [] }, da2 = {}, alle2 = l2.fertig.concat(t2.werke).filter((x2) => !da2[x2.titel] && (da2[x2.titel] = true));
     return alle2.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Spur" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-th-cover gross", children: alle2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { title: x2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }) }, x2.id)) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Geschafft" }),
+      alle2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2, klein: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "t", children: x2.titel }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: datum(x2.fertigAm || x2.ende) })
+      ] }, x2.id))
     ] }) : null;
-  }
-  function SacheNeu(b) {
-    const t2 = S.thema(b.thema), arten = ["Podcast", "Film", "Buch", "Artikel", "Sonst"];
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: t2 ? "Zu " + String(t2.name).slice(0, 22) : "Dazu legen", rechts: "Dazu", fn: () => S.sacheAnlegen() }),
-      b.wohin && S.themen().aktiv.length > 1 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Wohin?" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: S.themen().aktiv.map((x2) => chip$1(b.thema === x2.id, x2.name, () => S.sacheWohin(x2.id), x2.id)) })
-      ] }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld sen-chips", children: arten.map((a) => chip$1(b.sart === a, a, () => S.sacheSetzen("sart", a), a)) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Titel" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLTitel", type: "text", autoComplete: "off", placeholder: "Zum Beispiel eine Folge, ein Film, ein Buch", defaultValue: b.titel || "", onKeyDown: enter$1(() => S.sacheAnlegen()) })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Link (frei)" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLLink", type: "url", autoComplete: "off", placeholder: "https://", defaultValue: b.link || "" })
-      ] }),
-      b.sart === "Buch" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Kapitel (frei)" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senLKapitel", type: "number", inputMode: "numeric", min: "0", defaultValue: b.kapitel || "" })
-      ] }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Neues kommt hinten an. Fürs Reinlegen gibt es keine Punkte, fürs Schaffen schon." }),
-      b.sart === "Film" || b.sart === "Podcast" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.filmNeu(b.sart), children: b.sart === "Film" ? "Schon gesehen? Gleich eintragen" : "Schon gehört? Gleich eintragen" }) : null
-    ] });
   }
   function Thema(b) {
     const t2 = S.thema(b.id);
     if (!t2) return /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Thema" });
+    const f2 = " sen-f" + S.farbe(t2.id);
+    if (b.aendern) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Ändern", rechts: "Sichern", fn: () => S.themaSichern(), links: b.direkt ? "Abbrechen" : "Zurück", zurueck: b.direkt ? void 0 : () => S.themaSetzen("aendern", false) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Name" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTName", type: "text", autoComplete: "off", defaultValue: b.name || "" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Leitfrage" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTFrage", type: "text", autoComplete: "off", placeholder: "Welche Frage zieht dich rein?", defaultValue: b.leitfrage || "" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld sen-chips", children: chip$1(b.leicht, "Das leichte Thema", () => S.themaSetzen("leicht", !b.leicht), "l") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.themaStatus(t2.id, "ruht"), children: "Ruhen lassen" }) }),
+        t2.rueckblick ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Die Saison läuft bis " + datum(t2.saisonBis) + ". Dann kommt der Rückblick: weiter, ruhen oder tauschen. Ruht es vorher, bleibt der Platz bis dahin frei." })
+      ] });
+    }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: String(t2.name).slice(0, 28), rechts: "Sichern", fn: () => S.themaSichern(), links: "Zurück" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-kopf sen-f" + S.farbe(t2.id), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: String(t2.name).slice(0, 28), rechts: "Ändern", fn: () => S.themaSetzen("aendern", true), links: "Fertig" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-kopf" + f2, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
           t2.leitfrage || "Noch keine Leitfrage.",
@@ -45854,26 +46430,15 @@ img.ProseMirror-separator {
         ] }),
         t2.rueckblick ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.rueckblick(t2.id), children: "Rückblick" }) : null
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thb-farbe sen-f" + S.farbe(t2.id), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { t: t2, b }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Spur, { t: t2 })
-      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Was bleibt" }),
         t2.spur.length ? t2.spur.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-satz", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("q", { children: s.satz || s.ergebnis }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: [datum(s.tag), s.art === "rueckblick" ? "Rückblick" : s.werkTitel, s.art === "rueckblick" && s.satz && s.ergebnis ? "Ergebnis: " + s.ergebnis : ""].filter(Boolean).join(" · ") })
         ] }, s.schluessel)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Noch kein Satz." }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.satzBlatt(null, t2.id), children: "+ Ein Satz dazu" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thb-dazu", onClick: () => S.satzBlatt(null, t2.id), children: "+ Satz" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Frage und Name ändern" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTFrage", type: "text", autoComplete: "off", placeholder: "Welche Frage zieht dich rein?", defaultValue: b.leitfrage || "" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTName", type: "text", autoComplete: "off", defaultValue: b.name || "", "aria-label": "Name" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-chips", children: chip$1(b.leicht, "Das leichte Thema", () => S.themaSetzen("leicht", !b.leicht), "l") })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.themaStatus(t2.id, "ruht"), children: "Ruhen lassen" }) }),
-      t2.rueckblick ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Die Saison läuft bis " + datum(t2.saisonBis) + ". Dann kommt der Rückblick: weiter, ruhen oder tauschen. Ruht es vorher, bleibt der Platz bis dahin frei." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-thb-farbe" + f2, children: /* @__PURE__ */ jsxRuntimeExports.jsx(Spur, { t: t2 }) })
     ] });
   }
   function Parkplatz(b) {
@@ -45931,7 +46496,7 @@ img.ProseMirror-separator {
       alt.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Liegt seit sechs Wochen. Noch Lust?" }),
         alt.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-th-zeile sen-th-alt", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Ring, { w: x2, klein: true }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Bild, { w: x2, klein: true }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
             x2.titel,
             /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.art })
@@ -46226,8 +46791,7 @@ img.ProseMirror-separator {
     themaneu: ThemaNeu,
     thema: Thema,
     parkplatz: Parkplatz,
-    rueckblick: Rueckblick,
-    sacheneu: SacheNeu
+    rueckblick: Rueckblick
   };
   function SensiBlattInhalt({ b }) {
     return (ARTEN$1[b.art] || FilmAnsicht)(b);
@@ -46431,14 +46995,14 @@ img.ProseMirror-separator {
     ] });
     const farbe2 = p2 ? F.cosProjektFarbe(p2) : F.cosFarbe(bl2.bereich);
     const titel2 = s ? s.titel : F.titelTeile(bl2).was || "Ohne Projekt";
-    const unter = s && p2 ? p2.name + " · " + F.cosGrund(p2, F.cosUeber(F.cosAlleBloecke())) : "Aus dem Kalender";
+    const unter2 = s && p2 ? p2.name + " · " + F.cosGrund(p2, F.cosUeber(F.cosAlleBloecke())) : "Aus dem Kalender";
     const geaendert = !b.key || b.start !== b.alt || b.k !== b.altK || b.jetzt || !!b.zuordnen;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bk, { titel: "Wann?", fertig: null }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-vor", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: unter })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: unter2 })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-gross", style: { marginBottom: 0 }, children: titel2 })
       ] }),
@@ -46549,14 +47113,14 @@ img.ProseMirror-separator {
   }
   function Zeile({ o, an, mitProjekt }) {
     const f2 = F.cosProjektFarbe(o.p), n2 = Math.max(1, Math.min(K.SITZUNG, Math.ceil(o.s.k - F.cosMin(o.s) / K.MIN)));
-    const unter = mitProjekt ? o.p.name + (o.s.abschnitt ? " · " + o.s.abschnitt : "") : o.s.abschnitt || "";
+    const unter2 = mitProjekt ? o.p.name + (o.s.abschnitt ? " · " + o.s.abschnitt : "") : o.s.abschnitt || "";
     const q2 = [];
     for (let i2 = 0; i2 < n2; i2++) q2.push(/* @__PURE__ */ jsxRuntimeExports.jsx("i", {}, i2));
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ep-zeile" + (an ? " an" : ""), style: { "--kf": f2 }, onClick: () => F.cosEinplanenWahl(o.s.id), "aria-pressed": String(an), children: [
       mitProjekt ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: f2 } }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: o.s.titel }),
-        unter ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter }) : null
+        unter2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: unter2 }) : null
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ep-kq", children: q2 })
     ] });
@@ -47258,9 +47822,9 @@ img.ProseMirror-separator {
         z3.push(...Waehlen({ t: t2, i: i2, an, dr: false, hoch: null }));
         return;
       }
-      const unter = t2.unter ? " unter" : "";
+      const unter2 = t2.unter ? " unter" : "";
       if (w2.edit === t2.ref) {
-        z3.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter, children: [
+        z3.push(/* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter2, children: [
           ic2,
           /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "twEdit", defaultValue: t2.titel, enterKeyHint: "done", onKeyDown: (e) => PL.taste(e.nativeEvent), onBlur: () => PL.editFertig(true) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}),
@@ -47269,7 +47833,7 @@ img.ProseMirror-separator {
         return;
       }
       z3.push(
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter + temp, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tw-zeile" + unter2 + temp, children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => PL.wahlTippen(i2), children: ic2 }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-titel", onClick: () => PL.edit(i2), children: t2.titel }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "tw-knopf", onClick: () => PL.edit(i2), "aria-label": "Umbenennen", children: STIFT }),
@@ -47386,7 +47950,7 @@ img.ProseMirror-separator {
     "notiz:text": () => /* @__PURE__ */ jsxRuntimeExports.jsx(NotizText, { wert: NOTIZ_PROBE }),
     "geld:posten": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
-      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: g }) : null;
+      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: g }) : null;
     },
     "geld:sieben": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
@@ -47497,8 +48061,8 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec";
-const PWA_VERSION = "202612251026";
-const PWA_NAME = "V222 Alltagsprüfung: nichts geht verloren, neue Zählregeln ab 26.12., Aufräumen";
+const PWA_VERSION = "202612251253";
+const PWA_NAME = "V223 Sensi Aussuchen und Vorbereiten, Vorschaubilder, Kopieren in die Tabelle";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
   const m = location.hash.match(/k=([0-9a-f]{32})/);
@@ -47728,6 +48292,7 @@ function nochmalGeht(fn, args) {
   if (fn === "appEintrag") return !!args && (args[2] === "neu" || args[2] === "tausch") && Number(args[4]) > 0;
   if (fn === "appChiefSitzungEnde") return !!args && Number(args[1]) > 0 && !!args[2];
   if (fn === "appChiefKaestchenWeg") return !!args && !!args[1];
+  if (fn === "appSensiListe") return !!args && (args[0] === "haken" || args[0] === "angefangen") && !!(args[1] && args[1].schluessel);
   return NOCHMAL_FN.has(fn);
 }
 function serverSicher(fn, ...args) {
@@ -47942,7 +48507,7 @@ function teilNehmen() {
 function nachAntwort(d, fn) {
   offen--;
   geschrieben++;
-  if (fn === "appSensiSatz" && d && d.paket && d.paket.datum && typeof senUebernehmen === "function") senUebernehmen(d.paket);
+  if ((fn === "appSensiSatz" || fn === "appSensiListe") && d && d.paket && d.paket.datum && typeof senUebernehmen === "function") senUebernehmen(d.paket);
   if (fn === "appKoerperPlus" && d && d.paket && typeof koeUebernehmen === "function") koeUebernehmen(d.paket);
   if ((fn === "appChiefSitzungEnde" || fn === "appChiefKaestchenWeg") && typeof cosStandVergessen === "function") {
     cosStandVergessen();
@@ -51462,7 +52027,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.metaKey || e.ctrlKey || e.altKey || blattOffen()) return;
-  const blaettert = ansicht === "tag" || ansicht === "woche" || ansicht === "sensi" || ansicht === "koe";
+  const blaettert = ansicht === "tag" || ansicht === "woche" || ansicht === "sensi" && !senVorb || ansicht === "koe";
   if (e.key === "ArrowLeft" && blaettert && !$("zurueck").disabled) blaettern(-1);
   else if (e.key === "ArrowRight" && blaettert && !$("vor").disabled) blaettern(1);
 });
@@ -51557,7 +52122,7 @@ document.addEventListener("visibilitychange", () => {
     tagIso = starttag();
     letztesHeute = tagIso;
     wocheWeg = null;
-    ansicht = "tag";
+    if (!(ansicht === "sensi" && senKommtZurueck())) ansicht = "tag";
     zeichnen();
   } else {
     tagWechselPruefen();
@@ -51702,7 +52267,9 @@ document.addEventListener("keydown", (e) => {
       console.info("Ausgang: " + e.message);
     }
     if (P && typeof tasksErledigteRaus === "function") tasksErledigteRaus();
+    if (senKommtZurueck() && senFragtNoch()) ansicht = "sensi";
     if (P) zeichnen();
+    if (ansicht === "sensi") senZurFrage();
     ausgangNachsenden();
     abfragen();
     if (offen > 0) kette = kette.then(() => {
