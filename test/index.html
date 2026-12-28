@@ -819,19 +819,18 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .ringe-leg { display: flex; gap: var(--abstand-5); font-size: var(--schrift-achse); font-weight: 600; color: var(--leise); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ringe-leg span { display: inline-flex; align-items: center; gap: var(--abstand-2); }
   .ringe-leg i { width: 7px; height: 7px; border-radius: var(--radius-rund); display: inline-block; }
-  .drin-karte .zahl { margin-left: auto; color: var(--leise); font-family: var(--zahlschrift); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .drin-karte .zahl.pop { animation: hzpop .5s ease-out; }
-  .drin-karte { padding-bottom: var(--abstand-4); }
-  .drin-zeile { display: flex; align-items: center; gap: var(--abstand-4); width: 100%; min-height: 44px; border-top: 1px solid var(--linie); text-align: left; font-size: var(--schrift-text); color: var(--text); }
+  .karte.drin-karte, body.mac .karte.drin-karte { padding-top: 0; padding-bottom: 0; }
+  .drin-kopf, .drin-zeile { display: flex; align-items: center; gap: var(--abstand-4); width: 100%; min-height: 44px; text-align: left; font-size: var(--schrift-text); color: var(--text); }
+  .drin-kopf { min-height: 48px; }
+  .drin-kopf span { flex: 1; font-size: var(--schrift-klein); font-weight: 600; }
+  .drin-kopf small { font-size: var(--schrift-klein); color: var(--leise); }
+  .drin-kopf small.fertig { color: var(--gruen-text); font-weight: 600; }
+  .drin-karte i { width: 1ch; font-style: normal; text-align: center; color: var(--leise); transition: transform .2s; }
+  .drin-kopf[aria-expanded="true"] i { transform: rotate(90deg); }
+  .drin-zeile { border-top: 1px solid var(--linie); }
   .drin-zeile span { flex: 1; min-width: 0; }
   .drin-zeile b { font-family: var(--zahlschrift); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gruen-text); }
-  .drin-zeile i { width: 1ch; font-style: normal; text-align: right; color: var(--leise); }
-  .drin-fertig { display: flex; align-items: center; gap: var(--abstand-6); padding: var(--abstand-2) 0 var(--abstand-4); }
-  .drin-fertig i { font-style: normal; font-weight: 700; font-size: var(--schrift-titel); color: var(--gruen-text); }
-  .drin-fertig b { display: block; font-size: var(--schrift-text); font-weight: 600; }
-  .drin-fertig small, .drin-text { font-size: var(--schrift-klein); color: var(--leise); }
-  .drin-text { padding-bottom: var(--abstand-4); }
-  .drin-oben { flex-direction: row; flex-wrap: wrap; padding: var(--abstand-4) 0; }
+  .drin-text { padding-bottom: var(--abstand-6); font-size: var(--schrift-klein); color: var(--leise); }
   .er-kopf { display: flex; justify-content: space-between; align-items: baseline; margin: var(--abstand-8) 0 var(--abstand-4); }
   .er-kopf .h { font-size: var(--schrift-klein); font-weight: 600; }
   .er-kopf .s { font-size: var(--schrift-klein); color: var(--leise); }
@@ -41311,7 +41310,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pbetrag", children: p2.betrag + " €" })
     ] });
   }
-  function Liste$4({ f: f2 }) {
+  function Liste$3({ f: f2 }) {
     const l2 = (A$2.zelle(f2.spalte) || {}).liste || [];
     if (!l2.length) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Einträge." });
     const mitZeit = l2.some((p2) => p2.zeit);
@@ -41361,7 +41360,7 @@ img.ProseMirror-separator {
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) })
         ] }),
-        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: f2 }) : null
+        a ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: f2 }) : null
       ] }),
       f2.spalte === "Ausgaben" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Sieben$1, { f: f2 }) : null
     ] });
@@ -41470,6 +41469,68 @@ img.ProseMirror-separator {
     return bereiche.filter((b) => b.felder.some((f2) => f2.typ === "bloecke") || b.felder.some((f2) => !feldLeer(f2))).map((b) => Object.assign(b, { bloecke: b.felder.some((f2) => f2.typ === "bloecke"), unten: b.felder.some((f2) => f2.typ === "mac") }));
   }
   const spalten = () => A$2.macSpalten();
+  const ZEILE$1 = { 1: 0, 0: 1, 2: 2 }, NAME_B$1 = 52, ABSTAND = 20;
+  function RingeSvg({ stand: stand2 }) {
+    if (!stand2) return null;
+    const S2 = A$2.SAEULE, L2 = S2.unten - S2.oben, y2 = (i2) => 10 + ZEILE$1[i2] * ABSTAND;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer", viewBox: "0 0 " + (NAME_B$1 + L2 + 6) + " 60", "aria-hidden": "true", children: [
+      A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", "data-name": i2, x: "0", y: y2(i2), dominantBaseline: "central", fill: r2[2], children: r2[1] }, "n" + i2)),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "7", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { "data-spur": i2, className: A$2.saeuleOffen(A$2.tagIso, stand2.teile[i2]) ? "offen" : void 0, x1: NAME_B$1 + 3, y1: y2(i2), x2: NAME_B$1 + 3 + L2, y2: y2(i2), stroke: r2[2] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: NAME_B$1 + 3, y1: y2(i2), x2: NAME_B$1 + 3 + L2, y2: y2(i2), stroke: r2[2], strokeDasharray: A$2.ringDash(i2, stand2.alt[i2]), style: (stand2.alt[i2] || 0) > 4e-3 ? void 0 : { opacity: 0 } })
+      ] }, i2)) })
+    ] });
+  }
+  function RingeLegende({ stand: stand2 }) {
+    if (!stand2) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe-leg", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: r2[2] } }),
+      r2[1] + " " + Math.round((stand2.teile[i2] || 0) * 100) + "%"
+    ] }, i2)) });
+  }
+  function Zahl$1({ text: text2, css }) {
+    const ref = reactExports.useRef(null);
+    reactExports.useLayoutEffect(() => {
+      const el2 = ref.current;
+      el2.className = "zahl";
+      el2.setAttribute("style", css);
+      el2.textContent = text2;
+    });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref, id: "tagZahl" });
+  }
+  function Schnitt({ f: f2 }) {
+    const tage2 = [-1, -2, -3, -4].map((n2) => A$2.wertVon(f2.spalte, A$2.tagPlus(A$2.tagIso, n2))).filter((x2) => typeof x2 === "number");
+    const schnitt2 = tage2.length ? Math.round(tage2.reduce((x2, y2) => x2 + y2, 0) / tage2.length * 10) / 10 : null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "schnitt", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Ø 4 Tage" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: schnitt2 == null ? "–" : A$2.komma(schnitt2) })
+    ] });
+  }
+  function Oben({ o }) {
+    const kl2 = !!o.liste, i2 = A$2.P.felder.indexOf(o);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: kl2 ? "klappbar" + (A$2.auf.has(o.spalte) ? " auf" : "") : void 0, onClick: kl2 ? () => A$2.umklappen(i2) : void 0, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
+        o.spalte,
+        kl2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pfeil", children: "▸" }) : null
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { style: stil(A$2.ton(o, A$2.stufe(o, A$2.wertVon(o.spalte)))), children: A$2.anzeigeVon(o.spalte) || "–" })
+    ] });
+  }
+  function Tageszahl({ f: f2, oben, koe }) {
+    const live = A$2.tagLive(A$2.tagIso), w2 = live != null ? live : A$2.wertVon(f2.spalte), s = A$2.stufe(f2, w2);
+    const ringe = A$2.ringeRechnen(A$2.tagIso);
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tageszahl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben links" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ringe-kreis", id: "tagRinge", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(RingeSvg, { stand: ringe }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { css: A$2.ton(f2, s) || "background:var(--chip)", text: live != null ? live.toFixed(1).replace(".", ",") : A$2.anzeigeVon(f2.spalte) || "–" })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "neben", children: [
+        koe ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Schnitt, { f: f2 }),
+        oben.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(Oben, { o }, o.spalte))
+      ] })
+    ] });
+  }
   const SYM = {
     fokus: "fokus",
     termine: "termine",
@@ -41501,75 +41562,6 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
       name,
       children
-    ] });
-  }
-  function Zahl$1({ text: text2 }) {
-    const ref = reactExports.useRef(null);
-    reactExports.useLayoutEffect(() => {
-      const el2 = ref.current;
-      el2.className = "zahl";
-      el2.textContent = text2;
-    });
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { ref, id: "tagZahl", role: "img", "aria-label": "Tageszahl " + text2 });
-  }
-  function Oben({ o }) {
-    const kl2 = !!o.liste, i2 = A$2.P.felder.indexOf(o);
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: kl2 ? "klappbar" + (A$2.auf.has(o.spalte) ? " auf" : "") : void 0, onClick: kl2 ? () => A$2.umklappen(i2) : void 0, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
-        o.spalte,
-        kl2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pfeil", children: "▸" }) : null
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { style: stil(A$2.ton(o, A$2.stufe(o, A$2.wertVon(o.spalte)))), children: A$2.anzeigeVon(o.spalte) || "–" })
-    ] });
-  }
-  function hin(titel2) {
-    const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === titel2);
-    if (!h2) return;
-    const kopf2 = document.querySelector("header");
-    window.scrollTo({ top: h2.getBoundingClientRect().top + window.scrollY - (kopf2 ? kopf2.getBoundingClientRect().height : 0), behavior: "smooth" });
-  }
-  const ZIEL = {
-    kaestchen: () => hin("Jetzt"),
-    sport: () => hin("Körper"),
-    morgen: () => cosVornehmenImChief(),
-    // eslint-disable-line no-undef
-    lesen: () => sensiOeffnen()
-    // eslint-disable-line no-undef
-  };
-  function Zeile$4({ z: z3 }) {
-    const ziel = ZIEL[z3.art], innen = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: z3.name }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + A$2.komma(z3.plus) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { "aria-hidden": "true", children: ziel ? "›" : "" })
-    ] });
-    return ziel ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "drin-zeile", "data-art": z3.art, onClick: () => {
-      A$2.haptik();
-      ziel();
-    }, children: innen }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "drin-zeile", "data-art": z3.art, children: innen });
-  }
-  function Liste$3() {
-    useTeil("drin");
-    const l2 = A$2.nochDrin(A$2.tagIso), text2 = A$2.drinGeschafft(A$2.tagIso);
-    if (!l2) return text2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "drin-text", children: text2 }) : null;
-    const zeilen2 = l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$4, { z: z3 }, z3.art));
-    if (l2.some((z3) => z3.art !== "schlaf")) return zeilen2;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "drin-fertig", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { "aria-hidden": "true", children: "✓" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Alles drin für heute" }),
-          text2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: text2 }) : null
-        ] })
-      ] }),
-      zeilen2
-    ] });
-  }
-  function Tageszahl({ f: f2, oben }) {
-    const live = A$2.tagLive(A$2.tagIso);
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte drin-karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--text)", name: A$2.nochDrin(A$2.tagIso) ? "Noch drin" : A$2.drinGeschafft(A$2.tagIso) ? "Geschafft" : "Tageszahl", symbol: "Tageszahl", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$1, { text: live != null ? live.toFixed(1).replace(".", ",") : A$2.anzeigeVon(f2.spalte) || "–" }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, {}),
-      oben.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "neben drin-oben", children: oben.map((o) => /* @__PURE__ */ jsxRuntimeExports.jsx(Oben, { o }, o.spalte)) }) : null
     ] });
   }
   function Karte$2({ b, nachFeld, unten, titel: titel2, vorabend, vorne }) {
@@ -41607,7 +41599,7 @@ img.ProseMirror-separator {
   function ListenKarte({ o }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte klappbar auf", onClick: () => A$2.umklappen(A$2.P.felder.indexOf(o)), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: o.farbe, name: o.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: o })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: o })
     ] });
   }
   const GEHALTEN = /* @__PURE__ */ new Set();
@@ -42088,7 +42080,7 @@ img.ProseMirror-separator {
     ] });
   }
   const Z$1 = { auf: false, neu: false, art: "", name: "", eintragen: null, h: 0, m: 0 };
-  const ZEILE$1 = 40, STUNDEN = Array.from({ length: 24 }, (_, i2) => (i2 + 4) % 24), MINUTEN = Array.from({ length: 12 }, (_, i2) => i2 * 5);
+  const ZEILE = 40, STUNDEN = Array.from({ length: 24 }, (_, i2) => (i2 + 4) % 24), MINUTEN = Array.from({ length: 12 }, (_, i2) => i2 * 5);
   const z2 = (n2) => String(n2).padStart(2, "0");
   function msVon(h2, m2) {
     const [y2, mo, d] = A$2.tagIso.split("-").map(Number);
@@ -42112,12 +42104,12 @@ img.ProseMirror-separator {
     const el2 = reactExports.useRef(null), timer = reactExports.useRef(null);
     reactExports.useLayoutEffect(() => {
       const i2 = werte.indexOf(wert);
-      if (el2.current && i2 >= 0) el2.current.scrollTop = i2 * ZEILE$1;
+      if (el2.current && i2 >= 0) el2.current.scrollTop = i2 * ZEILE;
     }, [wert]);
     const scroll = () => {
       clearTimeout(timer.current);
       timer.current = setTimeout(() => {
-        const i2 = Math.max(0, Math.min(werte.length - 1, Math.round(el2.current.scrollTop / ZEILE$1)));
+        const i2 = Math.max(0, Math.min(werte.length - 1, Math.round(el2.current.scrollTop / ZEILE)));
         if (werte[i2] !== wert) onWahl(werte[i2]);
       }, 90);
     };
@@ -42634,6 +42626,66 @@ img.ProseMirror-separator {
       ] }),
       zu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + k2),
       zu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Rest, {})
+    ] });
+  }
+  const MERKER = "zentrale_nochdrin";
+  function offenLesen() {
+    try {
+      return localStorage.getItem(MERKER) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function offenMerken(an) {
+    try {
+      localStorage.setItem(MERKER, an ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function hin(titel2) {
+    const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === titel2);
+    if (!h2) return;
+    const kopf2 = document.querySelector("header");
+    window.scrollTo({ top: h2.getBoundingClientRect().top + window.scrollY - (kopf2 ? kopf2.getBoundingClientRect().height : 0), behavior: "smooth" });
+  }
+  const ZIEL = {
+    kaestchen: () => hin("Jetzt"),
+    sport: () => hin("Körper"),
+    morgen: () => cosVornehmenImChief(),
+    // eslint-disable-line no-undef
+    lesen: () => sensiOeffnen()
+    // eslint-disable-line no-undef
+  };
+  function Zeile$4({ z: z3 }) {
+    const ziel = ZIEL[z3.art], innen = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: z3.name }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "+" + A$2.komma(z3.plus) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { "aria-hidden": "true", children: ziel ? "›" : "" })
+    ] });
+    return ziel ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "drin-zeile", "data-art": z3.art, onClick: () => {
+      A$2.haptik();
+      ziel();
+    }, children: innen }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "drin-zeile", "data-art": z3.art, children: innen });
+  }
+  function NochDrin() {
+    useTeil("drin");
+    const [auf2, setAuf] = reactExports.useState(offenLesen);
+    const l2 = A$2.nochDrin(A$2.tagIso);
+    if (!l2) return null;
+    const n2 = l2.filter((z3) => z3.art !== "schlaf").length, text2 = A$2.drinGeschafft(A$2.tagIso);
+    const um = () => {
+      A$2.haptik();
+      offenMerken(!auf2);
+      setAuf(!auf2);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte drin-karte", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "drin-kopf", onClick: um, "aria-expanded": auf2, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Noch drin" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: n2 ? void 0 : "fertig", children: n2 ? n2 === 1 ? "1 Sache" : n2 + " Sachen" : "✓ Alles drin" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { "aria-hidden": "true", children: "›" })
+      ] }),
+      auf2 && !n2 && text2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "drin-text", children: text2 }) : null,
+      auf2 ? l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$4, { z: z3 }, z3.art)) : null
     ] });
   }
   const SCHLUESSEL = "zentrale_ordnung";
@@ -43484,7 +43536,7 @@ img.ProseMirror-separator {
     const setz = (id2, nameA, inhalt22) => {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
-    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, ...listen] : listen);
+    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
     setz("ein", "Hinweis Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein")]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
@@ -45702,7 +45754,7 @@ img.ProseMirror-separator {
     });
     return p2.map((x2) => Math.round(x2 * 10) / 10);
   }
-  const L = 82, NAME_B$1 = 58, WERT_B = 26, y = (i2) => 10 + i2 * 20;
+  const L = 82, NAME_B = 58, WERT_B = 26, y = (i2) => 10 + i2 * 20;
   const dash = (p2) => (L * Math.min(10, Math.max(0, p2)) / 10).toFixed(1) + " " + (2 * L).toFixed(1);
   let stand = { iso: null, p: QUELLEN.map(() => 0) };
   function Saeulen({ d, p: p2 }) {
@@ -45718,7 +45770,7 @@ img.ProseMirror-separator {
         });
       }));
     }, []);
-    const x0 = NAME_B$1 + 3, breit = NAME_B$1 + L + 6 + WERT_B;
+    const x0 = NAME_B + 3, breit = NAME_B + L + 6 + WERT_B;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer sen-balken", viewBox: "0 0 " + breit + " " + QUELLEN.length * 20, "aria-hidden": "true", children: [
       QUELLEN.map((q2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", x: "0", y: y(i2), dominantBaseline: "central", children: q2[0] }),
@@ -48039,25 +48091,6 @@ img.ProseMirror-separator {
     const z3 = Object.assign({}, Z);
     return reactDomExports.createPortal(PL.hwahl ? /* @__PURE__ */ jsxRuntimeExports.jsx(TasksVormerken, { z: z3 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(PlanFenster, { z: z3 }), platz2);
   }
-  const ZEILE = { 1: 0, 0: 1, 2: 2 }, NAME_B = 52, ABSTAND = 20;
-  function RingeSvg({ stand: stand2 }) {
-    if (!stand2) return null;
-    const S2 = A$2.SAEULE, L2 = S2.unten - S2.oben, y2 = (i2) => 10 + ZEILE[i2] * ABSTAND;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "ringe-svg quer", viewBox: "0 0 " + (NAME_B + L2 + 6) + " 60", "aria-hidden": "true", children: [
-      A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("text", { className: "saeule-name", "data-name": i2, x: "0", y: y2(i2), dominantBaseline: "central", fill: r2[2], children: r2[1] }, "n" + i2)),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("g", { fill: "none", strokeWidth: "7", strokeLinecap: "round", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { "data-spur": i2, className: A$2.saeuleOffen(A$2.tagIso, stand2.teile[i2]) ? "offen" : void 0, x1: NAME_B + 3, y1: y2(i2), x2: NAME_B + 3 + L2, y2: y2(i2), stroke: r2[2] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("line", { className: "ring", "data-ring": i2, x1: NAME_B + 3, y1: y2(i2), x2: NAME_B + 3 + L2, y2: y2(i2), stroke: r2[2], strokeDasharray: A$2.ringDash(i2, stand2.alt[i2]), style: (stand2.alt[i2] || 0) > 4e-3 ? void 0 : { opacity: 0 } })
-      ] }, i2)) })
-    ] });
-  }
-  function RingeLegende({ stand: stand2 }) {
-    if (!stand2) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ringe-leg", children: A$2.RINGE.map((r2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: r2[2] } }),
-      r2[1] + " " + Math.round((stand2.teile[i2] || 0) * 100) + "%"
-    ] }, i2)) });
-  }
   const NOTIZ_PROBE = "## Szene 34\nIbo geht **allein** zum Auto.\n- kürzen\n- Mireya fragen\nAlter Text bleibt, wie er ist.";
   const aktivP = () => Z$2.C && Z$2.C.projekte.find((p2) => p2.status === "aktiv") || null;
   function fokusStueck(el2, was) {
@@ -48101,7 +48134,7 @@ img.ProseMirror-separator {
     "notiz:text": () => /* @__PURE__ */ jsxRuntimeExports.jsx(NotizText, { wert: NOTIZ_PROBE }),
     "geld:posten": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
-      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$4, { f: g }) : null;
+      return g ? /* @__PURE__ */ jsxRuntimeExports.jsx(Liste$3, { f: g }) : null;
     },
     "geld:sieben": () => {
       const g = A$2.P.felder.find((x2) => x2.spalte === "Ausgaben");
@@ -48212,7 +48245,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612281134";
+const PWA_VERSION = "202612281141";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -55217,6 +55250,7 @@ function tagZahlSetzen() {
   const txt = live.toFixed(1).replace(".", ","), alt = parseFloat(String(el.textContent).replace(",", "."));
   if (el.textContent === txt) return;
   el.textContent = txt;
+  el.setAttribute("style", ton(f, stufe(f, live)) || "background:var(--chip)");
   if (live > alt) {
     el.classList.remove("pop");
     void el.offsetWidth;
@@ -57681,7 +57715,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:34</div>
+<div id="testband">TEST 11:41</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
