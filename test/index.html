@@ -3610,8 +3610,9 @@ function cosAlsNaechstes(d) {
   if (cosLaufendX()) return null;
   const zeilen = cosTodoZeilen(d).filter((z2) => !z2.laeuft);
   if (!zeilen.length) return null;
-  const letzte = d.geplant.filter((r) => r.art === "block" && r.status === "fertig" && r.p && r.x.b.gestartet).sort((a, b) => tagMin(b.x.b.beendet || b.x.b.ende, d.h) - tagMin(a.x.b.beendet || a.x.b.ende, d.h))[0];
-  const z = letzte ? zeilen.find((x) => x.p.id === letzte.p.id) : null;
+  const letzte = d.geplant.filter((r) => r.art === "block" && r.status === "fertig" && (r.p || zaehlt(r.x.b)) && r.x.b.gestartet).sort((a, b) => tagMin(b.x.b.beendet || b.x.b.ende, d.h) - tagMin(a.x.b.beendet || a.x.b.ende, d.h))[0];
+  const z = letzte ? zeilen.find((x) => x.p.id === (letzte.p || COS_OHNE_P).id) : null;
+  if (!z && zeilen[0].extra) return null;
   return { z: z || zeilen[0], pause: !!z };
 }
 function cosTrTitel(x) {
@@ -3794,7 +3795,11 @@ function cosTodoZeilen(d) {
     const menge = pl.pro[c.p.id] || 0, n = c.d, angefangen = (d.h >= COS_EINS_AB ? c.rest > 0 || cosChipAn(c).length > 0 : c.bMin > 0 && c.bMin < menge * COS_MIN) && n < menge ? 1 : 0;
     const fest = d.tp && d.tp.ohneZeit ? d.tp.ohneZeit.filter((o) => o.p.id === c.p.id).length : 0, gew = cosTodoGewaehlt(d, c.p);
     const uebrig = Math.max(angefangen, menge - n, fest, gew.length), laeuft = !!(lauf && lauf.p && lauf.p.id === c.p.id);
-    if (!uebrig && !laeuft) return;
+    if (!uebrig && !laeuft) {
+      const x = cosBonusZeile(d, c.p, menge, n);
+      if (x) out.push(x);
+      return;
+    }
     const m = typeof cosModulDran === "function" ? cosModulDran(c.p) : null;
     const sl = m ? typeof cosListeZuerst === "function" ? cosListeZuerst(m.offen, d.h) : m.offen : [];
     out.push(cosTodoVorne({ p: c.p, menge, n, uebrig, bonus: Math.max(0, n - menge), modul: m, schritte: sl, laeuft }, gew));
@@ -3802,7 +3807,7 @@ function cosTodoZeilen(d) {
   cosTodoAndere(d, out, lauf);
   const pr = cosReihe(d.h);
   if (pr) out.sort((a, b) => (pr.indexOf(a.p.id) + 1 || 99) - (pr.indexOf(b.p.id) + 1 || 99));
-  return out;
+  return out.filter((z) => !z.extra).concat(out.filter((z) => z.extra));
 }
 function cosReihe(iso) {
   const pr = cosMerk("pr|" + iso);
@@ -4219,10 +4224,14 @@ function cosTodoAndere(d, out, lauf) {
   d.chips.forEach((c) => {
     da[c.p.id] = true;
   });
-  C.projekte.forEach((p) => {
+  C.projekte.concat(COS_OHNE_P).forEach((p) => {
     if (da[p.id] || p.status !== "aktiv" && p.status !== "parkplatz") return;
     const gew = cosTodoGewaehlt(d, p);
     if (gew.length) out.push(cosTodoVorne({ p, menge: 0, n: 0, uebrig: gew.length, bonus: 0, modul: null, schritte: [], laeuft: !!(lauf && lauf.p && lauf.p.id === p.id) }, gew));
+    else {
+      const x = cosBonusZeile(d, p, 0, 0);
+      if (x) out.push(x);
+    }
   });
 }
 function cosSysChips(h, sysProj, zahl, ix, dM, lM) {
@@ -6683,6 +6692,40 @@ function cosGesternPause() {
   haptik();
   cosBlattAuf({ art: "dauer", titel: "Wie lange war es?", iso: g.iso, key: g.b.key, start: s, ende: s + (g.min < 12 * COS_MIN ? g.min : COS_SITZUNG * 2 * COS_MIN), altS: s, altE: null });
 }
+function cosBonusLetzte(d, p) {
+  const ende = (b) => tagMin(b.beendet || b.ende, d.h);
+  return d.geplant.filter((r) => r.art === "block" && r.status === "fertig" && r.x.b.gestartet && (p.id === COS_OHNE_P.id ? !r.p && zaehlt(r.x.b) : r.p && r.p.id === p.id)).map((r) => r.x).sort((a, b) => ende(b.b) - ende(a.b));
+}
+function cosBonusZeile(d, p, menge, n) {
+  const l = cosBonusLetzte(d, p), x = l[0];
+  if (!x || p.status !== "aktiv" && p.status !== "parkplatz") return null;
+  const vorher = cosKq(d.h, l.slice(1).reduce((a, y) => a + fokusMin(d.h, y.b), 0));
+  if (n <= menge && vorher < menge) return null;
+  const zeile = { p, menge, n, uebrig: 0, bonus: Math.max(0, n - menge), modul: null, schritte: [], laeuft: false, extra: true };
+  if (p.id === COS_OHNE_P.id) {
+    zeile.p = Object.assign({}, p, { name: titelTeile(x.b).was || p.name });
+    return cosTodoVorne(zeile, []);
+  }
+  const offen2 = x.s && cosOffen(x.s), m = p.status === "aktiv" && p.bereich !== "System" ? cosModulDran(p) : null;
+  if (!offen2 && (!m || x.s && !m.offen.length)) return null;
+  if (m) {
+    zeile.modul = m;
+    zeile.schritte = m.offen;
+  }
+  return cosTodoVorne(zeile, offen2 ? [{ s: x.s, key: "" }] : []);
+}
+function cosOhneWeiter() {
+  if (cosAltFragen(null, cosOhneWeiter)) return;
+  if (cosLaeuftEtwas()) {
+    melden("Es läuft schon ein Kästchen. Erst Pause, dann das nächste.");
+    return;
+  }
+  const x = cosBonusLetzte(cosTagDaten(), COS_OHNE_P)[0];
+  if (!x) return;
+  tippSperren();
+  haptik();
+  cosBlockFrei({ k: 1, jetzt: true }, x.b.bereich || "Sonstiges", titelTeile(x.b).was);
+}
 const COS_SPAET = 23 * 60;
 let cosBelegt = null, cosBelegtLaedt = false;
 let cosWannAuf = null;
@@ -7005,6 +7048,10 @@ function cosObenMerken(sid) {
   cosMerkListe("ob|" + heute(), sid);
 }
 function cosModLos(pid) {
+  if (pid === COS_OHNE_P.id) {
+    cosOhneWeiter();
+    return;
+  }
   const p = cosPid(pid);
   if (!p) return;
   if (cosAltFragen(null, () => cosModLos(pid))) return;
@@ -19036,8 +19083,8 @@ var ZentraleUI = function(exports) {
     const p2 = n2.z.p, s = n2.z.schritte[0], farbe2 = F.cosProjektFarbe(p2);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "jz-naechst", style: { "--pf": farbe2 }, onClick: () => F.cosTodoLos(p2.id), "aria-label": (n2.pause ? "Pause, weiter mit " : "Als Nächstes: ") + p2.name, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "jz-nt", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-nv", children: (n2.pause ? "Pause · weiter mit" : "Als Nächstes") + " · " + p2.name }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: s ? s.titel : "ohne Schritt" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-nv", children: (n2.pause ? "Pause · weiter mit" : "Als Nächstes") + " · " + (p2.id === "ohne" ? "Ohne Projekt" : p2.name) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: s ? s.titel : p2.id === "ohne" ? p2.name : "ohne Schritt" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-nlos", "aria-hidden": "true", children: PLAY })
     ] });
@@ -19102,12 +19149,12 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "td-ac-los", onClick: () => F.cosTodoLos(p2.id), disabled: busy, "aria-label": "Los: " + name, children: PLAY })
       ] }),
       auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "td-ac-auf", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-info", children: (z3.modul ? z3.modul.name + " · " : "") + z3.uebrig + " Kästchen offen" + (drin ? " · " + drin + " min drin" : "") }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-info", children: (z3.modul ? z3.modul.name + " · " : "") + (z3.extra ? "Bonus" : z3.uebrig + " Kästchen offen") + (drin ? " · " + drin + " min drin" : "") }),
         s0 ? z3.schritte.map((s, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "td-ac-s" + (i2 ? " leise" : ""), children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-kreis", onClick: () => F.cosModHaken(s.id), "aria-label": "abhaken: " + s.titel }),
           s.titel,
           /* @__PURE__ */ jsxRuntimeExports.jsx(Ueber, { sid: s.id })
-        ] }, s.id)) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-ohne", children: "noch kein Schritt, Los fragt nach dem ersten" })
+        ] }, s.id)) : p2.id === "ohne" ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "td-ac-ohne", children: "noch kein Schritt, Los fragt nach dem ersten" })
       ] }) : null,
       erst ? (
         /* Modell S2: leeres Modul, Los fragt nach dem ersten Schritt */
@@ -19167,7 +19214,7 @@ var ZentraleUI = function(exports) {
       ] }),
       d.geplant.filter((r2) => r2.art === "block" && r2.status === "offen" && !r2.p && !r2.x.s).map((r2) => /* @__PURE__ */ jsxRuntimeExports.jsx(OhneProjekt, { b: r2.x.b, busy }, r2.x.b.key)),
       zeilen2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(TodoZeile, { z: z3, busy, c: d.chips.find((c) => c.p.id === z3.p.id), um: F.cosKpNaechste(d, z3.p.id) }, z3.p.id)),
-      !zeilen2.length && !busy ? /* @__PURE__ */ jsxRuntimeExports.jsx(FreiePlaetze, { d }) : null,
+      !zeilen2.some((z3) => !z3.extra) && !busy ? /* @__PURE__ */ jsxRuntimeExports.jsx(FreiePlaetze, { d }) : null,
       !zeilen2.length && !d.menge ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-leer", children: "Heute nichts vorgenommen." }) : null,
       gehalten.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "td-ac-gehalten", children: "✓ " + gehalten.join(", ") + " gehalten" }) : null
     ] });
@@ -48290,7 +48337,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612291115";
+const PWA_VERSION = "202612291234";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -57816,7 +57863,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:15</div>
+<div id="testband">TEST 12:34</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
