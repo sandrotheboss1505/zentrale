@@ -59,13 +59,17 @@ self.addEventListener('push', e => {
   e.waitUntil(ernText().then(d => {
     const zahl = d ? Number(d.zahl) || 0 : null;
     if (zahl != null && self.navigator.setAppBadge) { try { (zahl ? self.navigator.setAppBadge(zahl) : self.navigator.clearAppBadge()).catch(() => {}); } catch (x) { /* egal */ } }
-    return self.registration.showNotification(d ? d.titel : 'Einträge fehlen', { body: d ? d.text : 'Öffne die Zentrale', tag: 'zentrale-ern', icon: 'icon-192.png' });
+    return self.registration.showNotification(d ? d.titel : 'Einträge fehlen', { body: d ? d.text : 'Öffne die Zentrale', tag: 'zentrale-ern', icon: 'icon-192.png', data: { auf: !(d && d.titel === 'Jetzt dran') } });
   }));
 });
+/* Antippen (29.12.2026): öffnet die App gleich mit dem Blatt Eintragen (app/tag/erinnern.js, ernWunschSetzen). Bei "Jetzt dran" (Task) nur die App */
 self.addEventListener('notificationclick', e => {
+  const auf = !!(e.notification.data && e.notification.data.auf);
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const f = l.find(c => 'focus' in c);
-    return f ? f.focus() : self.clients.openWindow('./');
+    if (!f) return self.clients.openWindow(auf ? './#eintragen' : './');
+    if (auf) f.postMessage({ art: 'ernAuf' });
+    return f.focus();
   }));
 });

@@ -407,6 +407,7 @@ window.__testSpeicher = function() {
   .tag7 + .posten { border-top: 0; }
   .ci-offen { margin-left: auto; font-size: var(--schrift-mini); font-weight: 600; color: var(--checkin-offen); text-transform: none; letter-spacing: 0; }
   .ern-zeile { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--abstand-3) var(--abstand-4); padding: var(--abstand-7) var(--abstand-7) 0; font-size: var(--schrift-mini); color: var(--leise); text-align: center; }
+  .ern-zeile.oben { padding: var(--abstand-5); margin-bottom: var(--abstand-6); border-radius: var(--radius-karte); background: var(--karte); }
   .ern-knopf { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-rund); background: var(--chip); color: var(--text); font-size: var(--schrift-klein); font-weight: 600; }
   .ern-knopf:disabled { opacity: .5; }
   .ern-feld { margin-left: var(--abstand-3); font-size: var(--schrift-mini); font-weight: 600; color: var(--checkin-offen); text-transform: none; letter-spacing: 0; }
@@ -43241,13 +43242,13 @@ img.ProseMirror-separator {
     const zeit = v2.length === 12 ? Number(v2.slice(6, 8)) + "." + Number(v2.slice(4, 6)) + ". " + v2.slice(8, 10) + ":" + v2.slice(10, 12) : v2;
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "version", children: [A$2.versionName, zeit].filter(Boolean).join(" · ") });
   }
-  function Erinnern() {
+  function Erinnern({ oben }) {
     const z3 = A$2.ernPushZustand();
-    if (!z3) return null;
+    if (!z3 || !!oben === (z3 === "an")) return null;
     if (z3 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11 und 21 Uhr, wenn etwas fehlt" });
-    if (z3 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z3 === "laeuft", onClick: () => A$2.ernPushAn(), children: z3 === "laeuft" ? "Einen Moment" : "Erinnerungen an" }),
+    if (z3 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile oben", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile oben", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z3 === "laeuft", onClick: () => A$2.ernPushAn(), children: z3 === "laeuft" ? "Einen Moment" : "Mitteilungen einschalten" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11 und 21 Uhr, wenn etwas fehlt" })
     ] });
   }
@@ -43560,7 +43561,7 @@ img.ProseMirror-separator {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
     setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
-    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein")]);
+    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
     setz("notizen", "Notizen", notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : []);
@@ -48269,7 +48270,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612290553";
+const PWA_VERSION = "202612290607";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -49474,7 +49475,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
             const [tag, sp, aktion, x, ms, ealt] = q.args;
             const alt = (aenderungen[tag] || {})[sp] || (paket(m, H, tagPlus, aenderungen, vorBloecke).werte[tag] || {})[sp] || {};
             const liste = (alt.eintraege || []).slice();
-            const zeit = extra.uhr || (ms ? uhr(new Date(ms).getHours() * 60 + new Date(ms).getMinutes()) : uhr((/* @__PURE__ */ new Date()).getHours() * 60 + (/* @__PURE__ */ new Date()).getMinutes()));
+            const zeit = ealt && ealt.bleibt ? ealt.zeit : extra.uhr || (ms ? uhr(new Date(ms).getHours() * 60 + new Date(ms).getMinutes()) : uhr((/* @__PURE__ */ new Date()).getHours() * 60 + (/* @__PURE__ */ new Date()).getMinutes()));
             if (aktion === "tausch" && ealt) {
               const i = liste.findIndex((e) => e.zeit === ealt.zeit && e.wert === Number(ealt.wert));
               if (i >= 0) liste.splice(i, 1);
@@ -56840,7 +56841,30 @@ function ernGeoeffnet() {
 }
 document.addEventListener("visibilitychange", ernGeoeffnet);
 window.addEventListener("focus", ernGeoeffnet);
+let ernWunsch = false;
+function ernWunschSetzen() {
+  ernWunsch = true;
+  setTimeout(ernWunschTun, 2500);
+}
+function ernWunschTun() {
+  if (!ernWunsch || !P || !P.werte[heute()]) return false;
+  ernWunsch = false;
+  ernFrageSeit = 0;
+  if (blattOffen() || plan || hwahl) return false;
+  ernMerk(ERN_FRAGE, heute() + "|" + ERN.fenster(ernMin()));
+  if (ansicht !== "tag") tagOeffnen();
+  ZentraleUI.eintragenAuf();
+  return true;
+}
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", (e) => {
+  if (e.data && e.data.art === "ernAuf") ernWunschSetzen();
+});
+if (location.hash === "#eintragen") {
+  history.replaceState(null, "", location.pathname + location.search);
+  ernWunschSetzen();
+}
 function ernFragen() {
+  if (ernWunsch) return ernWunschTun();
   if (!ernFrageSeit || window.__frageAus || document.visibilityState !== "visible") return false;
   const seit = ernFrageSeit, r = typeof ERN === "undefined" ? null : ERN.fenster(ernMin());
   ernFrageSeit = 0;
@@ -56854,7 +56878,7 @@ function ernFragen() {
   ZentraleUI.eintragenAuf();
   return true;
 }
-const ERN_T = "zentrale_ern_t", ERN_SPIEL = typeof ZENTRALE_API === "string" && ZENTRALE_API === "spielwelt";
+const ERN_T = "zentrale_ern_t", ERN_AM = "zentrale_ern_am", ERN_SPIEL = typeof ZENTRALE_API === "string" && ZENTRALE_API === "spielwelt";
 let ernPush = null;
 const ernLies = (k) => {
   try {
@@ -56913,8 +56937,9 @@ function ernPushPruefen() {
     ernSetzen("an");
     const t = ernLies(ERN_T);
     if (t) ernSwGeben(t);
-    else server("appPushAbo", sub.toJSON()).then((d) => {
+    if (!t || ernLies(ERN_AM) !== heute()) server("appPushAbo", sub.toJSON()).then((d) => {
       ernMerk(ERN_T, d.t);
+      ernMerk(ERN_AM, heute());
       ernSwGeben(d.t);
     }).catch(() => {
     });
@@ -56948,6 +56973,7 @@ function ernPushAn() {
     }
     return Promise.all([navigator.serviceWorker.ready, server("appPushSchluessel")]).then(([reg, k]) => reg.pushManager.getSubscription().then((s) => s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ernB64(k) }))).then((sub) => server("appPushAbo", sub.toJSON())).then((d) => {
       ernMerk(ERN_T, d.t);
+      ernMerk(ERN_AM, heute());
       ernSwGeben(d.t);
       fertig();
     });
@@ -57120,7 +57146,7 @@ function rueckgaengig() {
     const [hh, mm] = String(a.altZeit).split(":").map(Number), d = /* @__PURE__ */ new Date();
     d.setHours(hh, mm, 0, 0);
     if (d.getTime() > Date.now()) d.setDate(d.getDate() - 1);
-    if (!ausgangStreichen((x) => x.fn === "appEintrag" && x.args[0] === a.tag && x.args[1] === f.spalte && Number(x.args[4]) === a.ms)) nacheinander("appEintrag", a.tag, f.spalte, "tausch", a.alt, d.getTime(), { zeit: a.zeit, wert: a.wert });
+    if (!ausgangStreichen((x) => x.fn === "appEintrag" && x.args[0] === a.tag && x.args[1] === f.spalte && Number(x.args[4]) === a.ms)) nacheinander("appEintrag", a.tag, f.spalte, "tausch", a.alt, d.getTime(), a.bleibt ? { zeit: a.zeit, wert: a.wert, bleibt: true } : { zeit: a.zeit, wert: a.wert });
   } else if (a.art === "startzeit") {
     const b = bloeckeVon(a.iso).find((x) => x.key === a.key);
     if (b) b.gestartet = a.alt;
@@ -57297,17 +57323,23 @@ function eintragNeu(id, n) {
       }
     }
   }
+  const bleibt = istCheckin(f) && tagIso !== heute() && liste.length > 0;
+  if (bleibt) {
+    ersetzt = liste.length - 1;
+    const m = /^\d{1,2}:\d{2}$/.test(liste[ersetzt].zeit) ? tagMin(liste[ersetzt].zeit) : -1;
+    fenster = CHECKIN.find(([, von, bis]) => m >= von && m < bis) || null;
+  }
   if (ersetzt >= 0 && liste[ersetzt].wert === n) return;
   const alt = ersetzt >= 0 ? liste.splice(ersetzt, 1)[0] : null;
-  const zeit = jetztZeit();
+  const zeit = bleibt ? alt.zeit : jetztZeit();
   liste.push({ zeit, wert: n });
-  merken(alt ? { art: "eintragTausch", tag: tagIso, id, zeit, wert: n, ms: checkinNeu.t, alt: alt.wert, altZeit: alt.zeit, name: nameVon(f) + " " + n } : { art: "eintrag", tag: tagIso, id, zeit, wert: n, ms: checkinNeu.t, name: nameVon(f) + " " + n });
+  merken(alt ? { art: "eintragTausch", tag: tagIso, id, zeit, wert: n, ms: checkinNeu.t, alt: alt.wert, altZeit: alt.zeit, bleibt, name: nameVon(f) + " " + n } : { art: "eintrag", tag: tagIso, id, zeit, wert: n, ms: checkinNeu.t, name: nameVon(f) + " " + n });
   const vorher = ((zelle(f.spalte) || {}).eintraege || []).slice(), tag = tagIso, eintrag = verlauf[verlauf.length - 1];
   eintragLokal(f, liste);
   zeichnen();
-  const text = nameVon(f) + (alt ? " " + fenster[0].toLowerCase() + ": " + n + " statt " + komma(alt.wert) : " " + n + tagWort(tag) + " gespeichert");
+  const text = nameVon(f) + (alt ? (fenster ? " " + fenster[0].toLowerCase() : "") + tagWort(tag) + ": " + n + " statt " + komma(alt.wert) : " " + n + tagWort(tag) + " gespeichert");
   const ms = checkinNeu.t;
-  const lauf = alt ? nacheinander("appEintrag", tag, f.spalte, "tausch", n, ms, { zeit: alt.zeit, wert: alt.wert }) : nacheinander("appEintrag", tag, f.spalte, "neu", n, ms);
+  const lauf = alt ? nacheinander("appEintrag", tag, f.spalte, "tausch", n, ms, bleibt ? { zeit: alt.zeit, wert: alt.wert, bleibt: true } : { zeit: alt.zeit, wert: alt.wert }) : nacheinander("appEintrag", tag, f.spalte, "neu", n, ms);
   lauf.then((ok) => {
     if (ok) {
       melden(text);
@@ -57761,7 +57793,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 05:53</div>
+<div id="testband">TEST 06:07</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
