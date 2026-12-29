@@ -1691,16 +1691,15 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .tg-fz.gruppe { margin-left: var(--abstand-2); }
   .tg-fz.luecke { margin-left: var(--abstand-4); }
   .tg-fz.plus { background: color-mix(in srgb, var(--pf) 12%, var(--karte)); box-shadow: inset 0 0 0 1.5px var(--gold-funken); }
-  .tg-bahn.ganz .tg-fz.plus { background: color-mix(in srgb, var(--pf) 12%, var(--karte)); }
-  .tg-bahn.ganz .tg-fz.plus .tg-ffuell { background: var(--pf); }
   .tg-fz.plus .tg-ffuell { box-shadow: inset 0 0 0 1.5px var(--gold-funken); }
   .tg-kopf .tg-mehr { margin-left: var(--abstand-3); padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-rund); font-style: normal; font-weight: 700;
     color: var(--halb); background: color-mix(in srgb, var(--gold-funken) 22%, var(--karte)); }
   .tg-ffuell { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; border-radius: inherit; background: var(--pf);
     filter: saturate(var(--sat)) brightness(var(--hell)); }
   .tg-ffuell.an { box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--gold-funken) var(--ga), transparent); }
-  .tg-bahn.ganz .tg-fz { background: color-mix(in srgb, var(--gold-funken) 25%, var(--karte)); }
-  .tg-bahn.ganz .tg-ffuell { background: linear-gradient(90deg, var(--gold-glanz-1), var(--gold-glanz-2), var(--gold-glanz-1)); }
+  .tg-bahn.ganz { border-radius: var(--radius-klein); background: color-mix(in srgb, var(--gold-funken) 40%, var(--karte)); box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--gold-funken) var(--ga), transparent); }
+  .tg-bahn.ganz .tg-fz { box-shadow: 0 0 0 1.5px var(--gold-funken); }
+  .tg-bahn.ganz .tg-ffuell { box-shadow: none; }
   .tg-fglanz { position: absolute; top: 0; bottom: 0; left: 0; width: 60%; transform: translateX(-120%);
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--weiss) var(--gl), transparent), transparent);
     animation: tgfglanz var(--gd) ease-in-out var(--i) infinite; }
@@ -1713,6 +1712,22 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .tg-fz.lauf { box-shadow: 0 0 0 1px var(--pf), 0 0 8px var(--pf); animation: tgflauf 1.6s ease-in-out infinite; }
   @keyframes tgflauf { 50% { box-shadow: 0 0 0 1px var(--pf), 0 0 2px color-mix(in srgb, var(--pf) 40%, transparent); } }
   @media (prefers-reduced-motion: reduce) { .tg-fglanz { display: none; } .tg-bahn.stoss .tg-ffuell.wachs { animation: none; } .tg-fz.lauf { animation: none; } }
+  .fz-kopf { position: relative; }
+  .fz-kopf .tg-kopf > span:last-child::after { content: "›"; display: inline-block; width: 1ch; margin-left: var(--abstand-3); text-align: center; color: var(--leise); transition: transform .2s; }
+  .fz-kopf.auf .tg-kopf > span:last-child::after { transform: rotate(90deg); }
+  .fz-tipp { position: absolute; inset: calc(-1 * var(--abstand-4)); padding: 0; background: none; border-radius: var(--radius-gross); }
+  .fz { display: flex; flex-direction: column; gap: var(--abstand-5); margin: var(--abstand-7) 0 0; padding: 0; list-style: none; }
+  .fz-p { display: flex; flex-direction: column; gap: var(--abstand-2); }
+  .fz-z { display: flex; align-items: baseline; gap: var(--abstand-4); font-size: var(--schrift-klein); }
+  .fz-z b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .fz-z small { font-size: var(--schrift-mini); color: var(--leise); }
+  .fz-punkt { flex: none; align-self: center; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--pf); }
+  .fz-min { flex: none; margin-left: auto; font-family: var(--zahlschrift); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fz-t { padding-left: var(--abstand-7); font-size: var(--schrift-mini); color: var(--leise); }
+  .fz-t .fz-min { font-weight: 400; }
+  .fz-was { min-width: 0; overflow-wrap: anywhere; }
+  .fz-was em { font-style: normal; color: var(--gruen-text); }
+  @media (prefers-reduced-motion: reduce) { .fz-kopf .tg-kopf > span:last-child::after { transition: none; } }
   .tg-mom { margin-top: var(--abstand-6); padding: var(--abstand-5) var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); font-weight: 700;
     color: var(--gold); background: linear-gradient(90deg, var(--gold-hell), color-mix(in srgb, var(--gold-hell) 50%, var(--karte)));
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-funken) 50%, transparent), 0 0 18px color-mix(in srgb, var(--gold-funken) 35%, transparent); animation: tgrein .4s ease-out; }
@@ -6725,6 +6740,35 @@ function cosOhneWeiter() {
   tippSperren();
   haptik();
   cosBlockFrei({ k: 1, jetzt: true }, x.b.bereich || "Sonstiges", titelTeile(x.b).was);
+}
+function cosZeitProjekte(d) {
+  const ix = cosModellAn() ? cosModellIndex() : null, je = {}, liste = [];
+  d.geplant.filter((r) => r.art === "block" && r.status !== "offen" && (r.p || zaehlt(r.x.b))).forEach((r) => {
+    const b = r.x.b, laeuft = r.status === "laeuft", s = r.x.s, eigen = r.p || COS_OHNE_P;
+    const min = laeuft ? Math.max(fokusMin(d.h, b), cosDrueber(b) ? cosLaufMin(b) : 0) : fokusMin(d.h, b);
+    const teile = ix ? cosBlockTeile(b, ix) : [], pro = {};
+    if (!laeuft && teile.some((t) => t.md.pid !== eigen.id)) teile.forEach((t) => {
+      pro[t.md.pid] = (pro[t.md.pid] || 0) + t.min;
+    });
+    else pro[eigen.id] = min;
+    Object.keys(pro).forEach((pid) => {
+      const p = pid === eigen.id ? eigen : cosPid(pid);
+      if (!p || !(pro[pid] > 0) && !laeuft) return;
+      const z = je[pid] || (liste.push(je[pid] = { p, farbe: cosProjektFarbe(p), name: p.name, min: 0, laeuft: false, teile: [] }), je[pid]);
+      const passt = s && s.projekt === p.name, id = passt ? s.id : p.id === COS_OHNE_P.id ? "t" + titelTeile(b).was : "";
+      let t = z.teile.find((y) => y.id === id);
+      if (!t) z.teile.push(t = { id, titel: passt ? s.titel : id && titelTeile(b).was || "ohne Aufgabe", min: 0, fertig: !!passt && s.status === "fertig", laeuft: false });
+      z.min += pro[pid];
+      t.min += pro[pid];
+      if (laeuft) z.laeuft = t.laeuft = true;
+    });
+  });
+  liste.forEach((z) => {
+    z.teile.sort((a, b) => b.min - a.min);
+    C.schritte.filter((s) => s.projekt === z.p.name && s.status === "fertig" && s.abgehakt === d.h && !z.teile.some((t) => t.id === s.id)).forEach((s) => z.teile.push({ id: s.id, titel: s.titel, min: null, fertig: true, laeuft: false }));
+    if (z.teile.length === 1 && !z.teile[0].id) z.teile = [];
+  });
+  return liste.sort((a, b) => b.min - a.min);
 }
 const COS_SPAET = 23 * 60;
 let cosBelegt = null, cosBelegtLaedt = false;
@@ -18610,6 +18654,75 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", beiAenderung: (v2) => F.blockSeit(iso, i2, v2) })
     ] });
   }
+  const Wert = ({ z: z3, e }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wert", children: [
+    z3,
+    e ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "einheit", children: " " + e }) : null
+  ] });
+  function Dauer$1({ min: min2 }) {
+    const m2 = Math.round(Number(min2) || 0);
+    return m2 >= 60 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0"), e: "h" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: m2, e: "min" });
+  }
+  const dauerAus = (t2) => /^\d{1,2}:\d\d$/.test(t2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: String(t2).replace(/^0/, ""), e: "h" }) : t2;
+  const geldFeld = (name) => /^(ausgaben|konto)/i.test(name || "");
+  function zahlText(t2, name) {
+    const s = String(t2 == null ? "" : t2);
+    if (!/^\d+$/.test(s)) return t2;
+    const z3 = s.length > 3 ? Number(s).toLocaleString("de-DE") : s;
+    return geldFeld(name) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: z3, e: "€" }) : z3;
+  }
+  const MERKER$1 = "zentrale_fokuszeit";
+  function lesen$1() {
+    try {
+      return localStorage.getItem(MERKER$1) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function merken$1(an) {
+    try {
+      localStorage.setItem(MERKER$1, an ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function Projekt$1({ z: z3 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "fz-p", style: { "--pf": z3.farbe }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fz-z", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "fz-punkt", "aria-hidden": "true" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3.name }),
+        z3.laeuft ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "läuft" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fz-min", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Dauer$1, { min: z3.min }) })
+      ] }),
+      z3.teile.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fz-z fz-t", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "fz-was", children: [
+          t2.titel,
+          t2.fertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { "aria-label": "erledigt", children: " ✓" }) : null
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fz-min", children: t2.min == null ? "–" : /* @__PURE__ */ jsxRuntimeExports.jsx(Dauer$1, { min: t2.min }) })
+      ] }, t2.id || "ohne"))
+    ] });
+  }
+  function ZeitProjekte({ d, children }) {
+    const [auf2, setAuf] = reactExports.useState(lesen$1), [, tick] = reactExports.useState(0);
+    const l2 = F.cosZeitProjekte(d), laeuft = l2.some((z3) => z3.laeuft);
+    reactExports.useEffect(() => {
+      if (!auf2 || !laeuft) return;
+      const t2 = setInterval(() => tick((n2) => n2 + 1), 3e4);
+      return () => clearInterval(t2);
+    }, [auf2, laeuft]);
+    if (!l2.length) return children;
+    const um = () => {
+      F.haptik();
+      merken$1(!auf2);
+      setAuf(!auf2);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fz-kopf" + (auf2 ? " auf" : ""), children: [
+        children,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "fz-tipp", onClick: um, "aria-expanded": auf2, "aria-label": "Zeit pro Projekt" })
+      ] }),
+      auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "fz", "aria-label": "Zeit pro Projekt", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt$1, { z: z3 }, z3.p.id)) }) : null
+    ] });
+  }
   const min = (m2) => m2 >= 60 ? Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0") + " h" : m2 + " min";
   function ZahlText({ d }) {
     const z3 = F.cosKopfZahl(d);
@@ -18784,8 +18897,10 @@ var ZentraleUI = function(exports) {
     const unverteilt = d.pz != null && d.menge > 0 && !(d.tp && d.tp.planP && F.cosPlanSumme(d.tp.planP) > 0) && d.h === F.heute() && !F.tagAlsAn() && !F.cosLaeuftEtwas(), kopie = !unverteilt && F.cosPlanKopiert(d.h);
     const leise = unverteilt && (/* @__PURE__ */ new Date()).getHours() >= 17;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(ZeitProjekte, { d, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gestern, {}),
       unverteilt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-leerzeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Heute " + d.menge + " Kästchen, noch nicht verteilt." }),
@@ -19565,22 +19680,6 @@ var ZentraleUI = function(exports) {
       ] }),
       children
     ] });
-  }
-  const Wert = ({ z: z3, e }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wert", children: [
-    z3,
-    e ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "einheit", children: " " + e }) : null
-  ] });
-  function Dauer$1({ min: min2 }) {
-    const m2 = Math.round(Number(min2) || 0);
-    return m2 >= 60 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0"), e: "h" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: m2, e: "min" });
-  }
-  const dauerAus = (t2) => /^\d{1,2}:\d\d$/.test(t2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: String(t2).replace(/^0/, ""), e: "h" }) : t2;
-  const geldFeld = (name) => /^(ausgaben|konto)/i.test(name || "");
-  function zahlText(t2, name) {
-    const s = String(t2 == null ? "" : t2);
-    if (!/^\d+$/.test(s)) return t2;
-    const z3 = s.length > 3 ? Number(s).toLocaleString("de-DE") : s;
-    return geldFeld(name) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: z3, e: "€" }) : z3;
   }
   function Pille({ text: text2, ton: ton2, leer: leer2, name }) {
     const istLeer = leer2 == null ? !text2 : leer2;
@@ -48329,7 +48428,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612291346";
+const PWA_VERSION = "202612291304";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -57855,7 +57954,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 13:46</div>
+<div id="testband">TEST 13:04</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
