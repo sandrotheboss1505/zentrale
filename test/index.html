@@ -10164,8 +10164,19 @@ function sensiOeffnen() {
 })();
 let senVorb = false;
 function senVorbereiten(an) {
+  if (!an) {
+    if ($("senLTitel")) senSacheTipp();
+    if (senRein.id) senSacheAendernSichern();
+    else if (senRein.titel.trim()) {
+      senSacheAnlegen();
+      if (senRein.titel.trim()) {
+        window.scrollTo(0, 0);
+        return;
+      }
+    }
+  }
   senVorb = !!an;
-  senReinLeer();
+  if (!an || senRein.id || !senRein.titel.trim()) senReinLeer();
   senBleibtL = null;
   senFrisch = null;
   haptik();
@@ -10712,7 +10723,11 @@ function senReinZeichnen(fokus) {
 }
 function senSacheNeu(themaId, g) {
   if (!senThemenL()) return;
+  if ($("senLTitel")) senSacheTipp();
+  const b = senRein, da = !b.id && b.titel.trim() ? { titel: b.titel, link: b.link, erkannt: b.erkannt, kapitel: b.kapitel, laenge: b.laenge } : {};
   senReinLeer(themaId, g);
+  Object.assign(senRein, da);
+  if (da.erkannt && senGruppe(da.erkannt) === g) senRein.sart = da.erkannt;
   senVorb = true;
   haptik();
   senReinZeichnen("senLTitel");
@@ -10811,11 +10826,11 @@ function senSacheAnlegen(ziel) {
   }
   const th = senThemaL(ziel || b.thema), sart = b.sart || (link ? senArtVonLink(link) : "");
   if (!sart) {
-    melden("Was ist es? Podcast, Film, Buch, Artikel oder Sonst.");
+    melden("Noch nicht gespeichert. Was ist es? Podcast, Film, Buch, Artikel oder Sonst.");
     return;
   }
   if (!th) {
-    melden("Wohin? Ein Tipp auf das Thema legt es ab.");
+    melden("Noch nicht gespeichert. Wohin? Ein Tipp auf das Thema legt es ab.");
     return;
   }
   const kapitel = sart === "Buch" ? Math.max(0, Math.round(Number(b.kapitel) || 0)) : 0, laenge = senEinheit(sart) ? Math.max(0, Math.round(Number(b.laenge) || 0)) : 0;
@@ -48314,7 +48329,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612290916";
+const PWA_VERSION = "202612290920";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -57840,7 +57855,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 09:16</div>
+<div id="testband">TEST 09:20</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
