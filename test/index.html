@@ -407,7 +407,8 @@ window.__testSpeicher = function() {
   .tag7 + .posten { border-top: 0; }
   .ci-offen { margin-left: auto; font-size: var(--schrift-mini); font-weight: 600; color: var(--checkin-offen); text-transform: none; letter-spacing: 0; }
   .ern-zeile { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--abstand-3) var(--abstand-4); padding: var(--abstand-7) var(--abstand-7) 0; font-size: var(--schrift-mini); color: var(--leise); text-align: center; }
-  .ern-zeile.oben { padding: var(--abstand-5); margin-bottom: var(--abstand-6); border-radius: var(--radius-karte); background: var(--karte); }
+  .ern-zeile.oben { justify-content: space-between; flex-wrap: nowrap; padding: 0 var(--abstand-7); margin-bottom: var(--abstand-6); text-align: left; }
+  .ern-zeile.oben .ern-knopf { padding: var(--abstand-4) 0; background: none; color: var(--akzent); white-space: nowrap; }
   .ern-knopf { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-rund); background: var(--chip); color: var(--text); font-size: var(--schrift-klein); font-weight: 600; }
   .ern-knopf:disabled { opacity: .5; }
   .ern-feld { margin-left: var(--abstand-3); font-size: var(--schrift-mini); font-weight: 600; color: var(--checkin-offen); text-transform: none; letter-spacing: 0; }
@@ -653,8 +654,10 @@ window.__testSpeicher = function() {
   .ein-bk button { width: 92px; height: 44px; font-weight: 600; color: var(--akzent); text-align: left; }
   .ein-bk button.an { text-align: right; font-weight: 700; }
   .ein-bk .ein-zahl { width: 92px; text-align: right; font-size: var(--schrift-klein); color: var(--leise); }
-  .ein-oben { display: block; width: 100%; margin: 0 0 var(--abstand-6); padding: var(--abstand-5); border-radius: var(--radius-karte); background: var(--karte); text-align: left; }
+  .ein-oben { display: block; width: 100%; margin: 0 0 var(--abstand-6); padding: var(--abstand-3); border-radius: var(--radius-karte); background: var(--karte); text-align: left; }
   .ein-oben .ein-runden { margin: 0; }
+  .ein-oben .ein-runde { gap: 0; padding: var(--abstand-2) var(--abstand-5); background: none; line-height: 1.3; }
+  .ein-oben .ein-runde b { font-size: var(--schrift-klein); }
   .ein-bk button.fertig { color: var(--gruen-text); }
   .ein-liste .ein-reihe:first-child .feld { border-top: 0; }
   .ein-reihe { transition: opacity .2s; }
@@ -727,10 +730,10 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
 .ein-runde small { font-size: var(--schrift-mini); color: var(--leise); }
 .ein-runde b { font-size: var(--schrift-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ein-runde.fertig b { color: var(--gruen-text); }
-.ein-runde.dran { background: var(--akzent-knopf); }
-.ein-runde.dran small, .ein-runde.dran b { color: var(--weiss); }
-@media (prefers-color-scheme: dark) { .ein-runde.dran { background: var(--knopf-blau-dunkel); } }
+.ein-oben .ein-runde.dran { background: color-mix(in srgb, var(--akzent) 9%, transparent); }
+.ein-runde.dran b { color: var(--akzent); }
 .ein-runde.spaeter { background: var(--frei); }
+.ein-oben .ein-runde.spaeter { background: none; }
 .ein-runde.spaeter b { color: var(--leise); font-weight: 400; }
   .ord-link { text-align: center; padding: 0 0 var(--abstand-10); }
   .ord-link button { font-size: var(--schrift-mini); color: var(--leise); padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-rund); }
@@ -43248,8 +43251,8 @@ img.ProseMirror-separator {
     if (z3 === "an") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile", children: "Erinnerungen um 11 und 21 Uhr, wenn etwas fehlt" });
     if (z3 === "gesperrt") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ern-zeile oben", children: "Mitteilungen sind aus. In den Einstellungen des iPhones bei Zentrale erlauben." });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ern-zeile oben", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z3 === "laeuft", onClick: () => A$2.ernPushAn(), children: z3 === "laeuft" ? "Einen Moment" : "Mitteilungen einschalten" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "um 11 und 21 Uhr, wenn etwas fehlt" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Mitteilung, wenn etwas fehlt" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ern-knopf", disabled: z3 === "laeuft", onClick: () => A$2.ernPushAn(), children: z3 === "laeuft" ? "Einen Moment" : "Einschalten" })
     ] });
   }
   const kurz = (f2) => (f2.name || f2.spalte).replace(" 1/10", "").replace("Konzentration", "Konz.");
@@ -48270,7 +48273,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612290607";
+const PWA_VERSION = "202612290652";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -48720,6 +48723,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
     };
   });
   laden("./sensi_mock.js", function(module, exports, require) {
+    let idNr = 0;
+    if (typeof window === "undefined") Math.random = () => (idNr++ % 1296 + 0.5) / 1296;
     exports.spotifyItems = function(startMs, titel) {
       let t = startMs;
       return titel.map((x, i) => {
@@ -49390,6 +49395,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
       return "s" + a.toString(36) + b.toString(36);
     }
     exports.standVon = standVon;
+    const warteMs = (echt) => typeof window === "undefined" ? Number(typeof process !== "undefined" && process.env.SPIEL_MS || 10) : echt;
     exports.welt = function(H, tagPlus, quelle, sensiQuelle, sensiOpt, opt) {
       const m = mock.neu(H, tagPlus, quelle, opt && opt.jetzt ? { jetzt: opt.jetzt } : null);
       const vorBloecke = {};
@@ -49490,7 +49496,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
             (aenderungen[tag] || (aenderungen[tag] = {}))[sp] = w2 == null ? null : { wert: w2, anzeige: String(w2).replace(".", ","), eintraege: liste };
           } else if (/^appSensi|^appKoerper/.test(q.fn)) {
             if (extra.alt || extra.ohneSensi || extra.ohneKoerper && /^appKoerper/.test(q.fn)) throw new Error("Unbekannte Funktion: " + q.fn);
-            await new Promise((r) => setTimeout(r, 150));
+            await new Promise((r) => setTimeout(r, warteMs(150)));
             const sp = q.fn === "appKoerperPlus" ? (q.args || [])[3] : q.fn === "appKoerperMinus" ? (q.args || [])[2] : null, tag = (q.args || [])[1];
             const alt = ((aenderungen[tag] || {})[sp] || (paket(m, H, tagPlus, aenderungen, vorBloecke).werte[tag] || {})[sp] || {}).wert;
             if (sp) sw().tageSetzen(tag, sp, sp === "Ott" ? alt === true : Number(alt) || 0);
@@ -49502,7 +49508,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
             d = { letzte: { datum: tagPlus(-1), art: "Kraft", block: "Ganzkörper A", minuten: 45 }, woche: { kraft: 1, ziel: 3 } };
           } else if (/^appChief/.test(q.fn)) {
             if ((extra.alt || extra.ohneKann) && /^appChief(Notiz|Anker)$/.test(q.fn)) throw new Error("Unbekannte Funktion: " + q.fn);
-            await new Promise((r) => setTimeout(r, 200));
+            await new Promise((r) => setTimeout(r, warteMs(200)));
             if (q.fn === "appChiefSitzungAendern" && !m.kal.events.some((e) => e.id === String(q.args[0]).split("|")[0])) {
               const [key, a, e] = q.args, min = Math.max(1, Math.floor(((e - a) / 6e4 + 15) / 30)) * 30;
               geaendert[key] = { start: uhrVon(a), gestartet: uhrVon(a), beendet: uhrVon(e), ende: uhrVon(a + min * 6e4), min, status: "gemacht" };
@@ -57793,7 +57799,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 06:07</div>
+<div id="testband">TEST 06:52</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
