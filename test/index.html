@@ -652,10 +652,8 @@ window.__testSpeicher = function() {
   .ein-bk button { width: 92px; height: 44px; font-weight: 600; color: var(--akzent); text-align: left; }
   .ein-bk button.an { text-align: right; font-weight: 700; }
   .ein-bk .ein-zahl { width: 92px; text-align: right; font-size: var(--schrift-klein); color: var(--leise); }
-  .ein-zeile { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); margin: 0 0 var(--abstand-6); padding: var(--abstand-5) var(--abstand-7);
-    border-radius: var(--radius-karte); background: var(--karte); font-size: var(--schrift-klein); color: var(--leise); }
-  .ein-knopf { flex: none; min-height: 44px; padding: 0 var(--abstand-7); border-radius: var(--radius-gross); background: var(--akzent-knopf); color: var(--weiss); font-size: var(--schrift-text); font-weight: 600; }
-  @media (prefers-color-scheme: dark) { .ein-knopf { background: var(--knopf-blau-dunkel); } }
+  .ein-oben { display: block; width: 100%; margin: 0 0 var(--abstand-6); padding: var(--abstand-5); border-radius: var(--radius-karte); background: var(--karte); text-align: left; }
+  .ein-oben .ein-runden { margin: 0; }
   .ein-bk button.fertig { color: var(--gruen-text); }
   .ein-liste .ein-reihe:first-child .feld { border-top: 0; }
   .ein-reihe { transition: opacity .2s; }
@@ -678,6 +676,8 @@ window.__testSpeicher = function() {
 .eg-kachel small { font-size: var(--schrift-mini); color: var(--leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eg-kachel b { font-size: var(--schrift-titel); font-family: var(--zahlschrift); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .eg-kachel.leer { background: var(--frei); }
+.eg-kachel.alt b { color: var(--leise); font-weight: 400; }
+.eg-kachel b small { margin-left: var(--abstand-2); font-weight: 400; }
 .eg-kachel.leer b { color: var(--leise); font-weight: 400; }
 .eg-kacheln.nur { margin-bottom: var(--abstand-4); }
 .mo-hinweis { margin-left: auto; font-size: var(--schrift-mini); font-weight: 400; color: var(--leise); }
@@ -726,6 +726,9 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
 .ein-runde small { font-size: var(--schrift-mini); color: var(--leise); }
 .ein-runde b { font-size: var(--schrift-text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ein-runde.fertig b { color: var(--gruen-text); }
+.ein-runde.dran { background: var(--akzent-knopf); }
+.ein-runde.dran small, .ein-runde.dran b { color: var(--weiss); }
+@media (prefers-color-scheme: dark) { .ein-runde.dran { background: var(--knopf-blau-dunkel); } }
 .ein-runde.spaeter { background: var(--frei); }
 .ein-runde.spaeter b { color: var(--leise); font-weight: 400; }
   .ord-link { text-align: center; padding: 0 0 var(--abstand-10); }
@@ -19542,14 +19545,15 @@ var ZentraleUI = function(exports) {
       c.name + " noch offen"
     ] });
   }
-  function Mehrfach({ f: f2, id: id2, name, w: w2, s }) {
+  function Mehrfach({ f: f2, id: id2, name, w: w2, s, runde: runde2 }) {
     const liste = (A$2.zelle(f2.spalte) || {}).eintraege || [];
     const letzter = liste[liste.length - 1];
     const jetzt = A$2.istCheckin(f2) && A$2.tagIso === A$2.heute() ? A$2.checkinFenster(liste).find((x2) => A$2.checkinMin() >= x2.von && A$2.checkinMin() < x2.bis) : null;
     const lw = jetzt ? jetzt.wert : letzter ? letzter.wert : null, ls = lw != null ? A$2.stufe(f2, lw) : 0;
     const anStil = (A$2.ton(f2, ls) || A$2.voll(f2)) + "box-shadow:inset 0 0 0 2px " + f2.farbe + ";";
     const zeit = letzter && /^\d{1,2}:\d{2}$/.test(letzter.zeit) ? letzter.zeit : "";
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: typeof w2 === "number" ? A$2.komma(w2) : "", ton: A$2.ton(f2, s) }), children: [
+    const leer2 = runde2 && jetzt && jetzt.wert == null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: typeof w2 === "number" && !leer2 ? A$2.komma(w2) : "", ton: leer2 ? "" : A$2.ton(f2, s) }), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(SkalaKnoepfe, { f: f2, an: lw, anStil, onWahl: (n2) => A$2.eintragNeu(id2, n2) }),
       A$2.istCheckin(f2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Checkin, { f: f2, liste }) : zeit ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "unter", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zuletzt", children: "zuletzt" }),
@@ -41423,10 +41427,10 @@ img.ProseMirror-separator {
   function feldLeer(f2) {
     return f2.typ === "tasks" && A$2.P.felder.some((x2) => x2.typ === "bloecke");
   }
-  function Feld({ f: f2, vorabend, name }) {
+  function Feld({ f: f2, vorabend, name, runde: runde2 }) {
     if (feldLeer(f2)) return null;
     const w2 = A$2.wertVon(f2.spalte, vorabend ? A$2.vorabendIso() : void 0), s = A$2.stufe(f2, w2), id2 = feldId(f2);
-    const p2 = { f: f2, id: id2, name: name || f2.spalte.replace(" 1/10", ""), w: w2, s, vorabend };
+    const p2 = { f: f2, id: id2, name: name || f2.spalte.replace(" 1/10", ""), w: w2, s, vorabend, runde: runde2 };
     switch (f2.typ) {
       case "skala":
         return f2.mehrfach ? /* @__PURE__ */ jsxRuntimeExports.jsx(Mehrfach, { ...p2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Skala, { ...p2 });
@@ -41860,7 +41864,7 @@ img.ProseMirror-separator {
     });
     return o;
   }
-  const lobText = (r2) => r2 === "Abends" ? "Abend drin. Gut gemacht." : "Morgen drin. Gut gemacht.";
+  const lobText = (r2) => ({ Mittags: "Mittag", Abends: "Abend" }[r2] || "Morgen") + " drin. Gut gemacht.";
   function lobBald(r2, ab2, n2) {
     setTimeout(() => {
       if (A$2.unklar() && n2 < 60) {
@@ -41891,15 +41895,20 @@ img.ProseMirror-separator {
   function rang(x2) {
     return x2.spalte === "Notiz" ? 9 : x2.tag === "gestern" ? 5 : x2.bereich === "koe" ? 3 : 1;
   }
-  function EintragZeile() {
-    const r2 = runde();
-    if (A$2.tagIso !== A$2.heute() || RUNDEN.indexOf(r2) === -1 || typeof cosLaufBlock === "function" && cosLaufBlock()) return null;
-    const n2 = blattListe().length;
-    if (!n2) return null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-zeile", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: RUNDE_NAME[r2] + ": " + (n2 === 1 ? "1 Eintrag offen" : n2 + " Einträge offen") }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ein-knopf", onClick: eintragenAuf, children: "Eintragen" })
-    ] });
+  function EintragRunden({ felder }) {
+    if (A$2.tagIso !== A$2.heute()) return null;
+    const stand2 = rundenStand(), r2 = runde(), n2 = blattListe().length;
+    if (!stand2.length) return null;
+    const ruhig = RUNDEN.indexOf(r2) === -1 || typeof cosLaufBlock === "function" && cosLaufBlock();
+    const kacheln = stand2.map((x2) => x2.name !== r2 ? x2 : n2 ? { name: x2.name, art: ruhig ? "offen" : "offen dran", text: n2 + " offen" } : { name: x2.name, art: "fertig", text: x2.haken });
+    const tipp = () => {
+      if (n2) eintragenAuf();
+      else {
+        A$2.haptik();
+        eintragenAlle(felder);
+      }
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "ein-oben", onClick: tipp, "aria-label": kacheln.map((x2) => x2.name + " " + (x2.text === "–" ? "nicht eingetragen" : x2.text.replace("✓", "eingetragen"))).join(", "), children: /* @__PURE__ */ jsxRuntimeExports.jsx(RundenKacheln, { stand: kacheln }) });
   }
   function auf$2(liste, alle2) {
     Object.assign(E, { auf: true, neu: true, zeilen: liste, alle: alle2, fertigGemeldet: alle2, iso: A$2.heute(), r: runde(), drin: {} });
@@ -41931,10 +41940,11 @@ img.ProseMirror-separator {
     const w2 = x2.tag === "gestern" ? A$2.wertVon(x2.spalte, A$2.vorabendIso()) : A$2.wertVon(x2.spalte);
     return !(w2 == null || w2 === "" || Array.isArray(w2) && !w2.length);
   };
-  function Runden() {
-    const ci2 = A$2.P.felder.filter((f2) => A$2.istCheckin(f2)), heute2 = A$2.tagIso === A$2.heute(), jetzt = heute2 ? A$2.checkinMin() : 9999;
+  function rundenStand() {
+    const ci2 = A$2.P.felder.filter((f2) => A$2.istCheckin(f2)), jetzt = A$2.tagIso === A$2.heute() ? A$2.checkinMin() : 9999;
+    if (!ci2.length) return [];
     const zwei2 = (n2) => String(n2).padStart(2, "0"), hm2 = (m2) => zwei2(Math.floor(m2 / 60) % 24) + ":" + zwei2(m2 % 60);
-    const r2 = A$2.CHECKIN.map(([name, von, bis]) => {
+    return A$2.CHECKIN.map(([name, von, bis]) => {
       let n2 = 0, letzte2 = -1;
       ci2.forEach((f2) => {
         const l2 = (A$2.zelle(f2.spalte) || {}).eintraege || [];
@@ -41944,13 +41954,22 @@ img.ProseMirror-separator {
           if (t2 >= von && t2 < bis && e.wert != null && t2 > letzte2) letzte2 = t2;
         });
       });
-      const z3 = jetzt < von ? "ab " + hm2(von) : n2 === ci2.length ? "✓" + (letzte2 >= 0 ? " " + hm2(letzte2) : "") : n2 ? n2 + " von " + ci2.length : "offen";
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ein-runde" + (n2 === ci2.length && ci2.length ? " fertig" : jetzt < von ? " spaeter" : ""), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: name }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3 })
-      ] }, name);
+      const haken = "✓" + (letzte2 >= 0 ? " " + hm2(letzte2) : "");
+      if (jetzt < von) return { name, haken, art: "spaeter", text: "ab " + hm2(von) };
+      if (n2 === ci2.length) return { name, haken, art: "fertig", text: haken };
+      if (n2) return { name, haken, art: "", text: n2 + " von " + ci2.length };
+      return jetzt < bis ? { name, haken, art: "offen", text: "offen" } : { name, haken, art: "spaeter", text: "–" };
     });
-    return ci2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-runden", children: r2 }) : null;
+  }
+  function RundenKacheln({ stand: stand2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ein-runden", children: stand2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ein-runde " + x2.art, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.name }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: x2.text })
+    ] }, x2.name)) });
+  }
+  function Runden() {
+    const stand2 = rundenStand();
+    return stand2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx(RundenKacheln, { stand: stand2 }) : null;
   }
   function zu() {
     E.auf = false;
@@ -42037,7 +42056,7 @@ img.ProseMirror-separator {
       if (x2.spalte === "drigo") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Drigo, {}) }, "drigo");
       const f2 = felder.find((y2) => y2.spalte === x2.spalte), ok2 = !o[schluessel(x2)];
       if (!f2) return null;
-      const inhalt2 = x2.spalte === "Notiz" ? /* @__PURE__ */ jsxRuntimeExports.jsx(NotizSprung, {}) : x2.tag === "gestern" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: x2.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, name: x2.name });
+      const inhalt2 = x2.spalte === "Notiz" ? /* @__PURE__ */ jsxRuntimeExports.jsx(NotizSprung, {}) : x2.tag === "gestern" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: true, name: x2.name }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, name: x2.name, runde: !E.alle });
       return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe" + (ok2 && !E.alle ? " drin" : ""), children: inhalt2 }, schluessel(x2));
     });
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ein-reihe", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) }) : null;
@@ -43250,9 +43269,13 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "eg-kacheln", onClick: auf2, "aria-label": "Eingetragen ändern", children: [
         felder.map((f2) => {
           const w2 = wertText(f2);
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer"), children: [
+          const alt = w2 && A$2.checkinFehlt(f2);
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer") + (alt ? " alt" : ""), children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: kurz(f2) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2 || "–" })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+              w2 || "–",
+              alt ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "bisher" }) : null
+            ] })
           ] }, f2.spalte);
         }),
         dg2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel", children: [
@@ -43537,7 +43560,7 @@ img.ProseMirror-separator {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
     setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
-    setz("ein", "Hinweis Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragZeile, {}, "ein")]);
+    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein")]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
     setz("notizen", "Notizen", notizK.length ? [ab2("Notizen"), ...notizK.map(teil)] : []);
@@ -48232,6 +48255,7 @@ img.ProseMirror-separator {
   }
   exports.blatt = blatt;
   exports.chiefNeu = chiefNeu;
+  exports.eintragenAuf = eintragenAuf;
   exports.fehlerZeigen = fehlerZeigen;
   exports.hat = hat;
   exports.kopf = kopf;
@@ -48245,7 +48269,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612281141";
+const PWA_VERSION = "202612290553";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -53988,6 +54012,7 @@ let standFrisch = false;
 function standFertig(paketDa, chiefDa, vorher) {
   standFrisch = paketDa && chiefDa ? true : !paketDa && !chiefDa ? vorher : false;
   if (standFrisch && P && typeof pktMelden === "function") pktMelden(heute());
+  if (standFrisch && P && typeof ernFragen === "function") setTimeout(ernFragen, 50);
 }
 let mausUnten = false, mausSpaeter = null;
 function tippt() {
@@ -56808,6 +56833,27 @@ document.addEventListener("visibilitychange", () => {
     ernBadge();
   }
 });
+const ERN_FRAGE = "zentrale_ern_frage", ERN_FRAGE_AB = { Morgens: 4 * 60, Abends: 20 * 60 };
+let ernFrageSeit = Date.now();
+function ernGeoeffnet() {
+  if (document.visibilityState === "visible") ernFrageSeit = Date.now();
+}
+document.addEventListener("visibilitychange", ernGeoeffnet);
+window.addEventListener("focus", ernGeoeffnet);
+function ernFragen() {
+  if (!ernFrageSeit || window.__frageAus || document.visibilityState !== "visible") return false;
+  const seit = ernFrageSeit, r = typeof ERN === "undefined" ? null : ERN.fenster(ernMin());
+  ernFrageSeit = 0;
+  if (!ERN_FRAGE_AB[r] || ernMin() < ERN_FRAGE_AB[r] || !checkinOffen()) return false;
+  if (ansicht !== "tag" || tagIso !== heute() || !P.werte[heute()] || plan || hwahl || blattOffen() || tippt() || mausUnten) return false;
+  if (typeof cosLaufBlock === "function" && cosLaufBlock()) return false;
+  if (tagAktiv > seit + 700) return false;
+  const merk = heute() + "|" + r;
+  if (ernLies(ERN_FRAGE) === merk) return false;
+  ernMerk(ERN_FRAGE, merk);
+  ZentraleUI.eintragenAuf();
+  return true;
+}
 const ERN_T = "zentrale_ern_t", ERN_SPIEL = typeof ZENTRALE_API === "string" && ZENTRALE_API === "spielwelt";
 let ernPush = null;
 const ernLies = (k) => {
@@ -57715,7 +57761,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:41</div>
+<div id="testband">TEST 05:53</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
