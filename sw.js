@@ -3,7 +3,7 @@
  * und offline öffnet die App trotzdem. Daten laufen nie über den Service Worker (POST an Apps Script).
  * Seit 05.12.2026 Erinnerungen: die Push Nachricht ist leer, Titel und Text holt der Service Worker mit seinem Zeichen (erinnernText). */
 const VORSILBE = 'zentrale-';
-const CACHE = VORSILBE + '202612251304';
+const CACHE = VORSILBE + '202612291116';
 const HUELLE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const NETZ_MS = 1500;
 const ERN_CACHE = VORSILBE + 'ern', ERN_KEY = 'ern.json';   // { api, t }, bleibt bei neuer Version (activate löscht nur Versionsnummern)
@@ -59,13 +59,17 @@ self.addEventListener('push', e => {
   e.waitUntil(ernText().then(d => {
     const zahl = d ? Number(d.zahl) || 0 : null;
     if (zahl != null && self.navigator.setAppBadge) { try { (zahl ? self.navigator.setAppBadge(zahl) : self.navigator.clearAppBadge()).catch(() => {}); } catch (x) { /* egal */ } }
-    return self.registration.showNotification(d ? d.titel : 'Einträge fehlen', { body: d ? d.text : 'Öffne die Zentrale', tag: 'zentrale-ern', icon: 'icon-192.png' });
+    return self.registration.showNotification(d ? d.titel : 'Einträge fehlen', { body: d ? d.text : 'Öffne die Zentrale', tag: 'zentrale-ern', icon: 'icon-192.png', data: { auf: !(d && d.titel === 'Jetzt dran') } });
   }));
 });
+/* Antippen (29.12.2026): öffnet die App gleich mit dem Blatt Eintragen (app/tag/erinnern.js, ernWunschSetzen). Bei "Jetzt dran" (Task) nur die App */
 self.addEventListener('notificationclick', e => {
+  const auf = !!(e.notification.data && e.notification.data.auf);
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const f = l.find(c => 'focus' in c);
-    return f ? f.focus() : self.clients.openWindow('./');
+    if (!f) return self.clients.openWindow(auf ? './#eintragen' : './');
+    if (auf) f.postMessage({ art: 'ernAuf' });
+    return f.focus();
   }));
 });
