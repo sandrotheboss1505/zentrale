@@ -828,13 +828,13 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .ringe-leg i { width: 7px; height: 7px; border-radius: var(--radius-rund); display: inline-block; }
   .karte.drin-karte, body.mac .karte.drin-karte { padding-top: 0; padding-bottom: 0; }
   .drin-kopf, .drin-zeile { display: flex; align-items: center; gap: var(--abstand-4); width: 100%; min-height: 44px; text-align: left; font-size: var(--schrift-text); color: var(--text); }
-  .drin-kopf { min-height: 48px; }
-  .drin-kopf span { flex: 1; font-size: var(--schrift-klein); font-weight: 600; }
-  .drin-kopf small { font-size: var(--schrift-klein); color: var(--leise); }
+  .karte.drin-karte:not(.auf) { background: none; margin-top: calc(-1 * var(--abstand-4)); margin-bottom: var(--abstand-2); }
+  .drin-kopf span { flex: 1; font-size: var(--schrift-mini); color: var(--leise); }
+  .drin-kopf small { font-size: var(--schrift-mini); color: var(--leise); }
   .drin-kopf small.fertig { color: var(--gruen-text); font-weight: 600; }
   .drin-karte i { width: 1ch; font-style: normal; text-align: center; color: var(--leise); transition: transform .2s; }
   .drin-kopf[aria-expanded="true"] i { transform: rotate(90deg); }
-  .drin-zeile { border-top: 1px solid var(--linie); }
+  .drin-zeile { font-size: var(--schrift-klein); border-top: 1px solid var(--linie); }
   .drin-zeile span { flex: 1; min-width: 0; }
   .drin-zeile b { font-family: var(--zahlschrift); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gruen-text); }
   .drin-text { padding-bottom: var(--abstand-6); font-size: var(--schrift-klein); color: var(--leise); }
@@ -42701,7 +42701,7 @@ img.ProseMirror-separator {
       offenMerken(!auf2);
       setAuf(!auf2);
     };
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte drin-karte", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte drin-karte" + (auf2 ? " auf" : ""), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "drin-kopf", onClick: um, "aria-expanded": auf2, children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Noch drin" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: n2 ? void 0 : "fertig", children: n2 ? n2 === 1 ? "1 Sache" : n2 + " Sachen" : "✓ Alles drin" }),
@@ -48273,7 +48273,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612290652";
+const PWA_VERSION = "202612290657";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -57799,7 +57799,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 06:52</div>
+<div id="testband">TEST 06:58</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 </body>
