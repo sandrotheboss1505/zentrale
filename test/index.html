@@ -48445,7 +48445,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612301140";
+const PWA_VERSION = "202612301145";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58109,7 +58109,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:40</div>
+<div id="testband">TEST 11:45</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
@@ -58139,7 +58139,7 @@ document.addEventListener("keydown", (e) => {
   };
   const mac = () => document.body.classList.contains("mac");
   const geraet = () => mac() ? "mac" : "handy";
-  let regeln = {}, zurueck = [], an = false, el = null, hier = "", alle = true, zug = false, vorher = false, weg = 0, dran = "groesse", kinder = [], blatt, rahmen, linien, ecke, knopf, phone, stil;
+  let regeln = {}, zurueck = [], an = false, el = null, hier = "", alle = true, zug = false, vorher = false, weg = 0, dran = "groesse", kinder = [], blatt, rahmen, linien, ecke, knopf, phone, stil, aussen = false;
   const holen = () => {
     try {
       regeln = JSON.parse(localStorage.getItem(PLATZ) || "{}") || {};
@@ -58275,24 +58275,25 @@ document.addEventListener("keydown", (e) => {
   }
   function kopieren(k) {
     const t = liste(), fertig = () => {
-      k.textContent = "Kopiert, jetzt in den Chat";
+      k.textContent = "Kopiert ✓";
       setTimeout(() => {
         if (an) zeichne();
       }, 2500);
     };
+    const dok = blatt.ownerDocument, zw = dok.defaultView.navigator.clipboard;
     const alt = () => {
       const f = $("textarea");
       f.value = t;
       f.style.cssText = "position:fixed;top:0;opacity:0";
       blatt.appendChild(f);
       f.select();
-      const ok = document.execCommand("copy");
+      const ok = dok.execCommand("copy");
       f.remove();
       if (ok) fertig();
       else k.textContent = "Kopieren ging nicht";
     };
     window.__feinListe = t;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fertig, alt);
+    if (zw && zw.writeText) zw.writeText(t).then(fertig, alt);
     else alt();
   }
   function kn(text, f, k, hilfe) {
@@ -58362,7 +58363,8 @@ document.addEventListener("keydown", (e) => {
     if (!an) return;
     const roll = blatt.querySelector(".fs-alle"), wo = roll ? roll.scrollTop : 0, chipsAlt = blatt.querySelector(".fs-chips"), quer = chipsAlt ? chipsAlt.scrollLeft : 0;
     blatt.textContent = "";
-    blatt.className = mac() ? "fs-mac" : "fs-handy";
+    blatt.className = aussen ? "fs-mac fs-aussen" : mac() ? "fs-mac" : "fs-handy";
+    blatt.dataset.leer = el ? "" : "1";
     const kopf = $("div", "fs-kopf"), t = $("b", "fs-titel", el ? name(el) : "Tippe an, was du ändern willst");
     kopf.appendChild(t);
     if (el) {
@@ -58384,7 +58386,7 @@ document.addEventListener("keydown", (e) => {
     }
     kopf.appendChild(kn("Fertig", () => umschalten(false), "fs-voll"));
     blatt.appendChild(kopf);
-    if (mac()) ziehbar(t);
+    if (mac() && !aussen) ziehbar(t);
     if (el) {
       const z = finde(gleiche(el)).length;
       if (z > 1) {
@@ -58401,7 +58403,7 @@ document.addEventListener("keydown", (e) => {
         blatt.appendChild(w);
       }
       const da = Object.keys(EIG).filter(passt);
-      if (mac()) {
+      if (mac() || aussen) {
         const l = $("div", "fs-alle");
         da.forEach((k) => l.appendChild(regler(k)));
         blatt.appendChild(l);
@@ -58605,7 +58607,7 @@ document.addEventListener("keydown", (e) => {
     blatt.hidden = !an;
     knopf.hidden = an;
     if (phone) phone.hidden = an;
-    blatt.dataset.oben = "1";
+    blatt.dataset.oben = "";
     anwenden();
     zeichne();
     rahmenSetzen();
@@ -58661,8 +58663,12 @@ body:not(.mac) #fsPhone,#fsPhone[hidden]{display:none}
 #fsBlatt[hidden]{display:none}
 #fsBlatt.fs-handy{left:var(--abstand-4);right:var(--abstand-4);bottom:calc(env(safe-area-inset-bottom) + var(--abstand-4))}
 #fsBlatt.fs-handy[data-oben="1"]{bottom:auto;top:calc(env(safe-area-inset-top) + var(--abstand-4))}
+#fsBlatt.fs-handy[data-leer="1"]{bottom:calc(env(safe-area-inset-bottom) + 76px)}
 #fsBlatt.fs-mac{width:400px;right:var(--abstand-8);top:var(--abstand-8);max-height:calc(100vh - 40px)}
 #fsBlatt.fs-mac[data-links="1"]{right:auto;left:var(--abstand-8)}
+#fsBlatt.fs-mac.fs-aussen{right:auto;left:calc(50% + 230px);width:360px;top:40px;max-height:calc(100vh - 80px)}
+@media (max-width:1219px) and (min-width:840px){#fsIphone{padding-right:384px;box-sizing:border-box}#fsBlatt.fs-mac.fs-aussen{left:calc(50% + 38px)}}
+#fsBlatt.fs-aussen .fs-titel{cursor:default}
 #fsBlatt .fs-kopf,#fsBlatt .fs-fuss,#fsBlatt .fs-r{display:flex;align-items:center;gap:var(--abstand-3)}
 #fsBlatt .fs-titel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fsBlatt.fs-mac .fs-titel{cursor:move;touch-action:none}
@@ -58715,6 +58721,14 @@ body:not(.mac) #fsPhone,#fsPhone[hidden]{display:none}
     knopfText();
     knopf.addEventListener("click", () => umschalten(true));
     document.body.append(rahmen, blatt, knopf);
+    try {
+      const h = window.top !== window && window.top.innerWidth >= 840 && window.frameElement.closest("#fsIphone");
+      if (h) {
+        aussen = true;
+        h.appendChild(blatt);
+      }
+    } catch (e) {
+    }
     if (window.top === window) {
       phone = $("button", "", "iPhone");
       phone.type = "button";
