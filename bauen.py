@@ -292,11 +292,12 @@ if TEST:
     vorne = lies(T, 'testseite_speicher.js') if os.path.exists(os.path.join(T, 'testseite_speicher.js')) else ''   # 25.12.2026: vor Chief und Sensi, ältere Stände haben es noch in testseite.js
     ersetze('<title>Zentrale</title>', '<title>Zentrale Test</title>' + ('\n<script>\n' + vorne + '</script>' if vorne else ''))
     ersetze('<meta name="apple-mobile-web-app-title" content="Zentrale">', '<meta name="apple-mobile-web-app-title" content="Test">')
+    fein = lies(T, 'testseite_feinstellen.js') if os.path.exists(os.path.join(T, 'testseite_feinstellen.js')) else ''   # 30.12.2026: Knopf Bearbeiten, Größe, Abstand, Farbe selbst verstellen (nur Testseite)
     # Band zeigt die Uhrzeit des Bauens, damit man sieht, welcher Stand auf der Testseite liegt
     ersetze('</body>', '''<div id="testband">TEST ''' + time.strftime('%H:%M') + '''</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
-</body>''')
+''' + ('<script>\n' + fein + '</script>\n' if fein else '') + '</body>')
     os.makedirs(ZIEL, exist_ok=True)
     io.open(os.path.join(ZIEL, 'manifest.webmanifest'), 'w', encoding='utf-8').write('''{
   "name": "Zentrale Test",

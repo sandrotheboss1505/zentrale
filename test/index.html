@@ -48417,7 +48417,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612301143";
+const PWA_VERSION = "202612301056";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -57937,8 +57937,579 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:43</div>
+<div id="testband">TEST 10:56</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
+<script>
+(function() {
+  const PLATZ = "feinstellen", TEST = !!window.__feinTest;
+  const EIG = {
+    // Reihenfolge = Reihenfolge der Regler
+    groesse: { name: "Größe", css: "zoom", e: "%", min: 50, max: 200, schritt: 5 },
+    text: { name: "Schrift", css: "font-size", e: "px", min: 9, max: 60, schritt: 1 },
+    breite: { name: "Breite", css: "width", e: "px", min: 8, schritt: 2 },
+    hoehe: { name: "Höhe", css: "height", e: "px", min: 4, schritt: 2 },
+    innen: { name: "Innenabstand", css: "padding", e: "px", min: 0, max: 60, schritt: 1 },
+    zwischen: { name: "Abstand innen", css: "gap", e: "px", min: 0, max: 60, schritt: 1 },
+    oben: { name: "Abstand oben", css: "margin-top", e: "px", min: -20, max: 80, schritt: 1 },
+    unten: { name: "Abstand unten", css: "margin-bottom", e: "px", min: -20, max: 80, schritt: 1 },
+    ecken: { name: "Ecken", css: "border-radius", e: "px", min: 0, max: 40, schritt: 1 },
+    farbe: { name: "Schriftfarbe", css: "color", wahl: ["--text", "--leise", "--titel", "--tipp", "--gruen-text", "--warnung", "--rot-loeschen", "--weiss"] },
+    flaeche: { name: "Fläche", css: "background", wahl: ["transparent", "--karte", "--chip", "--bg", "--voll"] }
+  };
+  const BUNT = ["--bereich-fw", "--bereich-projekte", "--bereich-hfbk", "--bereich-admin", "--bereich-sport", "--bereich-system", "--ring-fokus", "--ring-koerper", "--ring-kopf"];
+  const ZUSTAND = /^(an|aus|auf|zu|offen|da|aktiv|zieht|neu|fertig|voll|leer)$/;
+  const $ = (t, k, text) => {
+    const e = document.createElement(t);
+    if (k) e.className = k;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const mac = () => document.body.classList.contains("mac");
+  const geraet = () => mac() ? "mac" : "handy";
+  let regeln = {}, zurueck = [], an = false, el = null, hier = "", alle = true, zug = false, vorher = false, weg = 0, dran = "groesse", kinder = [], blatt, rahmen, linien, ecke, knopf, stil;
+  try {
+    regeln = JSON.parse(localStorage.getItem(PLATZ) || "{}") || {};
+  } catch (e) {
+    regeln = {};
+  }
+  function eine(k, v) {
+    if (k === "groesse") return "zoom:" + v / 100 + "!important";
+    if (k === "breite") return "width:" + v + "px!important;min-width:0!important;max-width:none!important;flex-grow:0!important;flex-shrink:0!important;flex-basis:auto!important";
+    if (k === "hoehe") return "height:" + v + "px!important;min-height:0!important;max-height:none!important";
+    if (EIG[k].wahl) return EIG[k].css + ":" + (v[0] === "-" ? "var(" + v + ")" : v) + "!important";
+    return EIG[k].css + ":" + v + "px!important";
+  }
+  function anwenden() {
+    if (!stil) {
+      stil = $("style");
+      stil.id = "fsRegeln";
+    }
+    document.head.appendChild(stil);
+    stil.textContent = vorher ? "" : Object.values(regeln).map((r) => "body:not(#fsx):not(#fsx)" + (r.geraet === "mac" ? ".mac " : ":not(.mac) ") + r.sel + "{" + Object.keys(r.eig).map((k) => eine(k, r.eig[k])).join(";") + (r.zeile && (r.eig.breite || r.eig.hoehe) ? ";display:inline-block!important" : "") + "}").join("\n");
+  }
+  function sichern() {
+    try {
+      localStorage.setItem(PLATZ, JSON.stringify(regeln));
+    } catch (e) {
+    }
+  }
+  const klassen = (e) => Array.from(e.classList).filter((c) => !ZUSTAND.test(c));
+  const mitKlassen = (e) => e.localName + klassen(e).map((c) => "." + CSS.escape(c)).join("");
+  function gleiche(e) {
+    let sel2 = "", x = e;
+    while (x && x !== document.body) {
+      const t = mitKlassen(x);
+      sel2 = t + (sel2 ? " > " + sel2 : "");
+      if (klassen(x).length) return sel2;
+      x = x.parentElement;
+    }
+    return "> " + sel2;
+  }
+  function genau(e) {
+    const teile = [];
+    for (let x = e; x && x !== document.body; x = x.parentElement) {
+      if (x.id && /^[A-Za-z][\w-]*$/.test(x.id) && document.querySelectorAll("#" + x.id).length === 1) {
+        teile.unshift("#" + x.id);
+        return teile.join(" > ");
+      }
+      const t = mitKlassen(x), p = x.parentElement, g = p ? Array.from(p.children) : [x];
+      teile.unshift(klassen(x).length && g.filter((y) => y.matches(t)).length === 1 ? t : x.localName + ":nth-of-type(" + (g.filter((y) => y.localName === x.localName).indexOf(x) + 1) + ")");
+    }
+    return "> " + teile.join(" > ");
+  }
+  const finde = (sel2) => {
+    try {
+      return Array.from(document.querySelectorAll("body " + sel2)).filter((x) => !blatt.contains(x));
+    } catch (e) {
+      return [];
+    }
+  };
+  const sel = () => alle ? gleiche(el) : hier;
+  const schl = (s) => geraet() + " " + s;
+  const kurz = (e) => {
+    const t = (e.textContent || "").replace(/\s+/g, " ").trim();
+    return t.length > 26 ? t.slice(0, 25) + "…" : t;
+  };
+  const eigenerText = (e) => Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim());
+  function name(e) {
+    if (e.localName === "svg") return "Grafik";
+    const t = kurz(e);
+    if (eigenerText(e) && t) return "„" + t + "“";
+    const k = e.querySelector("h1,h2,h3,.bereich"), kt = k && kurz(k);
+    return kt ? "Kasten „" + kt + "“" : t ? "Kasten „" + t + "“" : "Kasten";
+  }
+  const seite = () => {
+    const a = document.querySelector('nav button.an, nav button.aktiv, nav button[aria-current], nav button[aria-selected="true"]');
+    return a ? kurz(a) : "";
+  };
+  function wert(k) {
+    const r = regeln[schl(sel())];
+    if (r && k in r.eig) return r.eig[k];
+    if (EIG[k].wahl) return null;
+    const s = getComputedStyle(el), z = (x) => Math.round(parseFloat(x) || 0);
+    if (k === "groesse") return Math.round((parseFloat(s.zoom) || 1) * 100);
+    if (k === "breite" || k === "hoehe") {
+      const w = z(k === "breite" ? s.width : s.height), b = el.getBoundingClientRect();
+      return w || Math.round(k === "breite" ? b.width : b.height);
+    }
+    if (k === "innen") return z(s.paddingTop);
+    if (k === "zwischen") return z(s.rowGap === "normal" ? s.columnGap : s.rowGap);
+    if (k === "ecken") return z(s.borderTopLeftRadius);
+    return z(s.getPropertyValue(EIG[k].css));
+  }
+  function passt(k) {
+    if (k === "text") return eigenerText(el) || /^(input|textarea|text|tspan)$/.test(el.localName);
+    if (k === "farbe") return el.localName !== "svg";
+    if (k === "zwischen") return /flex|grid/.test(getComputedStyle(el).display) && el.children.length > 1;
+    return true;
+  }
+  function merken() {
+    if (zug) return;
+    zug = true;
+    zurueck.push(JSON.stringify(regeln));
+    if (zurueck.length > 100) zurueck.shift();
+  }
+  function setzen(k, v) {
+    const s = sel(), key = schl(s), alt = wert(k);
+    merken();
+    vorher = false;
+    const r = regeln[key] || (regeln[key] = { geraet: geraet(), sel: s, name: name(el), seite: seite(), alle, zahl: finde(gleiche(el)).length, zeile: getComputedStyle(el).display === "inline", eig: {}, war: {} });
+    if (!(k in r.eig)) r.war[k] = alt;
+    if (v === null) {
+      delete r.eig[k];
+      delete r.war[k];
+      if (!Object.keys(r.eig).length) delete regeln[key];
+    } else r.eig[k] = v;
+    anwenden();
+    sichern();
+    rahmenSetzen();
+    fussZeile();
+  }
+  const farbName = (v) => v === null || v === void 0 ? "wie bisher" : v;
+  function liste() {
+    const zeilen = Object.values(regeln).map((r, i) => i + 1 + ". " + (r.geraet === "mac" ? "Mac" : "Handy") + (r.seite ? ", " + r.seite : "") + ", " + r.name + (r.zahl > 1 ? r.alle ? " (alle " + r.zahl + " gleichen)" : " (nur dieses)" : "") + ": " + Object.keys(r.eig).map((k) => EIG[k].name + " " + (EIG[k].wahl ? farbName(r.eig[k]) : r.war[k] + " → " + r.eig[k] + " " + EIG[k].e)).join(", ") + "\n   " + r.sel);
+    return "Meine Änderungen von der Testseite" + (typeof PWA_VERSION === "string" ? " " + PWA_VERSION : "") + ", bitte übernehmen:\n" + zeilen.join("\n");
+  }
+  function kopieren(k) {
+    const t = liste(), fertig = () => {
+      k.textContent = "Kopiert, jetzt in den Chat";
+      setTimeout(() => {
+        if (an) zeichne();
+      }, 2500);
+    };
+    const alt = () => {
+      const f = $("textarea");
+      f.value = t;
+      f.style.cssText = "position:fixed;top:0;opacity:0";
+      blatt.appendChild(f);
+      f.select();
+      const ok = document.execCommand("copy");
+      f.remove();
+      if (ok) fertig();
+      else k.textContent = "Kopieren ging nicht";
+    };
+    window.__feinListe = t;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(fertig, alt);
+    else alt();
+  }
+  function kn(text, f, k, hilfe) {
+    const b = $("button", "fs-k" + (k ? " " + k : ""), text);
+    b.type = "button";
+    if (hilfe) b.setAttribute("aria-label", hilfe);
+    b.addEventListener("click", () => f(b));
+    return b;
+  }
+  function regler(k) {
+    const E = EIG[k], z = $("div", "fs-r"), geaendert = () => {
+      const r = regeln[schl(sel())];
+      return !!(r && k in r.eig);
+    };
+    const rueck = kn("↺", () => {
+      setzen(k, null);
+      zug = false;
+      zeichne();
+    }, "fs-rund", E.name + " wie vorher");
+    rueck.style.visibility = geaendert() ? "" : "hidden";
+    z.appendChild($("span", "fs-n", E.name));
+    if (E.wahl) {
+      const f = $("div", "fs-farben"), v2 = wert(k);
+      E.wahl.concat(BUNT).forEach((c) => {
+        const b = kn("", () => {
+          setzen(k, c);
+          zug = false;
+          zeichne();
+        }, "fs-f" + (v2 === c ? " fs-an" : ""), E.name + " " + c.replace(/^--/, ""));
+        b.style.background = c === "transparent" ? "linear-gradient(135deg, transparent 46%, var(--rot-loeschen) 46% 54%, transparent 54%)" : "var(" + c + ")";
+        f.appendChild(b);
+      });
+      z.append(f, rueck);
+      return z;
+    }
+    const v = wert(k), s = $("input"), zahl = $("span", "fs-z");
+    s.type = "range";
+    s.min = E.min;
+    s.step = E.schritt;
+    s.setAttribute("aria-label", E.name);
+    s.max = E.max || Math.max(k === "breite" ? Math.round(innerWidth * (mac() ? 0.6 : 1)) : 400, v * 2);
+    const zeig = (x) => {
+      zahl.textContent = x + " " + E.e;
+      rueck.style.visibility = geaendert() ? "" : "hidden";
+    };
+    s.value = v;
+    zeig(v);
+    s.dataset.k = k;
+    s.addEventListener("input", () => {
+      setzen(k, Number(s.value));
+      zeig(Number(s.value));
+    });
+    s.addEventListener("change", () => {
+      zug = false;
+    });
+    const um = (n) => () => {
+      const x = Math.min(Number(s.max), Math.max(E.min, wert(k) + n));
+      setzen(k, x);
+      zug = false;
+      s.value = x;
+      zeig(x);
+    };
+    z.append(kn("−", um(-E.schritt), "fs-rund", E.name + " kleiner"), s, kn("+", um(E.schritt), "fs-rund", E.name + " größer"), zahl, rueck);
+    return z;
+  }
+  function zeichne() {
+    if (!an) return;
+    const roll = blatt.querySelector(".fs-alle"), wo = roll ? roll.scrollTop : 0, chipsAlt = blatt.querySelector(".fs-chips"), quer = chipsAlt ? chipsAlt.scrollLeft : 0;
+    blatt.textContent = "";
+    blatt.className = mac() ? "fs-mac" : "fs-handy";
+    const kopf = $("div", "fs-kopf"), t = $("b", "fs-titel", el ? name(el) : "Tippe an, was du ändern willst");
+    kopf.appendChild(t);
+    if (el) {
+      const hoch = groesser(el);
+      const a = kn("Mehr", () => {
+        if (hoch) {
+          kinder.push(el);
+          waehle(hoch, true);
+        }
+      }, "", "Den Kasten darum wählen");
+      a.disabled = !hoch;
+      const b = kn("Weniger", () => {
+        const k = kinder.pop();
+        if (k && k.isConnected) waehle(k, true);
+        else zeichne();
+      }, "", "Zurück zum kleineren Teil");
+      b.disabled = !kinder.length;
+      kopf.append(b, a);
+    }
+    kopf.appendChild(kn("Fertig", () => umschalten(false), "fs-voll"));
+    blatt.appendChild(kopf);
+    if (mac()) ziehbar(t);
+    if (el) {
+      const z = finde(gleiche(el)).length;
+      if (z > 1) {
+        const w = $("div", "fs-wahl");
+        [["Alle " + z + " gleichen", true], ["Nur dieses", false]].forEach(([x, v]) => {
+          const b = kn(x, () => {
+            alle = v;
+            zeichne();
+            rahmenSetzen();
+          }, alle === v ? "fs-an" : "");
+          b.setAttribute("aria-pressed", alle === v);
+          w.appendChild(b);
+        });
+        blatt.appendChild(w);
+      }
+      const da = Object.keys(EIG).filter(passt);
+      if (mac()) {
+        const l = $("div", "fs-alle");
+        da.forEach((k) => l.appendChild(regler(k)));
+        blatt.appendChild(l);
+        l.scrollTop = wo;
+      } else {
+        if (!da.includes(dran)) dran = da[0];
+        const c = $("div", "fs-chips"), r = regeln[schl(sel())];
+        da.forEach((k) => c.appendChild(kn(EIG[k].name + (r && k in r.eig ? " •" : ""), () => {
+          dran = k;
+          zeichne();
+        }, dran === k ? "fs-an" : "")));
+        blatt.append(c, regler(dran));
+        c.scrollLeft = quer;
+      }
+    }
+    fussZeile();
+  }
+  function fussZeile() {
+    const alt = blatt.querySelector(".fs-fuss"), n = Object.keys(regeln).length;
+    if (alt) alt.remove();
+    if (n || zurueck.length) {
+      const f = $("div", "fs-fuss");
+      const r = kn("Zurück", rueckgaengig);
+      r.disabled = !zurueck.length;
+      const v = kn(vorher ? "Nachher" : "Vorher", () => {
+        vorher = !vorher;
+        anwenden();
+        rahmenSetzen();
+        zeichne();
+      });
+      v.disabled = !n;
+      const l = kn(weg ? "Wirklich alles?" : "Alles weg", () => {
+        if (!weg) {
+          weg = setTimeout(() => {
+            weg = 0;
+            zeichne();
+          }, 3e3);
+          zeichne();
+          return;
+        }
+        clearTimeout(weg);
+        weg = 0;
+        zug = false;
+        merken();
+        zug = false;
+        regeln = {};
+        anwenden();
+        sichern();
+        zeichne();
+        rahmenSetzen();
+      });
+      l.disabled = !n;
+      const k = kn("Kopieren (" + n + ")", kopieren, "fs-tipp");
+      k.disabled = !n;
+      f.append(r, v, l, k);
+      blatt.appendChild(f);
+    }
+  }
+  function rueckgaengig() {
+    if (!zurueck.length) return;
+    regeln = JSON.parse(zurueck.pop());
+    zug = false;
+    vorher = false;
+    anwenden();
+    sichern();
+    zeichne();
+    rahmenSetzen();
+  }
+  function ziehbar(griff) {
+    griff.addEventListener("pointerdown", (e) => {
+      const b = blatt.getBoundingClientRect(), dx = e.clientX - b.left, dy = e.clientY - b.top;
+      griff.setPointerCapture(e.pointerId);
+      griff.onpointermove = (m) => {
+        blatt.style.left = Math.min(innerWidth - 80, Math.max(0, m.clientX - dx)) + "px";
+        blatt.style.top = Math.min(innerHeight - 60, Math.max(0, m.clientY - dy)) + "px";
+        blatt.style.right = "auto";
+      };
+      griff.onpointerup = () => {
+        griff.onpointermove = null;
+      };
+    });
+  }
+  const gross = (e) => e.getBoundingClientRect();
+  function groesser(e) {
+    const a = gross(e);
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const b = gross(p);
+      if (p.parentElement !== document.body && b.width && (Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1)) return p;
+    }
+    return null;
+  }
+  function waehle(e, ohneKinder) {
+    const s = e.closest("svg");
+    el = s && !/^(text|tspan)$/.test(e.localName) ? s : e;
+    if (!ohneKinder) kinder = [];
+    hier = genau(el);
+    const r = regeln[schl(hier)];
+    alle = !(r && finde(gleiche(el)).length > 1);
+    const b = gross(el);
+    blatt.dataset.oben = !mac() && b.top + b.height / 2 > innerHeight / 2 ? "1" : "";
+    if (mac() && !blatt.style.left) blatt.dataset.links = b.right > innerWidth - 430 && b.left > 430 ? "1" : "";
+    zeichne();
+    rahmenSetzen();
+  }
+  function rahmenSetzen() {
+    linien.textContent = "";
+    ecke.hidden = !an || !el;
+    if (!an || !el) return;
+    const b = gross(el);
+    if (alle) finde(gleiche(el)).forEach((x) => {
+      if (x === el) return;
+      const c = gross(x);
+      if (!c.width || c.bottom < 0 || c.top > innerHeight) return;
+      const m2 = $("i", "fs-mit");
+      lege(m2, c);
+      linien.appendChild(m2);
+    });
+    const m = $("i", "fs-dies");
+    lege(m, b);
+    linien.appendChild(m);
+    ecke.style.left = b.right - 14 + "px";
+    ecke.style.top = b.bottom - 14 + "px";
+  }
+  const lege = (m, b) => {
+    m.style.cssText = "left:" + b.left + "px;top:" + b.top + "px;width:" + b.width + "px;height:" + b.height + "px";
+  };
+  function eckeZiehen(e) {
+    e.preventDefault();
+    const x0 = e.clientX, y0 = e.clientY, w0 = wert("breite"), h0 = wert("hoehe"), f = gross(el).width / w0 || 1;
+    let bx = false, by = false;
+    const geht = (m) => {
+      const dx = (m.clientX - x0) / f, dy = (m.clientY - y0) / f;
+      bx = bx || Math.abs(dx) > 5;
+      by = by || Math.abs(dy) > 5;
+      if (bx) setzen("breite", Math.max(8, Math.round(w0 + dx)));
+      if (by) setzen("hoehe", Math.max(4, Math.round(h0 + dy)));
+    };
+    const aus = () => {
+      ecke.onpointermove = ecke.onpointerup = ecke.onpointercancel = null;
+      zug = false;
+      zeichne();
+    };
+    ecke.setPointerCapture(e.pointerId);
+    ecke.onpointermove = geht;
+    ecke.onpointerup = ecke.onpointercancel = aus;
+  }
+  let ab = null;
+  const eigen = (e) => blatt && e.target instanceof Node && (blatt.contains(e.target) || rahmen.contains(e.target));
+  function fang(e) {
+    if (!an || eigen(e)) return;
+    if (e.type === "keydown") {
+      if (e.key === "Escape") {
+        if (el) {
+          el = null;
+          zeichne();
+          rahmenSetzen();
+        } else umschalten(false);
+      } else if ((e.metaKey || e.ctrlKey) && e.key === "z") {
+        e.preventDefault();
+        rueckgaengig();
+      } else if (e.metaKey || e.ctrlKey) return;
+      e.stopImmediatePropagation();
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (e.type === "pointerdown") ab = { x: e.clientX, y: e.clientY };
+    if (e.type === "pointercancel") ab = null;
+    if (e.type === "pointerup" && ab) {
+      const still = Math.hypot(e.clientX - ab.x, e.clientY - ab.y) < 8;
+      ab = null;
+      const z = still && document.elementFromPoint(e.clientX, e.clientY);
+      if (z && z !== document.body && z !== document.documentElement) waehle(z);
+    }
+    if (/^(click|dblclick|mousedown|contextmenu|dragstart|submit)$/.test(e.type)) e.preventDefault();
+  }
+  ["pointerdown", "pointerup", "pointercancel", "mousedown", "mouseup", "touchstart", "touchend", "click", "dblclick", "contextmenu", "dragstart", "keydown", "submit", "focusin"].forEach((t) => addEventListener(t, fang, { capture: true, passive: false }));
+  let zuletzt = "";
+  function takt() {
+    if (!an) return;
+    if (el && !el.isConnected) {
+      const n = finde(hier)[0];
+      if (n) el = n;
+      else el = null;
+      kinder = [];
+      zeichne();
+      rahmenSetzen();
+    }
+    if (el) {
+      const b = gross(el), s = [b.left, b.top, b.width, b.height].join();
+      if (s !== zuletzt) {
+        zuletzt = s;
+        if (!zug) rahmenSetzen();
+      }
+    }
+    requestAnimationFrame(takt);
+  }
+  function umschalten(x) {
+    an = x;
+    el = null;
+    kinder = [];
+    vorher = false;
+    zug = false;
+    blatt.hidden = !an;
+    knopf.hidden = an;
+    blatt.dataset.oben = "1";
+    anwenden();
+    zeichne();
+    rahmenSetzen();
+    knopfText();
+    if (an) {
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      requestAnimationFrame(takt);
+    }
+  }
+  function knopfText() {
+    const n = Object.keys(regeln).length;
+    knopf.textContent = "Bearbeiten" + (n ? " (" + n + ")" : "");
+  }
+  const CSSTEXT = `
+#fsBlatt[hidden],#fsKnopf[hidden]{display:none}
+#fsKnopf{position:fixed;left:var(--abstand-4);bottom:calc(env(safe-area-inset-bottom) + var(--abstand-10) * 2);z-index:99999;padding:var(--abstand-2) var(--abstand-5);border-radius:var(--radius-rund);font-size:var(--schrift-klein);font-weight:600;background:var(--meldung-grund);color:var(--weiss);opacity:.85}
+#fsBlatt{position:fixed;z-index:100001;background:var(--karte);color:var(--text);box-shadow:0 4px 30px rgba(0,0,0,.28);border-radius:var(--radius-karte);padding:var(--abstand-6);display:flex;flex-direction:column;gap:var(--abstand-5);font-size:var(--schrift-klein);-webkit-user-select:none;user-select:none}
+#fsBlatt[hidden]{display:none}
+#fsBlatt.fs-handy{left:var(--abstand-4);right:var(--abstand-4);bottom:calc(env(safe-area-inset-bottom) + var(--abstand-4))}
+#fsBlatt.fs-handy[data-oben="1"]{bottom:auto;top:calc(env(safe-area-inset-top) + var(--abstand-4))}
+#fsBlatt.fs-mac{width:400px;right:var(--abstand-8);top:var(--abstand-8);max-height:calc(100vh - 40px)}
+#fsBlatt.fs-mac[data-links="1"]{right:auto;left:var(--abstand-8)}
+#fsBlatt .fs-kopf,#fsBlatt .fs-fuss,#fsBlatt .fs-r{display:flex;align-items:center;gap:var(--abstand-3)}
+#fsBlatt .fs-titel{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fsBlatt.fs-mac .fs-titel{cursor:move;touch-action:none}
+#fsBlatt .fs-k{min-height:36px;padding:0 var(--abstand-5);border-radius:var(--radius-rund);background:var(--chip);color:var(--tipp);font-weight:600;font-size:var(--schrift-mini);white-space:nowrap}
+#fsBlatt .fs-k:disabled{opacity:.35}
+#fsBlatt .fs-k.fs-voll{background:var(--voll);color:var(--auf-voll)}
+#fsBlatt .fs-tipp{flex:1}
+#fsBlatt .fs-rund{width:36px;padding:0;flex:none;font-size:var(--schrift-text)}
+#fsBlatt .fs-wahl{display:flex;background:var(--chip);border-radius:var(--radius-rund);padding:var(--abstand-1)}
+#fsBlatt .fs-wahl .fs-k{flex:1;color:var(--leise);min-height:32px}
+#fsBlatt .fs-wahl .fs-an{background:var(--wahl);color:var(--text)}
+#fsBlatt .fs-chips{display:flex;gap:var(--abstand-3);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--abstand-6) * -1);padding:0 var(--abstand-6)}
+#fsBlatt .fs-chips .fs-k{flex:none}
+#fsBlatt .fs-chips .fs-an{background:var(--voll);color:var(--auf-voll)}
+#fsBlatt .fs-alle{overflow-y:auto;display:flex;flex-direction:column;gap:var(--abstand-3);min-height:0}
+#fsBlatt .fs-n{width:92px;flex:none;font-size:var(--schrift-mini);color:var(--leise)}
+#fsBlatt.fs-handy .fs-n{display:none}
+#fsBlatt .fs-z{width:52px;flex:none;text-align:right;font-size:var(--schrift-mini);font-weight:600;white-space:nowrap}
+#fsBlatt input[type=range]{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--voll);touch-action:none}
+#fsBlatt .fs-farben{flex:1;display:flex;flex-wrap:wrap;gap:var(--abstand-3)}
+#fsBlatt .fs-f{width:32px;min-height:32px;height:32px;padding:0;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+#fsBlatt .fs-f.fs-an{outline:3px solid var(--voll);outline-offset:1px}
+#fsRahmen i{position:fixed;z-index:99998;pointer-events:none;border-radius:4px;display:block}
+#fsRahmen i[hidden]{display:none}
+#fsRahmen .fs-mit{outline:1px dashed var(--voll);opacity:.7}
+#fsRahmen .fs-dies{outline:2px solid var(--voll);outline-offset:1px}
+#fsRahmen .fs-ecke{pointer-events:auto;touch-action:none;width:28px;height:28px;cursor:nwse-resize;background:radial-gradient(circle at center,var(--voll) 0 6px,#fff 6px 8px,transparent 8px)}
+`;
+  function start() {
+    const s = $("style");
+    s.textContent = CSSTEXT;
+    document.head.appendChild(s);
+    anwenden();
+    if (navigator.webdriver && !TEST) return;
+    blatt = $("div");
+    blatt.id = "fsBlatt";
+    blatt.hidden = true;
+    blatt.setAttribute("role", "dialog");
+    blatt.setAttribute("aria-label", "Bearbeiten");
+    rahmen = $("div");
+    rahmen.id = "fsRahmen";
+    linien = $("div");
+    ecke = $("i", "fs-ecke");
+    ecke.hidden = true;
+    ecke.addEventListener("pointerdown", eckeZiehen);
+    rahmen.append(linien, ecke);
+    knopf = $("button");
+    knopf.type = "button";
+    knopf.id = "fsKnopf";
+    knopfText();
+    knopf.addEventListener("click", () => umschalten(true));
+    document.body.append(rahmen, blatt, knopf);
+    addEventListener("resize", () => {
+      if (an) {
+        blatt.style.cssText = "";
+        zeichne();
+        rahmenSetzen();
+      }
+    });
+  }
+  if (document.body) start();
+  else addEventListener("DOMContentLoaded", start);
+})();
+</script>
 </body>
 </html>
