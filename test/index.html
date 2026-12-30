@@ -838,6 +838,36 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   body.mac .tag-spalten .karte:has(.skala) .zeile { min-height: 24px; }
   body.mac .tag-spalten .karte:has(.skala) .skala button { height: 28px; font-size: var(--schrift-klein); }
   body.mac .tag-spalten .karte:has(.skala) .ci-status { font-size: var(--schrift-mini); }
+  .cos-teil-b.ta { border-top: 1px solid var(--linie); padding-top: var(--abstand-5); margin-top: var(--abstand-5); }
+  .ta-g { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: var(--abstand-3); }
+  .ta-g + .ta-g { margin-top: var(--abstand-4); }
+  .ta-g > * { grid-column: 2; }
+  .ta-g > .ta-l { grid-column: 1; grid-row: 1; line-height: 30px; font-size: var(--schrift-mini); font-weight: 500; color: var(--leise); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ta-t { min-width: 0; min-height: 30px; display: flex; align-items: center; gap: var(--abstand-4); text-align: left; font-size: var(--schrift-klein); line-height: 1.25; color: var(--leise); }
+  .ta-t.unter { padding-left: var(--abstand-6); }
+  .ta-t span { flex: 1; min-width: 0; padding: var(--abstand-1) 0; overflow-wrap: anywhere; }
+  .ta-t small { flex: none; font-size: var(--schrift-mini); color: var(--leise); }
+  .ta-tage { flex: none; min-width: 2ch; text-align: right; font-size: var(--schrift-mini); font-weight: 500; color: var(--leise); font-variant-numeric: tabular-nums; }
+  .ta-t.auf { color: var(--text); font-weight: 600; }
+  .mac .ta-t:hover { color: var(--text); }
+  .ta-wohin { display: flex; flex-wrap: wrap; gap: var(--abstand-3); padding: var(--abstand-1) 0 var(--abstand-4); }
+  body:not(.mac) .ta-g > .ta-wohin { grid-column: 1 / -1; }
+  .ta-wohin button { min-height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-rund); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; color: var(--text); }
+  .ta-wohin button.an { background: var(--gold-hell); color: var(--gold); }
+  .ta-wohin button.bald { background: color-mix(in srgb, var(--dringend) 12%, var(--karte)); color: var(--dringend); }
+  .ta-mehr { flex-basis: 100%; display: flex; flex-wrap: wrap; column-gap: var(--abstand-6); }
+  .ta-wohin .ta-mehr button { padding: 0; background: none; color: var(--leise); font-weight: 500; }
+  .karte.cos-tasks-eins .cos-task { border-top: 0; padding: 0; min-height: 44px; gap: var(--abstand-4); }
+  .karte.cos-tasks-eins .cos-teil-b + .cos-tasks.cos-teil-b { border-top: 0; }
+  .karte.cos-tasks-eins button.t { min-height: 40px; text-align: left; color: var(--text); overflow-wrap: anywhere; }
+  .karte.cos-tasks-eins button.t.auf { font-weight: 600; }
+  .karte.cos-tasks-eins .cos-task-h { width: 26px; place-items: center start; }
+  .karte.cos-tasks-eins .cos-task-h span { width: 20px; height: 20px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gold) 60%, var(--karte)); }
+  .karte.cos-tasks-eins .cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--dringend) 50%, var(--karte)); }
+  .karte.cos-tasks-eins .cos-dringend > .cos-tl-h { color: var(--dringend); }
+  .karte.cos-tasks-eins .cos-tasks > .cos-eingang { flex-direction: row-reverse; gap: var(--abstand-4); border-top: 0; margin-top: 0; padding-top: 0; }
+  .karte.cos-tasks-eins .cos-eingang input { padding: 0; border-radius: 0; background: none; font-size: var(--schrift-text); }
+  .karte.cos-tasks-eins .cos-eingang button { width: 26px; border-radius: 0; background: none; text-align: left; font-size: var(--schrift-titel); font-weight: 400; color: var(--leise); }
   .ringe { display: flex; flex-direction: column; align-items: center; gap: var(--abstand-3); }
   .ringe-kreis { position: relative; display: grid; place-items: center; }
   .ringe-kreis.mit, .ringe-kreis:has(svg) { width: 168px; height: 96px; }   
@@ -1387,12 +1417,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-task-frage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--abstand-3); padding: 0 0 var(--abstand-5) 46px; font-size: var(--schrift-klein); color: var(--leise); }
   .cos-task-frage span { flex-basis: 100%; }
   .cos-task-frage button { min-height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-rund); background: var(--chip); color: var(--text); font-weight: 600; }
-  .cos-liegen .cos-task.liegen { flex-wrap: wrap; gap: var(--abstand-3); padding: var(--abstand-4) 0; }
-  .cos-liegen .cos-task.liegen .t { flex-basis: 100%; white-space: normal; }
-  .cos-liegen .cos-task-frage { padding-left: 0; }
-  .cos-liegen-b { flex: none; min-height: 36px; padding: 0 var(--abstand-4); border-radius: var(--radius-rund); background: var(--chip); font-size: var(--schrift-klein); font-weight: 600; color: var(--text); }
-  .cos-liegen-b.an { background: var(--gold-hell); color: var(--gold); }
-  .cos-liegen-fuss { display: flex; gap: var(--abstand-7); }
   .cos-link.leise { color: var(--leise); font-weight: 500; }
   .cos-vg { display: inline-block; width: 7px; height: 7px; padding: 0; border-radius: var(--radius-rund); background: var(--ring-fokus); margin-left: var(--abstand-3); vertical-align: middle; }
   .cos-tasks-eins .cos-dringend .cos-task-h span { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--dringend) 45%, var(--linie)); }
@@ -1402,9 +1426,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-tl-h { font-size: var(--schrift-mini); font-weight: 600; color: var(--leise); padding: var(--abstand-2) 0 var(--abstand-2); }
   .cos-tl-h.dringend { color: color-mix(in srgb, var(--dringend) 70%, var(--leise)); }
   .cos-teil-b + .cos-teil-b { border-top: 1px solid var(--linie); margin-top: var(--abstand-4); padding-top: var(--abstand-3); }
-  .cos-liegen-zeile { display: flex; align-items: baseline; gap: var(--abstand-4); width: 100%; min-height: 36px; text-align: left; }
-  .cos-liegen-zeile .cos-liegen-namen { flex: 1; min-width: 0; color: var(--leise); font-size: var(--schrift-klein); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cos-liegen-zeile .cos-link { padding: 0; }
   .cos-eingang { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-5); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
   .cos-eingang input { text-align: left; flex: 1; min-width: 0; min-height: 40px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); color: var(--text); border: 0; }
   .cos-eingang button { flex: none; width: 40px; min-height: 40px; border-radius: var(--radius-rund); background: var(--chip); font-weight: 600; color: var(--tipp); }
@@ -1412,7 +1433,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-tasks-eins .cos-task .cos-task-p .er-pkt { background: none; color: var(--leise); font-weight: 500; box-shadow: none; min-width: 0; }
   .cos-tasks-eins .cos-task .cos-task-p.auf .er-pkt { color: var(--gold); font-weight: 700; }
   .cos-tasks-zu b { color: var(--text); font-weight: 600; }
-  .cos-liegen-mehr { padding: 0 var(--abstand-3); }
   .cos-tasks-eins .cos-tasks > .cos-eingang:first-child { border-top: 0; margin-top: var(--abstand-3); padding-top: 0; }
   .cos-zeiten { display: flex; flex-wrap: wrap; gap: var(--abstand-3); }
   .cos-zeiten button, .cos-andere { min-height: 42px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-klein); display: inline-flex; align-items: center; gap: var(--abstand-2); }
@@ -18503,9 +18523,6 @@ var ZentraleUI = function(exports) {
     get heuteTasks() {
       return heuteTasks;
     },
-    get tasksRest() {
-      return typeof tasksRest === "undefined" ? { t: 0, l: 0 } : tasksRest;
-    },
     get fehlt() {
       return cosFehlt;
     },
@@ -18791,14 +18808,14 @@ var ZentraleUI = function(exports) {
       "--gd": (3.2 - 1.6 * q2).toFixed(2) + "s"
     };
   }
-  function Bahn$1({ d, k: k2, still }) {
+  function Bahn$1({ d, k: k2, still: still2 }) {
     if (k2.art === "leer") return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-bahn leer", role: "img", "aria-label": "Noch keine Kästchen festgelegt" });
     const B2 = F.cosBalkenFelder(d);
     if (!B2.n && !B2.nPlus) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tg-bahn leer", role: "img", "aria-label": "Noch keine Kästchen festgelegt" });
     const zk2 = F.cosKopfZahl(d), label2 = !d.menge ? "Kein Plan, " + B2.nPlus + " Kästchen ohne Plan" : zk2.gehalten + " von " + d.menge + " Kästchen geschafft, " + Math.max(0, d.menge - zk2.gehalten) + " offen" + (zk2.plus ? ", " + zk2.plus + " darüber" : "");
-    const neu2 = still ? null : bahnFxVon(d, k2, B2);
+    const neu2 = still2 ? null : bahnFxVon(d, k2, B2);
     if (neu2) bahnFx = neu2;
-    const vb2 = bahnFx && bahnFx.tag === d.h ? Date.now() - bahnFx.t : BAHN_MS, fx = !still && vb2 < BAHN_MS ? bahnFx : null;
+    const vb2 = bahnFx && bahnFx.tag === d.h ? Date.now() - bahnFx.t : BAHN_MS, fx = !still2 && vb2 < BAHN_MS ? bahnFx : null;
     const stil2 = Object.assign({ gridTemplateColumns: "repeat(" + (B2.n + B2.nPlus) + ", minmax(0, 1fr))" }, glanzStil(B2.q, fx));
     if (fx) {
       stil2["--vb"] = vb2 + "ms";
@@ -18809,7 +18826,7 @@ var ZentraleUI = function(exports) {
     B2.gruppen.concat(B2.plus).forEach((gr, gi2) => gr.felder.forEach((z3, j) => {
       const alt = fx && fx.wachs && fx.proj ? Math.max(0, Math.min(30, (fx.proj[z3.pid || gr.p.id] || 0) - z3.ab)) : z3.m, waechst = alt !== z3.m;
       const erstPlus = gr.plus && gi2 === B2.gruppen.length && B2.n > 0;
-      const kl2 = "tg-fz" + (gr.plus ? " plus" : "") + (j === 0 ? " erst" : "") + (j === gr.felder.length - 1 ? " letzt" : "") + (j === 0 && gi2 > 0 ? erstPlus ? " luecke" : " gruppe" : "") + (z3.lauf && !still ? " lauf" : "");
+      const kl2 = "tg-fz" + (gr.plus ? " plus" : "") + (j === 0 ? " erst" : "") + (j === gr.felder.length - 1 ? " letzt" : "") + (j === 0 && gi2 > 0 ? erstPlus ? " luecke" : " gruppe" : "") + (z3.lauf && !still2 ? " lauf" : "");
       const fs = { width: pz$1(z3.m / 30), "--i": (i2 * 0.1).toFixed(2) + "s" };
       if (waechst) fs["--von"] = pz$1(alt / 30);
       zellen.push(
@@ -41572,7 +41589,7 @@ img.ProseMirror-separator {
       a ? /* @__PURE__ */ jsxRuntimeExports.jsx(MacListe, { l: l2, anz }) : null
     ] });
   }
-  function Zeile$5({ zeit, titel: titel2, unter: unter2, rechts }) {
+  function Zeile$6({ zeit, titel: titel2, unter: unter2, rechts }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "termin", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: zeit }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "was", children: [
@@ -41584,12 +41601,12 @@ img.ProseMirror-separator {
   }
   function Termine({ f: f2, id: id2, name, s }) {
     const t2 = A$2.P.termine[A$2.tagIso] || [];
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$5, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$6, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
   }
   function Tasks$1({ f: f2, id: id2, name, s }) {
     const t2 = (A$2.zelle(f2.spalte) || {}).tasks || [];
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Zeile$5,
+      Zeile$6,
       {
         zeit: x2.zeit,
         titel: x2.titel,
@@ -42615,6 +42632,43 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M12 21a6 6 0 0 1-6-6" })
     ] });
   }
+  function Wohin({ t: t2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ta-wohin", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: () => F.alleHeute(t2.ref), children: "Heute" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "bald", onClick: () => F.alleDringend(t2.ref), children: "Muss bald" }),
+      t2.morgen ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.alleMorgen(t2.ref), children: "Morgen" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ta-mehr", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.alleAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: "Erledigt" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen draus" }),
+        F.taskFrage(t2) ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.taskKleiner(t2.ref), children: "Kleiner machen" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.taskStreichen(t2.ref), children: "Streichen" })
+      ] })
+    ] });
+  }
+  function Tage$1({ t: t2 }) {
+    const n2 = F.alleAlt(t2), txt = "liegt seit " + n2 + (n2 === 1 ? " Tag" : " Tagen");
+    return n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { className: "ta-tage", title: txt, "aria-label": txt, children: n2 }) : null;
+  }
+  function Zeile$5({ t: t2, auf: auf2 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "ta-t" + (auf2 ? " auf" : "") + (t2.unter ? " unter" : ""), onClick: () => F.alleTippen(t2.ref), "aria-expanded": auf2, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.titel }),
+        t2.morgen ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "morgen" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Tage$1, { t: t2 })
+      ] }),
+      auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wohin, { t: t2 }) : null
+    ] });
+  }
+  function TasksAlle() {
+    const g = da("alleGruppen") ? F.alleGruppen() : null;
+    if (!g) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil-b ta", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tipp", children: "Alle Tasks kommen gleich." }) });
+    if (!g.length) return null;
+    const offen2 = F.alleOffenRef();
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil-b ta", children: g.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ta-g", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "ta-l", title: x2.liste, children: x2.liste }),
+      x2.tasks.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$5, { t: t2, auf: t2.ref === offen2 }, t2.ref))
+    ] }, x2.liste)) });
+  }
   function Vortag({ iso }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks-k", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-ab gold", "data-s": "tasks", children: "Tasks" }) }),
@@ -42623,6 +42677,10 @@ img.ProseMirror-separator {
   }
   const neuRegel = () => da("taskNeu") && F.taskNeu();
   const ruhe = () => da("taskRuhe") && F.taskRuhe();
+  const still = () => ruhe() && da("alleAlt");
+  function Titel({ t: t2, wer, auf: auf2, tippbar, children }) {
+    return tippbar ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "t" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(wer), "aria-expanded": !!auf2, children }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "t", children });
+  }
   function StufenAlt({ t: t2, wer }) {
     const st = t2.stufe || 1;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -42656,7 +42714,8 @@ img.ProseMirror-separator {
         ] }) : null,
         t2.an ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leise", children: "Heute angefangen" }) : null,
         typeof wer === "number" ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTaskWann(wer), children: "Uhrzeit" }) : null,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Doch größer: Kästchen draus" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosTaskKOeffnen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Doch größer: Kästchen draus" }),
+        da("alleZurueck") ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.alleZurueck(t2.ref), children: "Zurücklegen" }) : null
       ] })
     ] });
   }
@@ -42669,40 +42728,6 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.taskStreichen(t2.ref), children: "Streichen" })
     ] });
   }
-  function Liegen() {
-    const l2 = da("liegenSichtbar") ? F.liegenSichtbar() : null;
-    if (!l2 || A$2.tagIso !== A$2.heute()) return null;
-    const neu2 = da("liegenAuf");
-    if (neu2 && !F.liegenAuf()) {
-      return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-teil-b cos-liegen zu", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "cos-liegen-zeile", onClick: () => F.liegenUmschalten(), children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-tl-h", children: "Von gestern" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-liegen-namen", children: l2.map((t2) => t2.titel).join(", ") }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "cos-link", children: "ansehen" })
-      ] }) });
-    }
-    const zeige = neu2 ? l2.slice(0, 1) : l2, mehr2 = !neu2 || !da("liegenMehr") || F.liegenMehr();
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-teil-b cos-liegen", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tl-h", children: "Von gestern" + (neu2 && l2.length > 1 ? " · 1 von " + l2.length : "") }),
-      zeige.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task liegen", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
-            t2.titel,
-            /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · " + F.cosDatum(t2.due) })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b an", onClick: () => F.liegenHeute(t2.ref), children: "Heute" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b", onClick: () => F.liegenSpaeter(t2.ref), children: "Später" }),
-          neu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-liegen-b", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen" }),
-          neu2 && !mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link cos-liegen-mehr", onClick: () => F.liegenMehrUmschalten(), children: "mehr" }) : null
-        ] }),
-        mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Frage$1, { t: t2 }) : null,
-        neu2 && mehr2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-liegen-fuss", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenKaestchen(t2.ref), "aria-label": "Kästchen draus: " + t2.titel, children: "Kästchen draus" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenAlleZurueck(), children: "Alle zurück" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-link leise", onClick: () => F.liegenUmschalten(), children: "zu" })
-        ] }) : null
-      ] }, t2.ref))
-    ] });
-  }
   function Eingang() {
     if (!ruhe() || A$2.tagIso !== A$2.heute()) return null;
     const los = (e) => {
@@ -42711,7 +42736,7 @@ img.ProseMirror-separator {
       if (F.taskEingang(i2.value)) {
         i2.value = "";
         entwurfWeg("eingang");
-      }
+      } else i2.focus();
     };
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "cos-eingang", onSubmit: los, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Merkfeld, { name: "eingang", id: "cosEingang", placeholder: da("tasksImKaestchen") && F.tasksImKaestchen() ? "Einfall? Landet im Eingang" : "Neuer Task", "aria-label": "Neuer Task" }),
@@ -42745,14 +42770,14 @@ img.ProseMirror-separator {
     let gefragt = false;
     const zeilen2 = ht.map((t2, i2) => ({ t: t2, i: i2, z: zeiten2[t2.ref] || "" })).sort((a, b) => (a.z || "99").localeCompare(b.z || "99")).map((x2) => {
       const st = x2.t.stufe || 1, auf2 = vorher && Z$2.stufeOffenCos === x2.t.ref;
-      const pkt = vorher ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(x2.i), "aria-label": "Stufe: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st + (sn && sn.ref === x2.t.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(x2.t) }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: x2.t });
+      const pkt = still() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Tage$1, { t: x2.t }) : vorher ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(x2.i), "aria-label": "Stufe: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + st + (sn && sn.ref === x2.t.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(x2.t) }) }) : /* @__PURE__ */ jsxRuntimeExports.jsx(AltPill, { t: x2.t });
       const wann = !ruhe() || x2.z ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-z" + (x2.z ? " an" : ""), onClick: () => F.cosTaskWann(x2.i), children: x2.z || "Wann?" }) : null;
       const frage = !gefragt && da("taskFrage") && F.taskFrage(x2.t);
       if (frage) gefragt = true;
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.heuteAbhaken(x2.i), "aria-label": "Abhaken: " + x2.t.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(Titel, { t: x2.t, wer: x2.i, auf: auf2, tippbar: still() && vorher, children: [
             x2.t.titel,
             x2.t.d ? /* @__PURE__ */ jsxRuntimeExports.jsx(Flamme, {}) : null,
             x2.t.v && ruhe() ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "cos-vg", title: "am Vorabend vorgenommen", "aria-label": "am Vorabend vorgenommen" }) : null
@@ -42780,20 +42805,16 @@ img.ProseMirror-separator {
         return /* @__PURE__ */ jsxRuntimeExports.jsxs(React$2.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "cos-task", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-h", onClick: () => F.dringendAbhaken(t2.ref), "aria-label": "Abhaken: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", {}) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(Titel, { t: t2, wer: t2.ref, auf: auf2, tippbar: still(), children: [
               t2.titel,
               t2.alt >= K.ALT_TAGE && !ruhe() ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: " · seit " + t2.alt + " Tagen" }) : null
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(t2.ref), "aria-label": "Stufe: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1) + (sn && sn.ref === t2.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(t2) }) })
+            still() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Tage$1, { t: t2 }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "cos-task-p" + (auf2 ? " auf" : ""), onClick: () => F.cosTaskStufeAuf(t2.ref), "aria-label": "Stufe: " + t2.titel, children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "er-pkt s" + (t2.stufe || 1) + (sn && sn.ref === t2.ref && Date.now() - sn.t < 2e3 ? " neu" : ""), children: "+" + F.offenPunkte(t2) }) })
           ] }),
           auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Stufen, { t: t2, wer: t2.ref }) : null
         ] }, t2.ref);
       })
     ] });
-  }
-  function Rest() {
-    const r2 = Z$2.tasksRest, n2 = r2.t + r2.l;
-    return n2 > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-leer cos-tasks-rest", children: n2 + (n2 === 1 ? " weiterer" : " weitere") + " in Google Tasks" }) : null;
   }
   function Kopf$3({ zu: zu2 }) {
     const ht = Z$2.heuteTasks || [], dr = da("dringendSichtbar") && F.dringendSichtbar() || [], lg2 = da("liegenSichtbar") && F.liegenSichtbar() || [];
@@ -42810,7 +42831,7 @@ img.ProseMirror-separator {
     const k2 = stand2 + "|" + zug();
     if (vortag || A$2.tagIso < A$2.heute()) return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte cos-tasks-eins", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "cos-tasks", id: "cosTasksBox", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, {}, k2) }) });
     const zu2 = da("tasksKarteZu") ? F.tasksKarteZu() : false;
-    const mitTeilen = !zu2 && (da("dringendSichtbar") && (F.dringendSichtbar() || []).length || da("liegenSichtbar") && (F.liegenSichtbar() || []).length);
+    const mitTeilen = !zu2;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte cos-tasks-eins", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Kopf$3, { zu: zu2 }),
       zu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Dringend$1, {}, "d" + k2),
@@ -42818,8 +42839,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx(Innen$1, { zu: zu2, mitTeilen: !!mitTeilen }, k2),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Eingang, {})
       ] }),
-      zu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Liegen, {}, "l" + k2),
-      zu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Rest, {})
+      zu2 ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(TasksAlle, {}, "a" + k2)
     ] });
   }
   const MERKER = "zentrale_nochdrin";
@@ -43283,7 +43303,7 @@ img.ProseMirror-separator {
       window.addEventListener("pointermove", bewegen);
       window.addEventListener("pointerup", ende);
       window.addEventListener("pointercancel", ende);
-      window.addEventListener("touchmove", still, { passive: false });
+      window.addEventListener("touchmove", still2, { passive: false });
       A$2.haptik();
       requestAnimationFrame(rollen);
     };
@@ -43315,7 +43335,7 @@ img.ProseMirror-separator {
       window.addEventListener("pointerup", weg2);
       window.addEventListener("pointercancel", weg2);
     };
-    const still = (e) => {
+    const still2 = (e) => {
       if (zieh.current) e.preventDefault();
     };
     const bewegen = (e) => {
@@ -43341,7 +43361,7 @@ img.ProseMirror-separator {
       window.removeEventListener("pointermove", bewegen);
       window.removeEventListener("pointerup", ende);
       window.removeEventListener("pointercancel", ende);
-      window.removeEventListener("touchmove", still);
+      window.removeEventListener("touchmove", still2);
     };
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: kasten2, className: "ord-gruppe" + (klasse ? " " + klasse : ""), children: werte.map((sp, i2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ord-spalte mac-spalte", "data-ord-spalte": i2, children: [
       sp.map((e) => e.inhalt ? (
@@ -48425,7 +48445,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612301130";
+const PWA_VERSION = "202612301133";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -49563,6 +49583,34 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
         // seit 29.11.2026: dringend (Rang d), alt gibt schon +1
         { ref: "P/t5", titel: "Geschenk für Mama", liste: "Privat", alt: 0, stufe: 1, d: 1 }
       ]);
+      if (opt && opt.vieleTasks) {
+        listen.unshift({ id: "E", titel: "Eingang" });
+        listen.push({ id: "F", titel: "FW" }, { id: "H", titel: "HFBK" });
+        [
+          ["E", "Eingang", "Idee Titelschrift notieren"],
+          ["E", "Eingang", "Adapter für Monitor kaufen"],
+          ["L", "Admin", "Krankenkasse Bescheinigung anfordern"],
+          ["L", "Admin", "Kontoauszüge für Steuer sammeln"],
+          ["L", "Admin", "Handyvertrag kündigen"],
+          ["P", "Privat", "Zahnarzt Termin machen"],
+          ["P", "Privat", "Winterreifen"],
+          ["P", "Privat", "Luis wegen Wochenende schreiben"],
+          ["P", "Privat", "Paket zur Post bringen"],
+          ["F", "FW", "Kamerafrau wegen Test zurückrufen"],
+          ["F", "FW", "Förderantrag Anhang als PDF exportieren"],
+          ["F", "FW", "Motivliste an Szenenbild schicken und fragen, wann die Begehung sein kann"],
+          ["H", "HFBK", "Raum für Sichtung buchen"],
+          ["H", "HFBK", "Semesterbeitrag überweisen"]
+        ].forEach((x, i) => {
+          const t = { ref: x[0] + "/v" + i, titel: x[2], liste: x[1], alt: [1, 4, 16, 6, 23, 31, 38, 2, 0, 3, 8, 5, 12, 1][i], stufe: 1 };
+          if (x[1] === "Eingang") vorrat.unshift(t);
+          else {
+            const k = vorrat.map((y) => y.liste).lastIndexOf(x[1]);
+            vorrat.splice(k < 0 ? vorrat.length : k + 1, 0, t);
+          }
+        });
+        vorrat.sort((a, b) => listen.findIndex((l) => l.titel === a.liste) - listen.findIndex((l) => l.titel === b.liste));
+      }
       let liegen = tagPlus ? [
         { ref: "L/t6", titel: "Mail ans Finanzamt", liste: "Admin", alt: 5, stufe: 2, due: tagPlus(-1), n: 3 },
         { ref: "P/t7", titel: "Pfandflaschen wegbringen", liste: "Privat", alt: 1, stufe: 1, due: tagPlus(-2) }
@@ -53653,7 +53701,7 @@ function koePaket_(iso, sig) {
     if (!welt) {
       const iso = teile["./spieldaten.js"].isoVon, j = /* @__PURE__ */ new Date();
       if (iso(j) >= "2026-12-01" && j.getHours() < 4) j.setDate(j.getDate() - 1);
-      welt = teile["./spieldaten.js"].welt(iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)), CHIEF, SENSI, void 0, { raster: true, projekt: true, punkte: true });
+      welt = teile["./spieldaten.js"].welt(iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)), CHIEF, SENSI, void 0, { raster: true, projekt: true, punkte: true, vieleTasks: true });
       teile["./spieldaten.js"].modulSpiel(welt, iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)));
       teile["./spieldaten.js"].rueckblickSpiel(welt, iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)));
       if (/[?&]szene=plus\b/.test(location.search)) plusSzene(welt, iso(new Date(Date.now() - 3 * 36e5)));
@@ -55522,6 +55570,7 @@ function tasksVorladen(erzwingen) {
   tasksVorratZeit = Date.now();
   return taskKette.then(() => server("appTasksWahl", !!erzwingen)).then((d) => {
     tasksVorratSetzen(d);
+    if (!hwahl) inRuhe(heuteNeu);
     return tasksVorrat;
   }).catch(() => tasksVorrat);
 }
@@ -56343,43 +56392,6 @@ function erledigtUmschalten() {
   haptik();
   heuteNeu();
 }
-let liegenAufTag = "";
-function liegenAuf() {
-  return liegenAufTag === heute();
-}
-function liegenUmschalten() {
-  liegenAufTag = liegenAuf() ? "" : heute();
-  liegenMehrAn = false;
-  haptik();
-  heuteNeu();
-}
-let liegenMehrAn = false;
-function liegenMehr() {
-  return liegenMehrAn;
-}
-function liegenMehrUmschalten() {
-  liegenMehrAn = !liegenMehrAn;
-  haptik();
-  heuteNeu();
-}
-function liegenAlleZurueck() {
-  const l = (liegenTasks || []).slice();
-  if (!l.length) return;
-  liegenTasks = [];
-  liegenAufTag = "";
-  merken({ art: "liegenalle", tag: tagIso, l, name: "Alle zurück in die Liste" });
-  haptik();
-  melden("Alle zurück in die Liste. Zählt nicht als verschoben.");
-  heuteNeu();
-  taskReihe("appHeuteSetzen", [[], l.map((t) => t.ref), heute(), true]).catch(() => {
-  });
-}
-function liegenAlleZurueckWeg(a) {
-  liegenTasks = (a.l || []).concat((liegenTasks || []).filter((x) => !(a.l || []).some((y) => y.ref === x.ref)));
-  zeichnen();
-  (a.l || []).forEach((t) => taskReihe("appTaskFaellig", [t.ref, t.due || "", false]).catch(() => {
-  }));
-}
 function heuteSetzenEhrlich(x, vorher) {
   if (x.t !== heute() || !x.weg.length || !taskRuhe()) return taskReihe("appHeuteSetzen", [x.dazu, x.weg, x.t]);
   const vg = (r) => (vorher || []).some((t) => t.ref === r && t.v);
@@ -56420,28 +56432,6 @@ function liegenHeute(ref) {
     heuteNeu();
   }).catch(() => {
   });
-}
-function liegenSpaeter(ref) {
-  const t = liegenFinden(ref);
-  if (!t) return;
-  liegenRaus(ref);
-  merken({ art: "liegen", tag: tagIso, t, name: "Später: " + t.titel });
-  [tasksVorrat && tasksVorrat.tasks].forEach((l) => (l || []).forEach((x) => {
-    if (x.ref === ref) x.n = (x.n || 0) + 1;
-  }));
-  haptik();
-  melden("Zurück in die Liste. Oben geht Rückgängig.");
-  heuteNeu();
-  taskReihe("appHeuteSetzen", [[], [ref], heute()]).catch(() => {
-  });
-}
-function liegenKaestchen(ref) {
-  const t = liegenFinden(ref);
-  if (!t || typeof cosTaskKOeffnen !== "function") return;
-  if (typeof cosTaskKFinden === "function" && !cosTaskKFinden(ref)) {
-    (tasksVorrat && tasksVorrat.tasks || []).push(t);
-  }
-  cosTaskKOeffnen(ref);
 }
 function liegenZurueck(a) {
   heuteTasks = (heuteTasks || []).filter((x) => x.ref !== a.t.ref);
@@ -56589,6 +56579,178 @@ function langeSichtbar() {
   if (!taskRuhe()) return [];
   langeLaden();
   return langeTasks || [];
+}
+let alleOffen = "";
+function alleTippen(ref) {
+  alleOffen = alleOffen === ref ? "" : ref;
+  haptik();
+  heuteNeu();
+}
+function alleOffenRef() {
+  return alleOffen;
+}
+function alleSichtbar() {
+  const lg = liegenTasks || [], vr = tasksVorrat && tasksVorrat.tasks;
+  if (!vr && !lg.length) return null;
+  const oben = new Set((heuteTasks || []).concat(dringendSichtbar() || []).map((t) => t.ref));
+  const due = {}, mo = new Set(tasksMorgenZahl() ? tasksMorgen.t.map((t) => t.ref) : []);
+  lg.forEach((t) => {
+    due[t.ref] = t.due || "";
+  });
+  const da = new Set((vr || []).map((t) => t.ref));
+  return ohneErledigte(lg.filter((t) => !da.has(t.ref)).concat(vr || [])).filter((t) => !oben.has(t.ref)).map((t) => Object.assign({}, t, { due: due[t.ref] || "", morgen: mo.has(t.ref) }));
+}
+function alleAlt(t) {
+  return Math.max(0, Math.round(t.alt || 0));
+}
+function alleNachAlter(tasks) {
+  const b = [];
+  tasks.forEach((t) => {
+    if (t.unter && b.length) b[b.length - 1].push(t);
+    else b.push([t]);
+  });
+  return [].concat(...b.sort((x, y) => alleAlt(y[0]) - alleAlt(x[0])));
+}
+function alleGruppen() {
+  const l = alleSichtbar();
+  if (!l) return null;
+  const g = [];
+  l.forEach((t) => {
+    const n = t.liste || "Eingang";
+    let x = g.find((y) => y.liste === n);
+    if (!x) g.push(x = { liste: n, tasks: [] });
+    x.tasks.push(t);
+  });
+  g.forEach((x) => {
+    x.tasks = alleNachAlter(x.tasks);
+    x.alt = Math.max(...x.tasks.map(alleAlt));
+  });
+  return g.sort((a, b) => b.alt - a.alt);
+}
+function alleFinden(ref) {
+  return (alleSichtbar() || []).find((t) => t.ref === ref);
+}
+function alleSauber(t) {
+  const x = Object.assign({}, t);
+  delete x.morgen;
+  if (!x.due) delete x.due;
+  return x;
+}
+function alleMerken(name, aend, dr, vorher) {
+  merken({ art: "heutewahl", tag: tagIso, aend, vorher, stufen: [], dr: dr || null, name });
+}
+function morgenRaus(ref) {
+  if (tasksMorgen && tasksMorgen.t) tasksMorgen.t = tasksMorgen.t.filter((t) => t.ref !== ref);
+}
+function morgenDazu(t) {
+  const m = tagPlus(heute(), 1);
+  if (!tasksMorgen || tasksMorgen.tag !== m || !tasksMorgen.t) tasksMorgen = { tag: m, t: [] };
+  if (!tasksMorgen.t.some((x) => x.ref === t.ref)) tasksMorgen.t.push({ ref: t.ref, titel: t.titel });
+}
+function alleHeute(ref) {
+  const t = alleFinden(ref);
+  if (!t || tippGesperrt()) return;
+  if ((heuteTasks || []).length >= heuteMax()) {
+    haptik();
+    melden("Heute ist voll. Erst einen abhaken oder zurücklegen.");
+    return;
+  }
+  tippSperren();
+  alleOffen = "";
+  if (liegenFinden(ref)) {
+    liegenHeute(ref);
+    return;
+  }
+  const vorher = (heuteTasks || []).slice();
+  heuteTasks = vorher.concat([Object.assign(alleSauber(t), { v: 0 })]);
+  morgenRaus(ref);
+  alleMerken("Heute: " + t.titel, [{ t: heute(), dazu: [ref], weg: [] }], null, vorher);
+  haptik();
+  heuteNeu();
+  taskReihe("appHeuteSetzen", [[ref], [], heute()]).then((l) => {
+    heuteTasks = l || heuteTasks;
+    heuteNeu();
+  }).catch(() => {
+  });
+}
+function alleDringend(ref) {
+  const t = alleFinden(ref) || (heuteTasks || []).find((x) => x.ref === ref);
+  if (!t || tippGesperrt()) return;
+  const vorher = (dringendTasks || []).map((x) => x.ref);
+  if (vorher.indexOf(ref) >= 0) return;
+  if (vorher.length >= dringendMax()) {
+    haptik();
+    melden("Muss bald ist voll, höchstens " + dringendMax() + ". Erst einen abhaken oder zurücklegen.");
+    return;
+  }
+  tippSperren();
+  alleOffen = "";
+  if (tasksVorrat && tasksVorrat.tasks && !tasksVorrat.tasks.some((x) => x.ref === ref)) tasksVorrat.tasks.push(alleSauber(t));
+  const neu = vorher.concat([ref]);
+  dringendLokal(neu);
+  alleMerken("Muss bald: " + t.titel, [], vorher, (heuteTasks || []).slice());
+  haptik();
+  heuteNeu();
+  taskReihe("appTaskDringend", [neu]).catch(() => {
+  });
+}
+function alleMorgen(ref) {
+  const t = alleFinden(ref);
+  if (!t || tippGesperrt()) return;
+  tippSperren();
+  alleOffen = "";
+  if (tasksMorgenZahl() >= HEUTE_MAX && !t.morgen) {
+    haptik();
+    melden("Morgen ist voll, höchstens " + HEUTE_MAX + ".");
+    return;
+  }
+  morgenDazu(t);
+  if (liegenFinden(ref)) {
+    taskFesterTag(ref);
+    return;
+  }
+  const m = tagPlus(heute(), 1);
+  alleMerken("Morgen: " + t.titel, [{ t: m, dazu: [ref], weg: [] }], null, (heuteTasks || []).slice());
+  haptik();
+  heuteNeu();
+  melden("Steht für morgen fest. Wie vorgenommen gibt +1.");
+  taskReihe("appHeuteSetzen", [[ref], [], m]).catch(() => {
+  });
+}
+function alleZurueck(ref) {
+  const inHeute = (heuteTasks || []).find((x) => x.ref === ref), dr = (dringendTasks || []).map((x) => x.ref), t = inHeute || (dringendTasks || []).find((x) => x.ref === ref);
+  if (!t || tippGesperrt()) return;
+  tippSperren();
+  if (cosStufeOffen === ref) cosStufeOffen = null;
+  if (tasksVorrat && tasksVorrat.tasks && !tasksVorrat.tasks.some((x) => x.ref === ref)) tasksVorrat.tasks.unshift(alleSauber(t));
+  const vorher = (heuteTasks || []).slice(), name = "Zurückgelegt: " + t.titel;
+  if (inHeute) {
+    const x = { t: heute(), dazu: [], weg: [ref] };
+    heuteTasks = vorher.filter((y) => y.ref !== ref);
+    alleMerken(name, [x], null, vorher);
+    haptik();
+    heuteNeu();
+    heuteSetzenEhrlich(x, vorher).then((l) => {
+      heuteTasks = l || heuteTasks;
+      heuteNeu();
+    }).catch(() => {
+    });
+    return;
+  }
+  const neu = dr.filter((r) => r !== ref);
+  dringendLokal(neu);
+  alleMerken(name, [], dr, vorher);
+  haptik();
+  heuteNeu();
+  taskReihe("appTaskDringend", [neu]).catch(() => {
+  });
+}
+function alleAbhaken(ref) {
+  const t = alleFinden(ref);
+  if (!t || tippGesperrt()) return;
+  alleOffen = "";
+  heuteTasks = (heuteTasks || []).concat([Object.assign(alleSauber(t), { v: 0, ausAlle: 1 })]);
+  heuteAbhaken(heuteTasks.length - 1);
 }
 let plan = null;
 function planOeffnen(nach) {
@@ -57330,7 +57492,7 @@ function rueckgaengig() {
     zeichnen();
   } else if (a.art === "heuteab") {
     heuteTasks = heuteTasks || [];
-    heuteTasks.splice(Math.min(a.i, heuteTasks.length), 0, a.t);
+    if (!a.t.ausAlle) heuteTasks.splice(Math.min(a.i, heuteTasks.length), 0, a.t);
     const tf = P.felder.find((x2) => x2.typ === "tasks"), w = P.werte[heute()];
     const x = tf && w && w[tf.spalte];
     if (x && x.tasks) {
@@ -57361,6 +57523,9 @@ function rueckgaengig() {
     nacheinander("appHeuteZurueck", a.t.ref);
   } else if (a.art === "heutewahl") {
     heuteTasks = a.vorher;
+    (a.aend || []).forEach((x) => {
+      if (x.t !== heute()) (x.dazu || []).forEach(morgenRaus);
+    });
     if (a.dr) {
       dringendLokal(a.dr);
       taskReihe("appTaskDringend", [a.dr]).catch(() => {
@@ -57385,9 +57550,8 @@ function rueckgaengig() {
     zeichnen();
     server("appTaskLoeschen", a.ref).then(twFrisch).catch((e) => melden(e.message || String(e)));
   } else if (a.art === "liegen") {
+    morgenRaus(a.t.ref);
     liegenZurueck(a);
-  } else if (a.art === "liegenalle") {
-    liegenAlleZurueckWeg(a);
   } else if (a.art === "taskangef") {
     taskAngefangenZurueck(a);
   } else if (a.art === "taskname") {
@@ -57945,7 +58109,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:30</div>
+<div id="testband">TEST 11:33</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
