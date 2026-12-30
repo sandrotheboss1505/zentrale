@@ -1671,16 +1671,15 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .tg-fz.gruppe { margin-left: var(--abstand-2); }
   .tg-fz.luecke { margin-left: var(--abstand-4); }
   .tg-fz.plus { background: color-mix(in srgb, var(--pf) 12%, var(--karte)); box-shadow: inset 0 0 0 1.5px var(--gold-funken); }
-  .tg-bahn.ganz .tg-fz.plus { background: color-mix(in srgb, var(--pf) 12%, var(--karte)); }
-  .tg-bahn.ganz .tg-fz.plus .tg-ffuell { background: var(--pf); }
   .tg-fz.plus .tg-ffuell { box-shadow: inset 0 0 0 1.5px var(--gold-funken); }
   .tg-kopf .tg-mehr { margin-left: var(--abstand-3); padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-rund); font-style: normal; font-weight: 700;
     color: var(--halb); background: color-mix(in srgb, var(--gold-funken) 22%, var(--karte)); }
   .tg-ffuell { position: absolute; left: 0; top: 0; bottom: 0; overflow: hidden; border-radius: inherit; background: var(--pf);
     filter: saturate(var(--sat)) brightness(var(--hell)); }
   .tg-ffuell.an { box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--gold-funken) var(--ga), transparent); }
-  .tg-bahn.ganz .tg-fz { background: color-mix(in srgb, var(--gold-funken) 25%, var(--karte)); }
-  .tg-bahn.ganz .tg-ffuell { background: linear-gradient(90deg, var(--gold-glanz-1), var(--gold-glanz-2), var(--gold-glanz-1)); }
+  .tg-bahn.ganz { border-radius: var(--radius-klein); background: color-mix(in srgb, var(--gold-funken) 40%, var(--karte)); box-shadow: 0 0 var(--gb) var(--gs) color-mix(in srgb, var(--gold-funken) var(--ga), transparent); }
+  .tg-bahn.ganz .tg-fz { box-shadow: 0 0 0 1.5px var(--gold-funken); }
+  .tg-bahn.ganz .tg-ffuell { box-shadow: none; }
   .tg-fglanz { position: absolute; top: 0; bottom: 0; left: 0; width: 60%; transform: translateX(-120%);
     background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--weiss) var(--gl), transparent), transparent);
     animation: tgfglanz var(--gd) ease-in-out var(--i) infinite; }
@@ -1693,6 +1692,22 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .tg-fz.lauf { box-shadow: 0 0 0 1px var(--pf), 0 0 8px var(--pf); animation: tgflauf 1.6s ease-in-out infinite; }
   @keyframes tgflauf { 50% { box-shadow: 0 0 0 1px var(--pf), 0 0 2px color-mix(in srgb, var(--pf) 40%, transparent); } }
   @media (prefers-reduced-motion: reduce) { .tg-fglanz { display: none; } .tg-bahn.stoss .tg-ffuell.wachs { animation: none; } .tg-fz.lauf { animation: none; } }
+  .fz-kopf { position: relative; }
+  .fz-kopf .tg-kopf > span:last-child::after { content: "›"; display: inline-block; width: 1ch; margin-left: var(--abstand-3); text-align: center; color: var(--leise); transition: transform .2s; }
+  .fz-kopf.auf .tg-kopf > span:last-child::after { transform: rotate(90deg); }
+  .fz-tipp { position: absolute; inset: calc(-1 * var(--abstand-4)); padding: 0; background: none; border-radius: var(--radius-gross); }
+  .fz { display: flex; flex-direction: column; gap: var(--abstand-5); margin: var(--abstand-7) 0 0; padding: 0; list-style: none; }
+  .fz-p { display: flex; flex-direction: column; gap: var(--abstand-2); }
+  .fz-z { display: flex; align-items: baseline; gap: var(--abstand-4); font-size: var(--schrift-klein); }
+  .fz-z b { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .fz-z small { font-size: var(--schrift-mini); color: var(--leise); }
+  .fz-punkt { flex: none; align-self: center; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--pf); }
+  .fz-min { flex: none; margin-left: auto; font-family: var(--zahlschrift); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fz-t { padding-left: var(--abstand-7); font-size: var(--schrift-mini); color: var(--leise); }
+  .fz-t .fz-min { font-weight: 400; }
+  .fz-was { min-width: 0; overflow-wrap: anywhere; }
+  .fz-was em { font-style: normal; color: var(--gruen-text); }
+  @media (prefers-reduced-motion: reduce) { .fz-kopf .tg-kopf > span:last-child::after { transition: none; } }
   .tg-mom { margin-top: var(--abstand-6); padding: var(--abstand-5) var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); font-weight: 700;
     color: var(--gold); background: linear-gradient(90deg, var(--gold-hell), color-mix(in srgb, var(--gold-hell) 50%, var(--karte)));
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-funken) 50%, transparent), 0 0 18px color-mix(in srgb, var(--gold-funken) 35%, transparent); animation: tgrein .4s ease-out; }
@@ -3240,7 +3255,7 @@ function cosTermine() {
     cosBelegt.liste.forEach((x) => {
       if (x.art !== "termin") return;
       const s = minVon(x.a), e = minVon(x.e);
-      out.push({ s, e: e > s ? e : 24 * 60, t: titel[s] || "Termin" });
+      out.push({ s, e: e > s ? e : 24 * 60, t: x.titel || titel[s] || "Termin" });
     });
   } else roh.forEach((t) => {
     if (/^\d{1,2}:\d{2}/.test(t.zeit)) {
@@ -6706,6 +6721,35 @@ function cosOhneWeiter() {
   haptik();
   cosBlockFrei({ k: 1, jetzt: true }, x.b.bereich || "Sonstiges", titelTeile(x.b).was);
 }
+function cosZeitProjekte(d) {
+  const ix = cosModellAn() ? cosModellIndex() : null, je = {}, liste = [];
+  d.geplant.filter((r) => r.art === "block" && r.status !== "offen" && (r.p || zaehlt(r.x.b))).forEach((r) => {
+    const b = r.x.b, laeuft = r.status === "laeuft", s = r.x.s, eigen = r.p || COS_OHNE_P;
+    const min = laeuft ? Math.max(fokusMin(d.h, b), cosDrueber(b) ? cosLaufMin(b) : 0) : fokusMin(d.h, b);
+    const teile = ix ? cosBlockTeile(b, ix) : [], pro = {};
+    if (!laeuft && teile.some((t) => t.md.pid !== eigen.id)) teile.forEach((t) => {
+      pro[t.md.pid] = (pro[t.md.pid] || 0) + t.min;
+    });
+    else pro[eigen.id] = min;
+    Object.keys(pro).forEach((pid) => {
+      const p = pid === eigen.id ? eigen : cosPid(pid);
+      if (!p || !(pro[pid] > 0) && !laeuft) return;
+      const z = je[pid] || (liste.push(je[pid] = { p, farbe: cosProjektFarbe(p), name: p.name, min: 0, laeuft: false, teile: [] }), je[pid]);
+      const passt = s && s.projekt === p.name, id = passt ? s.id : p.id === COS_OHNE_P.id ? "t" + titelTeile(b).was : "";
+      let t = z.teile.find((y) => y.id === id);
+      if (!t) z.teile.push(t = { id, titel: passt ? s.titel : id && titelTeile(b).was || "ohne Aufgabe", min: 0, fertig: !!passt && s.status === "fertig", laeuft: false });
+      z.min += pro[pid];
+      t.min += pro[pid];
+      if (laeuft) z.laeuft = t.laeuft = true;
+    });
+  });
+  liste.forEach((z) => {
+    z.teile.sort((a, b) => b.min - a.min);
+    C.schritte.filter((s) => s.projekt === z.p.name && s.status === "fertig" && s.abgehakt === d.h && !z.teile.some((t) => t.id === s.id)).forEach((s) => z.teile.push({ id: s.id, titel: s.titel, min: null, fertig: true, laeuft: false }));
+    if (z.teile.length === 1 && !z.teile[0].id) z.teile = [];
+  });
+  return liste.sort((a, b) => b.min - a.min);
+}
 const COS_SPAET = 23 * 60;
 let cosBelegt = null, cosBelegtLaedt = false;
 let cosWannAuf = null;
@@ -9053,7 +9097,6 @@ function cosMorgenReiheVon(iso) {
   .sen-thk-spur .neu { animation: ciein .4s ease-out; }
   .sen-thk-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--abstand-1); min-height: 64px; margin-bottom: var(--abstand-6);
     border-radius: var(--radius-karte); border: 1px dashed var(--linie); color: var(--sen); font-size: var(--schrift-klein); font-weight: 600; }
-  .sen-thk-leer.zu { border-style: dotted; color: var(--leise); font-weight: 400; }
   .sen-thk-leer small { color: var(--leise); }
   #senKlein > .sen-klein { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--abstand-6); overflow: visible; }
   .sen-klein.mac { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--abstand-6) var(--abstand-10); overflow: visible; }
@@ -10465,7 +10508,7 @@ function senSatzWeg(schluessel) {
 function senThemaNeu(name) {
   const t = senThemenL();
   if (!t) return;
-  const frei = t.aktiv.length + (t.gesperrt || []).length < t.max;
+  const frei = t.aktiv.length < t.max;
   senBlattAuf({ art: "themaneu", name: name || "", leitfrage: "", status: frei ? "aktiv" : "parkplatz", leicht: false, frei, fokus: "senTName" });
 }
 function senThemaSetzen(k, v) {
@@ -10522,32 +10565,40 @@ function senThemaSichern() {
     Object.assign(x.aktiv.find((y) => y.id === t.id) || {}, neu);
   });
 }
+function senThemaRein(t, x) {
+  t.parkplatz = t.parkplatz.filter((y) => y.id !== x.id);
+  t.ruht = t.ruht.filter((y) => y.id !== x.id);
+  t.aktiv.push({ id: x.id, name: x.name, leitfrage: x.leitfrage || "", leicht: false, schritt: "", saisonAb: tagIso, saisonBis: "", rueckblick: false, spur: [], werke: [], liste: senListeLeer() });
+}
+function senNaechstesWaehlen(eben) {
+  const t = senThemenL();
+  if (t && t.parkplatz.concat(t.ruht).some((x) => x.id !== eben)) senBlattAuf({ art: "parkplatz", idee: "", eben });
+  else melden("Der Platz ist frei.");
+}
 function senThemaStatus(id, status) {
   const t = senThemenL();
   if (!t) return;
   const alle = t.aktiv.concat(t.parkplatz, t.ruht), x = alle.find((y) => y.id === id);
   if (!x) return;
-  const zu = (t.gesperrt || []).filter((y) => y.id !== id).length;
-  if (status === "aktiv" && t.aktiv.length + zu >= t.max) {
-    melden(t.aktiv.length >= t.max ? "Drei Themen laufen schon. Tauschen geht im Rückblick." : "Der Platz bleibt bis zum Rückblick frei.");
+  if (status === "aktiv" && t.aktiv.length >= t.max) {
+    melden("Drei Themen laufen schon. Lass erst eins ruhen.");
     return;
   }
-  const warAktiv = t.aktiv.find((y) => y.id === id);
+  const frei = status === "ruht" && t.aktiv.some((y) => y.id === id);
   const offen2 = senB && senB.art === "parkplatz" ? senB : null;
-  if (senB && !offen2) senBlattZu();
+  if (senB && (!offen2 || offen2.eben && status === "aktiv")) senBlattZu();
   haptik();
-  melden("„" + x.name + "“ " + { aktiv: "ist jetzt ein Thema.", parkplatz: "steht auf dem Parkplatz.", ruht: "ruht. Der Platz bleibt bis zum Rückblick frei.", weg: "entfernt." }[status]);
+  if (!frei) melden("„" + x.name + "“ " + { aktiv: "ist jetzt ein Thema.", parkplatz: "steht auf dem Parkplatz.", ruht: "ruht.", weg: "entfernt." }[status]);
   senThemaRuf("appSensiThema", "status", { id, status }, status === "weg" ? "Entfernt: " + x.name : "Thema: " + x.name, (th) => {
     th.aktiv = th.aktiv.filter((y) => y.id !== id);
     th.parkplatz = th.parkplatz.filter((y) => y.id !== id);
     th.ruht = th.ruht.filter((y) => y.id !== id);
-    th.gesperrt = (th.gesperrt || []).filter((y) => y.id !== id);
-    if (warAktiv && status !== "aktiv" && warAktiv.saisonBis > tagIso) th.gesperrt.push({ id, name: x.name, bis: warAktiv.saisonBis });
     if (status === "ruht") th.ruht.push({ id, name: x.name, leitfrage: x.leitfrage || "" });
-    if (status === "aktiv") th.aktiv.push({ id, name: x.name, leitfrage: x.leitfrage || "", leicht: false, schritt: "", saisonAb: tagIso, saisonBis: "", rueckblick: false, spur: [], werke: [], liste: senListeLeer() });
+    if (status === "aktiv") senThemaRein(th, x);
     else if (status === "parkplatz") th.parkplatz.push({ id, name: x.name, leitfrage: x.leitfrage || "" });
   });
-  if (offen2) senBlattZeichnen();
+  if (frei) senNaechstesWaehlen(id);
+  else if (senB && senB === offen2) senBlattZeichnen();
 }
 function senParkplatz() {
   if (senThemenL()) senBlattAuf({ art: "parkplatz", idee: "" });
@@ -10583,7 +10634,7 @@ function senRueckblickSenden() {
   const b = senB, th = senThemenL(), t = b && senThemaL(b.id);
   if (!b || b.art !== "rueckblick" || !t) return;
   senFelderLesen(b, SEN_RUECK_FELDER);
-  const wahl = b.entscheid, rein = th.parkplatz.concat(th.ruht).find((x) => x.id === b.rein);
+  const wahl = b.entscheid, rein = wahl === "tausch" ? th.parkplatz.concat(th.ruht).find((x) => x.id === b.rein) : null;
   if (wahl === "tausch" && !rein) {
     melden("Welches Thema kommt dafür rein?");
     return;
@@ -10591,7 +10642,7 @@ function senRueckblickSenden() {
   const satz = String(b.satz || "").replace(/\s+/g, " ").trim(), ergebnis = String(b.ergebnis || "").trim(), key = senSchluesselNeu("rb");
   senBlattZu();
   haptik();
-  melden(wahl === "weiter" ? "„" + t.name + "“ geht weiter." : wahl === "ruht" ? "„" + t.name + "“ ruht." : "„" + rein.name + "“ ist jetzt dran.");
+  if (wahl !== "ruht") melden(wahl === "weiter" ? "„" + t.name + "“ geht weiter." : "„" + rein.name + "“ ist jetzt dran.");
   senThemaRuf("appSensiThema", "rueckblick", { id: t.id, satz, ergebnis, entscheid: wahl, rein: rein ? rein.id : "", schluessel: key }, "Rückblick: " + t.name, (x) => {
     const ich = x.aktiv.find((y) => y.id === t.id);
     if (!ich) return;
@@ -10603,12 +10654,9 @@ function senRueckblickSenden() {
     }
     x.aktiv = x.aktiv.filter((y) => y !== ich);
     x.ruht.push({ id: ich.id, name: ich.name, leitfrage: ich.leitfrage });
-    if (rein) {
-      x.parkplatz = x.parkplatz.filter((y) => y.id !== rein.id);
-      x.ruht = x.ruht.filter((y) => y.id !== rein.id);
-      x.aktiv.push({ id: rein.id, name: rein.name, leitfrage: rein.leitfrage || "", leicht: false, schritt: "", saisonAb: tagIso, saisonBis: "", rueckblick: false, spur: [], werke: [], liste: senListeLeer() });
-    }
+    if (rein) senThemaRein(x, rein);
   });
+  if (wahl === "ruht") senNaechstesWaehlen(t.id);
 }
 function senListeLeer() {
   return { oben: null, weitere: false, vorne: [], spaeter: [], fertig: [], anzahlFertig: 0, alt: [], heute: false };
@@ -18590,6 +18638,75 @@ var ZentraleUI = function(exports) {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", beiAenderung: (v2) => F.blockSeit(iso, i2, v2) })
     ] });
   }
+  const Wert = ({ z: z3, e }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wert", children: [
+    z3,
+    e ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "einheit", children: " " + e }) : null
+  ] });
+  function Dauer$1({ min: min2 }) {
+    const m2 = Math.round(Number(min2) || 0);
+    return m2 >= 60 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0"), e: "h" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: m2, e: "min" });
+  }
+  const dauerAus = (t2) => /^\d{1,2}:\d\d$/.test(t2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: String(t2).replace(/^0/, ""), e: "h" }) : t2;
+  const geldFeld = (name) => /^(ausgaben|konto)/i.test(name || "");
+  function zahlText(t2, name) {
+    const s = String(t2 == null ? "" : t2);
+    if (!/^\d+$/.test(s)) return t2;
+    const z3 = s.length > 3 ? Number(s).toLocaleString("de-DE") : s;
+    return geldFeld(name) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: z3, e: "€" }) : z3;
+  }
+  const MERKER$1 = "zentrale_fokuszeit";
+  function lesen$1() {
+    try {
+      return localStorage.getItem(MERKER$1) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function merken$1(an) {
+    try {
+      localStorage.setItem(MERKER$1, an ? "1" : "0");
+    } catch (e) {
+    }
+  }
+  function Projekt$1({ z: z3 }) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "fz-p", style: { "--pf": z3.farbe }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fz-z", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "fz-punkt", "aria-hidden": "true" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3.name }),
+        z3.laeuft ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "läuft" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fz-min", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Dauer$1, { min: z3.min }) })
+      ] }),
+      z3.teile.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fz-z fz-t", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "fz-was", children: [
+          t2.titel,
+          t2.fertig ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { "aria-label": "erledigt", children: " ✓" }) : null
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fz-min", children: t2.min == null ? "–" : /* @__PURE__ */ jsxRuntimeExports.jsx(Dauer$1, { min: t2.min }) })
+      ] }, t2.id || "ohne"))
+    ] });
+  }
+  function ZeitProjekte({ d, children }) {
+    const [auf2, setAuf] = reactExports.useState(lesen$1), [, tick] = reactExports.useState(0);
+    const l2 = F.cosZeitProjekte(d), laeuft = l2.some((z3) => z3.laeuft);
+    reactExports.useEffect(() => {
+      if (!auf2 || !laeuft) return;
+      const t2 = setInterval(() => tick((n2) => n2 + 1), 3e4);
+      return () => clearInterval(t2);
+    }, [auf2, laeuft]);
+    if (!l2.length) return children;
+    const um = () => {
+      F.haptik();
+      merken$1(!auf2);
+      setAuf(!auf2);
+    };
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fz-kopf" + (auf2 ? " auf" : ""), children: [
+        children,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "fz-tipp", onClick: um, "aria-expanded": auf2, "aria-label": "Zeit pro Projekt" })
+      ] }),
+      auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "fz", "aria-label": "Zeit pro Projekt", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Projekt$1, { z: z3 }, z3.p.id)) }) : null
+    ] });
+  }
   const min = (m2) => m2 >= 60 ? Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0") + " h" : m2 + " min";
   function ZahlText({ d }) {
     const z3 = F.cosKopfZahl(d);
@@ -18764,8 +18881,10 @@ var ZentraleUI = function(exports) {
     const unverteilt = d.pz != null && d.menge > 0 && !(d.tp && d.tp.planP && F.cosPlanSumme(d.tp.planP) > 0) && d.h === F.heute() && !F.tagAlsAn() && !F.cosLaeuftEtwas(), kopie = !unverteilt && F.cosPlanKopiert(d.h);
     const leise = unverteilt && (/* @__PURE__ */ new Date()).getHours() >= 17;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(ZeitProjekte, { d, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zahl$3, { d, k: k2 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Bahn$1, { d, k: k2 })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gestern, {}),
       unverteilt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tg-leerzeile", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Heute " + d.menge + " Kästchen, noch nicht verteilt." }),
@@ -19024,12 +19143,12 @@ var ZentraleUI = function(exports) {
     ] });
   }
   function NaechsterTermin() {
-    const jm = A$2.tagJm(), t2 = (A$2.P && A$2.P.termine && A$2.P.termine[A$2.heute()] || []).filter((x2) => x2.zeit && A$2.minVon(x2.zeit) > jm).sort((a, b) => A$2.minVon(a.zeit) - A$2.minVon(b.zeit))[0];
+    const jm = A$2.tagJm(), t2 = F.cosTermine().find((x2) => x2.s > jm);
     if (!t2) return null;
-    const n2 = A$2.minVon(t2.zeit) - jm;
+    const n2 = t2.s - jm;
     if (n2 > 180) return null;
-    const wann = n2 < 60 ? "in " + n2 + " min" : "um " + t2.zeit;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-termin", children: "dann " + t2.titel + ", " + wann });
+    const wann = n2 < 60 ? "in " + n2 + " min" : "um " + F.cosUhr(t2.s);
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "jz-termin", children: "dann " + t2.t + ", " + wann });
   }
   function AltFrage() {
     const a = Z$2.altFrage, b = a && F.bloeckeVon(A$2.heute()).find((x2) => x2.key === a.key);
@@ -19545,22 +19664,6 @@ var ZentraleUI = function(exports) {
       ] }),
       children
     ] });
-  }
-  const Wert = ({ z: z3, e }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "wert", children: [
-    z3,
-    e ? /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "einheit", children: " " + e }) : null
-  ] });
-  function Dauer$1({ min: min2 }) {
-    const m2 = Math.round(Number(min2) || 0);
-    return m2 >= 60 ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: Math.floor(m2 / 60) + ":" + String(m2 % 60).padStart(2, "0"), e: "h" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: m2, e: "min" });
-  }
-  const dauerAus = (t2) => /^\d{1,2}:\d\d$/.test(t2) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: String(t2).replace(/^0/, ""), e: "h" }) : t2;
-  const geldFeld = (name) => /^(ausgaben|konto)/i.test(name || "");
-  function zahlText(t2, name) {
-    const s = String(t2 == null ? "" : t2);
-    if (!/^\d+$/.test(s)) return t2;
-    const z3 = s.length > 3 ? Number(s).toLocaleString("de-DE") : s;
-    return geldFeld(name) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Wert, { z: z3, e: "€" }) : z3;
   }
   function Pille({ text: text2, ton: ton2, leer: leer2, name }) {
     const istLeer = leer2 == null ? !text2 : leer2;
@@ -43648,7 +43751,7 @@ img.ProseMirror-separator {
   }
   const KURZ = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
   const LANG$1 = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-  const datum$2 = (iso) => Number(iso.slice(8, 10)) + "." + Number(iso.slice(5, 7)) + ".";
+  const datum$1 = (iso) => Number(iso.slice(8, 10)) + "." + Number(iso.slice(5, 7)) + ".";
   const mehr = (n2, eins, viele2) => n2 + " " + (n2 === 1 ? eins : viele2);
   const siebenAb = (mo) => [0, 1, 2, 3, 4, 5, 6].map((i2) => A$2.tagPlus(mo, i2));
   const summe = (l2) => l2.reduce((a, b) => a + b, 0);
@@ -43682,7 +43785,7 @@ img.ProseMirror-separator {
     return l2;
   }
   const kw = (mo) => "KW " + F.cosKwVon(mo);
-  const spanne$1 = (mo) => "Mo " + datum$2(mo) + " bis So " + datum$2(A$2.tagPlus(mo, 6));
+  const spanne$1 = (mo) => "Mo " + datum$1(mo) + " bis So " + datum$1(A$2.tagPlus(mo, 6));
   function kaestchenTag(iso) {
     const out = [];
     F.bloeckeVon(iso).slice().sort((a, b) => a.start.localeCompare(b.start)).forEach((b) => {
@@ -43764,7 +43867,7 @@ img.ProseMirror-separator {
     return tage2.map((iso, i2) => ({
       iso,
       kurz: KURZ[i2],
-      datum: datum$2(iso),
+      datum: datum$1(iso),
       vb: text("Vb", iso),
       wert: gross ? tageswert(gross, iso) : null,
       worte: zeilen(text("Notiz", iso)).concat(zeilen(text("Gedanken", iso))),
@@ -46084,10 +46187,6 @@ img.ProseMirror-separator {
     ] });
   }
   const themenDa = (d) => !!d.themen;
-  const datum$1 = (iso) => {
-    const t2 = String(iso || "").split("-");
-    return t2.length === 3 ? Number(t2[2]) + "." + Number(t2[1]) + "." : "";
-  };
   const farbe = (id2) => "sen-f" + S.farbe(id2);
   const Haken$1 = () => /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "sen-zeichen", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M5 12.5l4.5 4.5L19 7.5" }) });
   const Los = () => /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "sen-zeichen voll", viewBox: "0 0 24 24", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M8 5.5v13l11-6.5z" }) });
@@ -46215,16 +46314,7 @@ img.ProseMirror-separator {
       fr ? null : /* @__PURE__ */ jsxRuntimeExports.jsx(Bleibt, { t: t2, offen: offen2 })
     ] });
   }
-  function Plaetze({ t: t2, neu: neu2 }) {
-    const zu2 = t2.gesperrt || [], frei = t2.aktiv.length + zu2.length < t2.max;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      zu2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thk-leer zu", children: [
-        "Platz frei ab " + datum$1(x2.bis),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: x2.name + " ruht" })
-      ] }, x2.id)),
-      frei && neu2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leer", onClick: () => S.themaNeu(), children: "+ Thema" }) : null
-    ] });
-  }
+  const Plaetze = ({ t: t2 }) => t2.aktiv.length < t2.max ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "sen-thk-leer", onClick: () => S.themaNeu(), children: "+ Thema" }) : null;
   function Themen({ d }) {
     const t2 = d.themen;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-themen", id: "senThemen", children: [
@@ -46358,7 +46448,7 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx(Rein, { t: t2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-thks", children: [
         t2.aktiv.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Karte, { t: x2 }, x2.id)),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Plaetze, { t: t2, neu: true })
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Plaetze, { t: t2 })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sen-park", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", style: { "--kf": "var(--sen)" }, children: [
@@ -46664,7 +46754,7 @@ img.ProseMirror-separator {
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-feld sen-chips", children: chip$1(b.leicht, "Das leichte Thema", () => S.themaSetzen("leicht", !b.leicht), "l") }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-aktionen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "weg", onClick: () => S.themaStatus(t2.id, "ruht"), children: "Ruhen lassen" }) }),
-        t2.rueckblick ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Die Saison läuft bis " + datum(t2.saisonBis) + ". Dann kommt der Rückblick: weiter, ruhen oder tauschen. Ruht es vorher, bleibt der Platz bis dahin frei." })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Ruht es, ist der Platz sofort frei für das nächste." })
       ] });
     }
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -46689,11 +46779,11 @@ img.ProseMirror-separator {
     ] });
   }
   function Parkplatz(b) {
-    const t2 = S.themen(), frei = t2.aktiv.length < t2.max;
-    const zeile = (x2, ruht) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zeile sen-th-pz", children: [
+    const t2 = S.themen(), frei = t2.aktiv.length < t2.max, ruht = t2.ruht.filter((x2) => x2.id !== b.eben), eben = b.eben && t2.ruht.find((x2) => x2.id === b.eben);
+    const zeile = (x2, ruht2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-zeile sen-th-pz", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "t", children: [
         x2.name,
-        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: ruht ? "ruht" : x2.leitfrage || "wartet" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: ruht2 ? "ruht" : x2.leitfrage || "wartet" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "sen-chips klein", children: [
         frei ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.themaStatus(x2.id, "aktiv"), children: "Jetzt" }) : null,
@@ -46701,16 +46791,16 @@ img.ProseMirror-separator {
       ] })
     ] }, x2.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: "Parkplatz", links: "Fertig" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bk$2, { titel: b.eben ? "Was ist jetzt dran?" : "Parkplatz", links: b.eben ? "Später" : "Fertig" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-feld sen-such", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("input", { id: "senTIdee", type: "text", autoComplete: "off", placeholder: "Neue Idee parken", defaultValue: b.idee || "", onKeyDown: enter$1(() => S.parken()) }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => S.parken(), children: "Parken" })
       ] }),
-      t2.parkplatz.length || t2.ruht.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-liste", children: [
+      t2.parkplatz.length || ruht.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sen-liste", children: [
         t2.parkplatz.map((x2) => zeile(x2, false)),
-        t2.ruht.map((x2) => zeile(x2, true))
+        ruht.map((x2) => zeile(x2, true))
       ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: "Noch leer. Hier wartet alles, was dich auch interessiert, ohne zu drängen." }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: frei ? "Ein Platz ist frei: mit Jetzt wird eine Idee zum Thema." : "Drei Themen laufen. Getauscht wird im Rückblick nach sechs Wochen." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sen-leise", children: eben ? "„" + eben.name + "“ ruht. Tippe auf Jetzt, dann läuft das nächste." : frei ? "Ein Platz ist frei: mit Jetzt wird eine Idee zum Thema." : "Drei Themen laufen. Lass eins ruhen, dann ist sofort Platz." })
     ] });
   }
   function Rueckblick(b) {
@@ -48309,8 +48399,8 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "https://script.google.com/macros/s/AKfycby_mlOvm6veeRy8tqW0SyjI4XqaZJRVt_dUFyv5VV2n9KsCfKVsX45EeMVUHlcNyV0FXA/exec";
-const PWA_VERSION = "202612291347";
-const PWA_NAME = "V227 Sensi zeigt nur die Liste, Fertig speichert den neuen Link";
+const PWA_VERSION = "202612301136";
+const PWA_NAME = "V228 Sensi nächstes Thema sofort, Zeit pro Projekt im Fokus, Terminnamen";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
   const m = location.hash.match(/k=([0-9a-f]{32})/);
