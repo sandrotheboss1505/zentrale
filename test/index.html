@@ -44,7 +44,7 @@ window.__testSpeicher = function() {
   :root {
     --schrift-mini: 13px; --schrift-klein: 15px; --schrift-text: 17px; --schrift-gross: 17px; --schrift-titel: 22px; --schrift-zahl: 30px;
     --schrift-achse: 11px; --schrift-seite: 34px;
-    --handschrift: 'SandroHand', var(--zahlschrift); --schrift-hand: 34px;   
+    --handschrift: 'SandroHand', var(--zahlschrift); --schrift-hand: 34px; --schrift-titelhand: 42px;   
     --zahlschrift: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 20px; --radius-rund: 999px;
     --abstand-1: 2px; --abstand-2: 4px; --abstand-3: 6px; --abstand-4: 8px; --abstand-5: 10px; --abstand-6: 12px; --abstand-7: 16px; --abstand-8: 20px; --abstand-9: 24px; --abstand-10: 32px;
@@ -83,8 +83,14 @@ window.__testSpeicher = function() {
   header > .titel { grid-column: 1; grid-row: 1; display: flex; flex-direction: column-reverse; text-align: left; min-width: 0; }
   .kopf-rechts { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--abstand-3); }
   .titel { text-align: center; white-space: nowrap; }
-  .titel b { display: block; font-size: var(--schrift-seite); font-weight: 800; letter-spacing: -.01em; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; }
+  .titel b { display: block; font-family: var(--handschrift); font-size: var(--schrift-titelhand); font-weight: 400; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
   .titel span { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
+  @media (max-width: 759px) {
+    :root { --schrift-titelhand: min(42px, 10vw); }
+    header > .titel { grid-column: 1 / -1; justify-content: space-between; min-height: 88px; }
+    header > .titel > :last-child { margin-top: var(--abstand-3); }
+    header > #zurueck, .kopf-rechts { align-self: start; z-index: 1; }
+  }
   body.anderertag .titel span { align-self: flex-start; color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent);
     padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); margin-bottom: var(--abstand-1); }
   .rund { width: 38px; height: 38px; border-radius: var(--radius-rund); background: var(--karte); box-shadow: var(--schatten);
@@ -48419,7 +48425,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612301118";
+const PWA_VERSION = "202612301130";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -57939,7 +57945,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:18</div>
+<div id="testband">TEST 11:30</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
