@@ -1066,7 +1066,10 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
     .kopf-hand, #kopfDatum { position: absolute; }
     #zurueck { left: 6px; top: -103px; height: 51px; }
     #vor { left: 52px; top: -103px; height: 51px; }
-    #kopfDatum { right: 2px; bottom: calc(100% + 65px); min-width: 0; max-width: 104px; text-align: right; line-height: 1.2; white-space: normal; }   
+    #kopfDatum { right: 2px; bottom: calc(100% + 65px); min-width: 0; max-width: 104px; text-align: right; line-height: 1.2; white-space: normal;
+      > i { display: none; }
+      > span { display: block; white-space: nowrap; }
+      &:has(> i) { font-size: calc(var(--schrift-datum) * .86); } }   
     #undo { right: 27px; top: -69px; translate: none; }
   }
   @font-face { font-family: Nunito; src: url("data:font/woff2;base64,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") format("woff2"); }
@@ -3230,6 +3233,7 @@ function cosStart(id, k) {
   cosStartet = key;
   cosWahl = null;
   ansicht = "tag";
+  tagLog = false;
   tagIso = h;
   const eintrag = { art: "cosPlan", tag: h, keys: [key], name: "Gestartet" };
   merken(eintrag);
@@ -7548,6 +7552,7 @@ function cosModStart(p, mid, sid, text) {
   cosStartet = key;
   cosWahl = null;
   ansicht = "tag";
+  tagLog = false;
   tagIso = h;
   const eintrag = { art: "cosPlan", tag: h, keys: [key], name: "Gestartet" };
   merken(eintrag);
@@ -43458,7 +43463,7 @@ img.ProseMirror-separator {
   function Kopf$3() {
     useRad();
     const sicht = G.blaettern == null ? void 0 : { visibility: G.blaettern ? "visible" : "hidden" };
-    const was = G.ansicht === "woche" ? "Woche" : "Tag";
+    const was = G.ansicht === "woche" ? "Woche" : "Tag", datum2 = String(G.datum || "").split(" · ");
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titel", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "kopfTitel", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Handwort, { text: G.titel }) }),
@@ -43467,7 +43472,11 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf-rechts", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "undo", "aria-label": "Rückgängig", disabled: G.undoAus, onClick: () => A$2.rueckgaengig(), children: HAND.undo }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "zurueck", "aria-label": was + " zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: HAND.zurueck }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: G.datum }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: datum2.length > 1 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: datum2[0] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: " · " }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: datum2[1] })
+        ] }) : G.datum }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "vor", "aria-label": was + " vor", disabled: G.vorAus, style: sicht, onClick: () => A$2.blaettern(1), children: HAND.vor })
       ] })
     ] });
@@ -48844,7 +48853,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311714";
+const PWA_VERSION = "202612311751";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58433,6 +58442,7 @@ document.addEventListener("visibilitychange", () => {
     tagIso = starttag();
     letztesHeute = tagIso;
     wocheWeg = null;
+    tagLog = false;
     if (!(ansicht === "sensi" && senKommtZurueck())) ansicht = "tag";
     zeichnen();
   } else {
@@ -58594,7 +58604,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 17:14</div>
+<div id="testband">TEST 17:51</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
