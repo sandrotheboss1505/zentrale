@@ -269,15 +269,19 @@ window.__testSpeicher = function() {
   .wk-pfeil:active { background: var(--frei); }
   .wk-s { width: 6px; height: 12px; border-radius: var(--radius-klein); background: color-mix(in srgb, var(--wk-schlaf) 55%, var(--karte)); }
   .wk-k { width: 9px; height: 9px; border-radius: var(--abstand-1); background: var(--woche); }
-  .wk-d, .wk-o { width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--wk-drinks); }
-  .wk-o { background: var(--text); }
-  .wk-sport { width: 13px; height: 13px; flex: none; fill: var(--wk-sport); overflow: visible; }
-  .wk-sport path { fill: none; stroke: var(--wk-sport); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .wk-summen { display: flex; justify-content: space-between; margin-bottom: var(--abstand-7); white-space: nowrap; }
+  .wk-d, .wk-sport { width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--wk-drinks); }
+  .wk-sport { background: var(--wk-sport); }
+  .wk-x { display: block; width: 8px; height: 8px; flex: none; overflow: visible; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
+  .wk-tage { position: relative; padding: var(--abstand-3) 0; }
+  .wk-spalten i { margin: 0 calc(var(--abstand-1) / 2); border-radius: var(--radius-gross); }
+  .wk-spalten i:nth-child(odd) { background: var(--chip); }
+  .wk-tage > :not(.wk-spalten) { position: relative; }
+  .wk-summen { display: flex; justify-content: space-between; margin-top: var(--abstand-6); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); white-space: nowrap; }
   .wk-summen b { display: block; font: 600 var(--schrift-titel)/26px var(--zahlschrift); }
   .wk-summen span { display: flex; align-items: center; gap: var(--abstand-2); color: var(--leise); }
   .wk-10 { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); justify-items: center; white-space: nowrap; }
-  .wk-uhr, .wk-namen, .wk-achse { font-size: var(--schrift-achse); line-height: 14px; color: var(--leise); }
+  .wk-spalten { position: absolute; inset: 0; justify-items: stretch; }
+  .wk-uhr, .wk-namen small, .wk-achse { font-size: var(--schrift-achse); line-height: 14px; color: var(--leise); }
   .wk-uhr { min-height: 14px; letter-spacing: -.03em; }
   .wk-ein, .wk-seiten { color: var(--text); }
   .wk-uhr .daneben { font-weight: 600; color: var(--checkin-offen); }
@@ -287,19 +291,21 @@ window.__testSpeicher = function() {
   .wk-fehlt { fill: var(--wk-daneben); opacity: .22; }
   .wk-band line { stroke: var(--wk-schlaf); stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
   .wk-zwei { display: grid; grid-template-columns: repeat(2, auto); gap: var(--abstand-1); }
-  .wk-kae { align-items: end; min-height: 20px; margin: var(--abstand-6) 0 var(--abstand-2); }
-  .wk-namen { padding-top: var(--abstand-2); border-top: 1px solid var(--linie); }
-  .wk-namen > :last-child { letter-spacing: -.02em; font-weight: 600; color: var(--text); }
+  .wk-kae { align-items: end; min-height: 20px; margin: var(--abstand-5) 0 var(--abstand-3); }
+  .wk-namen { margin-bottom: var(--abstand-4); padding-bottom: var(--abstand-3); border-bottom: 1px solid color-mix(in srgb, var(--leise) 30%, var(--karte)); }
+  .wk-namen span { text-align: center; }
+  .wk-namen b { display: block; font: 600 var(--schrift-mini)/17px var(--zahlschrift); }
+  .wk-namen .frei b { color: var(--leise); }
   .wk-drinks { min-height: 28px; margin: var(--abstand-2) 0 var(--abstand-3); }
   .wk-wert { font-family: var(--zahlschrift); font-weight: 600; color: var(--leise); }
   .wk-wert.vb-si { color: var(--gruen-text); }
   .wk-wert.vb-nono { color: var(--wk-rot-text); }
   .wk-monat { margin-top: var(--abstand-6); padding-top: var(--abstand-5); border-top: 1px solid var(--linie); }
-  .wk-mkopf { display: flex; align-items: center; gap: var(--abstand-6); white-space: nowrap; }
-  .wk-mkopf span { display: flex; align-items: center; gap: var(--abstand-2); }
-  .wk-mkopf small { margin-left: auto; font-size: var(--schrift-mini); color: var(--leise); }
-  .wk-30 { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); align-items: center; min-height: 18px; margin: var(--abstand-2) 0; }
-  .wk-30 span { display: flex; flex-direction: column; align-items: center; gap: var(--abstand-1); }
+  .wk-30 { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); margin: var(--abstand-2) 0; }
+  .wk-30 u { display: grid; place-items: center; height: 11px; text-decoration: none; }
+  .wk-30 u > * { grid-area: 1 / 1; }
+  .wk-30 .wk-d:not(:last-child) { width: 11px; height: 11px; }   
+  .wk-30 .wk-d + .wk-x { width: 6px; height: 6px; }
   .wk-nix { width: 4px; height: 4px; border-radius: var(--radius-rund); background: var(--linie); }
   .wk-achse { display: flex; justify-content: space-between; }
   .kopf-zeile { display: flex; align-items: baseline; gap: var(--abstand-6); }
@@ -41882,7 +41888,7 @@ img.ProseMirror-separator {
     if (!o || !o.n) return "Ja";
     return o.n === 1 ? "Ja · " + zeitenText(o.zeiten) : o.n + "× · " + zeitenText(o.zeiten, ", ");
   }
-  function Ott({ f: f2 }) {
+  function Ott$1({ f: f2 }) {
     if (K$1.fehlt || A$2.tagIso < A$2.OTT_AB) return null;
     const d = stand$1(A$2.tagIso), o = d.arten.ott, wi2 = d.arten.widerstanden, ja2 = A$2.wertVon(f2.spalte) === true;
     const knopf = "tw-px-6 tw-py-2 tw-rounded-rund tw-bg-chip tw-font-semibold tw-text-schrift-klein";
@@ -42443,7 +42449,7 @@ img.ProseMirror-separator {
     sportLaden();
   }
   function drinkZeiten(f2) {
-    if (A$2.kleinName(f2) === "ott") return /* @__PURE__ */ jsxRuntimeExports.jsx(Ott, { f: f2 });
+    if (A$2.kleinName(f2) === "ott") return /* @__PURE__ */ jsxRuntimeExports.jsx(Ott$1, { f: f2 });
     if (A$2.kleinName(f2) !== "drinks") return null;
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -43513,6 +43519,8 @@ img.ProseMirror-separator {
     const n2 = nacht(iso), wert = tageswert(f2, iso), vb2 = A$2.wertVon("Vb", iso), t2 = {
       iso,
       kurz: KURZ$1[wochentag(iso)],
+      datum: Number(iso.slice(8, 10)),
+      frei: wochentag(iso) > 4,
       name: KURZ$1[wochentag(iso)] + " " + iso.slice(8, 10) + "." + iso.slice(5, 7) + ".",
       nacht: n2,
       wert,
@@ -43557,7 +43565,7 @@ img.ProseMirror-separator {
       else stuecke.push([t2]);
     });
     const flaechen = stuecke.map((l2) => {
-      const punkte = (fn) => l2.length > 1 ? l2.map((t2) => [x(t2.i), fn(t2)]) : [[x(l2[0].i) - 22, fn(l2[0])], [x(l2[0].i) + 22, fn(l2[0])]];
+      const punkte = (fn) => [[x(l2[0].i) - 50, fn(l2[0])], ...l2.map((t2) => [x(t2.i), fn(t2)]), [x(l2[l2.length - 1].i) + 50, fn(l2[l2.length - 1])]];
       const oben = linie(punkte((t2) => y2(t2.n.ein))), unten = linie(punkte((t2) => y2(t2.n.auf))), gerade = (v2) => linie(punkte(() => y2(v2)));
       return { schlaf: flaeche(oben, unten), spaet: mitNorm ? flaeche(gerade(ein + DANEBEN), oben) : "", frueh: mitNorm ? flaeche(unten, gerade(auf2 - DANEBEN)) : "" };
     });
@@ -43572,10 +43580,10 @@ img.ProseMirror-separator {
     return { schlaf: dauern.length ? uhr$1(summe$1(dauern) / dauern.length) : "–", kae: da("cosTag") ? String(summe$1(tage2.map((t2) => t2.kae))) : "–", drinks: drinks.length ? A$2.komma(summe$1(drinks)) : "–", ott: tage2.filter((t2) => t2.ott).length + " ×" };
   }
   function monat(h2) {
-    const erster = Object.keys(A$2.P.werte || {}).sort()[0] || h2, tage2 = tageBis(h2, 30).map((iso) => ({ iso, ott: iso >= erster && ja$1("Ott", iso), sport: iso >= erster && ja$1("Sport", iso) }));
+    const erster = Object.keys(A$2.P.werte || {}).sort()[0] || h2, tage2 = tageBis(h2, 30).map((iso) => ({ iso, ott: iso >= erster && ja$1("Ott", iso), sport: iso >= erster && ja$1("Sport", iso), drinks: iso >= erster && zahl$1("Drinks", iso) > 0 }));
     let frei = 0;
     if (!(A$2.tagIso === A$2.heute() && ja$1("Ott", A$2.heute()))) for (let iso = h2; iso >= erster && !ja$1("Ott", iso); iso = A$2.tagPlus(iso, -1)) frei++;
-    return { tage: tage2, frei, ott: tage2.filter((t2) => t2.ott).length, sport: tage2.filter((t2) => t2.sport).length, von: Number(tage2[0].iso.slice(8, 10)) + ". " + MONAT[Number(tage2[0].iso.slice(5, 7)) - 1] };
+    return { tage: tage2, frei, von: Number(tage2[0].iso.slice(8, 10)) + ". " + MONAT[Number(tage2[0].iso.slice(5, 7)) - 1] };
   }
   const MONAT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
   const zeit = uhr$1;
@@ -43583,15 +43591,11 @@ img.ProseMirror-separator {
     const f2 = A$2.P.felder.find((q2) => q2.typ === "gross");
     if (!f2) return null;
     const heute2 = A$2.tagIso === A$2.heute(), h2 = heute2 ? A$2.tagPlus(A$2.tagIso, -1) : A$2.tagIso, tage2 = tageBis(h2, TAGE$1).map((iso) => tagDaten(f2, iso)), letzter = tage2[TAGE$1 - 1];
-    if (heute2) letzter.kurz = "gestern";
     return { tage: tage2, band: band(tage2), summen: summen(tage2), monat: monat(h2), bis: heute2 ? "gestern" : letzter.name };
   }
   const Zehn = ({ tage: tage2, klasse, je: je2 }) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-10 " + klasse, "aria-hidden": "true", children: tage2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: je2(t2) }, t2.iso)) });
   const viele = (n2, klasse) => Array.from({ length: n2 }, (_, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: klasse }, klasse + i2));
-  const Laeufer = () => /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "wk-sport", viewBox: "0 0 24 24", "aria-hidden": "true", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("circle", { cx: "15.5", cy: "3.6", r: "2.6" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M13.6 8.6 10.4 14.2l4.2 2.6-1.2 5.4M10.4 14.2 8 18H3.6M13.6 8.6 8.6 8.8 6.2 12.2M13.6 8.6l2.6 3.8h4" })
-  ] });
+  const Ott = () => /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "wk-x", viewBox: "0 0 10 10", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M1.5 1.5l7 7M8.5 1.5l-7 7" }) });
   function Band({ b }) {
     const n2 = b.norm, rechteck = (oben, unten) => /* @__PURE__ */ jsxRuntimeExports.jsx("rect", { x: "0", width: "1000", y: oben, height: Math.max(0, unten - oben) });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("svg", { className: "wk-band", viewBox: "0 0 1000 " + BAND_HOCH, preserveAspectRatio: "none", "aria-hidden": "true", children: [
@@ -43611,36 +43615,25 @@ img.ProseMirror-separator {
           /* @__PURE__ */ jsxRuntimeExports.jsx("path", { className: "wk-fehlt", d: f2.frueh, clipPath: "url(#wkFrueh)" })
         ] }) : null
       ] }, i2)),
-      n2 ? [n2.ein, n2.auf].map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("line", { x1: "50", x2: "950", y1: y2, y2 }, i2)) : null
+      n2 ? [n2.ein, n2.auf].map((y2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("line", { x1: "0", x2: "1000", y1: y2, y2 }, i2)) : null
     ] });
   }
   function Monat({ m: m2, bis }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-monat", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-mkopf", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-o" }),
-          "Ott ",
-          m2.ott,
-          " ×"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Laeufer, {}),
-          "Sport ",
-          m2.sport,
-          " ×"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("small", { children: [
-          m2.frei + (m2.frei === 1 ? " Tag" : " Tage"),
-          " ohne Ott"
-        ] })
-      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-30", "aria-hidden": "true", children: m2.tage.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        t2.sport ? /* @__PURE__ */ jsxRuntimeExports.jsx(Laeufer, {}) : null,
-        t2.ott ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-o" }) : null,
-        t2.sport || t2.ott ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-nix" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("u", { children: t2.sport ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-sport" }) : null }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("u", { children: [
+          t2.drinks ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-d" }) : null,
+          t2.ott ? /* @__PURE__ */ jsxRuntimeExports.jsx(Ott, {}) : null,
+          t2.drinks || t2.ott ? null : /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-nix" })
+        ] })
       ] }, t2.iso)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-achse", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: m2.von }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          m2.frei + (m2.frei === 1 ? " Tag" : " Tage"),
+          " ohne Ott"
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: bis })
       ] })
     ] });
@@ -43648,10 +43641,10 @@ img.ProseMirror-separator {
   function WocheKarte$1() {
     const w2 = wocheSpur();
     if (!w2) return null;
-    const { tage: tage2, summen: s, band: band2 } = w2, Summe = ({ n: n2, art, name }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    const { tage: tage2, summen: s, band: band2 } = w2, Summe = ({ n: n2, name, children }) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: n2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: art }),
+        children,
         name
       ] })
     ] });
@@ -43660,25 +43653,31 @@ img.ProseMirror-separator {
       A$2.wocheOeffnen();
     }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "wk-pfeil", "aria-label": "Rückblick öffnen" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-summen", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.schlaf, art: "wk-s", name: "Schlaf" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.kae, art: "wk-k", name: "Kästchen" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.drinks, art: "wk-d", name: "Drinks" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.ott, art: "wk-o", name: "Ott" })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-tage", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-10 wk-spalten", "aria-hidden": "true", children: tage2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", {}, t2.iso)) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-10 wk-namen", children: tage2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: t2.frei ? "frei" : void 0, role: "img", "aria-label": t2.text, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: t2.kurz }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: t2.datum })
+        ] }, t2.iso)) }),
+        band2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-uhr wk-ein", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: t2.einDaneben ? "daneben" : void 0, children: t2.nacht.ganz ? zeit(t2.nacht.ein) : "" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Band, { b: band2 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-uhr wk-auf", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: t2.aufDaneben ? "daneben" : void 0, children: t2.nacht.ganz ? zeit(t2.nacht.auf) : "" }) })
+        ] }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-kae", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zwei", children: viele(t2.kae, "wk-k") }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-drinks", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-zwei", children: [
+          viele(Math.ceil(t2.drinks || 0), "wk-d"),
+          t2.ott ? /* @__PURE__ */ jsxRuntimeExports.jsx(Ott, {}) : null
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-werte", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-wert" + (/^(si|hmm|nono)$/.test(t2.vb) ? " vb-" + t2.vb : ""), children: t2.wert == null ? "" : k1$1(t2.wert) }) }),
+        tage2.some((t2) => t2.seiten) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-uhr wk-seiten", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.seiten ? t2.seiten + " S." : "" }) }) : null
       ] }),
-      band2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-uhr wk-ein", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: t2.einDaneben ? "daneben" : void 0, children: t2.nacht.ganz ? zeit(t2.nacht.ein) : "" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Band, { b: band2 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-uhr wk-auf", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: t2.aufDaneben ? "daneben" : void 0, children: t2.nacht.ganz ? zeit(t2.nacht.auf) : "" }) })
-      ] }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-kae", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-zwei", children: viele(t2.kae, "wk-k") }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "wk-10 wk-namen", children: tage2.map((t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { role: "img", "aria-label": t2.text, children: t2.kurz }, t2.iso)) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-drinks", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-zwei", children: [
-        viele(Math.ceil(t2.drinks || 0), "wk-d"),
-        t2.ott ? /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-o" }) : null
-      ] }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-werte", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "wk-wert" + (/^(si|hmm|nono)$/.test(t2.vb) ? " vb-" + t2.vb : ""), children: t2.wert == null ? "" : k1$1(t2.wert) }) }),
-      tage2.some((t2) => t2.seiten) ? /* @__PURE__ */ jsxRuntimeExports.jsx(Zehn, { tage: tage2, klasse: "wk-uhr wk-seiten", je: (t2) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: t2.seiten ? t2.seiten + " S." : "" }) }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "wk-summen", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.schlaf, name: "Schlaf", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-s" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.kae, name: "Kästchen", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-k" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.drinks, name: "Drinks", children: /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "wk-d" }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Summe, { n: s.ott, name: "Ott", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Ott, {}) })
+      ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Monat, { m: w2.monat, bis: w2.bis })
     ] });
   }
@@ -48415,7 +48414,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311017";
+const PWA_VERSION = "202612311030";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58102,7 +58101,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 10:17</div>
+<div id="testband">TEST 10:30</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
