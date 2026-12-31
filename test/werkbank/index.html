@@ -237,6 +237,8 @@ window.__testSpeicher = function() {
   .nav-name { position: relative; display: inline-grid; align-content: center; height: 1lh; vertical-align: top; }
   .nav-name .handwort { font-size: var(--schrift-reiter); margin: -.25em 0 -.0267em; }   
   nav button.aktiv .handwort { stroke: currentColor; stroke-width: 9; }
+  .handwort-schrift { font-family: var(--handschrift); font-size: var(--schrift-reiter); font-weight: 400; line-height: 1; }
+  nav.vier { width: min(360px, calc(100% - var(--abstand-8))); }   
   .nav-punkt { position: absolute; top: calc(var(--abstand-1) * -1); right: calc(var(--abstand-4) * -1); width: var(--abstand-3); height: var(--abstand-3); border-radius: var(--radius-rund); background: var(--punkt-offen); }
   #meldung { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--meldung-grund); color: var(--weiss); padding: var(--abstand-4) var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); opacity: 0;
@@ -11224,6 +11226,8 @@ var ZentraleUI = function(exports) {
     blaettern: (r2) => blaettern(r2),
     rueckgaengig: () => rueckTippen(),
     tagOeffnen: () => tagOeffnen(),
+    logOeffnen: () => logOeffnen(),
+    imLog: () => imLog(),
     kopf: (o) => kopfSetzen(o),
     tagKopf: (koe) => tagKopf(koe),
     /* Daten des Tages */
@@ -18352,7 +18356,7 @@ var ZentraleUI = function(exports) {
   };
   function Handwort({ text: text2, art }) {
     const n2 = art ? art + ":" + text2 : text2, w2 = Object.hasOwn(WOERTER, n2) ? WOERTER[n2] : null;
-    if (!w2) return text2;
+    if (!w2) return art === "reiter" ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "handwort-schrift", children: text2 }) : text2;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "handwort", viewBox: `0 0 ${w2[0]} 298`, style: { width: w2[0] / 300 + "em" }, preserveAspectRatio: "xMinYMax meet", fill: "currentColor", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: w2[1] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "handwort-text", children: text2 })
@@ -42473,6 +42477,7 @@ img.ProseMirror-separator {
   function NotizSprung() {
     const weiter = () => {
       eintragenZu();
+      if (A$2.macSpalten() < 2) A$2.logOeffnen();
       setTimeout(() => {
         const el2 = document.getElementById("tagNotiz");
         if (!el2) return;
@@ -42501,7 +42506,8 @@ img.ProseMirror-separator {
         cosVornehmenImChief();
         return;
       }
-      A$2.zeichnen();
+      if (A$2.imLog()) A$2.tagOeffnen();
+      else A$2.zeichnen();
       const ab2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((h2) => h2.textContent.trim() === "Jetzt");
       if (ab2) ab2.scrollIntoView({ block: "start", behavior: "smooth" });
     };
@@ -43207,6 +43213,12 @@ img.ProseMirror-separator {
   }
   function speichern(art, neu2, standard2) {
     const alt = gespeichert(art) || standard2, sicht = new Set([].concat(...neu2));
+    if (neu2.length === 1) {
+      const ganz2 = [].concat(...anwenden(art, standard2, [].concat(...alt, ...standard2, ...neu2))), folge = neu2[0].slice();
+      const eins = ganz2.map((id2) => sicht.has(id2) ? folge.shift() : id2).concat(folge), p2 = alles$1();
+      p2[art] = [eins];
+      return sichern(p2);
+    }
     const sp = neu2.map((x2) => x2.slice());
     alt.forEach((spalte, si2) => spalte.forEach((id2, k2) => {
       if (sicht.has(id2)) return;
@@ -43231,15 +43243,15 @@ img.ProseMirror-separator {
     arten.forEach((a) => delete o[a]);
     sichern(o);
   }
-  const REITER = ["tag", "sensi", "chief"];
-  function reiterListe() {
-    return REITER;
+  const REITER = ["tag", "sensi", "chief"], REITER_HANDY = ["tag", "log", "sensi", "chief"];
+  function reiterListe(spalten2) {
+    return spalten2 < 2 ? REITER_HANDY : REITER;
   }
   function reiterArt(spalten2) {
     return spalten2 < 2 ? "reiter-handy" : "reiter-mac";
   }
   function reiter(spalten2) {
-    const l2 = reiterListe();
+    const l2 = reiterListe(spalten2);
     return anwenden(reiterArt(spalten2), [l2], l2)[0];
   }
   const tagArt = (spalten2) => spalten2 < 2 ? "tag-handy" : "tag-mac" + spalten2;
@@ -43389,24 +43401,30 @@ img.ProseMirror-separator {
   }
   function Leiste$2() {
     const a = G.ansicht, ern = A$2.ernLaut();
-    let n2 = 1;
+    let n2 = 1, imLog2 = false;
     try {
       n2 = A$2.macSpalten();
+      imLog2 = A$2.imLog();
     } catch (e) {
       n2 = 1;
     }
     const ordnen = imBearbeiten() && a === "tag";
     reactExports.useLayoutEffect(() => {
       const nav2 = platz("nav");
-      if (nav2) nav2.classList.toggle("ordnen", ordnen);
+      if (nav2) {
+        nav2.classList.toggle("ordnen", ordnen);
+        nav2.classList.toggle("vier", n2 < 2);
+      }
     });
     const los = (fn) => () => {
       if (ordnen) return;
       bearbeitenSetzen(false);
       fn();
     };
+    const log = n2 < 2;
     const K2 = {
-      tag: ["navTag", a === "tag" || a === "koe" || a === "woche", ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
+      log: ["navLog", imLog2, ern.length > 0, () => A$2.logOeffnen(), "Log"],
+      tag: ["navTag", !imLog2 && (a === "tag" || a === "koe" || a === "woche"), !log && ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
       sensi: ["navSensi", a === "sensi", a !== "sensi" && typeof window.senFragtNoch === "function" && window.senFragtNoch(), () => {
         if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
       }, "Sensi"],
@@ -43730,6 +43748,7 @@ img.ProseMirror-separator {
     }
   }
   function hin(titel2) {
+    if (titel2 === "Körper" && A$2.macSpalten() < 2) A$2.logOeffnen();
     const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === titel2);
     if (!h2) return;
     const kopf2 = document.querySelector("header");
@@ -44101,8 +44120,9 @@ img.ProseMirror-separator {
     const setz = (id2, nameA, inhalt22) => {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
-    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
-    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), /* @__PURE__ */ jsxRuntimeExports.jsx(StartFrage, {}, "start"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
+    const fragen = [/* @__PURE__ */ jsxRuntimeExports.jsx(StartFrage, {}, "start"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen")];
+    setz("tageszahl", "Tageszahl", [...kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin")] : [], ...listen, ...n2 < 2 ? fragen : []]);
+    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : fragen]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("heute", "Heute", fokus2.length && termineEigen() ? [/* @__PURE__ */ jsxRuntimeExports.jsx(TermineFeld, {}, "termine")] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
@@ -44121,8 +44141,9 @@ img.ProseMirror-separator {
       setz(id2, b.name, [teil(b)]);
       return id2;
     });
-    const std = standard(n2, restIds, untenIds), art = tagArt(n2);
-    const sp = anwenden(art, std, Object.keys(T2));
+    const std = standard(n2, restIds, untenIds), art = tagArt(n2), log = A$2.imLog();
+    const IM_LOG = ["ein", "moment", "notizen", "eingetragen", "koerper", ...restIds, ...untenIds];
+    const sp = anwenden(art, std, Object.keys(T2).filter((id2) => n2 > 1 || IM_LOG.includes(id2) === log));
     const schluss = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(AnordnenLink, {}),
@@ -44135,7 +44156,7 @@ img.ProseMirror-separator {
     const inhalt2 = sp.map((x2) => [].concat(...x2.map((id2) => T2[id2].inhalt)));
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       inhalt2[0],
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
+      log ? /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}) : null,
       schluss
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -48666,6 +48687,10 @@ img.ProseMirror-separator {
   window.koeOeffnen = () => {
     zeitenVergessen();
     const von = A$2.ansicht;
+    if (A$2.macSpalten() < 2) {
+      A$2.logOeffnen();
+      return;
+    }
     A$2.ansicht = "tag";
     A$2.zeichnen();
     const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === "Im Moment");
@@ -48724,7 +48749,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311405";
+const PWA_VERSION = "202612311611";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -54870,7 +54895,7 @@ function tagKopf(koe) {
   const h = heute(), liste = tageListe(), i = liste.indexOf(tagIso);
   const wann = tagIso === h ? "Heute" : tagIso === tagPlus(h, -1) ? "Gestern" : "";
   kopfSetzen({
-    titel: koe ? "Köö" : wann || label(tagIso),
+    titel: koe ? "Köö" : imLog() ? "Log" : wann || label(tagIso),
     datum: koe ? (wann ? wann + " · " : "") + label(tagIso) : label(tagIso),
     zurueckAus: i <= 0,
     vorAus: i === -1 || i >= liste.length - 1
@@ -55652,7 +55677,7 @@ function zahlVergleich(w) {
   }
 }
 function plusFliegt(d) {
-  const ziel = $("tagZahl"), von = letzterTipp;
+  const ziel = $("tagZahl") || $("navTag"), von = letzterTipp;
   if (!ziel || !von || !ziel.animate) return;
   const r = ziel.getBoundingClientRect();
   const el = document.createElement("div");
@@ -58204,11 +58229,27 @@ $("planen").addEventListener("click", (e) => {
   if (e.target === $("planen") && document.body.classList.contains("mac")) macFensterZu();
 });
 let tagRollVorWoche = null;
-function tagOeffnen() {
-  const von = ansicht;
+let tagLog = false;
+function imLog() {
+  return tagLog && ansicht === "tag" && macSpalten() < 2;
+}
+function logOeffnen() {
+  if (imLog()) return;
+  tagLog = true;
   wocheWeg = null;
+  const neu = ansicht === "tag";
   ansicht = "tag";
   zeichnen();
+  if (neu) wechselAnim();
+  window.scrollTo(0, 0);
+}
+function tagOeffnen() {
+  const von = imLog() ? "log" : ansicht;
+  wocheWeg = null;
+  tagLog = false;
+  ansicht = "tag";
+  zeichnen();
+  if (von === "log") wechselAnim();
   if (von === "woche" && tagRollVorWoche != null) window.scrollTo(0, tagRollVorWoche);
   else if (von !== "tag") window.scrollTo(0, 0);
 }
@@ -58452,7 +58493,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 14:05</div>
+<div id="testband">TEST 16:11</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
@@ -59351,6 +59392,8 @@ window.__wbQuellen = { "basis/palette.css": "  /* Farbpalette (Sandro, 31.12.202
   .nav-name { position: relative; display: inline-grid; align-content: center; height: 1lh; vertical-align: top; }
   .nav-name .handwort { font-size: var(--schrift-reiter); margin: -.25em 0 -.0267em; }   /* 31.12.2026 Sandros Wörter, nach Buchstabenhöhe mittig */
   nav button.aktiv .handwort { stroke: currentColor; stroke-width: 9; }
+  .handwort-schrift { font-family: var(--handschrift); font-size: var(--schrift-reiter); font-weight: 400; line-height: 1; }
+  nav.vier { width: min(360px, calc(100% - var(--abstand-8))); }   /* 31.12.2026: am Handy vier Reiter */
   .nav-punkt { position: absolute; top: calc(var(--abstand-1) * -1); right: calc(var(--abstand-4) * -1); width: var(--abstand-3); height: var(--abstand-3); border-radius: var(--radius-rund); background: var(--punkt-offen); }
 
   #meldung { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -60493,7 +60536,7 @@ function tempoText() {
   return teile.length ? teile.join(' · ') + ' (Mitte, dieses Gerät)' : 'Noch keine Messungen auf diesem Gerät.';
 }
 function tempoZeigen() { melden(tempoText(), true); }
-`, "koeoe/koeoe.js": "/* V75 Reiter Köö: die Bereiche Schlaf und Körper aus der Tabelle stehen dort statt im Tag. Daten und Tageswert bleiben gleich */\n/* V77: Zuordnung nach dem Namen der Spalte (Anfang reicht), egal in welchem Bereich sie in der Tabelle steht.\n   Was sonst noch in den Bereichen Schlaf, Körper oder Bewegung steht, kommt in die Karte seines Bereichs */\nconst KOE_KARTEN = [\n  ['Schlaf', ['aufwach', 'einschlaf', 'dauer', 'hrv']],\n  ['Körper', ['elvanse', 'ott', 'drinks', 'migna', 'halsi']],   // V93 Halsi (Hals), Migna (Magen)\n  ['Bewegung', ['sport', 'knieübung', 'schritte', 'bewegung']]\n];\nconst KOE_BEREICHE = ['schlaf', 'körper', 'bewegung'];\nconst SENSI_FELDER = ['x handy schlafen', 'x handy frühstück'];   // stehen im Reiter Sensi unter Handy\nconst kleinName = f => String((f && f.spalte) || '').toLowerCase();\nfunction sensiFeld(f) { return !!f && (SENSI_FELDER.indexOf(kleinName(f)) !== -1 || f.typ === 'mac'); }   // V80: Bildschirm auch in Sensi\nfunction koeNachName(f) { const n = kleinName(f); const k = KOE_KARTEN.find(x => x[1].some(a => n.indexOf(a) === 0)); return k ? k[0] : null; }\nfunction koeFeld(f) { return !!f && f.typ !== 'gross' && !sensiFeld(f) && (!!koeNachName(f) || KOE_BEREICHE.indexOf(String(f.bereich || '').toLowerCase()) !== -1); }\nfunction koeKarte(f) { return koeNachName(f) || f.bereich; }\n/* Stufe 3: Der Reiter Köö selbst (Karten, Schritte, Sport, Rauchen, Zigaretten, Nikotin, Drinks mit Uhrzeit) ist React: ui/src/koeoe/.\n   Hier bleibt nur die Zuordnung der Felder, die auch Tag, Sensi und Rückgängig brauchen. */\n", "tag/tag.js": "/* Kopfleiste für Tag und Köö (Köö zeichnet React, ui/src/koeoe/, und ruft das auch) */\nfunction tagKopf(koe) {\n  const h = heute(), liste = tageListe(), i = liste.indexOf(tagIso);\n  const wann = tagIso === h ? 'Heute' : tagIso === tagPlus(h, -1) ? 'Gestern' : '';\n  // Stil B (16.12.2026): Köö trägt seinen Namen als großen Titel, der Tag steht klein darüber\n  kopfSetzen({ titel: koe ? 'Köö' : wann || label(tagIso), datum: koe ? (wann ? wann + ' · ' : '') + label(tagIso) : label(tagIso),\n    zurueckAus: i <= 0, vorAus: i === -1 || i >= liste.length - 1 });\n}\n/* Stufe 3: Tag und Köö zeichnet React (ui/src/tag/Tag.jsx, ui/src/koeoe/Koeoe.jsx). Hier bleibt die Kopfleiste, die beide aufrufen. */\n", "woche/woche.js": "/* Rückblick (React, ui/src/woche/): Antippen der Karte Woche im Tag öffnet ihn (22.12.2026, vorher Letzte 14 Tage) */\nlet wocheMo = null;    // Montag der gezeigten Woche, null = die übliche (rueckblick.js startMontag)\nlet wocheWeg = null;   // { y, tag }: ein Tag wurde aus dem Rückblick geöffnet, dorthin führt ‹ Rückblick zurück\nfunction wocheOeffnen() { if (ansicht === 'tag') tagRollVorWoche = window.scrollY; wocheMo = null; wocheWeg = null; ansicht = 'woche'; zeichnen(); window.scrollTo(0, 0); }\nfunction wocheBlaettern(r) { wocheMo = tagPlus(wocheMo, 7 * r); zeichnen(); window.scrollTo(0, 0); }\n/* ‹ im Kopf: aus dem Rückblick in den Tag, aus einem dort geöffneten Tag zurück in den Rückblick */\nfunction wegZurueck() {\n  haptik();\n  const w = wocheWeg;\n  if (ansicht !== 'tag' || !w) { tagOeffnen(); return; }\n  wocheWeg = null; tagIso = w.tag; ansicht = 'woche'; zeichnen(); window.scrollTo(0, w.y);\n}\n/* Farbe der Stufe aus ton(), nur der Hintergrund */\nfunction stufeFarbe(f, w) { const m = String(ton(f, stufe(f, w)) || '').match(/background:\\s*([^;]+)/); return m ? m[1].trim() : ''; }\n", "tag/felder.js": "/* ── Felder: Logik, die die React Felder (ui/src/felder/) aufrufen. Farben am Mac, Check ins, Skala, Aufklappen ──\n   Stufe 3 Schritt 2: das HTML der Felder (feldHtml und Teile) ist raus, gezeichnet wird nur noch in React */\n/* Mac: Farben fest pro Bereich */\nconst MAC_FARBEN = Object.assign({}, COS_FARBEN, { Claude: stilWert('--bereich-claude'), Ablenkung: stilWert('--bereich-ablenkung'), Sonstiges: stilWert('--bereich-sonstiges') });   // Stufe 2: aus basis.css\nfunction macFarbe(b) { return MAC_FARBEN[b] || MAC_FARBEN.Sonstiges; }\n/* Check ins: drei Fenster pro Tag. Unter der Skala steht, welche schon eingetragen sind, das laufende ist markiert */\n/* V93: auch Halsi und Migna in Köö (Karte Körper), gleicher Aufbau wie Stimmung */\nconst CHECKIN_FELDER = ['Stimmung 1/10', 'Energie 1/10', 'Konzentration 1/10', 'Halsi 1/10', 'Migna 1/10'];\nconst istCheckin = f => !!f && f.mehrfach && CHECKIN_FELDER.indexOf(f.spalte) !== -1;\n// Abends reicht bis 4 Uhr nachts (Tageswechsel): Zeiten vor 4 Uhr zählen über tagMin als 24:00 bis 28:00 (Prüfung A2-1)\nconst CHECKIN = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 28 * 60]];\n/* Minute für die Check in Fenster: nach Mitternacht (Tag läuft bis 4 Uhr) hinter 24:00, sonst ersetzte ein Check in um 1 Uhr den Morgenwert */\nfunction checkinMin() { return nachMitternacht() ? jetztMin() + 1440 : jetztMin(); }\nfunction checkinFenster(liste) {\n  return CHECKIN.map(([name, von, bis]) => {\n    const drin = liste.filter(e => { const m = /^\\d{1,2}:\\d{2}$/.test(e.zeit) ? tagMin(e.zeit) : -1; return m >= von && m < bis; });\n    return { name: name, von: von, bis: bis, wert: drin.length ? drin[drin.length - 1].wert : null };\n  });\n}\n/* Gerade eingetragener Check in (für den kleinen Sprung am Haken in ui/src/felder/Checkin.jsx) */\nlet checkinNeu = { spalte: '', t: 0 };\n/* Karte (Kopf, in Köö Körper): wie viele Check ins im laufenden Fenster noch fehlen. Ohne Liste: alle Felder */\nfunction checkinFehlt(f) {\n  if (tagIso !== heute() || !istCheckin(f)) return false;\n  const jm = checkinMin(), c = CHECKIN.find(([, von, bis]) => jm >= von && jm < bis);\n  if (!c) return false;\n  return !checkinFenster((zelle(f.spalte) || {}).eintraege || []).some(x => x.name === c[0] && x.wert != null);\n}\nfunction checkinOffen(felder) {\n  if (!P) return 0;\n  return (felder || P.felder).filter(checkinFehlt).length;\n}\n\n/* V67: Skala 1 bis 10 in der Farbe des Bereichs, nach oben kräftiger */\nfunction skalaTon(f, n) { return f && f.farbe ? 'background:color-mix(in srgb, ' + f.farbe + ' ' + (5 + n * 2.3).toFixed(0) + '%, var(--chip));' : ''; }\n\nfunction umklappen(i) {\n  const f = P.felder[i];\n  if (!f) return;\n  if (auf.has(f.spalte)) auf.delete(f.spalte); else auf.add(f.spalte);\n  zeichnen();\n}\n", "geld/geld.js": "/* Geld Karte: Ausgaben der letzten 7 Tage aufklappen. Gezeichnet in React (ui/src/felder/Sieben.jsx, Posten.jsx) */\nconst SIEBEN = 'Ausgaben 7 Tage';\nfunction siebenKlappen() { if (auf.has(SIEBEN)) auf.delete(SIEBEN); else auf.add(SIEBEN); zeichnen(); }\n", "../Punkte.js": `/**
+`, "koeoe/koeoe.js": "/* V75 Reiter Köö: die Bereiche Schlaf und Körper aus der Tabelle stehen dort statt im Tag. Daten und Tageswert bleiben gleich */\n/* V77: Zuordnung nach dem Namen der Spalte (Anfang reicht), egal in welchem Bereich sie in der Tabelle steht.\n   Was sonst noch in den Bereichen Schlaf, Körper oder Bewegung steht, kommt in die Karte seines Bereichs */\nconst KOE_KARTEN = [\n  ['Schlaf', ['aufwach', 'einschlaf', 'dauer', 'hrv']],\n  ['Körper', ['elvanse', 'ott', 'drinks', 'migna', 'halsi']],   // V93 Halsi (Hals), Migna (Magen)\n  ['Bewegung', ['sport', 'knieübung', 'schritte', 'bewegung']]\n];\nconst KOE_BEREICHE = ['schlaf', 'körper', 'bewegung'];\nconst SENSI_FELDER = ['x handy schlafen', 'x handy frühstück'];   // stehen im Reiter Sensi unter Handy\nconst kleinName = f => String((f && f.spalte) || '').toLowerCase();\nfunction sensiFeld(f) { return !!f && (SENSI_FELDER.indexOf(kleinName(f)) !== -1 || f.typ === 'mac'); }   // V80: Bildschirm auch in Sensi\nfunction koeNachName(f) { const n = kleinName(f); const k = KOE_KARTEN.find(x => x[1].some(a => n.indexOf(a) === 0)); return k ? k[0] : null; }\nfunction koeFeld(f) { return !!f && f.typ !== 'gross' && !sensiFeld(f) && (!!koeNachName(f) || KOE_BEREICHE.indexOf(String(f.bereich || '').toLowerCase()) !== -1); }\nfunction koeKarte(f) { return koeNachName(f) || f.bereich; }\n/* Stufe 3: Der Reiter Köö selbst (Karten, Schritte, Sport, Rauchen, Zigaretten, Nikotin, Drinks mit Uhrzeit) ist React: ui/src/koeoe/.\n   Hier bleibt nur die Zuordnung der Felder, die auch Tag, Sensi und Rückgängig brauchen. */\n", "tag/tag.js": "/* Kopfleiste für Tag und Köö (Köö zeichnet React, ui/src/koeoe/, und ruft das auch) */\nfunction tagKopf(koe) {\n  const h = heute(), liste = tageListe(), i = liste.indexOf(tagIso);\n  const wann = tagIso === h ? 'Heute' : tagIso === tagPlus(h, -1) ? 'Gestern' : '';\n  // Stil B (16.12.2026): Köö trägt seinen Namen als großen Titel, der Tag steht klein darüber\n  kopfSetzen({ titel: koe ? 'Köö' : imLog() ? 'Log' : wann || label(tagIso), datum: koe ? (wann ? wann + ' · ' : '') + label(tagIso) : label(tagIso),\n    zurueckAus: i <= 0, vorAus: i === -1 || i >= liste.length - 1 });\n}\n/* Stufe 3: Tag und Köö zeichnet React (ui/src/tag/Tag.jsx, ui/src/koeoe/Koeoe.jsx). Hier bleibt die Kopfleiste, die beide aufrufen. */\n", "woche/woche.js": "/* Rückblick (React, ui/src/woche/): Antippen der Karte Woche im Tag öffnet ihn (22.12.2026, vorher Letzte 14 Tage) */\nlet wocheMo = null;    // Montag der gezeigten Woche, null = die übliche (rueckblick.js startMontag)\nlet wocheWeg = null;   // { y, tag }: ein Tag wurde aus dem Rückblick geöffnet, dorthin führt ‹ Rückblick zurück\nfunction wocheOeffnen() { if (ansicht === 'tag') tagRollVorWoche = window.scrollY; wocheMo = null; wocheWeg = null; ansicht = 'woche'; zeichnen(); window.scrollTo(0, 0); }\nfunction wocheBlaettern(r) { wocheMo = tagPlus(wocheMo, 7 * r); zeichnen(); window.scrollTo(0, 0); }\n/* ‹ im Kopf: aus dem Rückblick in den Tag, aus einem dort geöffneten Tag zurück in den Rückblick */\nfunction wegZurueck() {\n  haptik();\n  const w = wocheWeg;\n  if (ansicht !== 'tag' || !w) { tagOeffnen(); return; }\n  wocheWeg = null; tagIso = w.tag; ansicht = 'woche'; zeichnen(); window.scrollTo(0, w.y);\n}\n/* Farbe der Stufe aus ton(), nur der Hintergrund */\nfunction stufeFarbe(f, w) { const m = String(ton(f, stufe(f, w)) || '').match(/background:\\s*([^;]+)/); return m ? m[1].trim() : ''; }\n", "tag/felder.js": "/* ── Felder: Logik, die die React Felder (ui/src/felder/) aufrufen. Farben am Mac, Check ins, Skala, Aufklappen ──\n   Stufe 3 Schritt 2: das HTML der Felder (feldHtml und Teile) ist raus, gezeichnet wird nur noch in React */\n/* Mac: Farben fest pro Bereich */\nconst MAC_FARBEN = Object.assign({}, COS_FARBEN, { Claude: stilWert('--bereich-claude'), Ablenkung: stilWert('--bereich-ablenkung'), Sonstiges: stilWert('--bereich-sonstiges') });   // Stufe 2: aus basis.css\nfunction macFarbe(b) { return MAC_FARBEN[b] || MAC_FARBEN.Sonstiges; }\n/* Check ins: drei Fenster pro Tag. Unter der Skala steht, welche schon eingetragen sind, das laufende ist markiert */\n/* V93: auch Halsi und Migna in Köö (Karte Körper), gleicher Aufbau wie Stimmung */\nconst CHECKIN_FELDER = ['Stimmung 1/10', 'Energie 1/10', 'Konzentration 1/10', 'Halsi 1/10', 'Migna 1/10'];\nconst istCheckin = f => !!f && f.mehrfach && CHECKIN_FELDER.indexOf(f.spalte) !== -1;\n// Abends reicht bis 4 Uhr nachts (Tageswechsel): Zeiten vor 4 Uhr zählen über tagMin als 24:00 bis 28:00 (Prüfung A2-1)\nconst CHECKIN = [['Morgens', 0, 12 * 60], ['Mittags', 12 * 60, 17 * 60], ['Abends', 17 * 60, 28 * 60]];\n/* Minute für die Check in Fenster: nach Mitternacht (Tag läuft bis 4 Uhr) hinter 24:00, sonst ersetzte ein Check in um 1 Uhr den Morgenwert */\nfunction checkinMin() { return nachMitternacht() ? jetztMin() + 1440 : jetztMin(); }\nfunction checkinFenster(liste) {\n  return CHECKIN.map(([name, von, bis]) => {\n    const drin = liste.filter(e => { const m = /^\\d{1,2}:\\d{2}$/.test(e.zeit) ? tagMin(e.zeit) : -1; return m >= von && m < bis; });\n    return { name: name, von: von, bis: bis, wert: drin.length ? drin[drin.length - 1].wert : null };\n  });\n}\n/* Gerade eingetragener Check in (für den kleinen Sprung am Haken in ui/src/felder/Checkin.jsx) */\nlet checkinNeu = { spalte: '', t: 0 };\n/* Karte (Kopf, in Köö Körper): wie viele Check ins im laufenden Fenster noch fehlen. Ohne Liste: alle Felder */\nfunction checkinFehlt(f) {\n  if (tagIso !== heute() || !istCheckin(f)) return false;\n  const jm = checkinMin(), c = CHECKIN.find(([, von, bis]) => jm >= von && jm < bis);\n  if (!c) return false;\n  return !checkinFenster((zelle(f.spalte) || {}).eintraege || []).some(x => x.name === c[0] && x.wert != null);\n}\nfunction checkinOffen(felder) {\n  if (!P) return 0;\n  return (felder || P.felder).filter(checkinFehlt).length;\n}\n\n/* V67: Skala 1 bis 10 in der Farbe des Bereichs, nach oben kräftiger */\nfunction skalaTon(f, n) { return f && f.farbe ? 'background:color-mix(in srgb, ' + f.farbe + ' ' + (5 + n * 2.3).toFixed(0) + '%, var(--chip));' : ''; }\n\nfunction umklappen(i) {\n  const f = P.felder[i];\n  if (!f) return;\n  if (auf.has(f.spalte)) auf.delete(f.spalte); else auf.add(f.spalte);\n  zeichnen();\n}\n", "geld/geld.js": "/* Geld Karte: Ausgaben der letzten 7 Tage aufklappen. Gezeichnet in React (ui/src/felder/Sieben.jsx, Posten.jsx) */\nconst SIEBEN = 'Ausgaben 7 Tage';\nfunction siebenKlappen() { if (auf.has(SIEBEN)) auf.delete(SIEBEN); else auf.add(SIEBEN); zeichnen(); }\n", "../Punkte.js": `/**
  * ZENTRALE · Punkte (neues Punktesystem, gilt ab Do 26.11.2026)
  *
  * Der eine Rechenort für den Tageswert ab 26.11.2026. Reine Rechnung ohne Google Aufrufe:
@@ -61041,7 +61084,7 @@ function bloeckeVon(iso) { return (P && P.bloecke && P.bloecke[iso]) || []; }
 function begonnen(iso, b) { const h = heute(); return iso < h || (iso === h && b.start <= jetztZeit()); }
 function dauerText(min) { return min >= 60 ? Math.floor(min / 60) + ':' + zwei(min % 60) + ' h' : min + ' min'; }
 
-`, "tag/ringe.js": "/* ── Säulen neben der Tageszahl. Seit 11.12.2026 (Drei Balken, Stufe 1, nur Anzeige): Körper links, Fokus Mitte, Sensi rechts, Name darunter.\n   Index bleibt 0 Fokus, 1 Körper, 2 Sensi (Köö und Tests lesen data-ring). Körper und Fokus kommen wie bisher aus dem Punktesystem,\n   Sensi ist die Tiefe heute auf der Skala 0 bis 10 wie im Sensi-Kopf und zählt nicht in die Tageszahl. Kopf (Vb, Energie, Konzentration) ist raus.\n   null = noch nichts entschieden. Seit 31.12.2026 handgemalte Balken: gezeigt wird nur, was voll ist (keine Spur mehr). ── */\nconst RINGE = [['fokus', 'Fokus', stilWert('--ring-fokus')], ['koerper', 'Körper', stilWert('--ring-koerper')], ['sensi', 'Sensi', stilWert('--ring-kopf')]];   // V67 kräftiger, Stufe 2: Farben aus basis.css\nconst RING_R = [78, 67, 56];   // bis Säulen: Radien der Ringe, nur noch für alte Aufrufer\nconst SAEULE = { x: [146, 108, 184], unten: 125, oben: 43, breite: 200, name: 146 };   // x je Index: Fokus Mitte, Körper links, Sensi rechts. Platz für die Namen darunter\nlet ringStand = { iso: null, teile: null, alt: null };   // zuletzt gezeigt, damit die Ringe vom alten Stand aus wachsen\nfunction ringTeile(iso) {\n  if (typeof pktAn === 'function' && pktAn(iso)) {   // seit 26.11.: Säulen aus dem neuen Punktesystem, nur was heute schon entschieden ist\n    const fest = pktFest(iso) && pktGespeichert(iso, 'saeulen');   // 07.12.: Tage vor gestern mit den Säulen, die der Server gespeichert hat\n    if (Array.isArray(fest) && fest.length === 3) return fest.slice();\n    return PKT26.saeulen(pktErgebnis(iso));\n  }\n  const aus = {}, x = tagWertRechnen(iso, iso === heute() && iso >= ZEIT_AB ? fokusTagMin(iso) : undefined, null, aus);\n  if (x == null || !aus.fokus) return null;\n  return ['fokus', 'koerper', 'kopf'].map(k => { const a = aus[k][0], b = aus[k][1]; return b > 0 ? Math.max(0, Math.min(1, a / b)) : 0; });\n}\n/* Tiefe aus Sensi (SN, app/sensi/sensi.js) als Anteil 0 bis 1 (10 = voll). Heute 0 = noch offen (null), ohne Daten null */\nfunction sensiAnteil(iso) {\n  if (typeof SN === 'undefined' || !SN) return null;\n  let t = SN[iso] && SN[iso].tiefe;\n  if (t == null) Object.keys(SN).some(k => { const w = (SN[k] && SN[k].wocheTage || []).find(x => x.tag === iso); if (w && w.tiefe != null) { t = w.tiefe; return true; } return false; });\n  t = Number(t);\n  if (!isFinite(t) || (t <= 0 && iso >= heute())) return null;\n  return Math.max(0, Math.min(1, t / 10));\n}\n/* Was die Säulen zeigen: [Fokus, Körper, Sensi], je Anteil oder null. ringTeile bleibt die Zerlegung der Tageszahl (Server-Notiz, Tests) */\nfunction saeulenAnzeige(iso) {\n  if (typeof pktAn === 'function' && pktAn(iso)) {\n    const fest = pktFest(iso) && pktGespeichert(iso, 'saeulen');\n    if (Array.isArray(fest) && fest.length === 3) return [fest[0], fest[1], sensiAnteil(iso)];\n    const r = pktErgebnis(iso), tl = r.teile;\n    const q = (...b) => { let e = 0, m = 0; b.forEach(k => { if (tl[k]) { e += tl[k].erreicht; m += tl[k].moeglich; } }); return m > 0 ? Math.max(0, Math.min(1, e / m)) : null; };\n    const ab = r.posten.find(x => x.posten === 'arbeitBonus'), arbeit = q('Plan und Arbeit');\n    return [arbeit != null ? arbeit : (ab && ab.anteil > 0 ? ab.anteil : null), q('Schlaf', 'Verhalten', 'Körper'), sensiAnteil(iso)];\n  }\n  const t = ringTeile(iso);\n  return t ? [t[0], t[1], sensiAnteil(iso)] : null;\n}\nfunction ringDash(i, anteil) { const l = SAEULE.unten - SAEULE.oben; return (l * (anteil || 0)).toFixed(1) + ' ' + (2 * l).toFixed(1); }\n/* Stand der Ringe für das Zeichnen (React, ui/src/tag/Ringe.jsx): teile = wie voll, alt = von wo sie wachsen. Merkt sich den Stand.\n   null: keine Ringe (alter Tag ohne Fokus) */\nfunction ringeRechnen(iso) {\n  const t = saeulenAnzeige(iso);\n  if (!t) { ringStand = { iso: iso, teile: null, alt: null }; return null; }\n  const alt = ringStand.iso === iso && ringStand.teile ? ringStand.teile : t.map(() => 0);   // null zählt beim Wachsen als 0\n  ringStand = { iso: iso, teile: t, alt: alt };\n  return { teile: t, alt: alt };\n}\nfunction ringeSetzen() {\n  const st = ringStand;\n  if (!st.teile) return;\n  const k = $('tagRinge');\n  if (k) k.classList.add('mit');\n  document.querySelectorAll('#tagRinge .ring').forEach(el => {\n    const i = Number(el.dataset.ring);\n    el.style.strokeDasharray = ringDash(i, st.teile[i]);\n    if (el.malen) el.malen(st.teile[i]); else el.style.opacity = (st.teile[i] || 0) > 0.004 ? 1 : 0;   // 31.12.2026: handgemalte Balken (ui/src/tag/Balken.jsx)\n  });\n  const leg = document.querySelectorAll('.ringe-leg span');\n  leg.forEach((el, i) => { el.lastChild.textContent = RINGE[i][1] + ' ' + Math.round((st.teile[i] || 0) * 100) + '%'; });\n  const kl = document.body.classList.contains('koeansicht') && leg[1];   // Köö: Körper in der Legende springt bei Änderung\n  if (kl) {\n    const neu = Math.round((st.teile[1] || 0) * 100);\n    if (koeLegStand.iso === st.iso && koeLegStand.w != null && koeLegStand.w !== neu) { kl.classList.remove('pop'); void kl.offsetWidth; kl.classList.add('pop'); }\n    koeLegStand = { iso: st.iso, w: neu };\n  }\n}\nlet koeLegStand = { iso: null, w: null };\n/* Nach dem Zeichnen: Ringe wachsen vom alten Stand auf den neuen, die Zahl bekommt ihr Plus */\nfunction nachTag() {\n  const k = $('tagRinge');\n  if (k && ringStand.teile) { k.classList.add('mit'); requestAnimationFrame(() => requestAnimationFrame(ringeSetzen)); }\n  zahlVergleich(tagLive(tagIso));\n}\nfunction ringeNeu() {\n  if (ringStand.iso !== tagIso || !$('tagRinge')) return;\n  const t = saeulenAnzeige(tagIso);\n  if (!t) return;\n  ringStand = { iso: tagIso, teile: t, alt: null };\n  ringeSetzen();\n}\n\n/* Plus fliegt: steigt der Tageswert direkt nach einem Antippen, fliegt der Gewinn von der Stelle zur Zahl. Verluste fliegen nie */\nlet zahlStand = { iso: null, w: null };\nfunction zahlVergleich(w) {\n  const alt = zahlStand.iso === tagIso ? zahlStand.w : null;\n  zahlStand = { iso: tagIso, w: w };\n  if (alt == null || w == null) return;\n  const d = Math.round((w - alt) * 10) / 10;\n  if (d > 0 && letzterTipp && !letzterTipp.flog && Date.now() - letzterTipp.t < 2500) { letzterTipp.flog = true; plusFliegt(d); }\n}\nfunction plusFliegt(d) {\n  const ziel = $('tagZahl'), von = letzterTipp;\n  if (!ziel || !von || !ziel.animate) return;\n  const r = ziel.getBoundingClientRect();\n  const el = document.createElement('div');\n  el.className = 'flug-plus';\n  el.textContent = '+' + d.toFixed(1).replace('.', ',');\n  el.style.left = von.x + 'px'; el.style.top = von.y + 'px';\n  document.body.appendChild(el);\n  const dx = r.left + r.width / 2 - von.x, dy = r.top + r.height / 2 - von.y;\n  const a = el.animate([\n    { transform: 'translate(-50%, -50%) scale(.6)', opacity: 0 },\n    { transform: 'translate(-50%, calc(-50% - 26px)) scale(1.15)', opacity: 1, offset: 0.3 },\n    { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.6)', opacity: 0.85 }\n  ], { duration: 900, easing: 'cubic-bezier(.45,0,.8,.6)' });\n  a.onfinish = () => {\n    el.remove();\n    const z = $('tagZahl');\n    if (z) { z.classList.remove('pop'); void z.offsetWidth; z.classList.add('pop'); }\n  };\n}\n\n", "tag/heute.js": `/* ── Heute: Jetzt, Später, Offen, Erledigt ── */
+`, "tag/ringe.js": "/* ── Säulen neben der Tageszahl. Seit 11.12.2026 (Drei Balken, Stufe 1, nur Anzeige): Körper links, Fokus Mitte, Sensi rechts, Name darunter.\n   Index bleibt 0 Fokus, 1 Körper, 2 Sensi (Köö und Tests lesen data-ring). Körper und Fokus kommen wie bisher aus dem Punktesystem,\n   Sensi ist die Tiefe heute auf der Skala 0 bis 10 wie im Sensi-Kopf und zählt nicht in die Tageszahl. Kopf (Vb, Energie, Konzentration) ist raus.\n   null = noch nichts entschieden. Seit 31.12.2026 handgemalte Balken: gezeigt wird nur, was voll ist (keine Spur mehr). ── */\nconst RINGE = [['fokus', 'Fokus', stilWert('--ring-fokus')], ['koerper', 'Körper', stilWert('--ring-koerper')], ['sensi', 'Sensi', stilWert('--ring-kopf')]];   // V67 kräftiger, Stufe 2: Farben aus basis.css\nconst RING_R = [78, 67, 56];   // bis Säulen: Radien der Ringe, nur noch für alte Aufrufer\nconst SAEULE = { x: [146, 108, 184], unten: 125, oben: 43, breite: 200, name: 146 };   // x je Index: Fokus Mitte, Körper links, Sensi rechts. Platz für die Namen darunter\nlet ringStand = { iso: null, teile: null, alt: null };   // zuletzt gezeigt, damit die Ringe vom alten Stand aus wachsen\nfunction ringTeile(iso) {\n  if (typeof pktAn === 'function' && pktAn(iso)) {   // seit 26.11.: Säulen aus dem neuen Punktesystem, nur was heute schon entschieden ist\n    const fest = pktFest(iso) && pktGespeichert(iso, 'saeulen');   // 07.12.: Tage vor gestern mit den Säulen, die der Server gespeichert hat\n    if (Array.isArray(fest) && fest.length === 3) return fest.slice();\n    return PKT26.saeulen(pktErgebnis(iso));\n  }\n  const aus = {}, x = tagWertRechnen(iso, iso === heute() && iso >= ZEIT_AB ? fokusTagMin(iso) : undefined, null, aus);\n  if (x == null || !aus.fokus) return null;\n  return ['fokus', 'koerper', 'kopf'].map(k => { const a = aus[k][0], b = aus[k][1]; return b > 0 ? Math.max(0, Math.min(1, a / b)) : 0; });\n}\n/* Tiefe aus Sensi (SN, app/sensi/sensi.js) als Anteil 0 bis 1 (10 = voll). Heute 0 = noch offen (null), ohne Daten null */\nfunction sensiAnteil(iso) {\n  if (typeof SN === 'undefined' || !SN) return null;\n  let t = SN[iso] && SN[iso].tiefe;\n  if (t == null) Object.keys(SN).some(k => { const w = (SN[k] && SN[k].wocheTage || []).find(x => x.tag === iso); if (w && w.tiefe != null) { t = w.tiefe; return true; } return false; });\n  t = Number(t);\n  if (!isFinite(t) || (t <= 0 && iso >= heute())) return null;\n  return Math.max(0, Math.min(1, t / 10));\n}\n/* Was die Säulen zeigen: [Fokus, Körper, Sensi], je Anteil oder null. ringTeile bleibt die Zerlegung der Tageszahl (Server-Notiz, Tests) */\nfunction saeulenAnzeige(iso) {\n  if (typeof pktAn === 'function' && pktAn(iso)) {\n    const fest = pktFest(iso) && pktGespeichert(iso, 'saeulen');\n    if (Array.isArray(fest) && fest.length === 3) return [fest[0], fest[1], sensiAnteil(iso)];\n    const r = pktErgebnis(iso), tl = r.teile;\n    const q = (...b) => { let e = 0, m = 0; b.forEach(k => { if (tl[k]) { e += tl[k].erreicht; m += tl[k].moeglich; } }); return m > 0 ? Math.max(0, Math.min(1, e / m)) : null; };\n    const ab = r.posten.find(x => x.posten === 'arbeitBonus'), arbeit = q('Plan und Arbeit');\n    return [arbeit != null ? arbeit : (ab && ab.anteil > 0 ? ab.anteil : null), q('Schlaf', 'Verhalten', 'Körper'), sensiAnteil(iso)];\n  }\n  const t = ringTeile(iso);\n  return t ? [t[0], t[1], sensiAnteil(iso)] : null;\n}\nfunction ringDash(i, anteil) { const l = SAEULE.unten - SAEULE.oben; return (l * (anteil || 0)).toFixed(1) + ' ' + (2 * l).toFixed(1); }\n/* Stand der Ringe für das Zeichnen (React, ui/src/tag/Ringe.jsx): teile = wie voll, alt = von wo sie wachsen. Merkt sich den Stand.\n   null: keine Ringe (alter Tag ohne Fokus) */\nfunction ringeRechnen(iso) {\n  const t = saeulenAnzeige(iso);\n  if (!t) { ringStand = { iso: iso, teile: null, alt: null }; return null; }\n  const alt = ringStand.iso === iso && ringStand.teile ? ringStand.teile : t.map(() => 0);   // null zählt beim Wachsen als 0\n  ringStand = { iso: iso, teile: t, alt: alt };\n  return { teile: t, alt: alt };\n}\nfunction ringeSetzen() {\n  const st = ringStand;\n  if (!st.teile) return;\n  const k = $('tagRinge');\n  if (k) k.classList.add('mit');\n  document.querySelectorAll('#tagRinge .ring').forEach(el => {\n    const i = Number(el.dataset.ring);\n    el.style.strokeDasharray = ringDash(i, st.teile[i]);\n    if (el.malen) el.malen(st.teile[i]); else el.style.opacity = (st.teile[i] || 0) > 0.004 ? 1 : 0;   // 31.12.2026: handgemalte Balken (ui/src/tag/Balken.jsx)\n  });\n  const leg = document.querySelectorAll('.ringe-leg span');\n  leg.forEach((el, i) => { el.lastChild.textContent = RINGE[i][1] + ' ' + Math.round((st.teile[i] || 0) * 100) + '%'; });\n  const kl = document.body.classList.contains('koeansicht') && leg[1];   // Köö: Körper in der Legende springt bei Änderung\n  if (kl) {\n    const neu = Math.round((st.teile[1] || 0) * 100);\n    if (koeLegStand.iso === st.iso && koeLegStand.w != null && koeLegStand.w !== neu) { kl.classList.remove('pop'); void kl.offsetWidth; kl.classList.add('pop'); }\n    koeLegStand = { iso: st.iso, w: neu };\n  }\n}\nlet koeLegStand = { iso: null, w: null };\n/* Nach dem Zeichnen: Ringe wachsen vom alten Stand auf den neuen, die Zahl bekommt ihr Plus */\nfunction nachTag() {\n  const k = $('tagRinge');\n  if (k && ringStand.teile) { k.classList.add('mit'); requestAnimationFrame(() => requestAnimationFrame(ringeSetzen)); }\n  zahlVergleich(tagLive(tagIso));\n}\nfunction ringeNeu() {\n  if (ringStand.iso !== tagIso || !$('tagRinge')) return;\n  const t = saeulenAnzeige(tagIso);\n  if (!t) return;\n  ringStand = { iso: tagIso, teile: t, alt: null };\n  ringeSetzen();\n}\n\n/* Plus fliegt: steigt der Tageswert direkt nach einem Antippen, fliegt der Gewinn von der Stelle zur Zahl. Verluste fliegen nie */\nlet zahlStand = { iso: null, w: null };\nfunction zahlVergleich(w) {\n  const alt = zahlStand.iso === tagIso ? zahlStand.w : null;\n  zahlStand = { iso: tagIso, w: w };\n  if (alt == null || w == null) return;\n  const d = Math.round((w - alt) * 10) / 10;\n  if (d > 0 && letzterTipp && !letzterTipp.flog && Date.now() - letzterTipp.t < 2500) { letzterTipp.flog = true; plusFliegt(d); }\n}\nfunction plusFliegt(d) {\n  const ziel = $('tagZahl') || $('navTag'), von = letzterTipp;   // 31.12.2026: im Log fliegt es zum Reiter Tag, dort steht die Zahl\n  if (!ziel || !von || !ziel.animate) return;\n  const r = ziel.getBoundingClientRect();\n  const el = document.createElement('div');\n  el.className = 'flug-plus';\n  el.textContent = '+' + d.toFixed(1).replace('.', ',');\n  el.style.left = von.x + 'px'; el.style.top = von.y + 'px';\n  document.body.appendChild(el);\n  const dx = r.left + r.width / 2 - von.x, dy = r.top + r.height / 2 - von.y;\n  const a = el.animate([\n    { transform: 'translate(-50%, -50%) scale(.6)', opacity: 0 },\n    { transform: 'translate(-50%, calc(-50% - 26px)) scale(1.15)', opacity: 1, offset: 0.3 },\n    { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(.6)', opacity: 0.85 }\n  ], { duration: 900, easing: 'cubic-bezier(.45,0,.8,.6)' });\n  a.onfinish = () => {\n    el.remove();\n    const z = $('tagZahl');\n    if (z) { z.classList.remove('pop'); void z.offsetWidth; z.classList.add('pop'); }\n  };\n}\n\n", "tag/heute.js": `/* ── Heute: Jetzt, Später, Offen, Erledigt ── */
 const DRAN_KEY = 'zentrale_dran';
 let dranMerk = {};
 try { dranMerk = JSON.parse(localStorage.getItem(DRAN_KEY) || '{}'); } catch (e) { dranMerk = {}; }
@@ -62219,10 +62262,23 @@ $('planen').addEventListener('click', e => {
 /* 16.12.2026: Tag blieb auf der Scrollhöhe des vorigen Bereichs stehen (Köö unten, Tippen auf Tag: mitten im Tag). Jetzt wie Köö, Sensi, Chief
    oben, aus der Woche zurück an die Stelle, an der die Woche aufging */
 let tagRollVorWoche = null;
-function tagOeffnen() {
-  const von = ansicht;
-  wocheWeg = null;
+/* 31.12.2026 (Sandro, Wahl "A Log"): am Handy ein vierter Reiter zum Eintragen (Runden, Zähler, Notizen, Eingetragen, Körper, Geld). Er ist die Ansicht tag
+   mit anderen Abschnitten (ui/src/tag/Tag.jsx), damit Blättern, Rückgängig, Nachladen und Erinnern dieselben bleiben. Am Mac gibt es ihn nicht */
+let tagLog = false;
+function imLog() { return tagLog && ansicht === 'tag' && macSpalten() < 2; }
+function logOeffnen() {
+  if (imLog()) return;
+  tagLog = true; wocheWeg = null;
+  const neu = ansicht === 'tag';
   ansicht = 'tag'; zeichnen();
+  if (neu) wechselAnim();
+  window.scrollTo(0, 0);
+}
+function tagOeffnen() {
+  const von = imLog() ? 'log' : ansicht;
+  wocheWeg = null; tagLog = false;
+  ansicht = 'tag'; zeichnen();
+  if (von === 'log') wechselAnim();
   if (von === 'woche' && tagRollVorWoche != null) window.scrollTo(0, tagRollVorWoche);
   else if (von !== 'tag') window.scrollTo(0, 0);
 }

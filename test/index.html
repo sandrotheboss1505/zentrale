@@ -237,6 +237,8 @@ window.__testSpeicher = function() {
   .nav-name { position: relative; display: inline-grid; align-content: center; height: 1lh; vertical-align: top; }
   .nav-name .handwort { font-size: var(--schrift-reiter); margin: -.25em 0 -.0267em; }   
   nav button.aktiv .handwort { stroke: currentColor; stroke-width: 9; }
+  .handwort-schrift { font-family: var(--handschrift); font-size: var(--schrift-reiter); font-weight: 400; line-height: 1; }
+  nav.vier { width: min(360px, calc(100% - var(--abstand-8))); }   
   .nav-punkt { position: absolute; top: calc(var(--abstand-1) * -1); right: calc(var(--abstand-4) * -1); width: var(--abstand-3); height: var(--abstand-3); border-radius: var(--radius-rund); background: var(--punkt-offen); }
   #meldung { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%);
     background: var(--meldung-grund); color: var(--weiss); padding: var(--abstand-4) var(--abstand-6); border-radius: var(--radius-gross); font-size: var(--schrift-klein); opacity: 0;
@@ -11224,6 +11226,8 @@ var ZentraleUI = function(exports) {
     blaettern: (r2) => blaettern(r2),
     rueckgaengig: () => rueckTippen(),
     tagOeffnen: () => tagOeffnen(),
+    logOeffnen: () => logOeffnen(),
+    imLog: () => imLog(),
     kopf: (o) => kopfSetzen(o),
     tagKopf: (koe) => tagKopf(koe),
     /* Daten des Tages */
@@ -18352,7 +18356,7 @@ var ZentraleUI = function(exports) {
   };
   function Handwort({ text: text2, art }) {
     const n2 = art ? art + ":" + text2 : text2, w2 = Object.hasOwn(WOERTER, n2) ? WOERTER[n2] : null;
-    if (!w2) return text2;
+    if (!w2) return art === "reiter" ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "handwort-schrift", children: text2 }) : text2;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("svg", { className: "handwort", viewBox: `0 0 ${w2[0]} 298`, style: { width: w2[0] / 300 + "em" }, preserveAspectRatio: "xMinYMax meet", fill: "currentColor", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: w2[1] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "handwort-text", children: text2 })
@@ -42473,6 +42477,7 @@ img.ProseMirror-separator {
   function NotizSprung() {
     const weiter = () => {
       eintragenZu();
+      if (A$2.macSpalten() < 2) A$2.logOeffnen();
       setTimeout(() => {
         const el2 = document.getElementById("tagNotiz");
         if (!el2) return;
@@ -42501,7 +42506,8 @@ img.ProseMirror-separator {
         cosVornehmenImChief();
         return;
       }
-      A$2.zeichnen();
+      if (A$2.imLog()) A$2.tagOeffnen();
+      else A$2.zeichnen();
       const ab2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((h2) => h2.textContent.trim() === "Jetzt");
       if (ab2) ab2.scrollIntoView({ block: "start", behavior: "smooth" });
     };
@@ -43207,6 +43213,12 @@ img.ProseMirror-separator {
   }
   function speichern(art, neu2, standard2) {
     const alt = gespeichert(art) || standard2, sicht = new Set([].concat(...neu2));
+    if (neu2.length === 1) {
+      const ganz2 = [].concat(...anwenden(art, standard2, [].concat(...alt, ...standard2, ...neu2))), folge = neu2[0].slice();
+      const eins = ganz2.map((id2) => sicht.has(id2) ? folge.shift() : id2).concat(folge), p2 = alles$1();
+      p2[art] = [eins];
+      return sichern(p2);
+    }
     const sp = neu2.map((x2) => x2.slice());
     alt.forEach((spalte, si2) => spalte.forEach((id2, k2) => {
       if (sicht.has(id2)) return;
@@ -43231,15 +43243,15 @@ img.ProseMirror-separator {
     arten.forEach((a) => delete o[a]);
     sichern(o);
   }
-  const REITER = ["tag", "sensi", "chief"];
-  function reiterListe() {
-    return REITER;
+  const REITER = ["tag", "sensi", "chief"], REITER_HANDY = ["tag", "log", "sensi", "chief"];
+  function reiterListe(spalten2) {
+    return spalten2 < 2 ? REITER_HANDY : REITER;
   }
   function reiterArt(spalten2) {
     return spalten2 < 2 ? "reiter-handy" : "reiter-mac";
   }
   function reiter(spalten2) {
-    const l2 = reiterListe();
+    const l2 = reiterListe(spalten2);
     return anwenden(reiterArt(spalten2), [l2], l2)[0];
   }
   const tagArt = (spalten2) => spalten2 < 2 ? "tag-handy" : "tag-mac" + spalten2;
@@ -43389,24 +43401,30 @@ img.ProseMirror-separator {
   }
   function Leiste$2() {
     const a = G.ansicht, ern = A$2.ernLaut();
-    let n2 = 1;
+    let n2 = 1, imLog2 = false;
     try {
       n2 = A$2.macSpalten();
+      imLog2 = A$2.imLog();
     } catch (e) {
       n2 = 1;
     }
     const ordnen = imBearbeiten() && a === "tag";
     reactExports.useLayoutEffect(() => {
       const nav2 = platz("nav");
-      if (nav2) nav2.classList.toggle("ordnen", ordnen);
+      if (nav2) {
+        nav2.classList.toggle("ordnen", ordnen);
+        nav2.classList.toggle("vier", n2 < 2);
+      }
     });
     const los = (fn) => () => {
       if (ordnen) return;
       bearbeitenSetzen(false);
       fn();
     };
+    const log = n2 < 2;
     const K2 = {
-      tag: ["navTag", a === "tag" || a === "koe" || a === "woche", ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
+      log: ["navLog", imLog2, ern.length > 0, () => A$2.logOeffnen(), "Log"],
+      tag: ["navTag", !imLog2 && (a === "tag" || a === "koe" || a === "woche"), !log && ern.length > 0, () => A$2.tagOeffnen(), "Tag"],
       sensi: ["navSensi", a === "sensi", a !== "sensi" && typeof window.senFragtNoch === "function" && window.senFragtNoch(), () => {
         if (typeof window.sensiOeffnen === "function") window.sensiOeffnen();
       }, "Sensi"],
@@ -43730,6 +43748,7 @@ img.ProseMirror-separator {
     }
   }
   function hin(titel2) {
+    if (titel2 === "Körper" && A$2.macSpalten() < 2) A$2.logOeffnen();
     const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === titel2);
     if (!h2) return;
     const kopf2 = document.querySelector("header");
@@ -44101,8 +44120,9 @@ img.ProseMirror-separator {
     const setz = (id2, nameA, inhalt22) => {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
-    setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
-    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), /* @__PURE__ */ jsxRuntimeExports.jsx(StartFrage, {}, "start"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
+    const fragen = [/* @__PURE__ */ jsxRuntimeExports.jsx(StartFrage, {}, "start"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen")];
+    setz("tageszahl", "Tageszahl", [...kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin")] : [], ...listen, ...n2 < 2 ? fragen : []]);
+    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : fragen]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("heute", "Heute", fokus2.length && termineEigen() ? [/* @__PURE__ */ jsxRuntimeExports.jsx(TermineFeld, {}, "termine")] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
@@ -44121,8 +44141,9 @@ img.ProseMirror-separator {
       setz(id2, b.name, [teil(b)]);
       return id2;
     });
-    const std = standard(n2, restIds, untenIds), art = tagArt(n2);
-    const sp = anwenden(art, std, Object.keys(T2));
+    const std = standard(n2, restIds, untenIds), art = tagArt(n2), log = A$2.imLog();
+    const IM_LOG = ["ein", "moment", "notizen", "eingetragen", "koerper", ...restIds, ...untenIds];
+    const sp = anwenden(art, std, Object.keys(T2).filter((id2) => n2 > 1 || IM_LOG.includes(id2) === log));
     const schluss = /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Version, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx(AnordnenLink, {}),
@@ -44135,7 +44156,7 @@ img.ProseMirror-separator {
     const inhalt2 = sp.map((x2) => [].concat(...x2.map((id2) => T2[id2].inhalt)));
     if (n2 < 2) return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       inhalt2[0],
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}),
+      log ? /* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, {}) : null,
       schluss
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
@@ -48666,6 +48687,10 @@ img.ProseMirror-separator {
   window.koeOeffnen = () => {
     zeitenVergessen();
     const von = A$2.ansicht;
+    if (A$2.macSpalten() < 2) {
+      A$2.logOeffnen();
+      return;
+    }
     A$2.ansicht = "tag";
     A$2.zeichnen();
     const h2 = [...document.querySelectorAll("#inhalt h2.abschnitt")].find((x2) => x2.textContent.trim() === "Im Moment");
@@ -48703,7 +48728,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311405";
+const PWA_VERSION = "202612311611";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -54849,7 +54874,7 @@ function tagKopf(koe) {
   const h = heute(), liste = tageListe(), i = liste.indexOf(tagIso);
   const wann = tagIso === h ? "Heute" : tagIso === tagPlus(h, -1) ? "Gestern" : "";
   kopfSetzen({
-    titel: koe ? "Köö" : wann || label(tagIso),
+    titel: koe ? "Köö" : imLog() ? "Log" : wann || label(tagIso),
     datum: koe ? (wann ? wann + " · " : "") + label(tagIso) : label(tagIso),
     zurueckAus: i <= 0,
     vorAus: i === -1 || i >= liste.length - 1
@@ -55631,7 +55656,7 @@ function zahlVergleich(w) {
   }
 }
 function plusFliegt(d) {
-  const ziel = $("tagZahl"), von = letzterTipp;
+  const ziel = $("tagZahl") || $("navTag"), von = letzterTipp;
   if (!ziel || !von || !ziel.animate) return;
   const r = ziel.getBoundingClientRect();
   const el = document.createElement("div");
@@ -58183,11 +58208,27 @@ $("planen").addEventListener("click", (e) => {
   if (e.target === $("planen") && document.body.classList.contains("mac")) macFensterZu();
 });
 let tagRollVorWoche = null;
-function tagOeffnen() {
-  const von = ansicht;
+let tagLog = false;
+function imLog() {
+  return tagLog && ansicht === "tag" && macSpalten() < 2;
+}
+function logOeffnen() {
+  if (imLog()) return;
+  tagLog = true;
   wocheWeg = null;
+  const neu = ansicht === "tag";
   ansicht = "tag";
   zeichnen();
+  if (neu) wechselAnim();
+  window.scrollTo(0, 0);
+}
+function tagOeffnen() {
+  const von = imLog() ? "log" : ansicht;
+  wocheWeg = null;
+  tagLog = false;
+  ansicht = "tag";
+  zeichnen();
+  if (von === "log") wechselAnim();
   if (von === "woche" && tagRollVorWoche != null) window.scrollTo(0, tagRollVorWoche);
   else if (von !== "tag") window.scrollTo(0, 0);
 }
@@ -58431,7 +58472,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 14:05</div>
+<div id="testband">TEST 16:11</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
