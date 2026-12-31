@@ -27,20 +27,61 @@ window.__testSpeicher = function() {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Test">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151514">
-<meta name="theme-color" content="#F4F3EF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131518">
+<meta name="theme-color" content="#F0F3E9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta charset="utf-8">
 <style>
   :root {
-    --bg: #F4F3EF; --karte: #FFFFFF; --text: #232321; --leise: #67655F; --linie: #E6E4DE; --titel: #3A3935;
-    --akzent: #1155CC; --akzent-knopf: #1155CC; --woche: #17797A; --chip: #F1EFEA; --schatten: none; --frei: rgba(120,112,96,.12);
+    --bg: #F0F3E9; --pj-notiz: #F0F3E9; --karte: #FFFDF8; --text: #22282B; --titel: #2E3539; --leise: #606A6F;
+    --tg-grau: #606A6F; --wb-termin-text: #606A6F; --linie: #E6E5E0; --chip: #F1EFEB; --frei: #F2F0EC; --pj-strich: #CACAC7;
+    --tg-joker: #CACAC7; --wb-rahmen: #CACAC7; --wb-termin-fuell: #CACAC7; --kreis: #CACAC7; --wb-termin: #E9E8E3; --schalter-leer: #A7A8A6;
+    --ras-tag-we: #A7A8A6; --tg-fertig-zeit: #A7A8A6; --wb-halten: #A7A8A6; --bereich-ohne: #A7A8A6; --bereich-sonstiges: #CECECB; --akzent: #22282B;
+    --akzent-knopf: #22282B; --knopf-blau: #22282B; --knopf-blau-dunkel: #22282B; --ras-heute: #22282B; --akzent-hell: #E7E6E1; --ras-blau: #E7E6E1;
+    --ring-koerper: #AF0030; --balken-koerper: #AF0030; --koe-checkin: #2D5D46; --v-schlaf: #A5E4FF; --v-schlaf-t: #3C7991; --v-sport: #AF0030;
+    --v-sport-t: #AF0030; --v-zaehler: #606A6F; --v-zaehler-t: #606A6F; --v-checkin: #2D5D46; --v-checkin-t: #2D5D46; --v-drinks: #22282B;
+    --v-drinks-t: #22282B; --v-kaestchen: #D6AA3C; --v-kaestchen-t: #926E00; --v-termine: #22282B; --v-termine-t: #22282B; --v-tasks: #D6AA3C;
+    --v-tasks-t: #926E00; --v-geld: #22282B; --v-geld-t: #22282B; --v-geschafft: #22282B; --v-geschafft-t: #22282B; --v-knoepfe: #22282B;
+    --v-knoepfe-t: #22282B; --ring-fokus: #D6AA3C; --balken-fokus: #D6AA3C; --rosa-voll: #D6AA3C; --rosa-auf: #1A1512; --balken-sensi: #2D5D46;
+    --sen: #2D5D46; --sen-hell: #E2E7DF; --sen-auf: #FFFFFF; --ring-kopf: #2D5D46; --checkin-rosa: #2D5D46; --vornehmen-lila: #2D5D46;
+    --checkin-offen: #2D5D46; --gold-funken: #D6AA3C; --stat-gelb: #D6AA3C; --gold: #926E00; --gold-hell: #F7ECD2; --gold-glanz-1: #B68B06;
+    --gold-glanz-2: #DFBC6C; --stat-gelb-text: #1A1512; --gruen-text: #22282B; --woche: #22282B; --gruen-fertig: #22282B; --warnung: #972524;
+    --wb-warn: #972524; --halb: #972524; --ras-warn-hell: #F3E3DF; --rot-loeschen: #972524; --dringend: #972524; --rosa: #972524;
+    --rosa-hell: #F5E7E3; --punkt-offen: #972524; --jetzt-linie: #972524; --jetzt-linie-mac: #972524; --bereich-ablenkung: #972524; --projekt-rosa: #DE5388;
+    --projekt-rot: #E55458; --projekt-terrakotta: #E25D1D; --projekt-orange: #C37900; --projekt-gelb: #AB8700; --projekt-oliv: #8F9400; --projekt-gruen: #00A84D;
+    --projekt-tuerkis: #00A38C; --projekt-petrol: #009DB3; --projekt-blau: #1D8EF5; --projekt-indigo: #7E79F5; --projekt-lila: #A56AE3; --projekt-violett: #C45DC2;
+    --projekt-braun: #A66B3B; --projekt-grau: #8D8C89; --bereich-fw: #DE5388; --bereich-projekte: #A56AE3; --bereich-hfbk: #009DB3; --bereich-admin: #C37900;
+    --bereich-sport: #00A84D; --bereich-system: #8D8C89; --bereich-claude: #E25D1D; --sen-f1: #B72D68; --sen-f1-flaeche: #FDF1F0; --sen-f1-pille: #F8DBE2;
+    --sen-f2: #007433; --sen-f2-flaeche: #EDF7EC; --sen-f2-pille: #CCECD6; --sen-f3: #0067BA; --sen-f3-flaeche: #EFF5F8; --sen-f3-pille: #D2E7F7;
+    --sen-f4: #905800; --sen-f4-flaeche: #FBF4E7; --sen-f4-pille: #F3E3C6; --jz-p: 12%; --stat-grau: #606A6F; --meldung-grund: #1F2427;
+    --ring-koerper-t: #AF0030; --ring-fokus-t: #926E00; --ring-kopf-t: #2D5D46;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #151514; --karte: #1F1F1D; --text: #EDEBE6; --leise: #ABA9A2; --linie: #2E2E2B; --titel: #D6D3CC;
-            --akzent: #7BA4F0; --akzent-knopf: #2F5AA8; --woche: #5CC2BC; --chip: #2A2A27; --schatten: none; --frei: rgba(237,235,230,.07); }
-  }
+  @media (prefers-color-scheme: dark) { :root {
+    --bg: #131518; --pj-notiz: #131518; --karte: #221F19; --text: #E9ECED; --titel: #DBDFE0; --leise: #A5ABAD;
+    --tg-grau: #A5ABAD; --wb-termin-text: #A5ABAD; --linie: #383630; --chip: #2F2C27; --frei: #2E2B26; --pj-strich: #52504C;
+    --tg-joker: #52504C; --wb-rahmen: #52504C; --wb-termin-fuell: #52504C; --kreis: #52504C; --wb-termin: #36342E; --schalter-leer: #72716E;
+    --ras-tag-we: #72716E; --tg-fertig-zeit: #72716E; --wb-halten: #72716E; --bereich-ohne: #72716E; --bereich-sonstiges: #4E4C48; --akzent: #E9ECED;
+    --akzent-knopf: #727475; --knopf-blau: #727475; --knopf-blau-dunkel: #727475; --ras-heute: #727475; --akzent-hell: #3D3B36; --ras-blau: #3D3B36;
+    --ring-koerper: #8FA8FF; --balken-koerper: #8FA8FF; --koe-checkin: #FFD84D; --v-schlaf: #8BB1F7; --v-schlaf-t: #8BB1F7; --v-sport: #8FA8FF;
+    --v-sport-t: #8FA8FF; --v-zaehler: #A5ABAD; --v-zaehler-t: #A5ABAD; --v-checkin: #FFD84D; --v-checkin-t: #FFD84D; --v-drinks: #E9ECED;
+    --v-drinks-t: #E9ECED; --v-kaestchen: #42E8C2; --v-kaestchen-t: #42E8C2; --v-termine: #E9ECED; --v-termine-t: #E9ECED; --v-tasks: #42E8C2;
+    --v-tasks-t: #42E8C2; --v-geld: #E9ECED; --v-geld-t: #E9ECED; --v-geschafft: #E9ECED; --v-geschafft-t: #E9ECED; --v-knoepfe: #E9ECED;
+    --v-knoepfe-t: #E9ECED; --ring-fokus: #42E8C2; --balken-fokus: #42E8C2; --rosa-voll: #42E8C2; --rosa-auf: #1A1512; --balken-sensi: #FFD84D;
+    --sen: #FFD84D; --sen-hell: #493F22; --sen-auf: #1A1512; --ring-kopf: #FFD84D; --checkin-rosa: #FFD84D; --vornehmen-lila: #FFD84D;
+    --checkin-offen: #FFD84D; --gold-funken: #42E8C2; --stat-gelb: #42E8C2; --gold: #42E8C2; --gold-hell: #2A5143; --gold-glanz-1: #00C6A3;
+    --gold-glanz-2: #80F3D4; --stat-gelb-text: #1A1512; --gruen-text: #E9ECED; --woche: #E9ECED; --gruen-fertig: #E9ECED; --warnung: #F84C48;
+    --wb-warn: #F84C48; --halb: #F84C48; --ras-warn-hell: #422620; --rot-loeschen: #F84C48; --dringend: #F84C48; --rosa: #F84C48;
+    --rosa-hell: #3D251F; --punkt-offen: #F84C48; --jetzt-linie: #F84C48; --jetzt-linie-mac: #F84C48; --bereich-ablenkung: #F84C48; --projekt-rosa: #F7699D;
+    --projekt-rot: #FE6B6D; --projekt-terrakotta: #FB7439; --projekt-orange: #E08C00; --projekt-gelb: #C59C00; --projekt-oliv: #A5AA00; --projekt-gruen: #2EBF61;
+    --projekt-tuerkis: #00BCA1; --projekt-petrol: #00B5CE; --projekt-blau: #50A5FF; --projekt-indigo: #9393FF; --projekt-lila: #BA80FB; --projekt-violett: #DB73D9;
+    --projekt-braun: #BC7F50; --projekt-grau: #A2A19F; --bereich-fw: #F7699D; --bereich-projekte: #BA80FB; --bereich-hfbk: #00B5CE; --bereich-admin: #E08C00;
+    --bereich-sport: #2EBF61; --bereich-system: #A2A19F; --bereich-claude: #FB7439; --sen-f1: #FB6CA0; --sen-f1-flaeche: #352525; --sen-f1-pille: #57313A;
+    --sen-f2: #2EBF61; --sen-f2-flaeche: #232D1F; --sen-f2-pille: #25472B; --sen-f3: #50A5FF; --sen-f3-flaeche: #262B2D; --sen-f3-pille: #2E4153;
+    --sen-f4: #E08C00; --sen-f4-flaeche: #332917; --sen-f4-pille: #523A13; --jz-p: 12%; --stat-grau: #A5ABAD; --meldung-grund: #42403B;
+    --ring-koerper-t: #8FA8FF; --ring-fokus-t: #42E8C2; --ring-kopf-t: #FFD84D;
+  } }
+  :root { --schatten: none; }
   :root {
     --schrift-mini: 13px; --schrift-klein: 15px; --schrift-text: 17px; --schrift-gross: 17px; --schrift-titel: 22px; --schrift-zahl: 30px;
     --schrift-achse: 11px; --schrift-seite: 34px;
@@ -48,24 +89,15 @@ window.__testSpeicher = function() {
     --zahlschrift: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --radius-klein: 4px; --radius-mittel: 8px; --radius-gross: 12px; --radius-karte: 20px; --radius-rund: 999px;
     --abstand-1: 2px; --abstand-2: 4px; --abstand-3: 6px; --abstand-4: 8px; --abstand-5: 10px; --abstand-6: 12px; --abstand-7: 16px; --abstand-8: 20px; --abstand-9: 24px; --abstand-10: 32px;
-    --bereich-fw: #B76185; --bereich-projekte: #A394CF; --bereich-hfbk: #7EA2AA; --bereich-admin: #DA9C41; --bereich-sport: #75A381; --bereich-system: #8C8C8C; --bereich-claude: #D97757; --bereich-ablenkung: #B3261E; --bereich-sonstiges: #CFCBC2; --bereich-ohne: #9A968C;
-    --projekt-rosa: #B76185; --projekt-rot: #C56964; --projekt-terrakotta: #CB7F67; --projekt-orange: #DA9C41; --projekt-gelb: #C5AA52;
-    --projekt-oliv: #9AA058; --projekt-gruen: #75A381; --projekt-tuerkis: #4FA397; --projekt-petrol: #7EA2AA; --projekt-blau: #6A91CB;
-    --projekt-indigo: #7D7DCB; --projekt-lila: #A394CF; --projekt-violett: #AE73BB; --projekt-braun: #A08066; --projekt-grau: #8F8F8F;
     --wahl: var(--karte);   
     --tipp: var(--akzent); --voll: var(--akzent-knopf); --auf-voll: #FFFFFF;
-    --ring-fokus: #6F5CE6; --ring-koerper: #0C9A6C; --ring-kopf: #E0447A;
-    --balken-koerper: #C4573A; --balken-fokus: #D9A441; --balken-sensi: #3F6E6A;   
-    --abdunkeln-blatt: rgba(20,20,18,.42); --abdunkeln-mac: rgba(0,0,0,.4); --anf-puls: rgba(17, 85, 204, .32);
-    --anf-puls-aus: rgba(17, 85, 204, 0); --anf-puls-dunkel: rgba(123, 164, 240, .35); --anf-puls-dunkel-aus: rgba(123, 164, 240, 0);
-    --checkin-offen: #A04A71; --checkin-rosa: #D5A6BD; --gold-funken: #F5C542; --gold-glanz-1: #E0A92E; --gold-glanz-2: #F5D36A;
-    --gruen-fertig: #1D9E75; --gruen-gut: var(--gruen-text); --halb: #C99A06; --jetzt-linie: #D9473F; --jetzt-linie-mac: #E04848; --knopf-blau: #073763;
-    --knopf-blau-dunkel: #2F5AA8; --koe-checkin: #7CC9A9; --meldung-grund: #2b2b29; --rot-loeschen: #B3261E; --schalter-leer: #A8A69F;
+    --abdunkeln-blatt: rgba(20,20,18,.42); --abdunkeln-mac: rgba(0,0,0,.4); --gruen-gut: var(--gruen-text);
+    --anf-puls: color-mix(in srgb, var(--akzent) 32%, transparent); --anf-puls-aus: transparent;
     --schatten-blatt: rgba(0,0,0,.3); --schatten-leiste: rgba(0,0,0,.12); --schatten-schalter: rgba(0,0,0,.25);
     --schatten-segment: rgba(0,0,0,.1); --schatten-tab: rgba(0,0,0,.08); --schatten-ziehen: rgba(0,0,0,.18); --sport-lange: var(--warnung);
-    --dringend: #962D4B; --gruen-text: #0A7A55; --stat-gelb: #F6BF26; --stat-gelb-text: #3A2F00; --stat-grau: #616161; --vornehmen-lila: #A391D9; --warnung: #8F5200; --punkt-offen: #E5483E; --weiss: #FFFFFF; --tiefe: #121211; --auf-tief: #F4F1EC;
+    --weiss: #FFFFFF; --tiefe: #121211; --auf-tief: #F4F1EC;
   }
-  @media (prefers-color-scheme: dark) { :root { --dringend: #E5859C; --gruen-text: #5FC79F; --warnung: #E8A548; --checkin-offen: #D98BAE; --balken-koerper: #FF7A45; --balken-fokus: #FFC24A; --balken-sensi: #E0486A; --wahl: color-mix(in srgb, var(--text) 18%, var(--chip)); } }
+  @media (prefers-color-scheme: dark) { :root { --wahl: color-mix(in srgb, var(--text) 18%, var(--chip)); } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
     font: var(--schrift-text)/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
@@ -116,8 +148,7 @@ window.__testSpeicher = function() {
   body:not(.mac) main { padding-top: var(--abstand-6); }   
   .karte { background: var(--karte); border-radius: var(--radius-karte); box-shadow: var(--schatten); padding: var(--abstand-6) var(--abstand-7); margin-bottom: var(--abstand-6); }
   .bereich { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--schrift-klein); font-weight: 600;
-    color: color-mix(in srgb, var(--kf, var(--titel)) 80%, var(--tiefe)); margin-bottom: var(--abstand-4); }
-  @media (prefers-color-scheme: dark) { .bereich { color: color-mix(in srgb, var(--kf, var(--titel)) 72%, var(--auf-tief)); } }
+    color: var(--kf-t, var(--kf, var(--titel))); margin-bottom: var(--abstand-4); }
   .punkt { width: 8px; height: 8px; border-radius: var(--radius-rund); }
   .tageszahl { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--abstand-7); padding: var(--abstand-5) 0 var(--abstand-8); }
   .neben { display: flex; flex-direction: column; gap: var(--abstand-5); justify-self: start; }
@@ -268,12 +299,12 @@ window.__testSpeicher = function() {
   body.koeansicht .ringe-svg .saeule-name:not([data-name="1"]) { fill: var(--kreis); opacity: .55; }
   body.koeansicht .ringe-leg span:not(:nth-child(2)) { opacity: .55; }
   body.koeansicht .ringe-leg span:not(:nth-child(2)) i { background: var(--kreis) !important; }
-  body.koeansicht .ringe-leg span:nth-child(2) { color: var(--ring-koerper); }
+  body.koeansicht .ringe-leg span:nth-child(2) { color: var(--ring-koerper-t); }
   body.koeansicht .tageszahl .zahl { background: var(--chip) !important; color: var(--leise) !important; }
   .ringe-leg span.pop { animation: hzpop .5s ease-out; }
   .koe-sport b.sp-heute { color: var(--gruen-text); }
   .koe-sport b.sp-lange { color: var(--sport-lange); }
-  body.koeansicht .ci-offen, body.koeansicht .ci-status.offen { color: var(--ring-koerper); }
+  body.koeansicht .ci-offen, body.koeansicht .ci-status.offen { color: var(--ring-koerper-t); }
   body.koeansicht .ci-punkt, body.koeansicht .ci-haken { background: var(--koe-checkin); }
   .koe-zwei { gap: var(--abstand-3); }
   .koe-zwei > div { display: flex; flex-direction: column; min-width: 0; padding: var(--abstand-3); border-radius: var(--radius-gross); background: var(--chip); }
@@ -284,11 +315,11 @@ window.__testSpeicher = function() {
   @media (prefers-color-scheme: dark) { .woche-karte, .woche-farben { --wk-rot: color-mix(in srgb, var(--rot-loeschen) 72%, var(--text)); --wk-rot-text: color-mix(in srgb, var(--rot-loeschen) 50%, var(--text)); } }
   .wk-gelb { color: var(--wk-gelb-text) !important; }
   .wk-rot { color: var(--wk-rot-text) !important; }
-  .woche-karte { position: relative; cursor: pointer; padding-block: var(--abstand-7); font-size: var(--schrift-mini); line-height: 18px; --wk-schlaf: var(--projekt-indigo); --wk-drinks: var(--projekt-terrakotta); --wk-sport: var(--stat-gelb); --wk-daneben: var(--projekt-rosa); }
+  .woche-karte { position: relative; cursor: pointer; padding-block: var(--abstand-7); font-size: var(--schrift-mini); line-height: 18px; --wk-schlaf: var(--v-schlaf); --wk-drinks: var(--v-drinks); --wk-sport: var(--v-sport); --wk-daneben: var(--halb); }
   .wk-pfeil { position: absolute; inset: 0; border-radius: var(--radius-karte); }   
   .wk-pfeil:active { background: var(--frei); }
   .wk-s { width: 6px; height: 12px; border-radius: var(--radius-klein); background: color-mix(in srgb, var(--wk-schlaf) 55%, var(--karte)); }
-  .wk-k { width: 9px; height: 9px; border-radius: var(--abstand-1); background: var(--woche); }
+  .wk-k { width: 9px; height: 9px; border-radius: var(--abstand-1); background: var(--v-kaestchen); }
   .wk-d { width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--wk-drinks); }
   .wk-sport { display: block; width: 11px; height: 13px; fill: var(--wk-sport); }
   .wk-x { display: block; width: 8px; height: 8px; flex: none; overflow: visible; fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
@@ -392,7 +423,7 @@ window.__testSpeicher = function() {
   .rb-nacht .bild { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .rb-nacht hr { position: absolute; left: 0; right: 0; margin: 0; border: 0; border-top: 1px solid var(--linie); }
   .rb-nacht .bild div { position: relative; display: flex; justify-content: center; }
-  .rb-nacht i { position: absolute; width: 16px; border-radius: var(--radius-mittel); background: color-mix(in srgb, var(--projekt-indigo) 80%, var(--karte)); }
+  .rb-nacht i { position: absolute; width: 16px; border-radius: var(--radius-mittel); background: color-mix(in srgb, var(--v-schlaf) 70%, var(--karte)); }
   .rb-raster { grid-template-columns: 52px repeat(7, minmax(0, 1fr)); row-gap: var(--abstand-2); align-items: center; text-align: center; font-size: var(--schrift-mini); }
   .rb-raster .n { text-align: left; color: var(--leise); }
   .rb-raster b { min-height: 18px; font-weight: 600; white-space: nowrap; }
@@ -439,7 +470,7 @@ window.__testSpeicher = function() {
   .ci-status.drin { color: var(--leise); font-weight: 500; }
   .ci-punkt { width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--checkin-rosa); animation: ciatmen 1.6s ease-in-out infinite; }
   @keyframes ciatmen { 0%, 100% { transform: scale(.8); opacity: .6; } 50% { transform: scale(1.3); opacity: 1; } }
-  .ci-haken { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-rund); background: var(--checkin-rosa); color: var(--weiss); font-size: var(--schrift-mini); }
+  .ci-haken { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-rund); background: var(--checkin-rosa); color: var(--karte); font-size: var(--schrift-mini); }
   .ci-status.frisch .ci-haken { animation: cihaken .5s cubic-bezier(.3, 1.6, .5, 1); }
   .ci-status.frisch { animation: ciein .5s ease-out; }
   @keyframes cihaken { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
@@ -466,9 +497,9 @@ window.__testSpeicher = function() {
   .stat button { width: 34px; height: 34px; border-radius: var(--radius-rund); background: var(--chip); font-weight: 700; font-size: var(--schrift-text);
     color: var(--leise); transition: transform .08s; }
   .stat button:active { transform: scale(.9); }
-  .stat button.g.an { background: var(--gruen-gut); color: var(--weiss); }
+  .stat button.g.an { background: var(--gruen-gut); color: var(--karte); }
   .stat button.t.an { background: var(--stat-gelb); color: var(--stat-gelb-text); }
-  .stat button.n.an { background: var(--stat-grau); color: var(--weiss); }
+  .stat button.n.an { background: var(--stat-grau); color: var(--karte); }
   .pkt { font-size: var(--schrift-klein); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; color: var(--leise); flex: none; white-space: nowrap; }
   .pkt.plus { color: var(--gruen-gut); }
   .unterkopf { font-size: var(--schrift-mini); font-weight: 600; color: var(--titel); margin: var(--abstand-6) 0 0; }
@@ -493,10 +524,8 @@ window.__testSpeicher = function() {
   .wahl .dauerfrei { min-width: 0; width: 100px; height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross);
     background: var(--rosa-hell); color: var(--rosa); font-weight: 600; font-variant-numeric: tabular-nums; }
   .wahl .dauerfrei.an { box-shadow: inset 0 0 0 2px var(--rosa); }
-  :root { --akzent-hell: #E6F1FB; --gruen: var(--gruen-text); --gruen-hell: color-mix(in srgb, var(--gruen-text) 12%, var(--karte)); --kreis: #B4B2A9;
-    --gold: #8A6A00; --gold-hell: #FBF1D2; --rosa: #A3416F; --rosa-hell: #F8E3ED; --rosa-voll: #C2507F; --rosa-auf: #FFFFFF; }
-  @media (prefers-color-scheme: dark) { :root { --akzent-hell: rgba(123,164,240,.18); --gruen: var(--gruen-text); --gruen-hell: color-mix(in srgb, var(--gruen-text) 16%, var(--karte)); --kreis: #5F5E5A;
-    --gold: #E9C46A; --gold-hell: rgba(233,196,106,.16); --rosa: #E7B3CC; --rosa-hell: rgba(213,166,189,.2); --rosa-voll: #E7B3CC; --rosa-auf: #4B1528; } }
+  :root { --gruen: var(--gruen-text); --gruen-hell: color-mix(in srgb, var(--gruen-text) 12%, var(--karte)); }
+  @media (prefers-color-scheme: dark) { :root { --gruen: var(--gruen-text); --gruen-hell: color-mix(in srgb, var(--gruen-text) 16%, var(--karte)); } }
   #heuteBox { padding: 0; border-top: 0; }
   .hz-kopf { display: flex; align-items: center; gap: var(--abstand-5); }
   .hz-kopf .n { font-size: var(--schrift-text); font-weight: 700; flex: 1; }
@@ -583,7 +612,7 @@ window.__testSpeicher = function() {
   .planknopf:disabled { opacity: .4; }
   .warnung { font-size: var(--schrift-klein); color: var(--warnung); margin: 0 var(--abstand-2) var(--abstand-5); }
   .taskfrage { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); padding: 0 0 var(--abstand-5) var(--abstand-10); font-size: var(--schrift-klein); color: var(--leise); }
-  .taskfrage button { padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); background: var(--gruen-gut); color: var(--weiss); font-weight: 600; white-space: nowrap; }
+  .taskfrage button { padding: var(--abstand-3) var(--abstand-5); border-radius: var(--radius-gross); background: var(--gruen-gut); color: var(--karte); font-weight: 600; white-space: nowrap; }
   .knopf.planen { margin-top: var(--abstand-6); }
   #planen.offen { animation: neuein .22s ease-out; }
   @keyframes neuein { 0% { opacity: 0; transform: translateY(12px); } 100% { opacity: 1; transform: none; } }
@@ -658,7 +687,7 @@ window.__testSpeicher = function() {
   .tw-liste-k > span:first-child { flex: 1; }
   .tw-pfeil { color: var(--leise); font-size: var(--schrift-text); }
   .tw-frage { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-5); padding: 0 0 var(--abstand-4) var(--abstand-10); font-size: var(--schrift-klein); color: var(--leise); }
-  .tw-frage button { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-gross); background: var(--rot-loeschen); color: var(--weiss); font-weight: 600; }
+  .tw-frage button { padding: var(--abstand-3) var(--abstand-6); border-radius: var(--radius-gross); background: var(--rot-loeschen); color: var(--karte); font-weight: 600; }
   .tw-temp { opacity: .55; }
   .ein-blatt { position: fixed; inset: 0; z-index: 40; display: none; }
   .ein-blatt.offen { display: block; }
@@ -953,7 +982,7 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .alt-pill { flex: none; justify-self: end; margin-left: auto; padding: var(--abstand-1) var(--abstand-3); border-radius: var(--radius-mittel); font-size: var(--schrift-mini); font-weight: 700; background: var(--gold-hell); color: var(--gold); }
   .alt-pill.sehr { background: var(--gold); color: var(--karte); }
   .hz-row2.mit-alt { grid-template-columns: 22px 1fr auto; }
-  .flug-plus { position: fixed; z-index: 50; pointer-events: none; font-size: var(--schrift-text); font-weight: 700; color: var(--weiss); background: var(--gruen-fertig);
+  .flug-plus { position: fixed; z-index: 50; pointer-events: none; font-size: var(--schrift-text); font-weight: 700; color: var(--karte); background: var(--gruen-fertig);
     padding: var(--abstand-1) var(--abstand-5); border-radius: var(--radius-rund); font-variant-numeric: tabular-nums; box-shadow: 0 2px 10px var(--schatten-ziehen); }
 </style>
 <style>
@@ -997,9 +1026,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
 .tw-rounded-rund {
     border-radius: var(--radius-rund) !important
 }
-.tw-bg-chip {
-    background-color: var(--chip) !important
-}
 .tw-p-0 {
     padding: 0 !important
 }
@@ -1023,15 +1049,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
 .tw-tabular-nums {
     --tw-numeric-spacing: tabular-nums !important;
     font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction) !important
-}
-.tw-text-gruen-text {
-    color: var(--gruen-text) !important
-}
-.tw-text-leise {
-    color: var(--leise) !important
-}
-.tw-text-text {
-    color: var(--text) !important
 }
 .tw-opacity-70 {
     opacity: 0.7 !important
@@ -1536,16 +1553,13 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-tr.frisch .kq:nth-child(2) { animation-delay: .06s; } .cos-tr.frisch .kq:nth-child(3) { animation-delay: .12s; }
   @media (prefers-color-scheme: dark) {
     .cos-anf, .cos-morgen-ok, .cos-tl .cos-chips > button.erst, .cos-tr-in[aria-expanded=true] .cos-wann { background: var(--knopf-blau-dunkel); }
-    @keyframes cosanf { 0%, 100% { box-shadow: 0 0 0 0 var(--anf-puls-dunkel); } 50% { box-shadow: 0 0 0 7px var(--anf-puls-dunkel-aus); } }
   }
   @media (prefers-reduced-motion: reduce) { .cos-anf, .cos-tr.rein, .cos-morgen.rein, .cos-tr.frisch .kq, .cos-fb.laeuft .cos-fb-voll::after { animation: none; } .cos-morgen, .cos-fb-plan, .cos-fb-voll { transition: none; } }
   @media (prefers-reduced-motion: reduce) { .cos-reihe.reif .kq.neu, .cos-reihe .kq.landet, .cos-blatt.neu .cos-blatt-in, .cos-blatt.neu .cos-blatt-hg { animation: none; } }
-  :root { --tg-start: #EEF3FC; --tg-joker: #D8D5CD; --tg-fertig-zeit: #9A968C; --tg-grau: #67655F; --tg-strich: #CFCCC4; --tg-start-u: #DDE6F7; }
-  @media (prefers-color-scheme: dark) { :root { --tg-start: rgba(123,164,240,.12); --tg-joker: #4A4944; --tg-fertig-zeit: #85827A; --tg-strich: #4A4945; } }
   .tg { font-variant-numeric: tabular-nums; }
   .tg [style*="--pf"] { --hell: color-mix(in srgb, var(--pf) 15%, var(--karte)); }
   .tg-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--abstand-6); }
-  .tg-kopf h2 { margin: 0; font-size: var(--schrift-klein); font-weight: 600; color: var(--ring-fokus); display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  .tg-kopf h2 { margin: 0; font-size: var(--schrift-klein); font-weight: 600; color: var(--ring-fokus-t); display: inline-flex; align-items: center; gap: var(--abstand-4); }
   .tg-kopf span { font-size: var(--schrift-klein); color: var(--leise); }
   .tg-kopf b { color: var(--text); font-weight: 600; }
   .tg-kopf span.ueber b { color: var(--gold-glanz-1); }
@@ -1775,7 +1789,7 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-funken) 50%, transparent), 0 0 18px color-mix(in srgb, var(--gold-funken) 35%, transparent); animation: tgrein .4s ease-out; }
   @media (prefers-reduced-motion: reduce) { .tg-mom { animation: none; } }
   .jz-h, .td-ac-k h3 { margin: var(--abstand-8) 0 var(--abstand-3); font-size: var(--schrift-klein); font-weight: 600; color: var(--titel); }
-  .jz { display: flex; flex-direction: column; gap: var(--abstand-4); padding: var(--abstand-6); border-radius: var(--radius-gross); background: color-mix(in srgb, var(--pf) 12%, var(--karte)); }
+  .jz { display: flex; flex-direction: column; gap: var(--abstand-4); padding: var(--abstand-6); border-radius: var(--radius-gross); background: color-mix(in srgb, var(--pf) var(--jz-p), var(--karte)); }
   .jz-o { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); font-size: var(--schrift-klein); }
   .jz-p { display: flex; align-items: center; gap: var(--abstand-3); font-weight: 700; min-width: 0; }
   .jz-punkt { flex: none; width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--pf); animation: jzpunkt 1.6s ease-in-out infinite; }
@@ -1843,7 +1857,7 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .td-ac-ohne { font-size: var(--schrift-klein); font-style: italic; color: var(--leise); }
   .td-ac-gehalten { border-top: 1px solid var(--linie); padding-top: var(--abstand-5); font-size: var(--schrift-klein); font-weight: 600; color: var(--gruen); }
   .hk-k { margin: 0; font-size: var(--schrift-klein); font-weight: 600; }
-  .hk-k button > span:first-child { color: var(--ring-fokus); display: inline-flex; align-items: center; gap: var(--abstand-4); }
+  .hk-k button > span:first-child { color: var(--v-termine-t); display: inline-flex; align-items: center; gap: var(--abstand-4); }
   .hk-k button { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-6); width: 100%; min-height: 28px; padding: 0; background: none; font: inherit; color: inherit; text-align: left; }
   .hk-datum { font-size: var(--schrift-klein); font-weight: 400; color: var(--leise); }
   .hk .tg-startk { margin-top: var(--abstand-2); }
@@ -1897,11 +1911,8 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .tg-vortag .tg-punkt { width: 8px; height: 8px; border-radius: var(--radius-rund); background: var(--pf); }
   .tg-vortag .tg-bonus { font-size: var(--schrift-klein); color: var(--pf); }
   .tg-vortag .tg-startk { margin-top: var(--abstand-6); }
-  @media (prefers-color-scheme: dark) { .hk-k button > span:first-child, .tg-kopf h2 { color: color-mix(in srgb, var(--ring-fokus) 62%, var(--auf-tief)); } }   
-  :root { --ras-blau: #E7EEFB; --ras-we: #F7F6F2; --ras-we-text: #BDB9B0; --ras-tag-we: #9A968C; --ras-heute: #073763;
-    --ras-gruen: var(--gruen-text); --ras-gruen-hell: #E3F1E4; --ras-warn: var(--warnung); --ras-warn-hell: #FFF4E5; --ras-rot: var(--rot-loeschen); --ras-rot-hell: #FDE7E5; }
-  @media (prefers-color-scheme: dark) { :root { --ras-blau: rgba(123,164,240,.18); --ras-we: #1A1A18; --ras-we-text: #6A6862; --ras-tag-we: #85827A; --ras-heute: #2B5BA8;
-    --ras-gruen: var(--gruen-text); --ras-gruen-hell: rgba(95,199,159,.16); --ras-warn: var(--warnung); --ras-warn-hell: rgba(232,165,72,.16); --ras-rot: color-mix(in srgb, var(--rot-loeschen) 50%, var(--text)); --ras-rot-hell: rgba(242,139,130,.16); } }
+  :root { --ras-gruen: var(--gruen-text); --ras-warn: var(--warnung); --ras-rot: var(--rot-loeschen); }
+  @media (prefers-color-scheme: dark) { :root { --ras-gruen: var(--gruen-text); --ras-warn: var(--warnung); --ras-rot: color-mix(in srgb, var(--rot-loeschen) 50%, var(--text)); } }
   .ras-karte { padding: var(--abstand-7); }
   .ras-karte .leise { color: var(--leise); }
   .ras-h2 { margin: 0; font-size: var(--schrift-klein); font-weight: 800; color: var(--titel); }
@@ -1952,8 +1963,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .cos-zwei .ras-name { font-size: var(--schrift-mini); }
   .cos-zwei .ras-gitter .ras-z.start { font-size: var(--schrift-mini) !important; }
   .cos-zwei .ras-gitter .null0 { display: none; }
-  :root { --wb-termin: #E9E6DF; --wb-termin-text: #57554F; --wb-termin-fuell: #C9C5BC; --wb-halten: #8A877F; --wb-rahmen: #DAD7CF; --wb-warn: #B0643A; }
-  @media (prefers-color-scheme: dark) { :root { --wb-termin: #2E2D2A; --wb-termin-text: #BDBAB2; --wb-termin-fuell: #4A4844; --wb-halten: #77746D; --wb-rahmen: #45443F; --wb-warn: #E09A6E; } }
   .wb-band, .wb-tag, .wb-rechts-k, .wb-kb { --kf-hell: color-mix(in srgb, var(--kf) 22%, var(--karte)); }
   [class^="wb-"] .leise, .wb-band .leise { color: var(--leise); }
   .wb-band { padding: var(--abstand-6) var(--abstand-3) var(--abstand-4); }
@@ -2138,8 +2147,6 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .wb-links, .wb-rechts { display: flex; flex-direction: column; gap: var(--abstand-7); min-width: 0; }
   .wb-ged .wb-ab { border-top: 0; margin-top: 0; padding-top: 0; }
   @media (prefers-reduced-motion: reduce) { .wb-pq i.neu { animation: none; } }
-  :root { --pj-notiz: var(--bg); --pj-strich: #C9C5BB; }
-  @media (prefers-color-scheme: dark) { :root { --pj-strich: #4A4843; } }
   .kq.hell { border-color: color-mix(in srgb, var(--kf) 40%, transparent); }
   .pj .karte { padding: var(--abstand-7); }
   .pj h1, .pj h2 { margin: 0; }
@@ -2412,7 +2419,7 @@ const COS_SPEICHER = "zentrale_chief_2", COS_KQ = "zentrale_kq_1", COS_MIN = 30,
 const COS_KAP = 30;
 const COS_CLAUDE = "https://claude.ai/project/01a17340-0436-7789-9c22-8fa8b14c4299";
 function stilWert(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() ? "var(" + name + ")" : "";
 }
 const COS_FARBEN = {
   FW: stilWert("--bereich-fw"),
@@ -9075,8 +9082,6 @@ function cosMorgenReiheVon(iso) {
 </script>
 
 <style>
-  :root { --sen: #8B2A2A; --sen-hell: #F3E2E0; --sen-auf: #FFFFFF; }
-  @media (prefers-color-scheme: dark) { :root { --sen: #D27A72; --sen-hell: rgba(210,122,114,.16); --sen-auf: #3A1412; } }
   :root { --q-lesen: var(--sen); --q-gehen: color-mix(in srgb, var(--sen) 62%, var(--karte)); --q-handy: color-mix(in srgb, var(--sen) 36%, var(--karte)); }
   @media (prefers-color-scheme: dark) { :root { --q-gehen: color-mix(in srgb, var(--sen) 74%, var(--karte)); --q-handy: color-mix(in srgb, var(--sen) 52%, var(--karte)); } }
   .sen-kopf .zahl { transition: background .6s; }
@@ -9243,18 +9248,6 @@ function cosMorgenReiheVon(iso) {
   .sen-klein { display: flex; gap: var(--abstand-4); margin: 0 0 var(--abstand-7); overflow-x: auto; }
   body.mac .sen-klein { gap: var(--abstand-10); margin-bottom: var(--abstand-6); }
   @media (prefers-reduced-motion: reduce) { .sen-th-cover .neu { animation: none; } }
-  :root {
-    --sen-f1: #8B2A2A; --sen-f1-flaeche: #FBF3F2; --sen-f1-pille: #F1DEDB;
-    --sen-f2: #46653F; --sen-f2-flaeche: #F3F7F1; --sen-f2-pille: #DDE8D9;
-    --sen-f3: #3A5574; --sen-f3-flaeche: #F2F5F9; --sen-f3-pille: #DCE4EE;
-    --sen-f4: #805A1C; --sen-f4-flaeche: #FAF5EC; --sen-f4-pille: #EFE3CC;
-  }
-  @media (prefers-color-scheme: dark) { :root {
-    --sen-f1: #E0928A; --sen-f1-flaeche: #2A2120; --sen-f1-pille: #3E2B29;
-    --sen-f2: #A3C399; --sen-f2-flaeche: #212620; --sen-f2-pille: #2E392B;
-    --sen-f3: #9DB6D6; --sen-f3-flaeche: #20242A; --sen-f3-pille: #2C3442;
-    --sen-f4: #DDB878; --sen-f4-flaeche: #28241D; --sen-f4-pille: #3C3325;
-  } }
   .sen-f1 { --f: var(--sen-f1); --f-flaeche: var(--sen-f1-flaeche); --f-pille: var(--sen-f1-pille); }
   .sen-f2 { --f: var(--sen-f2); --f-flaeche: var(--sen-f2-flaeche); --f-pille: var(--sen-f2-pille); }
   .sen-f3 { --f: var(--sen-f3); --f-flaeche: var(--sen-f3-flaeche); --f-pille: var(--sen-f3-pille); }
@@ -41797,7 +41790,7 @@ img.ProseMirror-separator {
     P2.felder.filter((f2) => f2.typ !== "gross" && f2.typ !== "oben" && f2.typ !== "termine" && A$2.koeFeld(f2) === koe && !A$2.sensiFeld(f2)).forEach((f2) => {
       const name2 = f2.typ === "mac" ? "Bildschirm" : koe ? A$2.koeKarte(f2) : f2.bereich;
       let b = bereiche.find((x2) => x2.name === name2);
-      const farbe2 = (P2.felder.find((x2) => x2.bereich === name2) || (koe && name2 === "Bewegung" ? { farbe: A$2.RINGE[1][2] } : f2)).farbe;
+      const farbe2 = (P2.felder.find((x2) => x2.bereich === name2) || (koe && name2 === "Bewegung" ? { farbe: "var(--v-sport)" } : f2)).farbe;
       if (!b) bereiche.push(b = { name: name2, farbe: farbe2, felder: [] });
       b.felder.push(f2);
     });
@@ -42010,8 +42003,12 @@ img.ProseMirror-separator {
     bildschirm: "bildschirm"
   };
   const sym = (name2) => SYM[String(name2 || "").toLowerCase()];
+  const schrift = (f2) => {
+    const m2 = /^var\((--[\w-]+)\)$/.exec(f2 || "");
+    return m2 ? "var(" + m2[1] + "-t, " + f2 + ")" : f2;
+  };
   function Bereich({ farbe: farbe2, name: name2, symbol, children }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(symbol || name2), style: { "--kf": farbe2 }, children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bereich", "data-s": sym(symbol || name2), style: { "--kf": farbe2, "--kf-t": schrift(farbe2) }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "punkt", style: { background: farbe2 } }),
       name2,
       children
@@ -42119,7 +42116,7 @@ img.ProseMirror-separator {
   function Bewegung() {
     const da2 = schritteDa() || sportDa();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte" + (da2 ? "" : " tw-opacity-70"), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: da2 ? A$2.RINGE[1][2] : "var(--leise)", name: "Heute", symbol: "Bewegung" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: da2 ? "var(--v-sport)" : "var(--leise)", name: "Heute", symbol: "Bewegung" }),
       da2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, {}),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: schritteDa() })
@@ -42139,7 +42136,7 @@ img.ProseMirror-separator {
     ] });
     const d = stand$1(A$2.tagIso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME$1 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--v-zaehler)", name: NAME$1 }),
       ZAEHLER$1.map(([art, name2, zusatz]) => {
         const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": kf2 ? "kaffee" : art, children: [
@@ -42704,7 +42701,7 @@ img.ProseMirror-separator {
     }
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt mo-null", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte mo-karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: A$2.tagIso === A$2.heute() ? "Zähler" : A$2.label(A$2.tagIso), symbol: "Nikotin & Koffein", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mo-hinweis", children: "tippen = +1 · halten = Uhrzeit" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--v-zaehler)", name: A$2.tagIso === A$2.heute() ? "Zähler" : A$2.label(A$2.tagIso), symbol: "Nikotin & Koffein", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mo-hinweis", children: "tippen = +1 · halten = Uhrzeit" }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(RauchFrei, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mo-kacheln", children: k2 }),
       K$1.fehlt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Zigaretten und Kaffee kommen mit dem nächsten Server." }) : null,
@@ -43779,7 +43776,7 @@ img.ProseMirror-separator {
     };
     const drin = felder.filter((f2) => wertText(f2)).length, dg2 = drigo().n;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte eg-karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--ring-kopf)", name: A$2.tagIso === A$2.heute() ? "Check-ins" : A$2.label(A$2.tagIso), children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "eg-aendern", onClick: auf2, children: drin ? "ändern" : "eintragen" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--v-checkin)", name: A$2.tagIso === A$2.heute() ? "Check-ins" : A$2.label(A$2.tagIso), children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "eg-aendern", onClick: auf2, children: drin ? "ändern" : "eintragen" }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "eg-kacheln", onClick: auf2, "aria-label": "Eingetragen ändern", children: [
         felder.map((f2) => {
           const w2 = wertText(f2);
@@ -44427,7 +44424,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Entstanden({ e }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--gruen-fertig)", name: "Fertig geworden", rechts: e.schritte ? mehr(e.schritte, "Schritt", "Schritte") : "", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--v-geschafft)", name: "Fertig geworden", rechts: e.schritte ? mehr(e.schritte, "Schritt", "Schritte") : "", children: [
       e.module.map((m2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-modul", children: [
         m2.name,
         /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Modul" + (m2.projekt ? " in " + m2.projekt : "") + ", fertig am " + m2.tag })
@@ -44475,7 +44472,7 @@ img.ProseMirror-separator {
     ] });
   }
   function Tage({ r: r2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--woche)", name: "Dein Urteil und die Tageszahl", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--titel)", name: "Dein Urteil und die Tageszahl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-zwei", children: [
         r2.nVb ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: r2.si + " mal si" }),
@@ -44519,16 +44516,12 @@ img.ProseMirror-separator {
       ] })
     ] });
   }
-  function bereichFarbe(name2, sonst) {
-    const f2 = A$2.P && A$2.P.felder.find((x2) => x2.bereich === name2);
-    return f2 && f2.farbe || sonst;
-  }
   function Naechte({ n: n2 }) {
     const reihe = (name2, fn) => /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "n", children: name2 }),
       KURZ.map((k2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(React$2.Fragment, { children: n2.t[i2] ? fn(n2.t[i2]) : /* @__PURE__ */ jsxRuntimeExports.jsx("b", {}) }, k2))
     ] });
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: bereichFarbe("Schlaf", "var(--projekt-indigo)"), name: "Schlaf, Drinks und Ott", klasse: "woche-farben", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--v-schlaf)", name: "Schlaf, Drinks und Ott", klasse: "woche-farben", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-zwei", children: [
         n2.dauer ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: schlaf(n2.dauer) }),
@@ -44558,7 +44551,7 @@ img.ProseMirror-separator {
   }
   function Befinden({ l: l2 }) {
     const sonst = l2.some((z3) => z3.sonst);
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--ring-kopf)", name: "Check-ins", rechts: "Mo bis So, Schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-tab", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-z mit-bild" + (sonst ? " mit-sonst" : ""), children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--v-checkin)", name: "Check-ins", rechts: "Mo bis So, Schnitt", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-tab", children: l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-z mit-bild" + (sonst ? " mit-sonst" : ""), children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: z3.name }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "rb-mini", children: KURZ.map((k2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx("i", { children: /* @__PURE__ */ jsxRuntimeExports.jsx("u", { style: { height: (z3.tage[i2] || 0) * 10 + "%" } }) }, k2)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: z3.wert }),
@@ -44574,16 +44567,16 @@ img.ProseMirror-separator {
     ] }, z3.name)) }) });
   }
   function Sensi$1({ s }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--akzent)", name: "Gelesen, gesehen, draußen", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zeilen, { l: s.zeilen }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Karte$1, { farbe: "var(--sen)", name: "Gelesen, gesehen, draußen", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Zeilen, { l: s.zeilen }) });
   }
   function Geld({ g }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: bereichFarbe("Geld", "var(--gruen)"), name: "Ausgaben", rechts: g.sonst ? "sonst " + g.sonst : "", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--v-geld)", name: "Ausgaben", rechts: g.sonst ? "sonst " + g.sonst : "", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: g.summe }),
       g.posten.length ? /* @__PURE__ */ jsxRuntimeExports.jsx(Kurzliste, { l: g.posten.map((p2) => ({ name: p2.name, wert: p2.wert })), alle: "Alle " + g.posten.length + " Posten" }) : null
     ] });
   }
   function Tasks({ l: l2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--gold)", name: "Tasks", children: [
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Karte$1, { farbe: "var(--v-tasks)", name: "Tasks", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Gross$1, { n: l2.length, children: "abgehakt" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Kurzliste, { l: l2, alle: "Alle " + l2.length + " Tasks" })
     ] });
@@ -48658,7 +48651,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311253";
+const PWA_VERSION = "202612311259";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -54059,13 +54052,6 @@ function googleEinfuegen(p) {
   Object.keys(g.geld || {}).forEach((iso) => {
     if (p.werte[iso]) Object.assign(p.werte[iso], g.geld[iso]);
   });
-  (p.felder || []).forEach((f) => {
-    const t = g.farben && g.farben[f.spalte];
-    if (t) {
-      f.toene = t;
-      f.farbe = t[3].bg;
-    }
-  });
   p.ziele = g.ziele;
   p.regeln = g.regeln;
   return p;
@@ -54568,7 +54554,7 @@ function abfragen(erzwingen) {
 }
 function uebernehmen(d) {
   if (!d || !d.werte) return;
-  P = d;
+  P = farbenAuflegen(d);
   ausgangAuflegen();
   if (typeof tasksErledigteRaus === "function") tasksErledigteRaus();
   try {
@@ -54596,15 +54582,38 @@ function stufe(f, w) {
   if (v >= wrap(z[2]) && v <= wrap(z[3])) return 2;
   return 1;
 }
+const THEMA_SPALTE = [
+  ["tag 1/10", "knoepfe"],
+  ["fokus", "kaestchen"],
+  ["tasks", "tasks"],
+  ["termine", "termine"],
+  ["drinks", "drinks"],
+  ["ott", "drinks"],
+  ["sport", "sport"],
+  ["knieübung", "sport"],
+  ["schritte", "sport"],
+  ["bewegung", "sport"],
+  ["halsi", "checkin"],
+  ["migna", "checkin"]
+];
+const THEMA_BEREICH = { schlaf: "schlaf", kopf: "checkin", bewegung: "sport", geld: "geld" };
+function themaFarbe(f) {
+  const n = String(f.spalte || "").toLowerCase(), b = String(f.bereich || "").toLowerCase(), t = THEMA_SPALTE.find((x) => n.indexOf(x[0]) === 0);
+  const k = t ? t[1] : THEMA_BEREICH[b];
+  return k ? "var(--v-" + k + ")" : b === "körper" ? "var(--ring-koerper)" : "var(--leise)";
+}
+function farbenAuflegen(p) {
+  (p && p.felder || []).forEach((f) => {
+    f.farbe = themaFarbe(f);
+  });
+  return p;
+}
 function ton(f, s) {
-  if (!s || !f) return "";
-  const t = f.toene && f.toene[s];
-  if (t) return "background:" + t.bg + ";" + (t.fg ? "color:" + t.fg + ";" : "");
-  const a = { 3: "E0", 2: "80", 1: "26" }[s];
-  return "background:" + f.farbe + a + ";";
+  const a = f && { 3: 26, 2: 15, 1: 6 }[s];
+  return a ? "background:color-mix(in srgb, " + f.farbe + " " + a + "%, var(--karte));" : "";
 }
 function voll(f) {
-  return f.toene ? ton(f, 3) : "background:" + f.farbe + ";";
+  return "background:" + f.farbe + ";";
 }
 function werteVon(iso) {
   return P.werte[iso || tagIso];
@@ -58346,7 +58355,7 @@ document.addEventListener("keydown", (e) => {
   } else {
     try {
       const s = localStorage.getItem(SPEICHER);
-      if (s) P = JSON.parse(s);
+      if (s) P = farbenAuflegen(JSON.parse(s));
     } catch (e) {
       P = null;
     }
@@ -58370,7 +58379,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 12:53</div>
+<div id="testband">TEST 12:59</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>

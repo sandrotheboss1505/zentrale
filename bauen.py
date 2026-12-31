@@ -31,6 +31,7 @@ SEITEN = [
     ('AppSeite.html', [
         'basis/kopf.html',                # Kopf der Seite bis vor <style>
         [
+            'basis/palette.css',          # Seit 31.12.2026: alle Farben, Tag und Nacht (erzeugt, werkzeug/farben/)
             'basis/basis.css',            # Farben, Schrift, Kopf, Karte, Bedienelemente, Leiste, Meldung, Tipp Animation
             'koeoe/koeoe.css',            # Köö: Zeiten, Ringe grau außer Körper, Kästchen, Sport
             'woche/woche.css',            # Karte Woche im Tag, Liste Letzte 14 Tage
@@ -115,7 +116,7 @@ SEITEN = [
 APP = os.path.join(HIER, '..', 'app')
 STUFE3_NEU = {'chief/rechnen_tag.js', 'chief/rechnen_woche.js'}   # neu im Branch react, siehe lies()
 # Seit 05.12.2026 (Branch umbau/erinnern): web/ hat keine Branches, ein Stand ohne diese Dateien (main davor) baut ohne sie
-ERINNERN_NEU = {'tag/tasks_alle.js', 'tag/tasks_alle.css', '../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js', 'sensi/themen.js', 'sensi/themen.css', 'sensi/aussuchen.js'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
+ERINNERN_NEU = {'basis/palette.css', 'tag/tasks_alle.js', 'tag/tasks_alle.css', '../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js', 'sensi/themen.js', 'sensi/themen.css', 'sensi/aussuchen.js'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
 
 # ── Stufe 3: React Teil aus ui/ (Vite, React, Tailwind) zu einer JS und einer CSS Datei bauen ──
 # In SEITEN stehen dafür 'ui:css' und 'ui:js'. Einmalig vorher: cd ui && npm install
@@ -212,6 +213,11 @@ def ersetze(alt, neu):
         sys.exit('bauen.py: Stelle nicht gefunden oder doppelt: ' + alt[:60])
     s = s.replace(alt, neu)
 
+# Farbe der Systemleiste = Hintergrund der Seite, Tag und Nacht aus der Palette (Stand ohne palette.css: die alten)
+GRUND = ['#F4F3EF', '#151514']
+if os.path.isfile(os.path.join(APP, 'basis', 'palette.css')):
+    GRUND = re.findall(r'--bg: (#[0-9A-Fa-f]{6})', io.open(os.path.join(APP, 'basis', 'palette.css'), encoding='utf-8').read())[:2]
+
 # Kopf: kein Apps Script Rahmen, dafür App Angaben für den Home Bildschirm
 ersetze('<base target="_top">\n', '''<title>Zentrale</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -219,8 +225,8 @@ ersetze('<base target="_top">\n', '''<title>Zentrale</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zentrale">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151514">
-<meta name="theme-color" content="#F4F3EF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="''' + GRUND[1] + '''">
+<meta name="theme-color" content="''' + GRUND[0] + '''">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 ''')
