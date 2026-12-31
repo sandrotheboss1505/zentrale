@@ -42600,25 +42600,31 @@ img.ProseMirror-separator {
     A$2.zeichnen();
   }
   function Rad({ werte, wert, onWahl, label: label2 }) {
-    const el2 = reactExports.useRef(null), timer = reactExports.useRef(null);
+    const el2 = reactExports.useRef(null), gedreht = reactExports.useRef(null);
     reactExports.useLayoutEffect(() => {
+      if (gedreht.current === wert) return;
+      gedreht.current = null;
       const i2 = werte.indexOf(wert);
       if (el2.current && i2 >= 0) el2.current.scrollTop = i2 * ZEILE;
     }, [wert]);
     const scroll = () => {
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => {
-        const i2 = Math.max(0, Math.min(werte.length - 1, Math.round(el2.current.scrollTop / ZEILE)));
-        if (werte[i2] !== wert) onWahl(werte[i2]);
-      }, 90);
+      const w2 = werte[Math.max(0, Math.min(werte.length - 1, Math.round(el2.current.scrollTop / ZEILE)))];
+      if (w2 !== wert) {
+        gedreht.current = w2;
+        onWahl(w2);
+      }
     };
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zt-rad", ref: el2, onScroll: scroll, "aria-label": label2, role: "listbox", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-luft" }),
-      werte.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { role: "option", "aria-selected": w2 === wert, className: "zt-wert" + (w2 === wert ? " an" : ""), onClick: () => onWahl(w2), children: z2(w2) }, w2)),
+      werte.map((w2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { role: "option", "aria-selected": w2 === wert, className: "zt-wert" + (w2 === wert ? " an" : ""), onClick: () => {
+        A$2.haptik();
+        onWahl(w2);
+      }, children: z2(w2) }, w2)),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-luft" })
     ] });
   }
   function ZeitBlatt() {
+    const [, neuZeigen] = reactExports.useState(0);
     if (!Z$1.auf) return /* @__PURE__ */ jsxRuntimeExports.jsx(Blatt, { ort: "zeitBlatt", art: "zt-blatt", auf: false, zug: 0 });
     const neu2 = Z$1.neu;
     Z$1.neu = false;
@@ -42626,8 +42632,7 @@ img.ProseMirror-separator {
     const setze = (h2, m2) => {
       Z$1.h = h2;
       Z$1.m = m2;
-      A$2.haptik();
-      A$2.zeichnen();
+      neuZeigen((n2) => n2 + 1);
     };
     const vor = (min2) => {
       const d = new Date(Date.now() - min2 * 6e4);
@@ -42645,7 +42650,10 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: Z$1.name }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "an", onClick: los, disabled: zukunft, children: "+1" })
       ] }),
-      heute$1() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-schnell", children: [[15, "vor 15 min"], [30, "vor 30 min"], [60, "vor 1 h"]].map(([n2, t2]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => vor(n2), children: t2 }, n2)) }) : null,
+      heute$1() ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-schnell", children: [[15, "vor 15 min"], [30, "vor 30 min"], [60, "vor 1 h"]].map(([n2, t2]) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => {
+        A$2.haptik();
+        vor(n2);
+      }, children: t2 }, n2)) }) : null,
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "zt-raeder", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "zt-linse", "aria-hidden": "true" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(Rad, { werte: STUNDEN, wert: Z$1.h, onWahl: (h2) => setze(h2, Z$1.m), label: "Stunde" }),
@@ -48706,7 +48714,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311323";
+const PWA_VERSION = "202612311332";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58434,7 +58442,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 13:23</div>
+<div id="testband">TEST 13:32</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
