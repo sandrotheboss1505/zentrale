@@ -40,8 +40,11 @@ SEITEN = [
             'basis/mac.css',              # Mac: breites Layout, Wechsel der Ansicht
             'tag/tasks_alle.css',         # Seit 30.12.2026: alle offenen Tasks klein in der Karte Tasks
             'tag/erledigt.css',           # Ringe, Erledigt, Taskpunkte, Plus fliegt
+            'basis/symbole.css',          # Seit 31.12.2026: Sandros gezeichnete Symbole und Räder (erzeugt, werkzeug/symbole/)
+            'basis/zeichnung.css',        # Seit 31.12.2026: gekritzelte Karten, Seitenkopf auf festen Plätzen, Tageszahl nach Punkten (Super-Mockup)
         ],
         'ui:css',                         # Stufe 3: React Teil, Hilfsklassen (Tailwind aus ui/, nach dem CSS der App, damit sie gewinnen)
+        ['basis/tageszeit.js'],           # Seit 31.12.2026: Hintergrund nach Tageszeit, abends Nachtmodus. Vor dem ersten Bild
         'basis/seite.html',               # Gerüst: Plätze für Kopfleiste, Inhalt, Leiste, Fenster (React zeichnet hinein), Chief und Sensi (Apps Script Einschub)
         'ui:js',                          # Stufe 3: React Teil (ui/, window.ZentraleUI): zeichnet die ganze App. Läuft vor dem Hauptteil, Kopf und Leiste sofort
         [
@@ -116,7 +119,7 @@ SEITEN = [
 APP = os.path.join(HIER, '..', 'app')
 STUFE3_NEU = {'chief/rechnen_tag.js', 'chief/rechnen_woche.js'}   # neu im Branch react, siehe lies()
 # Seit 05.12.2026 (Branch umbau/erinnern): web/ hat keine Branches, ein Stand ohne diese Dateien (main davor) baut ohne sie
-ERINNERN_NEU = {'basis/palette.css', 'tag/tasks_alle.js', 'tag/tasks_alle.css', '../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js', 'sensi/themen.js', 'sensi/themen.css', 'sensi/aussuchen.js'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
+ERINNERN_NEU = {'basis/symbole.css', 'basis/zeichnung.css', 'basis/tageszeit.js', 'basis/palette.css', 'tag/tasks_alle.js', 'tag/tasks_alle.css', '../ErinnernRegeln.js', 'tag/erinnern.js', 'tag/tasks_ruhe.js', 'sensi/themen.js', 'sensi/themen.css', 'sensi/aussuchen.js'}   # 06.12.2026: tasks_ruhe.js ebenso (Stand ohne baut ohne)
 
 # ── Stufe 3: React Teil aus ui/ (Vite, React, Tailwind) zu einer JS und einer CSS Datei bauen ──
 # In SEITEN stehen dafür 'ui:css' und 'ui:js'. Einmalig vorher: cd ui && npm install
