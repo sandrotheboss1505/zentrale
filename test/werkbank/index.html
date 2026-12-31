@@ -123,6 +123,16 @@ window.__testSpeicher = function() {
     header > .titel { grid-column: 1 / -1; justify-content: space-between; min-height: 88px; }
     header > .titel > :last-child { margin-top: var(--abstand-3); }
     .kopf-rechts { align-self: start; z-index: 1; margin-top: var(--abstand-2); }   
+    header:not(:has(#vor[style*="hidden"])) { --titelzeile: calc(var(--schrift-titelhand) * 1.25); grid-template-columns: minmax(0, auto) auto minmax(0, 1fr) auto; column-gap: var(--abstand-4);
+      > .titel { grid-column: 1; }
+      > .kopf-rechts { display: contents; }
+      .kopf-hand, #kopfDatum { grid-row: 1; align-self: end; }
+      #kopfDatum { grid-column: 2; margin-bottom: calc((var(--titelzeile) - var(--schrift-klein) * 1.35 - 2 * var(--abstand-1)) / 2); }
+      #zurueck, #vor { height: var(--titelzeile); margin-block: 0; }
+      #zurueck { grid-column: 3; justify-self: end; }
+      #vor { grid-column: 4; margin-left: var(--abstand-4); }
+      #undo { grid-column: 3 / -1; align-self: start; justify-self: end; margin: calc(-1 * var(--abstand-1)) 0 0; }
+    }
   }
   #kopfDatum:has(+ [style*="hidden"]) { margin-right: calc(-1 * var(--abstand-4)); }   
   body.anderertag #kopfDatum { color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent); }
@@ -48714,7 +48724,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311332";
+const PWA_VERSION = "202612311339";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58442,7 +58452,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 13:32</div>
+<div id="testband">TEST 13:39</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
@@ -59205,6 +59215,18 @@ window.__wbQuellen = { "basis/palette.css": "  /* Farbpalette (Sandro, 31.12.202
     header > .titel { grid-column: 1 / -1; justify-content: space-between; min-height: 88px; }
     header > .titel > :last-child { margin-top: var(--abstand-3); }
     .kopf-rechts { align-self: start; z-index: 1; margin-top: var(--abstand-2); }   /* auf einer Linie mit dem Rückweg links */
+    /* 31.12.2026 (Sandro): am iPhone steht das Datum direkt neben dem Titel, die Pfeile am rechten Rand derselben Zeile. So bleiben sie beim Blättern an ihrem Platz, egal wie lang der Titel ist.
+       Rückgängig bleibt eine Zeile darüber, neben Gestern ist kein Platz. Chief (ohne Pfeile, langer Titel) behält das Datum oben rechts */
+    header:not(:has(#vor[style*="hidden"])) { --titelzeile: calc(var(--schrift-titelhand) * 1.25); grid-template-columns: minmax(0, auto) auto minmax(0, 1fr) auto; column-gap: var(--abstand-4);
+      > .titel { grid-column: 1; }
+      > .kopf-rechts { display: contents; }
+      .kopf-hand, #kopfDatum { grid-row: 1; align-self: end; }
+      #kopfDatum { grid-column: 2; margin-bottom: calc((var(--titelzeile) - var(--schrift-klein) * 1.35 - 2 * var(--abstand-1)) / 2); }
+      #zurueck, #vor { height: var(--titelzeile); margin-block: 0; }
+      #zurueck { grid-column: 3; justify-self: end; }
+      #vor { grid-column: 4; margin-left: var(--abstand-4); }
+      #undo { grid-column: 3 / -1; align-self: start; justify-self: end; margin: calc(-1 * var(--abstand-1)) 0 0; }
+    }
   }
   /* 17.12.2026 (Alltags-Prüfung 2-04): nicht heute gewählt, das Datum steht als farbige Pille da. Einträge landen in diesem Tag */
   #kopfDatum:has(+ [style*="hidden"]) { margin-right: calc(-1 * var(--abstand-4)); }   /* Chief: ohne Pfeile bis an den Rand */
