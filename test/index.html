@@ -361,6 +361,7 @@ window.__testSpeicher = function() {
   .rb-kaestchen small, .rb-raster small { font-size: var(--schrift-mini); color: var(--leise); }
   .rb-projekte div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--abstand-4); align-items: center; min-height: 28px; font-size: var(--schrift-klein); }
   .rb-projekte b { font-size: var(--schrift-text); }
+  .rb-projekte small { margin-left: var(--abstand-3); font-size: var(--schrift-mini); color: var(--gruen-text); }
   .rb-zeit { margin-top: var(--abstand-6); padding-top: var(--abstand-6); border-top: 1px solid var(--linie); }
   .rb-zeit-k { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--abstand-4); }
   .rb-zeit-k span { font-size: var(--schrift-mini); color: var(--leise); }
@@ -2434,6 +2435,18 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .pj-mod-plus { color: var(--leise); font-size: var(--schrift-klein); }
   .pj-rest { display: block; padding: var(--abstand-2) 0 var(--abstand-3); font-size: var(--schrift-klein); color: var(--leise); text-align: left; }
   .pj-rest b { font-weight: 600; color: var(--kf-schrift); }
+  .sz-leise { margin: 0; font-size: var(--schrift-klein); color: var(--leise); }
+  .sz .mf-k .sz-weg { flex: none; }
+  .pj-module .mf.sz { margin-bottom: var(--abstand-6); }
+  .sz-wahl { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--abstand-3); }
+  .sz-wahl button { min-height: 44px; border-radius: var(--radius-gross); background: var(--chip); font-size: var(--schrift-text); font-weight: 600; }
+  .sz-wahl button:first-child { font-size: var(--schrift-klein); }
+  .sz .mf-neu input { text-align: left; }
+  .sz-l { margin: 0; padding-left: var(--abstand-7); font-size: var(--schrift-klein); }
+  .pj-abschluss { display: flex; align-items: baseline; gap: var(--abstand-3); margin-top: var(--abstand-4); font-size: var(--schrift-klein); }
+  .pj-abschluss b { font-weight: 600; color: var(--gruen-text); }
+  .pj-abschluss span { color: var(--leise); }
+  .pj-abschluss .pj-link { min-height: 0; margin-left: auto; }
 </style>
 <div id="cosBlatt" class="cos-blatt"></div>
 <script>
@@ -3184,7 +3197,7 @@ function cosModulRoh(p) {
   return (C && C.module || []).filter((m) => m.pid === p.id);
 }
 function cosModule(p, ix) {
-  const an = cosModellAn(), roh = cosModulRoh(p);
+  const an = cosModellAn(), roh = cosModulRoh(p), sz = C && C.merk && C.merk["sz|" + p.id] || {};
   const mods = roh.map((m) => ({
     id: m.id,
     name: m.name,
@@ -3194,7 +3207,8 @@ function cosModule(p, ix) {
     fertigAm: m.fertigAm || "",
     offen: [],
     erledigt: [],
-    kq: 0
+    kq: 0,
+    erst: Number(sz["e_" + m.id]) || null
   }));
   const allg = { id: COS_ALLG, name: "Allgemein", zahl: null, allg: true, fertig: false, fertigAm: "", offen: [], erledigt: [], kq: 0 };
   cosListe(p).forEach((s) => {
@@ -3254,7 +3268,7 @@ function cosModulVon(s) {
 }
 function cosModulText(m) {
   const g = m.kq, z = m.zahl, o = m.offen.length, kt = (n) => n + (n === 1 ? " Kästchen" : " Kästchen");
-  if (m.fertig) return { text: "fertig · " + kt(g) + (z ? ", geschätzt " + z : ""), g, z, o, plus: 0 };
+  if (m.fertig) return { text: "fertig · " + kt(g) + (z ? ", geschätzt " + (m.erst || z) : ""), g, z, o, plus: 0 };
   const text = z ? g > z ? g + " geschafft · geschätzt " + z : g + " von " + z : g ? kt(g) : "";
   return { text, g, z, o, plus: z && g > z ? g - z : 0 };
 }
@@ -5455,16 +5469,125 @@ function cosModSortZu(mid) {
   haptik();
   zeichnen();
 }
-function cosModRestSchaetzen(pid, mid) {
+const COS_REST = [2, 4, 8, 15], COS_FAST_REST = 4, COS_FAST_AB = 0.8, COS_FAST_MIN = 6, COS_SZ_PAUSE = 3;
+let cosRestAuf = null;
+function cosSz(pid) {
+  const v = cosMerk("sz|" + pid);
+  return v && typeof v === "object" ? v : {};
+}
+function cosSzSetzen(pid, felder, ohneVerlauf) {
+  const neu = Object.assign({}, cosSz(pid), felder);
+  Object.keys(neu).forEach((k) => {
+    if (neu[k] == null) delete neu[k];
+  });
+  cosMerkSetzen("sz|" + pid, Object.keys(neu).length ? neu : null, ohneVerlauf);
+}
+function cosAbschluss(pid, iso) {
+  const s = cosSz(pid);
+  return !!s.a && iso >= s.a && (!s.b || iso < s.b);
+}
+function cosAbschlussPruefen(p, neuesModul) {
+  if (!cosAbschluss(p.id, heute())) return;
+  const b = cosProjektBalken(p);
+  if (neuesModul || b.z - b.g > COS_FAST_REST) {
+    cosSzSetzen(p.id, { b: heute() });
+    zeichnen();
+  }
+}
+function cosSchaetzFrage(p, b) {
+  if (!cosModellAn() || p.status !== "aktiv") return null;
+  if (cosRestAuf && cosRestAuf.pid === p.id) {
+    const m = b.mods.find((x) => x.id === cosRestAuf.mid && !x.fertig);
+    if (m) return { art: cosRestAuf.art, m };
+  }
+  if (p.bereich === "System" || cosModulFrage && cosModulFrage.pid === p.id) return null;
+  const s = cosSz(p.id), h = heute();
+  if (s.f && h < tagPlus(s.f, s.g ? 1 : COS_SZ_PAUSE)) return null;
+  const da = b.mods.filter((m) => !m.fertig && !m.allg && (m.kq || m.offen.length)), dran = cosModulDran(p);
+  const voll = da.find((m) => m.zahl && m.kq >= m.zahl && (m.offen.length || m.kq > m.zahl)), ohne = da.find((m) => !m.zahl && dran && m.id === dran.id);
+  if (voll || ohne) return { art: "rest", m: voll || ohne };
+  const offen2 = Math.max(0, b.z - b.g);
+  if (!da.some((m) => !m.zahl) && b.g >= COS_FAST_MIN && offen2 <= COS_FAST_REST && b.g / b.z >= COS_FAST_AB && !cosAbschluss(p.id, h) && (!s.n || h >= tagPlus(s.n, COS_SZ_PAUSE))) return { art: "fast", offen: offen2 };
+  return null;
+}
+function cosErfahrung(p) {
+  return cosModule(p).filter((m) => m.fertig && m.kq).sort((a, b) => String(b.fertigAm).localeCompare(String(a.fertigAm))).slice(0, 3).map((m) => ({ name: m.name, kq: m.kq }));
+}
+function cosRestFrage(pid, mid) {
+  cosRestAuf = { pid, mid, art: "rest" };
+  haptik();
+  zeichnen();
+}
+function cosSchaetzWeg(pid) {
+  cosRestAuf = null;
+  cosSzSetzen(pid, { f: heute(), g: null }, true);
+  haptik();
+  zeichnen();
+}
+function cosRestSetzen(pid, mid, n) {
   const p = cosPid(pid), mm = p && cosModule(p).find((x) => x.id === mid);
   if (!mm || mid === COS_ALLG) return;
-  const liste = cosModulRoh(p).map((m2) => ({ id: m2.id, name: m2.name, zahl: m2.zahl || "" })), m = liste.find((x) => x.id === mid);
+  if (n === 0) {
+    cosRestAuf = null;
+    cosSzSetzen(pid, { f: heute(), g: 1 }, true);
+    cosModulZu(mid);
+    return;
+  }
+  const liste = cosModulRoh(p).map((m2) => ({ id: m2.id, name: m2.name, zahl: m2.zahl || "" })), m = liste.find((x) => x.id === mid), felder = { f: heute(), g: 1 };
   if (!m) return;
-  m.zahl = Math.min(99, mm.kq + mm.offen.length);
-  cosModSort = mid;
-  cosModWeg = null;
+  if (mm.zahl && !mm.erst) felder["e_" + mid] = mm.zahl;
+  m.zahl = Math.min(99, mm.kq + n);
+  cosRestAuf = n >= 8 && mm.offen.length < 2 ? { pid, mid, art: "schritte" } : null;
   haptik();
-  cosModuleSetzen(p, liste, m.name + ": " + m.zahl + " Kästchen geschätzt");
+  cosGruppe("Rest geschätzt", () => {
+    cosSzSetzen(pid, felder);
+    cosModuleSetzen(p, liste, m.name + ": noch " + n);
+    cosAbschlussPruefen(p);
+  });
+  zeichnen();
+}
+function cosRestSchritt() {
+  const f = cosRestAuf, p = f && cosPid(f.pid), m = p && cosModule(p).find((x) => x.id === f.mid), el = $("restSchritt"), t = el ? cosTextRein(el.value).slice(0, 160) : "";
+  if (!m) return;
+  if (!t) {
+    if (el) el.focus();
+    return;
+  }
+  const s = { id: cosId("s"), abschnitt: "", titel: t, k: 1, fertigWenn: "", status: "offen", weiterBei: "", wann: "", verschoben: 0, min: 0, bl: {}, modul: f.mid };
+  cosFrisch[s.id] = Date.now();
+  el.value = "";
+  cosModulSchritteSetzen(p, f.mid, m.offen.concat([s]), "Neuer Schritt");
+  setTimeout(() => {
+    const x = $("restSchritt");
+    if (x) x.focus();
+  }, 30);
+}
+function cosFastJa(pid) {
+  const p = cosPid(pid);
+  if (!p) return;
+  haptik();
+  setTimeout(haptik, 140);
+  cosSzSetzen(pid, { f: heute(), g: 1, a: heute(), b: null });
+  melden(p.name + " ist im Abschluss.");
+  zeichnen();
+}
+function cosFastNein(pid) {
+  const p = cosPid(pid), m = p && cosModule(p).find((x) => !x.fertig && !x.allg && (x.kq || x.offen.length));
+  if (!p) return;
+  cosSzSetzen(pid, { f: heute(), g: null, n: heute() }, true);
+  if (m) {
+    cosRestFrage(pid, m.id);
+    return;
+  }
+  if (cosModNeu) {
+    haptik();
+    zeichnen();
+  } else cosModNeuAuf(pid);
+}
+function cosAbschlussWeg(pid) {
+  cosSzSetzen(pid, { a: null, b: null });
+  haptik();
+  zeichnen();
 }
 function cosModZahl(pid, mid, d) {
   const p = cosPid(pid);
@@ -5475,7 +5598,10 @@ function cosModZahl(pid, mid, d) {
   if (n === (Number(m.zahl) || 0)) return;
   m.zahl = n || "";
   haptik();
-  cosModuleSetzen(p, liste, m.name + ": " + (n ? n + " Kästchen" : "ohne Zahl"));
+  cosGruppe(m.name, () => {
+    cosModuleSetzen(p, liste, m.name + ": " + (n ? n + " Kästchen" : "ohne Zahl"));
+    cosAbschlussPruefen(p);
+  });
 }
 function cosModSchrittReihe(pid, mid, ids) {
   const p = cosPid(pid), m = p && cosModule(p).find((x) => x.id === mid);
@@ -5599,7 +5725,10 @@ function cosModNeuAnlegen() {
   const id = cosId("m"), liste = cosModulRoh(p).map((m) => ({ id: m.id, name: m.name, zahl: m.zahl || "" })).concat([{ id, name: name.slice(0, 80), zahl: f.zahl || "" }]);
   cosModNeu = null;
   cosModAuf[p.id] = cosModOffen(p).concat([id]);
-  cosModuleSetzen(p, liste, "Modul " + name + " angelegt");
+  cosGruppe("Modul " + name + " angelegt", () => {
+    cosModuleSetzen(p, liste, "Modul " + name + " angelegt");
+    cosAbschlussPruefen(p, true);
+  });
   melden("Modul " + name + " angelegt.");
 }
 function cosErledigtSchritte(p) {
@@ -5652,6 +5781,7 @@ function cosModulFrageJa() {
   const f = cosModulFrage, p = f && cosPid(f.pid);
   if (!p) return;
   let n;
+  const vor = cosModule(p).find((m) => m.id === f.mid);
   if (cosModellAn() && cosModulId(f.mid)) {
     const lb = cosLaufBlock();
     if (lb && lb.lokal && (cosLaufModul(lb) || {}).id === f.mid) {
@@ -5660,7 +5790,7 @@ function cosModulFrageJa() {
     }
     n = cosModulAbschliessen(cosModulId(f.mid), lb && (cosLaufModul(lb) || {}).id === f.mid ? lb : null);
   } else n = cosModulDran(p);
-  cosModulFrage = { pid: f.pid, mid: f.mid, name: f.name, art: "ja", t: Date.now(), weiter: n ? n.name : "" };
+  cosModulFrage = { pid: f.pid, mid: f.mid, name: f.name, art: "ja", t: Date.now(), weiter: n ? n.name : "", kq: vor ? vor.kq : 0, erst: vor ? vor.erst || vor.zahl : null };
   haptik();
   setTimeout(haptik, 140);
   setTimeout(haptik, 280);
@@ -19239,7 +19369,8 @@ var ZentraleUI = function(exports) {
     const farbe2 = F.cosProjektFarbe(p2);
     if (f2.art === "ja") return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf mf-ja", style: { "--pf": farbe2 }, role: "status", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Modul " + f2.name + " fertig" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: f2.weiter ? "Jetzt dran: " + f2.weiter : "Im Chief das nächste Modul anlegen" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: f2.weiter ? "Jetzt dran: " + f2.weiter : "Im Chief das nächste Modul anlegen" }),
+      f2.erst && f2.kq ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Geschätzt " + f2.erst + ", gebraucht " + f2.kq }) : null
     ] });
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf", style: { "--pf": farbe2 }, role: "group", "aria-label": "Modul fertig?", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-k", children: [
@@ -44030,6 +44161,10 @@ img.ProseMirror-separator {
       if (p2) p2.k += x2.k;
       else pro.push({ name: x2.name, farbe: x2.farbe, system: x2.system, k: x2.k });
     });
+    pro.forEach((y2) => {
+      const p2 = F.cosNachName(y2.name);
+      y2.abschluss = !!p2 && tage2.some((iso) => iso <= A$2.heute() && F.cosAbschluss(p2.id, iso));
+    });
     const n2 = summe(alle2.filter((x2) => !x2.system).map((x2) => x2.k)), extra = summe(alle2.filter((x2) => x2.system).map((x2) => x2.k));
     const plaene = tage2.map((iso) => F.cosPlanzahl(iso)).filter((x2) => x2 != null), plan2 = plaene.length === 7 ? summe(plaene) : null;
     if (!n2 && !extra) return null;
@@ -44301,7 +44436,10 @@ img.ProseMirror-separator {
       ] }, s.iso)) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rb-projekte", children: f2.projekte.map((p2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", { style: { background: p2.farbe } }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: p2.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          p2.name,
+          p2.abschluss ? /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: "Abschluss" }) : null
+        ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: p2.k })
       ] }, p2.name)) }),
       f2.zeit ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rb-zeit", children: [
@@ -45386,6 +45524,56 @@ img.ProseMirror-separator {
       kann ? /* @__PURE__ */ jsxRuntimeExports.jsx(BandBlatt, { iso, pl: pl2 }) : null
     ] });
   }
+  function Erfahrung({ p: p2 }) {
+    const l2 = F.cosErfahrung(p2);
+    return l2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sz-leise", children: "Zuletzt gebraucht: " + l2.map((m2) => m2.name + " " + m2.kq).join(", ") }) : null;
+  }
+  function Schaetzen({ p: p2, b, farbe: farbe2 }) {
+    const f2 = F.cosSchaetzFrage(p2, b);
+    if (!f2) return null;
+    const weg2 = /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link sz-weg", onClick: () => F.cosSchaetzWeg(p2.id), children: f2.art === "schritte" ? "Fertig" : "Später" });
+    if (f2.art === "fast") return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf sz", style: { "--pf": farbe2 }, role: "group", "aria-label": "Fast fertig?", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-k", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: p2.name + " fast fertig?" }),
+        weg2
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sz-leise", children: (f2.offen ? "Noch " + f2.offen + " offen. " : "Nichts mehr offen. ") + "Bei Ja heißt weniger Zeit hier Abschluss." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-kn", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "mf-nein", onClick: () => F.cosFastNein(p2.id), children: "Nein, da kommt noch was" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "mf-jaK", onClick: () => F.cosFastJa(p2.id), children: "Ja" })
+      ] })
+    ] });
+    if (f2.art === "schritte") return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf sz", style: { "--pf": farbe2 }, role: "group", "aria-label": "Was genau fehlt noch?", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-k", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Was genau fehlt noch?" }),
+        weg2
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sz-leise", children: "Zwei, drei Schritte reichen. Beim Aufschreiben fällt auf, was du vergessen hast." }),
+      f2.m.offen.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "sz-l", children: f2.m.offen.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: s.titel }, s.id)) }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-neu", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("input", { type: "text", id: "restSchritt", "aria-label": "Schritt, der noch fehlt", placeholder: "Verb plus Gegenstand", autoComplete: "off", enterKeyHint: "done", onKeyDown: (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            F.cosRestSchritt();
+          }
+        } }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onPointerDown: (e) => e.preventDefault(), onClick: () => F.cosRestSchritt(), "aria-label": "Schritt anlegen", children: "+" })
+      ] })
+    ] });
+    const n2 = f2.m.offen.length;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf sz", style: { "--pf": farbe2 }, role: "group", "aria-label": "Wie viel fehlt noch?", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mf-k", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Wie viel fehlt noch bei " + f2.m.name + "?" }),
+        weg2
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "sz-leise", children: "Kästchen, je 30 min. Bisher " + f2.m.kq + (n2 ? ", " + n2 + (n2 === 1 ? " Schritt" : " Schritte") + " offen" : "") + "." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sz-wahl", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosRestSetzen(p2.id, f2.m.id, 0), children: "nichts" }),
+        COS_REST.map((k2) => /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosRestSetzen(p2.id, f2.m.id, k2), "aria-label": "noch " + k2 + " Kästchen", children: k2 }, k2))
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Erfahrung, { p: p2 })
+    ] });
+  }
   function WocheKarte() {
     const kap = F.cosKap(), f2 = F.cosWocheJetzt();
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
@@ -45671,7 +45859,12 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosStatus(p2.id, "aktiv"), children: p2.status === "parkplatz" ? "Aktivieren" : "Zurückholen" })
       ] }),
       p2.bereich === "System" ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-hinweis", children: "Im Raster planbar, zählt nicht für Summe und gehalten" }) : null,
-      /* @__PURE__ */ jsxRuntimeExports.jsx(KopfTempo, { b, t: tempo })
+      /* @__PURE__ */ jsxRuntimeExports.jsx(KopfTempo, { b, t: tempo }),
+      p2.status === "aktiv" && F.cosAbschluss(p2.id, A$2.heute()) ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-abschluss", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Abschluss" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "seit " + F.pjDatum(F.cosSz(p2.id).a) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosAbschlussWeg(p2.id), children: "Doch nicht" })
+      ] }) : null
     ] });
   }
   function Notiz$1({ p: p2 }) {
@@ -45707,7 +45900,7 @@ img.ProseMirror-separator {
       ] }, i2)) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "pj-leise", children: "Noch nichts gesichert." }) }) : null
     ] });
   }
-  function Modul({ p: p2, m: m2, dran, auf: auf2, farbe: farbe2, alle: alle2, ziehen }) {
+  function Modul({ p: p2, m: m2, dran, gefragt, auf: auf2, farbe: farbe2, alle: alle2, ziehen }) {
     const modell = F.cosModellAn(), t2 = F.cosModulText(m2), sort = pjm.sort === m2.id, kurz2 = pjm.hakKurz, alleSchritte = m2.offen.slice();
     if (kurz2 && Date.now() - kurz2.t < 4e3) {
       const s = Z$2.C.schritte.find((x2) => x2.id === kurz2.sid);
@@ -45734,7 +45927,7 @@ img.ProseMirror-separator {
         auf2 && !sort ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-mehr pj-mod-mehr", onClick: () => F.cosModSortZu(m2.id), "aria-label": "Modul " + m2.name + " bearbeiten", title: "Bearbeiten", children: MEHR }) : null
       ] }),
       auf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-in", "data-pid": p2.id, "data-mid": m2.id, children: [
-        ueber && m2.offen.length && !sort ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-rest", onClick: () => F.cosModRestSchaetzen(p2.id, m2.id), children: [
+        ueber && m2.offen.length && !sort && !gefragt ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "pj-rest", onClick: () => F.cosRestFrage(p2.id, m2.id), children: [
           "Mehr Arbeit als geschätzt. ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Rest schätzen" })
         ] }) : null,
@@ -45860,6 +46053,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: f2.zahl || "ohne" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosModNeuZahl(1), "aria-label": "mehr", children: "+" })
       ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Erfahrung, { p: p2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-mod-form-k", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-link", onClick: () => F.cosModNeuAuf(p2.id), children: "Abbrechen" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "pj-anlegen", onClick: () => F.cosModNeuAnlegen(), children: "Anlegen" })
@@ -45871,9 +46065,11 @@ img.ProseMirror-separator {
     const auf2 = F.cosModOffen(p2), offene = b.mods.filter((m2) => !m2.fertig), fertige = b.mods.filter((m2) => m2.fertig), alle2 = b.mods.filter((o) => !o.allg);
     const fAuf = Z$2.auf.modFertig === void 0 ? fertige.some((m2) => auf2.indexOf(m2.id) >= 0) : !!Z$2.auf.modFertig;
     const ziehen = F.cosModellAn() && offene.filter((m2) => !m2.allg).length > 1, dn = pjm.dranNeu;
-    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe: farbe2, alle: alle2, ziehen }, m2.id);
+    const frage = F.cosSchaetzFrage(p2, b);
+    const zeile = (m2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Modul, { p: p2, m: m2, gefragt: !!frage && !!frage.m && frage.m.id === m2.id, dran: m2 === dran, auf: auf2.indexOf(m2.id) >= 0, farbe: farbe2, alle: alle2, ziehen }, m2.id);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "pj-module", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(ModulFrage, { pid: p2.id }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Schaetzen, { p: p2, b, farbe: farbe2 }),
       !b.mods.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "pj-leer", children: "Noch kein Modul." }) : null,
       dn && dn.pid === p2.id ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pj-dran-neu", role: "status", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Jetzt dran: " + dn.name + ". Neue Schritte landen hier." }),
@@ -48596,7 +48792,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311132";
+const PWA_VERSION = "202612311147";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -50353,7 +50549,7 @@ const COS = {
   // Seit 07.12.2026 (E3-01): cos_merk auf mehrere Eigenschaften verteilt (cos_merk, cos_merk_1, …), Zahl der Teile in cos_merk_n.
   // Jeder Teil ist ein gültiges JSON und höchstens MERK_BYTES groß (eine Eigenschaft fasst rund 9 KB)
   MERK_BYTES: 8000, MERK_TEILE: 40,
-  MERK_LANG: ['pt', 'pz', 'st', 'jt', 'jk', 'pg', 'ws', 'runde', 'pk'],   // bleiben ein gutes Jahr, alles andere drei Wochen nach seinem Tag (cosMerkAlt_)
+  MERK_LANG: ['pt', 'pz', 'st', 'jt', 'jk', 'pg', 'ws', 'runde', 'pk', 'sz'],   // bleiben ein gutes Jahr, alles andere drei Wochen nach seinem Tag (cosMerkAlt_)
   BEREICHE: ['FW', 'Projekte', 'HFBK', 'Admin', 'Sport', 'System'],
   // Projektfarben (Spalte J), gleiche Namen wie COS_PFARBEN in app/chief/zustand.js
   FARBEN: ['rosa', 'rot', 'terrakotta', 'orange', 'gelb', 'oliv', 'gruen', 'tuerkis', 'petrol', 'blau', 'indigo', 'lila', 'violett', 'braun', 'grau'],
@@ -50753,7 +50949,7 @@ function cosMerkMischen_(k, neu, alt, da) {
   if (j(da) === j(alt) || j(da) === j(neu)) return neu;
   const art = k.split('|')[0], leer = x => x == null || x === '';
   const obj = x => leer(x) || (typeof x === 'object' && !Array.isArray(x)), liste = x => leer(x) || Array.isArray(x);
-  if (['pt', 'kp', 'tz', 'jt', 'tf'].indexOf(art) >= 0 && obj(neu) && obj(alt) && obj(da)) {
+  if (['pt', 'kp', 'tz', 'jt', 'tf', 'sz'].indexOf(art) >= 0 && obj(neu) && obj(alt) && obj(da)) {
     const n = neu || {}, a = alt || {}, s = da || {}, out = {};
     Object.keys(Object.assign({}, s, n)).forEach(f => { const v = j(n[f]) === j(a[f]) ? s[f] : n[f]; if (v != null) out[f] = v; });
     return Object.keys(out).length ? out : null;
@@ -53854,7 +54050,8 @@ function koePaket_(iso, sig) {
       if (iso(j) >= "2026-12-01" && j.getHours() < 4) j.setDate(j.getDate() - 1);
       welt = teile["./spieldaten.js"].welt(iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)), CHIEF, SENSI, void 0, { raster: true, projekt: true, punkte: true, vieleTasks: true });
       teile["./spieldaten.js"].modulSpiel(welt, iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)));
-      teile["./spieldaten.js"].rueckblickSpiel(welt, iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)));
+      if (/[?&]szene=fast\b/.test(location.search)) welt.m.ruf("appChiefAendern", [[{ op: "module", pid: "p01", liste: [{ id: "mZeit", name: "Zeit/Uhr", zahl: 7 }, { id: "mSzene", name: "Szene 29 bis 35", zahl: 6 }] }]]);
+      else teile["./spieldaten.js"].rueckblickSpiel(welt, iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)));
       if (/[?&]szene=plus\b/.test(location.search)) plusSzene(welt, iso(new Date(Date.now() - 3 * 36e5)));
       else teile["./spieldaten.js"].listenSpiel(welt, iso(j), (n) => iso(new Date(j.getFullYear(), j.getMonth(), j.getDate() + n)), /[?&]szene=weiter\b/.test(location.search));
     }
@@ -58282,7 +58479,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:32</div>
+<div id="testband">TEST 11:47</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
