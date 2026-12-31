@@ -82,18 +82,18 @@ window.__testSpeicher = function() {
   header { grid-template-columns: minmax(0, 1fr) auto auto; }
   header .kopf-hand[style*="hidden"] { display: none; }   
   header > .titel { grid-column: 1; grid-row: 1; display: flex; flex-direction: column-reverse; text-align: left; min-width: 0; }
-  .kopf-rechts { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--abstand-3); }
+  .kopf-rechts { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--abstand-2); }
   .titel { text-align: center; white-space: nowrap; }
   .titel b { display: block; font-family: var(--handschrift); font-size: var(--schrift-titelhand); font-weight: 400; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
-  .titel span { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
+  #kopfDatum { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); white-space: nowrap; padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); }   
   @media (max-width: 759px) {
     :root { --schrift-titelhand: min(42px, 10vw); }
     header > .titel { grid-column: 1 / -1; justify-content: space-between; min-height: 88px; }
     header > .titel > :last-child { margin-top: var(--abstand-3); }
-    .kopf-rechts { align-self: start; z-index: 1; }
+    .kopf-rechts { align-self: start; z-index: 1; margin-top: var(--abstand-2); }   
   }
-  body.anderertag .titel span { color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent);
-    padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); }
+  #kopfDatum:has(+ [style*="hidden"]) { margin-right: calc(-1 * var(--abstand-4)); }   
+  body.anderertag #kopfDatum { color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent); }
   .rund { width: 38px; height: 38px; border-radius: var(--radius-rund); background: var(--karte); box-shadow: var(--schatten);
     display: grid; place-items: center; font-size: var(--schrift-gross); position: relative; }
   .rund:disabled { opacity: .3; }
@@ -104,9 +104,8 @@ window.__testSpeicher = function() {
   .kopf-hand svg { width: 20px; height: 20px; }
   .kopf-hand:disabled { opacity: .2; }
   .kopf-hand:not(:disabled):active svg { scale: .88; rotate: -7deg; }
-  #zurueck { margin-left: calc(-1 * var(--abstand-1)); }
-  .kopf-weg + #zurueck { margin-left: 0; }
-  #undo { width: 38px; margin-block: 0; }
+  #vor { margin-right: calc(-1 * var(--abstand-1)); }
+  #undo { width: 38px; margin-right: var(--abstand-4); }
   #undo svg { width: 29px; height: 29px; }
   #undo:disabled { opacity: 0; scale: .4; pointer-events: none; }
   .logo span { cursor: pointer; border-radius: var(--radius-rund); touch-action: manipulation; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: scale .2s; }
@@ -43158,14 +43157,14 @@ img.ProseMirror-separator {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titel", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { id: "kopfTitel", children: G.titel }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf-zeile", children: [
-          G.weg ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-weg", onClick: () => A$2.wegZurueck(), children: "‹ " + G.weg }) : null,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "zurueck", "aria-label": was + " zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: HAND.zurueck }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: G.datum }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "vor", "aria-label": was + " vor", disabled: G.vorAus, style: sicht, onClick: () => A$2.blaettern(1), children: HAND.vor })
-        ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "kopf-zeile", children: G.weg ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-weg", onClick: () => A$2.wegZurueck(), children: "‹ " + G.weg }) : null })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "kopf-rechts", children: /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "undo", "aria-label": "Rückgängig", disabled: G.undoAus, onClick: () => A$2.rueckgaengig(), children: HAND.undo }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kopf-rechts", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "undo", "aria-label": "Rückgängig", disabled: G.undoAus, onClick: () => A$2.rueckgaengig(), children: HAND.undo }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "zurueck", "aria-label": was + " zurück", disabled: G.zurueckAus, style: sicht, onClick: () => A$2.blaettern(-1), children: HAND.zurueck }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { id: "kopfDatum", children: G.datum }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "kopf-hand", id: "vor", "aria-label": was + " vor", disabled: G.vorAus, style: sicht, onClick: () => A$2.blaettern(1), children: HAND.vor })
+      ] })
     ] });
   }
   function NavKnopf({ id: id2, an, fn, punkt, children, reiter: reiter2, down, zieht }) {
@@ -48618,7 +48617,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311120";
+const PWA_VERSION = "202612311132";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58304,7 +58303,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:21</div>
+<div id="testband">TEST 11:32</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
@@ -59072,35 +59071,34 @@ window.__wbQuellen = { "basis/basis.css": `  :root {
   header { grid-template-columns: minmax(0, 1fr) auto auto; }
   header .kopf-hand[style*="hidden"] { display: none; }   /* Chief: Blättern ausgeblendet, Platz für den großen Titel */
   header > .titel { grid-column: 1; grid-row: 1; display: flex; flex-direction: column-reverse; text-align: left; min-width: 0; }
-  .kopf-rechts { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--abstand-3); }
+  .kopf-rechts { grid-column: 3; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: var(--abstand-2); }
   .titel { text-align: center; white-space: nowrap; }
   /* 16.12.2026 Stil B: großer Titel links wie Apple Health, Datum klein darüber, alle Knöpfe rechts */
   .titel b { display: block; font-family: var(--handschrift); font-size: var(--schrift-titelhand); font-weight: 400; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; }
-  .titel span { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); }
+  #kopfDatum { font-size: var(--schrift-klein); font-weight: 600; color: var(--leise); white-space: nowrap; padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); }   /* Innenabstand immer wie die Pille, sonst rutscht der Pfeil beim Blättern unter dem Finger weg */
   /* 30.12.2026: die Handschrift läuft breit. Am Handy steht der Titel deshalb in einer eigenen Zeile unter Datum und Knöpfen, sonst würde Rückblick abgeschnitten */
   @media (max-width: 759px) {
     :root { --schrift-titelhand: min(42px, 10vw); }
     header > .titel { grid-column: 1 / -1; justify-content: space-between; min-height: 88px; }
     header > .titel > :last-child { margin-top: var(--abstand-3); }
-    .kopf-rechts { align-self: start; z-index: 1; }
+    .kopf-rechts { align-self: start; z-index: 1; margin-top: var(--abstand-2); }   /* auf einer Linie mit dem Rückweg links */
   }
   /* 17.12.2026 (Alltags-Prüfung 2-04): nicht heute gewählt, das Datum steht als farbige Pille da. Einträge landen in diesem Tag */
-  body.anderertag .titel span { color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent);
-    padding: var(--abstand-1) var(--abstand-4); border-radius: var(--radius-rund); }
+  #kopfDatum:has(+ [style*="hidden"]) { margin-right: calc(-1 * var(--abstand-4)); }   /* Chief: ohne Pfeile bis an den Rand */
+  body.anderertag #kopfDatum { color: var(--warnung); background: color-mix(in srgb, var(--warnung) 14%, transparent); }
   .rund { width: 38px; height: 38px; border-radius: var(--radius-rund); background: var(--karte); box-shadow: var(--schatten);
     display: grid; place-items: center; font-size: var(--schrift-gross); position: relative; }
   .rund:disabled { opacity: .3; }
   @keyframes drehen { to { transform: rotate(360deg); } }
-  /* 31.12.2026 (Sandro, Entwurf D): Pfeile am Datum und Rückgängig in seiner Handschrift, ohne Kreis. Zeichen klein, Tippfläche 44 */
-  .kopf-zeile { display: flex; align-items: center; gap: var(--abstand-6); height: calc(var(--schrift-klein) * 1.35); }   /* feste Höhe: die Pille an anderen Tagen verschiebt nichts */
+  /* 31.12.2026 (Sandro, Entwurf D): rechts Rückgängig und das Datum zwischen den Pfeilen, in seiner Handschrift, ohne Kreis. Zeichen klein, Tippfläche 44 */
+  .kopf-zeile { display: flex; align-items: center; gap: var(--abstand-6); height: calc(var(--schrift-klein) * 1.35); }   /* über dem Titel steht nur noch der Rückweg, die Höhe bleibt */
   .kopf-hand { position: relative; display: grid; place-items: center; width: 26px; height: 36px; margin-block: calc(-1 * var(--abstand-4)); color: var(--text); transition: opacity .25s, scale .25s; }
   .kopf-hand::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; translate: -50% -50%; }
   .kopf-hand svg { width: 20px; height: 20px; }
   .kopf-hand:disabled { opacity: .2; }
   .kopf-hand:not(:disabled):active svg { scale: .88; rotate: -7deg; }
-  #zurueck { margin-left: calc(-1 * var(--abstand-1)); }
-  .kopf-weg + #zurueck { margin-left: 0; }
-  #undo { width: 38px; margin-block: 0; }
+  #vor { margin-right: calc(-1 * var(--abstand-1)); }
+  #undo { width: 38px; margin-right: var(--abstand-4); }
   #undo svg { width: 29px; height: 29px; }
   #undo:disabled { opacity: 0; scale: .4; pointer-events: none; }
   /* Das Rad ist der Ladeknopf (Griffe in ui/src/basis/gerust.jsx) */
