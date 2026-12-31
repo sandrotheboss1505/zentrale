@@ -683,6 +683,11 @@ window.__testSpeicher = function() {
   .mf-karte span { flex: 1; min-width: 0; }
   .mf-karte button { position: relative; flex: none; min-width: 52px; height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); color: var(--tipp); font-weight: 600; }
   .mf-karte button::after { content: ''; position: absolute; inset: -4px 0; }
+  .sf-karte { padding: var(--abstand-5) var(--abstand-7) var(--abstand-6); font-size: var(--schrift-klein); }
+  .sf-karte div { display: flex; gap: var(--abstand-3); margin-top: var(--abstand-4); }
+  .sf-karte button { flex: 1; min-width: 0; min-height: 44px; padding: var(--abstand-3); border-radius: var(--radius-gross); background: var(--chip); color: var(--tipp); }
+  .sf-karte button b { display: block; font-size: var(--schrift-klein); font-weight: 600; }
+  .sf-karte button small { display: block; font-size: var(--schrift-mini); color: var(--leise); font-variant-numeric: tabular-nums; }
   .ein-bk button.fertig { color: var(--gruen-text); }
   .ein-liste .ein-reihe:first-child .feld { border-top: 0; }
   .ein-reihe { transition: opacity .2s; }
@@ -3307,7 +3312,7 @@ function cosModulSchritteSetzen(p, mid, offenNeu, name) {
   if (!rein) out.push(...offenNeu);
   cosAendern([{ op: "schritte", pid: p.id, liste: out.map(cosPaket) }], [{ op: "schritte", pid: p.id, liste: liste.map(cosPaket) }], name);
 }
-const COS_START = 570, COS_START_TOL = 10;
+const COS_START = 570;
 function cosMerk(k) {
   return C && C.merk ? C.merk[k] : void 0;
 }
@@ -3650,7 +3655,7 @@ function cosKopf(d) {
   const anteil = cosKopfAnteil(d), z = cosKopfZahl(d), ueber = z.voll && z.plus > 0;
   let art = "normal", angefangen = (d.chips || []).concat(d.sysChips || []).some((c) => c.bMin > 0);
   if (d.pz != null ? !d.menge && !z.plus && !cosLaeuftEtwas() && !angefangen : !d.summe) art = "leer";
-  else if (st && nichts && d.jm <= st + COS_START_TOL) art = "vor";
+  else if (st && nichts && d.jm <= st + PKT26.startTol(d.h)) art = "vor";
   else if (st && nichts) art = "vorbei";
   return { art, st, minBis: Math.max(0, st - d.jm), minDrueber: Math.max(0, d.jm - st), anteil: Math.min(1, anteil), ueber };
 }
@@ -3846,8 +3851,8 @@ function cosGehalten(iso) {
   const geplantTag = pz !== null ? pz > 0 : soll + joker > 0, st = cosStartVon(iso), h = heute();
   let start = null;
   if (geplantTag && st) {
-    if (erster !== null) start = erster <= st + COS_START_TOL;
-    else if (iso < h || iso === h && (jetztMin() > st + COS_START_TOL || nachMitternacht())) start = false;
+    if (erster !== null) start = PKT26.startGehalten(iso, st, erster);
+    else if (iso < h || iso === h && (jetztMin() > PKT26.startBis(iso, st) || nachMitternacht())) start = false;
   }
   const r = { proP, tag: geplantTag ? ok : null, start, soll, ist, joker, erster };
   if (pz !== null) r.pz = pz;
@@ -6153,6 +6158,25 @@ function cosMorgenAntwort(frei) {
   haptik();
   cosMerkSetzen("pz|" + f.iso, f.n);
   melden("Morgen gelten " + f.n + " Kästchen. Oben geht Rückgängig.");
+  zeichnen();
+}
+const COS_SF_IN = [30, 60, 120], COS_SF_BIS = 13 * 60;
+function cosStartFrage() {
+  const h = heute();
+  if (h < PKT26.START_AB || !cosTagAn() || typeof cosMerk("st|" + h) === "number" || !cosStartVon(h) || !(cosPlanzahl(h) > 0) || cosLaufBlock()) return null;
+  const jm = cosJm(), l = COS_SF_IN.map((m) => ({ in: m, st: Math.ceil((jm + m) / 5) * 5 })).filter((x) => x.st <= COS_SF_BIS);
+  return l.length && cosGehalten(h).erster === null ? l : null;
+}
+function cosStartAntwort(min) {
+  const x = (cosStartFrage() || []).find((y) => y.in === min), h = heute();
+  if (!x) {
+    zeichnen();
+    return;
+  }
+  haptik();
+  cosMerkSetzen("st|" + h, x.st);
+  cosAnkerSetzen(h);
+  melden("Start um " + cosUhr(x.st) + ". Bis " + cosUhr(x.st + PKT26.startTol(h)) + " gibt es 3 Punkte" + (x.st + PKT26.startTol(h) < PKT26.START_NETZ ? ", bis 13:00 noch 1,5." : "."));
   zeichnen();
 }
 function cosWbSonstFehlt(iso) {
@@ -9009,7 +9033,7 @@ function cosRasterZeilen(basis) {
     let z = COS_RAS_KURZ[i] + " " + cosDatum(iso) + " " + (st ? "Start " + cosUhr(st) : "ohne Start") + ": " + (teile.length ? teile.join(", ") : "nichts geplant");
     if (iso <= h && g.tag !== null) {
       z += " · " + (g.tag ? "gehalten" : iso === h ? "läuft, " + g.ist + " von " + g.soll : "nicht gehalten, " + g.ist + " von " + g.soll) + (g.joker ? ", Joker " + g.joker : "");
-      if (g.start !== null) z += ", Start " + (g.start ? "gehalten" : g.erster === null ? "verpasst (kein Los)" : "verpasst (erster Los " + cosUhr(g.erster) + ")");
+      if (g.start !== null) z += ", Start " + (g.start === 0.5 ? "halb (erster Los " + cosUhr(g.erster) + ")" : g.start ? "gehalten" : g.erster === null ? "verpasst (kein Los)" : "verpasst (erster Los " + cosUhr(g.erster) + ")");
     }
     out.push(z);
   }
@@ -19004,7 +19028,7 @@ var ZentraleUI = function(exports) {
     ] });
   }
   function Start$1({ d, k: k2 }) {
-    if (!k2.st) return null;
+    if (!k2.st || F.cosStartFrage()) return null;
     const g = d.g, uhr2 = F.cosUhr(k2.st), los = () => F.cosKopfLos();
     if (k2.art === "vor") {
       return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "tg-startk vor", onClick: los, "aria-label": "Start " + uhr2 + ", fest. Jetzt anfangen", children: [
@@ -19024,14 +19048,15 @@ var ZentraleUI = function(exports) {
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tg-start-l", children: [
           GLOCKE,
           /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "Start " + uhr2 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-warn", children: min(k2.minDrueber) + " drüber" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-warn", children: g.start === null ? "bis 13:00 zählt er halb" : min(k2.minDrueber) + " drüber" })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "tg-jetzt", children: "Jetzt starten" })
       ] });
     }
     const neu2 = g.start === true && F.cosMomentNeu("start");
     if (neu2) F.cosMomentFeiern("Start gehalten. Erster Los " + F.cosUhr(g.erster) + ".");
-    const rechts = g.erster === null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "noch nicht" }) : g.start ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tg-gest gut" + (neu2 ? " tg-moment" : ""), title: "Start gehalten", children: [
+    if (g.start === 0.5 && F.cosMomentNeu("start")) F.cosMomentFeiern("Vor 13 Uhr begonnen. Der Start zählt halb.");
+    const rechts = g.erster === null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "noch nicht" }) : g.start === 0.5 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "gestartet " + F.cosUhr(g.erster) + ", halb" }) : g.start ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tg-gest gut" + (neu2 ? " tg-moment" : ""), title: "Start gehalten", children: [
       HAKEN_G,
       "gestartet " + F.cosUhr(g.erster)
     ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "gestartet " + F.cosUhr(g.erster) });
@@ -19648,7 +19673,7 @@ var ZentraleUI = function(exports) {
   }
   function Start({ d }) {
     if (!d.st) return null;
-    const g = d.g, rechts = g.erster === null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "nicht gestartet" }) : g.start ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tg-gest gut", title: "Start gehalten", children: [
+    const g = d.g, rechts = g.erster === null ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "nicht gestartet" }) : g.start === 0.5 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "gestartet " + F.cosUhr(g.erster) + ", halb" }) : g.start ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "tg-gest gut", title: "Start gehalten", children: [
       HAKEN_G,
       "gestartet " + F.cosUhr(g.erster)
     ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "tg-gest", children: "gestartet " + F.cosUhr(g.erster) });
@@ -42157,15 +42182,15 @@ img.ProseMirror-separator {
     ["nikotin", "Nikotin", "Pouch oder Kaugummi"],
     [KAFFEE, "Kaffee", ""]
   ];
-  const NAME = "Nikotin & Koffein";
+  const NAME$1 = "Nikotin & Koffein";
   function Rauchen() {
     if (K$1.fehlt) return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte tw-opacity-70", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--leise)", name: NAME }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--leise)", name: NAME$1 }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Kommt mit dem nächsten Server." })
     ] });
     const d = stand$1(A$2.tagIso);
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: A$2.RINGE[1][2], name: NAME$1 }),
       ZAEHLER$1.map(([art, name, zusatz]) => {
         const kf2 = art === KAFFEE, a = kf2 ? kaffee(A$2.tagIso) : d.arten[art];
         return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "feld", "data-koe": kf2 ? "kaffee" : art, children: [
@@ -43762,6 +43787,19 @@ img.ProseMirror-separator {
       /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenAntwort(true), "aria-label": "Morgen frei", children: "Frei" })
     ] });
   }
+  const NAME = { 30: "In 30 min", 60: "In 1 h", 120: "In 2 h" };
+  function StartFrage() {
+    useTeil("drin");
+    const l2 = F.cosStartFrage();
+    if (!l2) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte sf-karte", role: "group", "aria-label": "Start festlegen", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Wann fängst du heute an?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: l2.map((x2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { onClick: () => F.cosStartAntwort(x2.in), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: NAME[x2.in] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: F.cosUhr(x2.st) })
+      ] }, x2.in)) })
+    ] });
+  }
   function Version() {
     const v2 = A$2.version;
     if (v2 == null) return null;
@@ -44066,7 +44104,7 @@ img.ProseMirror-separator {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
     setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
-    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
+    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), /* @__PURE__ */ jsxRuntimeExports.jsx(StartFrage, {}, "start"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("heute", "Heute", fokus2.length && termineEigen() ? [/* @__PURE__ */ jsxRuntimeExports.jsx(TermineFeld, {}, "termine")] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
@@ -48825,7 +48863,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311154";
+const PWA_VERSION = "202612311202";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -55046,7 +55084,7 @@ const PKT26 = function() {
     // Posten, Name, Bereich, Klasse, Gewicht, voll bis, null ab, Einheit, Hinweis
     ["plan", "Plan gehalten", "Plan und Arbeit", "Pflicht", 14, "", "", "Anteil", "Geschaffte Kästchen durch die Planzahl: was am Vorabend im Wochenband vorgenommen ist, ohne Abendplanung die Standardwoche. Joker zählt als gehalten, über der Planzahl nicht über 1"],
     ["arbeit", "Arbeitszeit", "Plan und Arbeit", "Pflicht", 13, 180, 0, "Minuten", "Ab Los, stufenlos bis 3 h, Bereich System zählt nicht. Ohne Plan nur Plus (Bonus). Am Wochenende mit Plan (ab WE_AB): voll, wenn die vorgenommenen Kästchen geschafft sind"],
-    ["start", "Start gehalten", "Plan und Arbeit", "Pflicht", 3, "", "", "ja/nein", "Erster Los höchstens 10 Minuten nach der Startzeit"],
+    ["start", "Start gehalten", "Plan und Arbeit", "Pflicht", 3, "", "", "ja/nein", "Erster Los höchstens 10 Minuten nach der Startzeit. Ab START_AB: 30 Minuten, danach bis 13 Uhr halb"],
     ["morgen", "Morgen steht", "Plan und Arbeit", "Pflicht", 3, "", "", "ja/nein", "Am Vorabend Menge und Reihenfolge gesetzt, zählt für den Abend"],
     ["einschlaf", "Einschlaf", "Schlaf", "Pflicht", 12, T(24, 45), T(26, 0), "Uhrzeit", "Zählt für den Abend. Voll bis 00:45, null ab 02:00"],
     ["aufwach", "Aufwach", "Schlaf", "Pflicht", 8, T(8, 15), T(10, 0), "Uhrzeit", "Voll bis 08:15, null ab 10:00. Nach Elvanse gilt die Elvanse Uhrzeit"],
@@ -55099,6 +55137,10 @@ const PKT26 = function() {
     return out;
   }
   const zahl = (x) => typeof x === "number" && isFinite(x);
+  const START_AB = "2027-01-01", START_NETZ = 13 * 60;
+  const startTol = (iso) => iso && iso >= START_AB ? 30 : 10;
+  const startBis = (iso, st) => iso && iso >= START_AB ? Math.max(st + 30, START_NETZ) : st + 10;
+  const startGehalten = (iso, st, erster) => erster == null ? null : erster <= st + startTol(iso) ? true : erster <= startBis(iso, st) ? 0.5 : false;
   function stufenlos(x, voll2, nul) {
     if (!zahl(x)) return null;
     voll2 = Number(voll2);
@@ -55140,7 +55182,7 @@ const PKT26 = function() {
       const ist = Math.max(0, Math.min(soll, Number(p.ist) || 0)), planAnteil = p.unbekannt ? null : (ist + j) / (soll + j);
       dazu("plan", planAnteil);
       dazu("arbeit", planAnteil != null && wochenendeGilt(iso) ? Math.max(arbeit, planAnteil) : arbeit);
-      dazu("start", e.start === true ? 1 : e.start === false ? 0 : null);
+      dazu("start", e.start === true ? 1 : e.start === 0.5 ? 0.5 : e.start === false ? 0 : null);
       dazu("morgen", e.morgenSteht === true ? 1 : e.morgenSteht === false ? 0 : null);
     } else {
       dazu("arbeitBonus", arbeit > 0 ? arbeit : null);
@@ -55185,7 +55227,7 @@ const PKT26 = function() {
     return [arbeit != null ? arbeit : ab && ab.anteil || 0, q("Schlaf", "Verhalten", "Körper") || 0, q("Kopf und Urteil") || 0];
   }
   const gilt = (iso) => !!iso && String(iso) >= AB;
-  return { AB, REGELN, NEU_AB, giltAb, WE_AB, wochenendeGilt, KOPF, regeln, tag, saeulen, stufenlos, gilt, T };
+  return { START_AB, START_NETZ, startTol, startBis, startGehalten, AB, REGELN, NEU_AB, giltAb, WE_AB, wochenendeGilt, KOPF, regeln, tag, saeulen, stufenlos, gilt, T };
 }();
 if (typeof module !== "undefined" && module.exports) module.exports = PKT26;
 const BLOCK_FAKTOR = { gemacht: 1, teils: 0.5, nicht: 0 };
@@ -58512,7 +58554,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:54</div>
+<div id="testband">TEST 12:02</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
