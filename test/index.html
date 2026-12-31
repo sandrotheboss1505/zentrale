@@ -679,6 +679,10 @@ window.__testSpeicher = function() {
   .ein-oben .ein-runden { margin: 0; }
   .ein-oben .ein-runde { gap: 0; padding: var(--abstand-2) var(--abstand-5); background: none; line-height: 1.3; }
   .ein-oben .ein-runde b { font-size: var(--schrift-klein); }
+  .mf-karte { display: flex; align-items: center; gap: var(--abstand-3); padding: var(--abstand-4) var(--abstand-7); font-size: var(--schrift-klein); }
+  .mf-karte span { flex: 1; min-width: 0; }
+  .mf-karte button { position: relative; flex: none; min-width: 52px; height: 36px; padding: 0 var(--abstand-5); border-radius: var(--radius-gross); background: var(--chip); color: var(--tipp); font-weight: 600; }
+  .mf-karte button::after { content: ''; position: absolute; inset: -4px 0; }
   .ein-bk button.fertig { color: var(--gruen-text); }
   .ein-liste .ein-reihe:first-child .feld { border-top: 0; }
   .ein-reihe { transition: opacity .2s; }
@@ -6130,6 +6134,25 @@ function cosWbLeeren(iso) {
   });
   haptik();
   melden(cosPlanzahl(iso) === 0 && cosPlanzahlStandard(iso) > 0 ? cosWt(iso) + " ist frei, was du machst, ist Plus. Oben geht Rückgängig." : "Tag geleert. Oben geht Rückgängig.");
+  zeichnen();
+}
+const COS_MF_AB = 12 * 60;
+function cosMorgenFrage() {
+  if (!cosTagAn() || cosJm() < COS_MF_AB || cosLaufBlock()) return null;
+  const iso = tagPlus(heute(), 1), n = cosPlanzahlStandard(iso);
+  if (!(n > 0) || cosPlanzahlEigen(iso) || cosPlanLesen(iso) || cosWbRoh(iso).length) return null;
+  return { iso, n };
+}
+function cosMorgenAntwort(frei) {
+  const f = cosMorgenFrage();
+  if (!f) return;
+  if (frei) {
+    cosWbLeeren(f.iso);
+    return;
+  }
+  haptik();
+  cosMerkSetzen("pz|" + f.iso, f.n);
+  melden("Morgen gelten " + f.n + " Kästchen. Oben geht Rückgängig.");
   zeichnen();
 }
 function cosWbSonstFehlt(iso) {
@@ -43729,6 +43752,16 @@ img.ProseMirror-separator {
       auf2 ? l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$3, { z: z3 }, z3.art)) : null
     ] });
   }
+  function MorgenFrage() {
+    useTeil("drin");
+    const f2 = F.cosMorgenFrage();
+    if (!f2) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte mf-karte", role: "group", "aria-label": "Morgen festlegen", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Morgen " + f2.n + " Kästchen oder frei?" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenAntwort(false), "aria-label": "Morgen " + f2.n + " Kästchen", children: f2.n }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => F.cosMorgenAntwort(true), "aria-label": "Morgen frei", children: "Frei" })
+    ] });
+  }
   function Version() {
     const v2 = A$2.version;
     if (v2 == null) return null;
@@ -44033,7 +44066,7 @@ img.ProseMirror-separator {
       if (inhalt22.length) T2[id2] = { name: nameA, inhalt: inhalt22 };
     };
     setz("tageszahl", "Tageszahl", kopf2.length ? [...n2 === 3 ? [ab2("Tageszahl")] : [], ...kopf2, /* @__PURE__ */ jsxRuntimeExports.jsx(NochDrin, {}, "drin"), ...listen] : listen);
-    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
+    setz("ein", "Eintragen", [/* @__PURE__ */ jsxRuntimeExports.jsx(EintragRunden, { felder: einFelder }, "ein"), /* @__PURE__ */ jsxRuntimeExports.jsx(MorgenFrage, {}, "morgen"), ...n2 < 2 ? [/* @__PURE__ */ jsxRuntimeExports.jsx(Erinnern, { oben: true }, "ern")] : []]);
     setz("jetzt", "Jetzt", fokus2.length ? [ab2("Jetzt"), ...fokus2.map((b) => teil(b, void 0, true))] : []);
     setz("heute", "Heute", fokus2.length && termineEigen() ? [/* @__PURE__ */ jsxRuntimeExports.jsx(TermineFeld, {}, "termine")] : []);
     setz("tasks", "Tasks", fokus2.length ? [...n2 === 3 ? [ab2("Tasks")] : [], /* @__PURE__ */ jsxRuntimeExports.jsx(TasksKarte, {}, "tasks")] : []);
@@ -48792,7 +48825,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311147";
+const PWA_VERSION = "202612311151";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -58479,7 +58512,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 11:47</div>
+<div id="testband">TEST 11:51</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
