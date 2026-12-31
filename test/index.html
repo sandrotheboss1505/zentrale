@@ -902,7 +902,7 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   .drin-kopf small.fertig { color: var(--gruen-text); font-weight: 600; }
   .drin-karte i { width: 1ch; font-style: normal; text-align: center; color: var(--leise); transition: transform .2s; }
   .drin-kopf[aria-expanded="true"] i { transform: rotate(90deg); }
-  .drin-zeile { font-size: var(--schrift-klein); border-top: 1px solid var(--linie); }
+  .drin-zeile { padding: var(--abstand-3) 0; font-size: var(--schrift-klein); border-top: 1px solid var(--linie); }
   .drin-zeile span { flex: 1; min-width: 0; }
   .drin-zeile b { font-family: var(--zahlschrift); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--gruen-text); }
   .drin-text { padding-bottom: var(--abstand-6); font-size: var(--schrift-klein); color: var(--leise); }
@@ -3744,7 +3744,7 @@ function cosGeparktMerken(pid) {
     if (iso > h && cosPlanzahlEigen(iso) && cosPlanzahl(iso) > 0) cosWbPzSync(iso, false, true);
   });
 }
-function cosGehalten(iso) {
+function cosGehalten(iso, mehr) {
   const pt = cosPlanLesen(iso) || {}, jtRoh = cosMerk("jt|" + iso), jt = jtRoh && typeof jtRoh === "object" ? jtRoh : {};
   const min = {}, proP = {};
   let erster = null;
@@ -3759,7 +3759,7 @@ function cosGehalten(iso) {
   (C && C.projekte || []).forEach((p) => {
     if (p.bereich === "System") return;
     const geplant = Math.max(0, Number(pt[p.id]) || 0), j = Math.max(0, Number(jt[p.id]) || 0);
-    const s = Math.max(0, geplant - j), k = kqM ? kqM[p.id] || 0 : cosKqVon(iso, min[p.id] || []);
+    const s = Math.max(0, geplant - j), k = (kqM ? kqM[p.id] || 0 : cosKqVon(iso, min[p.id] || [])) + (mehr === p.id ? 1 : 0);
     if (!geplant && !k) return;
     proP[p.id] = { soll: s, ist: k, joker: Math.min(j, geplant), ok: k >= s };
     soll += s;
@@ -43723,7 +43723,7 @@ img.ProseMirror-separator {
         /* @__PURE__ */ jsxRuntimeExports.jsx("i", { "aria-hidden": "true", children: "›" })
       ] }),
       auf2 && !n2 && text2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "drin-text", children: text2 }) : null,
-      auf2 ? l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$3, { z: z3 }, z3.art)) : null
+      auf2 ? l2.map((z3) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$3, { z: z3 }, z3.art + (z3.pid || ""))) : null
     ] });
   }
   function MorgenFrage() {
@@ -48658,7 +48658,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202612311226";
+const PWA_VERSION = "202612311253";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -55315,6 +55315,19 @@ function drinEingaben(iso) {
   e.seiten = Math.max(Number(e.seiten) || 0, (sn && sn.lesen || []).reduce((n, x) => n + (Number(x.seiten) || 0), 0));
   return e;
 }
+function drinProjekte(iso) {
+  if (!pktChief()) return [];
+  const pt = cosPlanLesen(iso) || {}, g = cosGehalten(iso), offen2 = [], voll2 = [];
+  C.projekte.forEach((p) => {
+    const x = g.proP[p.id];
+    if (p.status !== "aktiv" || p.bereich === "System" || !x) return;
+    const n = cosGehalten(iso, p.id), z = { pid: p.id, name: p.name, ist: x.ist, plan: { soll: n.soll, ist: n.ist, joker: n.joker } };
+    if (n.ist > g.ist) {
+      if (Number(pt[p.id]) > 0) offen2.push(z);
+    } else if (x.ist > 0) voll2.push(z);
+  });
+  return offen2.length ? offen2.slice(0, 2).concat(voll2.sort((a, b) => b.ist - a.ist).slice(0, 1)) : [];
+}
 function nochDrin(iso) {
   if (!pktAn(iso) || iso !== heute()) return null;
   const e = drinEingaben(iso), R = PKT26.regeln(P.punkte.regeln, iso), jetzt = PKT26.tag(e, R, iso).wert || 0, l = [];
@@ -55324,7 +55337,15 @@ function nochDrin(iso) {
   };
   const mit = (o) => (PKT26.tag(Object.assign({}, e, o), R, iso).wert || 0) - jetzt;
   const pl = e.plan, rest = pl && !pl.unbekannt ? pl.soll - pl.ist : 0;
-  if (rest > 0) dazu("kaestchen", rest > 1 ? "Nächstes Kästchen" : "Letztes Kästchen", tagZuwachs(iso, 30));
+  if (rest > 0) {
+    const pr = drinProjekte(iso);
+    if (!pr.length) dazu("kaestchen", rest > 1 ? "Nächstes Kästchen" : "Letztes Kästchen", tagZuwachs(iso, 30));
+    pr.forEach((x) => {
+      const n = l.length;
+      dazu("kaestchen", cosKurz(x.name, 24) + ", ein Kästchen", mit({ arbeitMin: e.arbeitMin + 30, plan: x.plan }));
+      if (l.length > n) l[n].pid = x.pid;
+    });
+  }
   if (e.morgenSteht !== true) dazu("morgen", "Morgen vornehmen", mit({ morgenSteht: true }));
   if (!e.sport) dazu("sport", "Sport", mit({ sport: true }));
   const voll2 = R.lesen ? Number(R.lesen.voll) || 0 : 0, seiten = Math.ceil(voll2 - e.seiten);
@@ -58349,7 +58370,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 12:27</div>
+<div id="testband">TEST 12:53</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
