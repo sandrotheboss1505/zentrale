@@ -27,7 +27,7 @@ window.__testSpeicher = function() {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Test">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181F3D">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1A2037">
 <meta name="theme-color" content="#F5E7C6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -61,10 +61,10 @@ window.__testSpeicher = function() {
     --nachtzeit: 1140 360;
   }
   @media (prefers-color-scheme: dark) { :root {
-    --bg: #181F3D; --pj-notiz: #181F3D; --karte: #221E1C; --text: #E9ECED; --titel: #DBDFE0; --leise: #A5ABAD;
-    --tg-grau: #A5ABAD; --wb-termin-text: #A5ABAD; --linie: #1C2448; --chip: #1A2244; --frei: #1A2144; --pj-strich: #212A52;
-    --tg-joker: #212A52; --wb-rahmen: #212A52; --wb-termin-fuell: #212A52; --kreis: #212A52; --wb-termin: #1B2347; --schalter-leer: #29335C;
-    --ras-tag-we: #29335C; --tg-fertig-zeit: #29335C; --wb-halten: #29335C; --bereich-ohne: #29335C; --bereich-sonstiges: #202950; --akzent: #E9ECED;
+    --bg: #1A2037; --pj-notiz: #1A2037; --karte: #221E1C; --text: #E9ECED; --titel: #DBDFE0; --leise: #A5ABAD;
+    --tg-grau: #A5ABAD; --wb-termin-text: #A5ABAD; --linie: #1E2541; --chip: #1C233E; --frei: #1C233E; --pj-strich: #242B4B;
+    --tg-joker: #242B4B; --wb-rahmen: #242B4B; --wb-termin-fuell: #242B4B; --kreis: #242B4B; --wb-termin: #1D2440; --schalter-leer: #2B3457;
+    --ras-tag-we: #2B3457; --tg-fertig-zeit: #2B3457; --wb-halten: #2B3457; --bereich-ohne: #2B3457; --bereich-sonstiges: #232A49; --akzent: #E9ECED;
     --akzent-knopf: #727475; --knopf-blau: #727475; --knopf-blau-dunkel: #727475; --ras-heute: #727475; --akzent-hell: #3D3A39; --ras-blau: #3D3A39;
     --ring-koerper: #8FA8FF; --balken-koerper: #8FA8FF; --koe-checkin: #FFD84D; --v-schlaf: #8BB1F7; --v-schlaf-t: #8BB1F7; --v-sport: #8FA8FF;
     --v-sport-t: #8FA8FF; --v-zaehler: #A5ABAD; --v-zaehler-t: #A5ABAD; --v-checkin: #FFD84D; --v-checkin-t: #FFD84D; --v-drinks: #E9ECED;
@@ -228,7 +228,6 @@ window.__testSpeicher = function() {
   .notiz-ed ul, .notiz-text ul { margin: 0; padding-left: var(--abstand-8); }
   .notiz-text h3 { font-size: var(--schrift-gross); }
   .tag-notiz .notiz-ed, .tag-notiz .notiz-text { font-size: var(--schrift-gross); }
-  body.mac .tag-notiz .notiz-ed { font-size: calc(var(--schrift-gross) * 1.11); }   
   .tag-notiz .notiz-ed h2, .tag-notiz .notiz-text h3 { font-size: var(--schrift-titel); font-weight: 800; }
   .loeschen { font-size: var(--schrift-klein); color: var(--leise); margin-left: var(--abstand-3); }
   .jetzt { padding: var(--abstand-4) var(--abstand-7); border-radius: var(--radius-gross); font-weight: 600; color: var(--weiss); }
@@ -326,31 +325,6 @@ window.__testSpeicher = function() {
   .koe-zwei > div > b { font-size: var(--schrift-text); font-weight: 600; font-variant-numeric: tabular-nums; }
   .koe-zwei > div > :is(small, span) { font-size: var(--schrift-mini); color: var(--leise); text-wrap: balance; }
   .koe-zwei > div > b, .sen-handy b, .sen-kachel b { font-family: var(--zahlschrift); }
-  .kp { container: kp / inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--abstand-9); font-size: var(--schrift-klein); line-height: 1.2; }
-  .kp.kp-eine { grid-template-columns: minmax(0, 1fr); }
-  .kp > section { position: relative; min-width: 0; }
-  .kp > section + section::before { content: ""; position: absolute; left: calc(var(--abstand-6) * -1); top: 2px; bottom: 2px; border-left: 1px solid var(--linie); }
-  .kp .bereich { height: 26px; margin: 0 0 var(--abstand-2); white-space: nowrap; }
-  .kp-letzt { margin-left: auto; color: var(--text); font-weight: 600; }
-  .kp-letzt.sp-heute { color: var(--gruen-text); }
-  .kp-letzt.sp-lange { color: var(--sport-lange); }
-  .kp-zeile { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-3); width: 100%; height: 30px; color: var(--text); text-align: left; white-space: nowrap; }
-  :is(button, label).kp-zeile { cursor: pointer; }
-  .kp-wert { font-weight: 600; }
-  .kp-zeile .kp-leer { color: var(--leise); font-weight: 400; }
-  .kp-zeile input.kp-zeit { width: auto; min-width: 0; height: 30px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: right; -webkit-appearance: none; appearance: none; }
-  .kp-zeile input.kp-zeit.kp-leer { color: var(--leise); font-weight: 400; }
-  .kp-zeit::-webkit-calendar-picker-indicator { display: none; }
-  .kp-zeit::-webkit-datetime-edit, .kp-zeit::-webkit-datetime-edit-fields-wrapper { padding: 0; }
-  .kp-zeit::-webkit-date-and-time-value { text-align: right; margin: 0; }
-  .kp-haken { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1.5px solid var(--leise); border-radius: var(--radius-rund); }
-  .kp-an .kp-haken { background: var(--v-sport); border-color: var(--v-sport); }
-  .kp-an .kp-haken::after { content: ""; width: 9px; height: 5px; border: solid var(--bg); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
-  @container kp (max-width: 380px) {
-    .kp-letzt { font-size: var(--schrift-mini); }
-    section .bereich[data-s="bewegung"] > .punkt { display: none; }
-    section .bereich { gap: var(--abstand-3); letter-spacing: -.03em; }
-  }
   .woche-karte, .woche-farben { --wk-gelb: var(--halb); --wk-rot: var(--rot-loeschen); --wk-gelb-text: color-mix(in srgb, var(--halb) 65%, var(--text)); --wk-rot-text: var(--rot-loeschen); }
   @media (prefers-color-scheme: dark) { .woche-karte, .woche-farben { --wk-rot: color-mix(in srgb, var(--rot-loeschen) 72%, var(--text)); --wk-rot-text: color-mix(in srgb, var(--rot-loeschen) 50%, var(--text)); } }
   .wk-gelb { color: var(--wk-gelb-text) !important; }
@@ -784,6 +758,7 @@ window.__testSpeicher = function() {
 .eg-kachel b small { margin-left: var(--abstand-2); font-weight: 400; }
 .eg-kachel.leer b { color: var(--leise); font-weight: 400; }
 .eg-kacheln.nur { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--abstand-4); }
+.mo-hinweis { margin-left: auto; font-size: var(--schrift-mini); font-weight: 400; color: var(--leise); }
 .mo-kachel { position: relative; min-width: 0; }
 .mo-plus { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: var(--abstand-3); border-radius: var(--radius-gross); background: var(--chip); text-align: left; }
 .mo-kachel.leer .mo-plus { background: var(--frei); }
@@ -794,8 +769,7 @@ window.__testSpeicher = function() {
 .mo-kachel.leer .mo-plus b { color: var(--leise); font-weight: 400; }
 .mo-zeit { min-width: 0; padding-right: var(--abstand-5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--schrift-mini); color: var(--leise); font-variant-numeric: tabular-nums; }
 .mo-minus { position: absolute; top: 0; right: 0; width: 32px; height: 28px; padding-right: var(--abstand-3); text-align: right; color: var(--leise); font-size: var(--schrift-text); line-height: 1; }
-body.mac .mo-karte { min-height: 255px; }   
-.mo-wid { grid-column: span 2; display: flex; align-items: center; padding-left: var(--abstand-2); font-size: var(--schrift-klein); }
+.mo-wid { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); margin-top: var(--abstand-5); font-size: var(--schrift-klein); color: var(--leise); }
 .mo-wid button { min-height: 36px; padding: 0 var(--abstand-6); border-radius: var(--radius-gross); background: var(--chip); color: var(--tipp); font-weight: 600; }
 .mo-null { margin-top: var(--abstand-5); }
 .mo-frei { display: flex; flex-direction: column; margin-bottom: var(--abstand-3); padding: var(--abstand-3) var(--abstand-4); border-radius: var(--radius-gross); background: var(--chip); font-variant-numeric: tabular-nums; }
@@ -1053,14 +1027,14 @@ body.mac .zt-blatt.neu .zt-blatt-in { animation: none; }
   body.chiefansicht .logo { --logo-rad: var(--rad-blume); }
   body.sensiansicht .logo { --logo-rad: var(--rad-stern); }
   body.wochenansicht .logo { --logo-rad: var(--rad-stern); }
-  :root { --kritzel: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cpath%20d%3D%22M27.7%2C7.7C33.8%2C7.6%2C50.6%2C6.7%2C64.6%2C6.7C78.5%2C6.7%2C100.2%2C7.8%2C111.4%2C7.8C122.7%2C7.8%2C125.9%2C6%2C132.2%2C6.7C138.5%2C7.4%2C145.6%2C8.5%2C149.1%2C11.9C152.7%2C15.3%2C152.6%2C19.9%2C153.6%2C27.1C154.5%2C34.4%2C154.6%2C42%2C154.8%2C55.5C155%2C69%2C154.8%2C94.9%2C154.7%2C108.1C154.5%2C121.3%2C154.9%2C127.7%2C153.9%2C134.6C152.9%2C141.5%2C152%2C146.2%2C148.5%2C149.5C145.1%2C152.8%2C141.9%2C153.8%2C133.2%2C154.5C124.5%2C155.1%2C110.5%2C153.4%2C96.4%2C153.4C82.4%2C153.3%2C60.5%2C154.1%2C48.7%2C154.3C36.9%2C154.5%2C31.7%2C155.8%2C25.8%2C154.8C19.8%2C153.8%2C15.9%2C151.8%2C12.8%2C148.4C9.7%2C144.9%2C8.4%2C141.6%2C7.2%2C134.2C6.1%2C126.8%2C6%2C116.9%2C6%2C104C6%2C91%2C7.4%2C69.6%2C7.5%2C56.6C7.5%2C43.5%2C5.7%2C33.3%2C6.2%2C25.7C6.7%2C18.1%2C7.2%2C13.9%2C10.5%2C11C13.7%2C8%2C19.9%2C8.6%2C25.7%2C7.9C31.6%2C7.2%2C42.4%2C7.1%2C45.7%2C6.9M28%2C6.9C34.2%2C7%2C51.4%2C7.5%2C65.3%2C7.6C79.1%2C7.8%2C100.1%2C7.8%2C111%2C7.8C122%2C7.8%2C125.2%2C7.1%2C131.2%2C7.7C137.2%2C8.3%2C143.5%2C8.2%2C147.3%2C11.3C151%2C14.4%2C152.9%2C18.9%2C153.8%2C26.2C154.7%2C33.5%2C153.1%2C41.6%2C152.7%2C55.3C152.2%2C68.9%2C151.3%2C95.4%2C151.3%2C108.1C151.3%2C120.7%2C153%2C124.6%2C152.5%2C131.3C152.1%2C138%2C152.2%2C144.4%2C148.8%2C148.1C145.4%2C151.9%2C140.8%2C152.8%2C132%2C153.7C123.2%2C154.6%2C109.9%2C153.6%2C96%2C153.5C82%2C153.4%2C59.6%2C153.3%2C48.5%2C153.1C37.3%2C153%2C35%2C153.6%2C28.9%2C152.5C22.8%2C151.3%2C15.8%2C149.9%2C12.1%2C146.4C8.4%2C143%2C7.4%2C138.7%2C6.5%2C131.8C5.6%2C124.9%2C6.7%2C117.7%2C6.9%2C105.1C7%2C92.4%2C7.5%2C68.5%2C7.5%2C55.8C7.4%2C43.1%2C5.7%2C35.7%2C6.5%2C28.7C7.3%2C21.7%2C8.7%2C17.4%2C12.3%2C13.7C15.8%2C9.9%2C22.3%2C7.5%2C27.9%2C6.2C33.5%2C4.8%2C43%2C5.9%2C46%2C5.8M26.8%2C7.1C33%2C6.9%2C49.6%2C6%2C63.6%2C6.1C77.5%2C6.3%2C99.3%2C7.4%2C110.6%2C7.8C121.9%2C8.2%2C125.6%2C7.3%2C131.6%2C8.3C137.5%2C9.3%2C142.8%2C10.6%2C146.5%2C13.6C150.1%2C16.6%2C152.6%2C19.4%2C153.7%2C26.6C154.9%2C33.7%2C153.6%2C42.4%2C153.2%2C56.3C152.8%2C70.2%2C151.3%2C97.4%2C151.3%2C109.8C151.4%2C122.3%2C153.9%2C124.9%2C153.4%2C131.1C152.9%2C137.3%2C151.9%2C143.6%2C148.4%2C147C144.8%2C150.5%2C140.6%2C151.2%2C132%2C152C123.3%2C152.8%2C110.3%2C152%2C96.2%2C151.9C82.2%2C151.8%2C59.2%2C151.2%2C47.8%2C151.2C36.4%2C151.2%2C33.4%2C152.6%2C27.7%2C151.8C22.1%2C150.9%2C17.5%2C149.5%2C13.9%2C146.1C10.3%2C142.7%2C7.3%2C138.2%2C6.1%2C131.1C5%2C124.1%2C7%2C116.1%2C7%2C103.5C7.1%2C91%2C6.4%2C68.6%2C6.4%2C55.8C6.3%2C43.1%2C5.7%2C34.3%2C6.6%2C27.1C7.5%2C19.9%2C8.1%2C16%2C11.5%2C12.7C14.9%2C9.5%2C21.1%2C8.7%2C27%2C7.5C32.8%2C6.3%2C43.5%2C5.9%2C46.8%2C5.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); --kritzel-kraft: 8%; --karten-ecke: var(--radius-karte); --karten-schweben: 0 3px 0 color-mix(in srgb, var(--text) 9%, transparent);
-    --kritzel-jetzt: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cpath%20d%3D%22M21%2C7.1C28.3%2C7.1%2C49.3%2C7.5%2C64.4%2C7.5C79.5%2C7.5%2C99.1%2C6.9%2C111.5%2C6.8C124%2C6.8%2C132.9%2C6.4%2C139.1%2C7.1C145.3%2C7.8%2C146.8%2C8.6%2C148.9%2C11C151%2C13.4%2C151.3%2C14.1%2C151.9%2C21.5C152.5%2C28.9%2C152.5%2C40.7%2C152.6%2C55.4C152.6%2C70%2C152.3%2C95.5%2C152.3%2C109.4C152.3%2C123.2%2C153.3%2C132%2C152.6%2C138.4C152%2C144.9%2C150.9%2C146.1%2C148.6%2C148.4C146.2%2C150.6%2C147.2%2C151.3%2C138.5%2C151.9C129.9%2C152.5%2C111.7%2C151.9%2C96.6%2C151.9C81.4%2C152%2C60.1%2C152.2%2C47.7%2C152.3C35.2%2C152.4%2C28.3%2C153.3%2C22.2%2C152.6C16%2C152%2C13.3%2C150.9%2C10.9%2C148.5C8.4%2C146.2%2C8.1%2C145.9%2C7.4%2C138.5C6.7%2C131.1%2C6.8%2C117.8%2C6.8%2C104.1C6.8%2C90.3%2C7.3%2C69.7%2C7.3%2C55.9C7.4%2C42.1%2C6.8%2C28.5%2C7.3%2C21.1C7.9%2C13.7%2C8.3%2C13.8%2C10.8%2C11.5C13.2%2C9.2%2C17.2%2C8.2%2C22%2C7.4C26.8%2C6.6%2C36.6%2C6.9%2C39.5%2C6.8M22.1%2C7.8C29%2C7.8%2C48.4%2C7.8%2C63.5%2C8C78.6%2C8.1%2C100.1%2C8.6%2C112.6%2C8.7C125.1%2C8.7%2C132.5%2C7.7%2C138.5%2C8.1C144.5%2C8.6%2C146.1%2C8.9%2C148.4%2C11.2C150.6%2C13.4%2C151.2%2C14.1%2C151.8%2C21.5C152.4%2C29%2C151.9%2C41.3%2C152.1%2C55.9C152.2%2C70.6%2C152.6%2C95.6%2C152.6%2C109.3C152.6%2C123.1%2C152.7%2C132%2C152%2C138.5C151.3%2C145%2C150.6%2C145.8%2C148.3%2C148.2C145.9%2C150.5%2C146.8%2C151.9%2C138%2C152.6C129.2%2C153.3%2C110.5%2C152.5%2C95.5%2C152.5C80.6%2C152.4%2C60.8%2C152.4%2C48.5%2C152.3C36.2%2C152.2%2C28.1%2C152.7%2C22%2C152C15.8%2C151.2%2C13.9%2C150.1%2C11.6%2C147.8C9.2%2C145.4%2C8.6%2C145.2%2C7.9%2C137.9C7.2%2C130.6%2C7.5%2C117.4%2C7.6%2C103.8C7.6%2C90.3%2C7.9%2C70.2%2C8%2C56.6C8.1%2C43.1%2C7.4%2C29.8%2C8%2C22.3C8.7%2C14.8%2C9.4%2C14.2%2C11.9%2C11.7C14.3%2C9.3%2C18.1%2C8.3%2C22.7%2C7.5C27.3%2C6.7%2C36.7%2C7.1%2C39.5%2C7M22.7%2C8.6C29.6%2C8.5%2C49.2%2C7.8%2C64.1%2C7.7C79%2C7.6%2C100.1%2C7.8%2C112.2%2C7.8C124.4%2C7.8%2C131.1%2C7.2%2C137%2C7.9C142.9%2C8.6%2C145.2%2C9.8%2C147.7%2C12.1C150.2%2C14.4%2C151.6%2C14.4%2C152.1%2C21.6C152.7%2C28.9%2C151.1%2C41.1%2C151.1%2C55.6C151.2%2C70.1%2C152.3%2C94.9%2C152.3%2C108.6C152.4%2C122.3%2C152.1%2C131.3%2C151.4%2C137.9C150.8%2C144.4%2C150.8%2C145.6%2C148.5%2C148C146.3%2C150.4%2C146.9%2C151.5%2C138.1%2C152.1C129.2%2C152.8%2C110.4%2C152%2C95.4%2C151.9C80.4%2C151.8%2C60.5%2C151.6%2C48.2%2C151.6C35.9%2C151.7%2C27.8%2C152.8%2C21.8%2C152.1C15.8%2C151.5%2C14.2%2C150.1%2C12.1%2C147.7C9.9%2C145.2%2C9.5%2C144.9%2C8.9%2C137.7C8.4%2C130.6%2C9%2C118.2%2C8.9%2C104.7C8.7%2C91.2%2C7.9%2C70.3%2C7.9%2C56.5C7.9%2C42.7%2C8.2%2C29.5%2C8.8%2C22.1C9.4%2C14.7%2C9.3%2C14.4%2C11.6%2C12.1C13.8%2C9.8%2C17.8%2C9.1%2C22.5%2C8.3C27.2%2C7.5%2C36.9%2C7.7%2C39.8%2C7.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); --jetzt-kraft: 100%; --los-rund: 52% 48% 46% 54% / 47% 54% 46% 53%; }
-  @media (prefers-color-scheme: dark) { :root { --kritzel: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cpath%20d%3D%22M15.8%2C7.9C23.9%2C7.8%2C48.3%2C7.3%2C64.3%2C7.3C80.3%2C7.3%2C98.4%2C7.9%2C111.7%2C7.9C125%2C7.9%2C137.5%2C7.1%2C144.1%2C7.3C150.6%2C7.6%2C149.6%2C8.1%2C151.1%2C9.5C152.5%2C10.8%2C152.4%2C7.9%2C152.8%2C15.6C153.2%2C23.3%2C153.3%2C40.3%2C153.4%2C55.8C153.5%2C71.2%2C153.4%2C93.5%2C153.3%2C108.4C153.3%2C123.4%2C153.4%2C138.2%2C152.9%2C145.3C152.5%2C152.4%2C152.1%2C149.9%2C150.8%2C151.3C149.4%2C152.6%2C153.7%2C153%2C144.6%2C153.2C135.5%2C153.5%2C112.3%2C152.7%2C96.2%2C152.7C80.2%2C152.7%2C61.9%2C153%2C48.4%2C153.2C34.8%2C153.3%2C21.3%2C153.8%2C14.9%2C153.4C8.5%2C153%2C11.1%2C152.1%2C9.9%2C150.7C8.7%2C149.3%2C8.1%2C152.9%2C7.6%2C145.1C7.1%2C137.3%2C7%2C118.8%2C7%2C104C7%2C89.2%2C7.7%2C71.1%2C7.7%2C56.3C7.8%2C41.4%2C6.9%2C22.8%2C7.1%2C14.9C7.3%2C7%2C7.4%2C10.1%2C8.7%2C9C10%2C7.8%2C10.7%2C8.3%2C14.9%2C7.9C19.1%2C7.6%2C30.7%2C7.1%2C33.8%2C7M16%2C7.5C24.1%2C7.5%2C48.7%2C7.7%2C64.6%2C7.8C80.6%2C7.9%2C98.4%2C7.9%2C111.5%2C7.9C124.7%2C7.9%2C137.2%2C7.6%2C143.6%2C7.8C150%2C8.1%2C148.6%2C7.9%2C150.1%2C9.2C151.7%2C10.4%2C152.5%2C7.4%2C152.9%2C15.1C153.3%2C22.9%2C152.5%2C40.1%2C152.3%2C55.6C152.1%2C71.2%2C151.6%2C93.8%2C151.6%2C108.4C151.6%2C123.1%2C152.4%2C136.6%2C152.3%2C143.7C152.1%2C150.7%2C152.3%2C149%2C150.9%2C150.6C149.5%2C152.1%2C153.2%2C152.5%2C144%2C152.9C134.9%2C153.2%2C111.9%2C152.8%2C96%2C152.8C80%2C152.7%2C61.5%2C152.7%2C48.2%2C152.6C35%2C152.5%2C22.9%2C152.7%2C16.4%2C152.2C10%2C151.8%2C11.1%2C151.1%2C9.5%2C149.7C8%2C148.3%2C7.6%2C151.4%2C7.3%2C143.9C6.9%2C136.4%2C7.3%2C119.2%2C7.4%2C104.5C7.5%2C89.9%2C7.8%2C70.6%2C7.7%2C55.9C7.7%2C41.2%2C6.9%2C23.9%2C7.3%2C16.3C7.6%2C8.7%2C8.2%2C11.9%2C9.6%2C10.3C11.1%2C8.8%2C11.9%2C7.7%2C16%2C7.1C20%2C6.4%2C31%2C6.5%2C34%2C6.4M15.4%2C7.5C23.5%2C7.5%2C47.8%2C7%2C63.8%2C7.1C79.8%2C7.1%2C98%2C7.7%2C111.3%2C7.9C124.6%2C8.1%2C137.4%2C7.7%2C143.8%2C8.1C150.2%2C8.6%2C148.2%2C9.1%2C149.7%2C10.3C151.2%2C11.5%2C152.4%2C7.6%2C152.9%2C15.3C153.3%2C22.9%2C152.8%2C40.5%2C152.6%2C56.1C152.4%2C71.8%2C151.7%2C94.8%2C151.7%2C109.3C151.7%2C123.9%2C152.8%2C136.8%2C152.7%2C143.5C152.5%2C150.3%2C152.1%2C148.6%2C150.7%2C150C149.2%2C151.4%2C153.1%2C151.7%2C144%2C152C134.9%2C152.3%2C112.1%2C152%2C96.1%2C151.9C80.1%2C151.9%2C61.3%2C151.6%2C47.9%2C151.6C34.5%2C151.6%2C22.1%2C152.2%2C15.9%2C151.9C9.6%2C151.5%2C11.9%2C150.9%2C10.4%2C149.5C9%2C148.2%2C7.6%2C151.2%2C7.1%2C143.6C6.6%2C135.9%2C7.5%2C118.4%2C7.5%2C103.8C7.5%2C89.2%2C7.2%2C70.6%2C7.2%2C55.9C7.1%2C41.2%2C7%2C23.2%2C7.3%2C15.5C7.6%2C7.9%2C7.9%2C11.2%2C9.2%2C9.9C10.6%2C8.6%2C11.3%2C8.3%2C15.5%2C7.8C19.7%2C7.2%2C31.2%2C6.5%2C34.4%2C6.3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); --kritzel-kraft: 18%; --kritzel-jetzt: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cpath%20d%3D%22M21%2C7.1C28.3%2C7.1%2C49.3%2C7.5%2C64.4%2C7.5C79.5%2C7.5%2C99.1%2C6.9%2C111.5%2C6.8C124%2C6.8%2C132.9%2C6.4%2C139.1%2C7.1C145.3%2C7.8%2C146.8%2C8.6%2C148.9%2C11C151%2C13.4%2C151.3%2C14.1%2C151.9%2C21.5C152.5%2C28.9%2C152.5%2C40.7%2C152.6%2C55.4C152.6%2C70%2C152.3%2C95.5%2C152.3%2C109.4C152.3%2C123.2%2C153.3%2C132%2C152.6%2C138.4C152%2C144.9%2C150.9%2C146.1%2C148.6%2C148.4C146.2%2C150.6%2C147.2%2C151.3%2C138.5%2C151.9C129.9%2C152.5%2C111.7%2C151.9%2C96.6%2C151.9C81.4%2C152%2C60.1%2C152.2%2C47.7%2C152.3C35.2%2C152.4%2C28.3%2C153.3%2C22.2%2C152.6C16%2C152%2C13.3%2C150.9%2C10.9%2C148.5C8.4%2C146.2%2C8.1%2C145.9%2C7.4%2C138.5C6.7%2C131.1%2C6.8%2C117.8%2C6.8%2C104.1C6.8%2C90.3%2C7.3%2C69.7%2C7.3%2C55.9C7.4%2C42.1%2C6.8%2C28.5%2C7.3%2C21.1C7.9%2C13.7%2C8.3%2C13.8%2C10.8%2C11.5C13.2%2C9.2%2C17.2%2C8.2%2C22%2C7.4C26.8%2C6.6%2C36.6%2C6.9%2C39.5%2C6.8M22.1%2C7.8C29%2C7.8%2C48.4%2C7.8%2C63.5%2C8C78.6%2C8.1%2C100.1%2C8.6%2C112.6%2C8.7C125.1%2C8.7%2C132.5%2C7.7%2C138.5%2C8.1C144.5%2C8.6%2C146.1%2C8.9%2C148.4%2C11.2C150.6%2C13.4%2C151.2%2C14.1%2C151.8%2C21.5C152.4%2C29%2C151.9%2C41.3%2C152.1%2C55.9C152.2%2C70.6%2C152.6%2C95.6%2C152.6%2C109.3C152.6%2C123.1%2C152.7%2C132%2C152%2C138.5C151.3%2C145%2C150.6%2C145.8%2C148.3%2C148.2C145.9%2C150.5%2C146.8%2C151.9%2C138%2C152.6C129.2%2C153.3%2C110.5%2C152.5%2C95.5%2C152.5C80.6%2C152.4%2C60.8%2C152.4%2C48.5%2C152.3C36.2%2C152.2%2C28.1%2C152.7%2C22%2C152C15.8%2C151.2%2C13.9%2C150.1%2C11.6%2C147.8C9.2%2C145.4%2C8.6%2C145.2%2C7.9%2C137.9C7.2%2C130.6%2C7.5%2C117.4%2C7.6%2C103.8C7.6%2C90.3%2C7.9%2C70.2%2C8%2C56.6C8.1%2C43.1%2C7.4%2C29.8%2C8%2C22.3C8.7%2C14.8%2C9.4%2C14.2%2C11.9%2C11.7C14.3%2C9.3%2C18.1%2C8.3%2C22.7%2C7.5C27.3%2C6.7%2C36.7%2C7.1%2C39.5%2C7M22.7%2C8.6C29.6%2C8.5%2C49.2%2C7.8%2C64.1%2C7.7C79%2C7.6%2C100.1%2C7.8%2C112.2%2C7.8C124.4%2C7.8%2C131.1%2C7.2%2C137%2C7.9C142.9%2C8.6%2C145.2%2C9.8%2C147.7%2C12.1C150.2%2C14.4%2C151.6%2C14.4%2C152.1%2C21.6C152.7%2C28.9%2C151.1%2C41.1%2C151.1%2C55.6C151.2%2C70.1%2C152.3%2C94.9%2C152.3%2C108.6C152.4%2C122.3%2C152.1%2C131.3%2C151.4%2C137.9C150.8%2C144.4%2C150.8%2C145.6%2C148.5%2C148C146.3%2C150.4%2C146.9%2C151.5%2C138.1%2C152.1C129.2%2C152.8%2C110.4%2C152%2C95.4%2C151.9C80.4%2C151.8%2C60.5%2C151.6%2C48.2%2C151.6C35.9%2C151.7%2C27.8%2C152.8%2C21.8%2C152.1C15.8%2C151.5%2C14.2%2C150.1%2C12.1%2C147.7C9.9%2C145.2%2C9.5%2C144.9%2C8.9%2C137.7C8.4%2C130.6%2C9%2C118.2%2C8.9%2C104.7C8.7%2C91.2%2C7.9%2C70.3%2C7.9%2C56.5C7.9%2C42.7%2C8.2%2C29.5%2C8.8%2C22.1C9.4%2C14.7%2C9.3%2C14.4%2C11.6%2C12.1C13.8%2C9.8%2C17.8%2C9.1%2C22.5%2C8.3C27.2%2C7.5%2C36.9%2C7.7%2C39.8%2C7.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); --karten-ecke: var(--radius-mittel); --karten-schweben: none; --jetzt-kraft: 85%; } }
+  :root { --kritzel: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cpath%20d%3D%22M15.8%2C7.9C23.9%2C7.8%2C48.3%2C7.3%2C64.3%2C7.3C80.3%2C7.3%2C98.4%2C7.9%2C111.7%2C7.9C125%2C7.9%2C137.5%2C7.1%2C144.1%2C7.3C150.6%2C7.6%2C149.6%2C8.1%2C151.1%2C9.5C152.5%2C10.8%2C152.4%2C7.9%2C152.8%2C15.6C153.2%2C23.3%2C153.3%2C40.3%2C153.4%2C55.8C153.5%2C71.2%2C153.4%2C93.5%2C153.3%2C108.4C153.3%2C123.4%2C153.4%2C138.2%2C152.9%2C145.3C152.5%2C152.4%2C152.1%2C149.9%2C150.8%2C151.3C149.4%2C152.6%2C153.7%2C153%2C144.6%2C153.2C135.5%2C153.5%2C112.3%2C152.7%2C96.2%2C152.7C80.2%2C152.7%2C61.9%2C153%2C48.4%2C153.2C34.8%2C153.3%2C21.3%2C153.8%2C14.9%2C153.4C8.5%2C153%2C11.1%2C152.1%2C9.9%2C150.7C8.7%2C149.3%2C8.1%2C152.9%2C7.6%2C145.1C7.1%2C137.3%2C7%2C118.8%2C7%2C104C7%2C89.2%2C7.7%2C71.1%2C7.7%2C56.3C7.8%2C41.4%2C6.9%2C22.8%2C7.1%2C14.9C7.3%2C7%2C7.4%2C10.1%2C8.7%2C9C10%2C7.8%2C10.7%2C8.3%2C14.9%2C7.9C19.1%2C7.6%2C30.7%2C7.1%2C33.8%2C7M16%2C7.5C24.1%2C7.5%2C48.7%2C7.7%2C64.6%2C7.8C80.6%2C7.9%2C98.4%2C7.9%2C111.5%2C7.9C124.7%2C7.9%2C137.2%2C7.6%2C143.6%2C7.8C150%2C8.1%2C148.6%2C7.9%2C150.1%2C9.2C151.7%2C10.4%2C152.5%2C7.4%2C152.9%2C15.1C153.3%2C22.9%2C152.5%2C40.1%2C152.3%2C55.6C152.1%2C71.2%2C151.6%2C93.8%2C151.6%2C108.4C151.6%2C123.1%2C152.4%2C136.6%2C152.3%2C143.7C152.1%2C150.7%2C152.3%2C149%2C150.9%2C150.6C149.5%2C152.1%2C153.2%2C152.5%2C144%2C152.9C134.9%2C153.2%2C111.9%2C152.8%2C96%2C152.8C80%2C152.7%2C61.5%2C152.7%2C48.2%2C152.6C35%2C152.5%2C22.9%2C152.7%2C16.4%2C152.2C10%2C151.8%2C11.1%2C151.1%2C9.5%2C149.7C8%2C148.3%2C7.6%2C151.4%2C7.3%2C143.9C6.9%2C136.4%2C7.3%2C119.2%2C7.4%2C104.5C7.5%2C89.9%2C7.8%2C70.6%2C7.7%2C55.9C7.7%2C41.2%2C6.9%2C23.9%2C7.3%2C16.3C7.6%2C8.7%2C8.2%2C11.9%2C9.6%2C10.3C11.1%2C8.8%2C11.9%2C7.7%2C16%2C7.1C20%2C6.4%2C31%2C6.5%2C34%2C6.4M15.4%2C7.5C23.5%2C7.5%2C47.8%2C7%2C63.8%2C7.1C79.8%2C7.1%2C98%2C7.7%2C111.3%2C7.9C124.6%2C8.1%2C137.4%2C7.7%2C143.8%2C8.1C150.2%2C8.6%2C148.2%2C9.1%2C149.7%2C10.3C151.2%2C11.5%2C152.4%2C7.6%2C152.9%2C15.3C153.3%2C22.9%2C152.8%2C40.5%2C152.6%2C56.1C152.4%2C71.8%2C151.7%2C94.8%2C151.7%2C109.3C151.7%2C123.9%2C152.8%2C136.8%2C152.7%2C143.5C152.5%2C150.3%2C152.1%2C148.6%2C150.7%2C150C149.2%2C151.4%2C153.1%2C151.7%2C144%2C152C134.9%2C152.3%2C112.1%2C152%2C96.1%2C151.9C80.1%2C151.9%2C61.3%2C151.6%2C47.9%2C151.6C34.5%2C151.6%2C22.1%2C152.2%2C15.9%2C151.9C9.6%2C151.5%2C11.9%2C150.9%2C10.4%2C149.5C9%2C148.2%2C7.6%2C151.2%2C7.1%2C143.6C6.6%2C135.9%2C7.5%2C118.4%2C7.5%2C103.8C7.5%2C89.2%2C7.2%2C70.6%2C7.2%2C55.9C7.1%2C41.2%2C7%2C23.2%2C7.3%2C15.5C7.6%2C7.9%2C7.9%2C11.2%2C9.2%2C9.9C10.6%2C8.6%2C11.3%2C8.3%2C15.5%2C7.8C19.7%2C7.2%2C31.2%2C6.5%2C34.4%2C6.3%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); --kritzel-kraft: 18%; --kritzel-da: none; --karten-ecke: var(--radius-karte); --karten-schweben: 0 2px 4px color-mix(in srgb, #000 8%, transparent), 0 12px 32px color-mix(in srgb, #000 16%, transparent);
+    --kritzel-jetzt: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cpath%20d%3D%22M21%2C7.1C28.3%2C7.1%2C49.3%2C7.5%2C64.4%2C7.5C79.5%2C7.5%2C99.1%2C6.9%2C111.5%2C6.8C124%2C6.8%2C132.9%2C6.4%2C139.1%2C7.1C145.3%2C7.8%2C146.8%2C8.6%2C148.9%2C11C151%2C13.4%2C151.3%2C14.1%2C151.9%2C21.5C152.5%2C28.9%2C152.5%2C40.7%2C152.6%2C55.4C152.6%2C70%2C152.3%2C95.5%2C152.3%2C109.4C152.3%2C123.2%2C153.3%2C132%2C152.6%2C138.4C152%2C144.9%2C150.9%2C146.1%2C148.6%2C148.4C146.2%2C150.6%2C147.2%2C151.3%2C138.5%2C151.9C129.9%2C152.5%2C111.7%2C151.9%2C96.6%2C151.9C81.4%2C152%2C60.1%2C152.2%2C47.7%2C152.3C35.2%2C152.4%2C28.3%2C153.3%2C22.2%2C152.6C16%2C152%2C13.3%2C150.9%2C10.9%2C148.5C8.4%2C146.2%2C8.1%2C145.9%2C7.4%2C138.5C6.7%2C131.1%2C6.8%2C117.8%2C6.8%2C104.1C6.8%2C90.3%2C7.3%2C69.7%2C7.3%2C55.9C7.4%2C42.1%2C6.8%2C28.5%2C7.3%2C21.1C7.9%2C13.7%2C8.3%2C13.8%2C10.8%2C11.5C13.2%2C9.2%2C17.2%2C8.2%2C22%2C7.4C26.8%2C6.6%2C36.6%2C6.9%2C39.5%2C6.8M22.1%2C7.8C29%2C7.8%2C48.4%2C7.8%2C63.5%2C8C78.6%2C8.1%2C100.1%2C8.6%2C112.6%2C8.7C125.1%2C8.7%2C132.5%2C7.7%2C138.5%2C8.1C144.5%2C8.6%2C146.1%2C8.9%2C148.4%2C11.2C150.6%2C13.4%2C151.2%2C14.1%2C151.8%2C21.5C152.4%2C29%2C151.9%2C41.3%2C152.1%2C55.9C152.2%2C70.6%2C152.6%2C95.6%2C152.6%2C109.3C152.6%2C123.1%2C152.7%2C132%2C152%2C138.5C151.3%2C145%2C150.6%2C145.8%2C148.3%2C148.2C145.9%2C150.5%2C146.8%2C151.9%2C138%2C152.6C129.2%2C153.3%2C110.5%2C152.5%2C95.5%2C152.5C80.6%2C152.4%2C60.8%2C152.4%2C48.5%2C152.3C36.2%2C152.2%2C28.1%2C152.7%2C22%2C152C15.8%2C151.2%2C13.9%2C150.1%2C11.6%2C147.8C9.2%2C145.4%2C8.6%2C145.2%2C7.9%2C137.9C7.2%2C130.6%2C7.5%2C117.4%2C7.6%2C103.8C7.6%2C90.3%2C7.9%2C70.2%2C8%2C56.6C8.1%2C43.1%2C7.4%2C29.8%2C8%2C22.3C8.7%2C14.8%2C9.4%2C14.2%2C11.9%2C11.7C14.3%2C9.3%2C18.1%2C8.3%2C22.7%2C7.5C27.3%2C6.7%2C36.7%2C7.1%2C39.5%2C7M22.7%2C8.6C29.6%2C8.5%2C49.2%2C7.8%2C64.1%2C7.7C79%2C7.6%2C100.1%2C7.8%2C112.2%2C7.8C124.4%2C7.8%2C131.1%2C7.2%2C137%2C7.9C142.9%2C8.6%2C145.2%2C9.8%2C147.7%2C12.1C150.2%2C14.4%2C151.6%2C14.4%2C152.1%2C21.6C152.7%2C28.9%2C151.1%2C41.1%2C151.1%2C55.6C151.2%2C70.1%2C152.3%2C94.9%2C152.3%2C108.6C152.4%2C122.3%2C152.1%2C131.3%2C151.4%2C137.9C150.8%2C144.4%2C150.8%2C145.6%2C148.5%2C148C146.3%2C150.4%2C146.9%2C151.5%2C138.1%2C152.1C129.2%2C152.8%2C110.4%2C152%2C95.4%2C151.9C80.4%2C151.8%2C60.5%2C151.6%2C48.2%2C151.6C35.9%2C151.7%2C27.8%2C152.8%2C21.8%2C152.1C15.8%2C151.5%2C14.2%2C150.1%2C12.1%2C147.7C9.9%2C145.2%2C9.5%2C144.9%2C8.9%2C137.7C8.4%2C130.6%2C9%2C118.2%2C8.9%2C104.7C8.7%2C91.2%2C7.9%2C70.3%2C7.9%2C56.5C7.9%2C42.7%2C8.2%2C29.5%2C8.8%2C22.1C9.4%2C14.7%2C9.3%2C14.4%2C11.6%2C12.1C13.8%2C9.8%2C17.8%2C9.1%2C22.5%2C8.3C27.2%2C7.5%2C36.9%2C7.7%2C39.8%2C7.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E"); --jetzt-kraft: 100%; --los-rund: 52% 48% 46% 54% / 47% 54% 46% 53%; }
+  @media (prefers-color-scheme: dark) { :root { --kritzel-da: ""; --karten-ecke: var(--radius-mittel); --karten-schweben: none; --jetzt-kraft: 85%; } }
   body :is(.karte:not(.notiz-karte, .drin-karte:not(.auf), :has(#heuteBox .tg-ac)), .tg-karte, .tageszahl:has(#tagRinge, #senRinge), .ein-oben, .sen-kl, body:not(.mac) .cos-runde) {
     background: var(--kasten, var(--karte)); border-radius: var(--karten-ecke); border-color: transparent; box-shadow: var(--karten-schweben); }
   :where(body :is(.karte, .tg-karte, .tageszahl, .ein-oben, .sen-kl, .cos-runde)) { position: relative; }
   body :is(.karte:not(.notiz-karte, .drin-karte:not(.auf), :has(#heuteBox .tg-ac)), .tg-karte, .tageszahl:has(#tagRinge, #senRinge), .ein-oben, .sen-kl, body:not(.mac) .cos-runde)::after {
-    content: ""; position: absolute; inset: -7px; z-index: 1; pointer-events: none; background: color-mix(in srgb, var(--text) var(--kritzel-kraft), transparent);
+    content: var(--kritzel-da); position: absolute; inset: -7px; z-index: 1; pointer-events: none; background: color-mix(in srgb, var(--text) var(--kritzel-kraft), transparent);
     -webkit-mask-box-image: var(--kritzel) 32 / 32px stretch; mask-border: var(--kritzel) 32 / 32px stretch; }
   body .tageszahl #tagZahl { font-family: var(--handschrift); font-weight: 400; }
   body .tageszahl #tagZahl[style*="--tz-f"] {
@@ -41784,7 +41758,7 @@ img.ProseMirror-separator {
   }
   const ART = {
     Notiz: { name: "whatudo", id: "tagNotiz", platz: "Was machst du gerade?", liste: true },
-    Gedanken: { name: "gedanken", id: "tagGedanken", platz: "Was geht dir durch den Kopf?" }
+    Gedanken: { name: "Gedanken", id: "tagGedanken", platz: "Was geht dir durch den Kopf?" }
   };
   function Notiz$2({ f: f2, id: id2, w: w2 }) {
     const v2 = w2 == null ? "" : String(w2), getippt = reactExports.useRef(null);
@@ -41903,7 +41877,7 @@ img.ProseMirror-separator {
       a ? /* @__PURE__ */ jsxRuntimeExports.jsx(MacListe, { l: l2, anz }) : null
     ] });
   }
-  function Zeile$6({ zeit: zeit2, titel: titel2, unter: unter2, rechts }) {
+  function Zeile$5({ zeit: zeit2, titel: titel2, unter: unter2, rechts }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "termin", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "zeit", children: zeit2 }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "was", children: [
@@ -41915,12 +41889,12 @@ img.ProseMirror-separator {
   }
   function Termine({ f: f2, id: id2, name: name2, s }) {
     const t2 = A$2.P.termine[A$2.tagIso] || [];
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name: name2, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$6, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name: name2, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$5, { zeit: x2.zeit, titel: x2.titel, unter: x2.kalender == null ? "" : x2.kalender }, i2)) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Keine Termine im Kalender." }) });
   }
   function Tasks$1({ f: f2, id: id2, name: name2, s }) {
     const t2 = (A$2.zelle(f2.spalte) || {}).tasks || [];
     return /* @__PURE__ */ jsxRuntimeExports.jsx(FeldZeile, { id: id2, name: name2, rechts: /* @__PURE__ */ jsxRuntimeExports.jsx(Pille, { text: A$2.anzeigeVon(f2.spalte), ton: A$2.ton(f2, s) }), children: t2.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "terminliste", children: t2.map((x2, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Zeile$6,
+      Zeile$5,
       {
         zeit: x2.zeit,
         titel: x2.titel,
@@ -42240,10 +42214,30 @@ img.ProseMirror-separator {
   function Kasten2({ klasse, abstand, children }) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "koe-zwei tw-grid tw-grid-cols-2" + (abstand ? " tw-mt-5" : "") + (klasse ? " " + klasse : ""), children });
   }
+  function schritteDa() {
+    if (A$2.P.felder.some((f2) => A$2.koeFeld(f2) && /^schritte/.test(A$2.kleinName(f2)))) return false;
+    return !!Object.keys(A$2.werteVon() || {}).find((k2) => /^schritte/i.test(k2));
+  }
+  function Schritte({ abstand }) {
+    if (!schritteDa()) return null;
+    const name2 = Object.keys(A$2.werteVon() || {}).find((k2) => /^schritte/i.test(k2));
+    const zahlVon = (iso) => {
+      const w2 = ((A$2.P.werte[iso] || {})[name2] || {}).wert;
+      return typeof w2 === "number" ? w2 : null;
+    };
+    const heuteW = zahlVon(A$2.tagIso), woche = [0, -1, -2, -3, -4, -5, -6].map((k2) => zahlVon(A$2.tagPlus(A$2.tagIso, k2))).filter((x2) => x2 != null);
+    const schnitt2 = woche.length ? Math.round(woche.reduce((a, b) => a + b, 0) / woche.length) : null;
+    const zahl2 = (x2) => x2 == null ? "–" : Math.round(x2).toLocaleString("de-DE");
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Kasten2, { abstand, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Schritte", gross: zahl2(heuteW) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Ø 7 Tage", gross: zahl2(schnitt2) })
+    ] });
+  }
   function sportDa() {
     return !K$1.sportFehlt && !!K$1.sport && !!K$1.sport.letzte && !!K$1.sport.letzte.datum;
   }
-  function sportWann() {
+  function Sport({ abstand }) {
+    if (!sportDa()) return null;
     const l2 = K$1.sport.letzte, ms = (iso) => {
       const t2 = iso.split("-").map(Number);
       return new Date(t2[0], t2[1] - 1, t2[2]).getTime();
@@ -42252,94 +42246,11 @@ img.ProseMirror-separator {
     const gross = tage2 === 0 ? "heute" : tage2 === 1 ? "gestern" : "vor " + tage2 + " Tagen";
     const klasse = tage2 === 0 ? "sp-heute" : tage2 >= 3 ? "sp-lange" : "";
     const was = l2.block || l2.art || "";
-    const dauer2 = typeof l2.minuten === "number" ? Math.round(l2.minuten) + " min" : "";
-    return { wann: gross, klasse, datum: A$2.label(l2.datum) + (was ? " · " + was : ""), genau: [A$2.label(l2.datum), was, dauer2].filter(Boolean).join(" · ") };
-  }
-  function Sport({ abstand }) {
-    if (!sportDa()) return null;
-    const l2 = K$1.sport.letzte, s = sportWann(), w2 = K$1.sport.woche, woche = w2 && w2.kraft != null && w2.ziel != null ? "Woche: " + w2.kraft + " von " + w2.ziel + " Kraft" : "";
+    const w2 = K$1.sport.woche, woche = w2 && w2.kraft != null && w2.ziel != null ? "Woche: " + w2.kraft + " von " + w2.ziel + " Kraft" : "";
     return /* @__PURE__ */ jsxRuntimeExports.jsxs(Kasten2, { klasse: "koe-sport", abstand, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Letzter Sport", gross: s.wann, grossKlasse: s.klasse, unten: s.datum }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Letzter Sport", gross, grossKlasse: klasse, unten: A$2.label(l2.datum) + (was ? " · " + was : "") }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Dauer", gross: typeof l2.minuten === "number" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Dauer$1, { min: l2.minuten }) : "–", unten: woche })
     ] });
-  }
-  function schritteDa() {
-    if (A$2.P.felder.some((f2) => A$2.koeFeld(f2) && /^schritte/.test(A$2.kleinName(f2)))) return false;
-    return !!Object.keys(A$2.werteVon() || {}).find((k2) => /^schritte/i.test(k2));
-  }
-  const zahl$2 = (x2) => x2 == null ? "–" : Math.round(x2).toLocaleString("de-DE");
-  const schritteAm = (iso) => {
-    const name2 = Object.keys(A$2.werteVon() || {}).find((k2) => /^schritte/i.test(k2)), w2 = ((A$2.P.werte[iso] || {})[name2] || {}).wert;
-    return typeof w2 === "number" ? w2 : null;
-  };
-  const schritteHeute = () => zahl$2(schritteAm(A$2.tagIso));
-  function Schritte({ abstand }) {
-    if (!schritteDa()) return null;
-    const woche = [0, -1, -2, -3, -4, -5, -6].map((k2) => schritteAm(A$2.tagPlus(A$2.tagIso, k2))).filter((x2) => x2 != null);
-    const schnitt2 = woche.length ? Math.round(woche.reduce((a, b) => a + b, 0) / woche.length) : null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs(Kasten2, { abstand, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Schritte", gross: schritteHeute() }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Kasten$1, { oben: "Ø 7 Tage", gross: zahl$2(schnitt2) })
-    ] });
-  }
-  function Zeile$5({ name: name2, children, id: id2, leer: leer2 }) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kp-zeile", "data-f": id2, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: name2 }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "kp-wert" + (leer2 ? " kp-leer" : ""), children })
-    ] });
-  }
-  function Zeit({ f: f2, vorabend }) {
-    const id2 = feldId(f2), t2 = A$2.zeitText(A$2.wertVon(f2.spalte, vorabend ? A$2.vorabendIso() : void 0));
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "kp-zeile", "data-f": id2, children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: f2.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Eingabe, { type: "time", className: "kp-zeit" + (t2 ? "" : " kp-leer"), defaultValue: t2, "aria-label": f2.spalte, beiAenderung: (v2) => vorabend ? A$2.vorabendSetzen(id2, v2) : A$2.zeitSetzen(id2, v2) }, t2)
-    ] });
-  }
-  function Haken$2({ f: f2 }) {
-    const id2 = feldId(f2), an = A$2.wertVon(f2.spalte) === true;
-    return /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { className: "kp-zeile" + (an ? " kp-an" : ""), "data-f": id2, "aria-pressed": an, onClick: () => A$2.setzen(id2, !an), children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "name", children: f2.spalte }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("i", { className: "kp-haken" })
-    ] });
-  }
-  function teil$1(f2, vorabend) {
-    if (f2.typ === "uhrzeit") return /* @__PURE__ */ jsxRuntimeExports.jsx(Zeit, { f: f2, vorabend: vorabend(f2) }, f2.spalte);
-    if (f2.typ === "kaestchen") return /* @__PURE__ */ jsxRuntimeExports.jsx(Haken$2, { f: f2 }, f2.spalte);
-    if (f2.typ === "wert" && !f2.liste) {
-      const t2 = A$2.anzeigeVon(f2.spalte);
-      return /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$5, { name: f2.spalte, id: feldId(f2), leer: !t2, children: t2 ? zahlText(t2, f2.spalte) : "–" }, f2.spalte);
-    }
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Feld, { f: f2, vorabend: vorabend(f2) }, f2.spalte);
-  }
-  const offenText = (b) => {
-    const n2 = A$2.ernKarteOffen(b.felder);
-    return n2 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "ci-offen", children: n2 + " offen" }) : null;
-  };
-  function Koerper$1({ schlaf: schlaf2, bewegung, vorabend }) {
-    const oben = A$2.P.felder.filter((f2) => f2.typ === "oben" && A$2.koeFeld(f2));
-    const sport = sportDa() ? sportWann() : null, woche = sport && K$1.sport.woche, kraft = woche && woche.kraft != null && woche.ziel != null ? woche : null;
-    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "karte kp-karte", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "kp" + (schlaf2 && bewegung ? "" : " kp-eine"), children: [
-      schlaf2 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: schlaf2.farbe, name: "Letzte Nacht", symbol: "Schlaf", children: offenText(schlaf2) }),
-        schlaf2.felder.map((f2) => teil$1(f2, vorabend)),
-        oben.map((o) => {
-          const w2 = A$2.anzeigeVon(o.spalte);
-          return /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$5, { name: o.spalte, leer: !w2, children: w2 ? dauerAus(w2) : "–" }, o.spalte);
-        })
-      ] }) : null,
-      bewegung ? /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(Bereich, { farbe: bewegung.farbe, name: "Bewegung", children: [
-          offenText(bewegung),
-          sport ? /* @__PURE__ */ jsxRuntimeExports.jsx("b", { className: "kp-letzt " + sport.klasse, title: sport.genau, "aria-label": "Letzter Sport " + sport.wann + ", " + sport.genau, children: sport.wann }) : null
-        ] }),
-        bewegung.felder.map((f2) => teil$1(f2, vorabend)),
-        schritteDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx(Zeile$5, { name: "Schritte", children: schritteHeute() }) : null,
-        kraft ? /* @__PURE__ */ jsxRuntimeExports.jsxs(Zeile$5, { name: "Kraft Woche", children: [
-          kraft.kraft,
-          /* @__PURE__ */ jsxRuntimeExports.jsx("em", { className: "einheit", children: " von " + kraft.ziel })
-        ] }) : null
-      ] }) : null
-    ] }) });
   }
   function bewegungOhneFelder() {
     return !A$2.P.felder.some((f2) => A$2.koeFeld(f2) && A$2.koeKarte(f2) === "Bewegung");
@@ -42935,17 +42846,18 @@ img.ProseMirror-separator {
       const neuUm = (ms) => ja2 && d && A$2.tagIso >= A$2.OTT_AB ? plus("ott", false, ms, ott.spalte) : A$2.setzenUm(id2, true, ms);
       k2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Kachel$1, { art: "ott", name: "Ott", n: n2, zeit: o ? letzte(o) : "", onPlus: neu2, onUm: neuUm, onMinus: weg2 }, "ott"));
       const wi2 = d && A$2.tagIso >= A$2.OTT_AB ? d.arten.widerstanden : null;
-      if (wi2 && (!ja2 || wi2.n)) wid = /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mo-wid", "data-koe": "widerstanden", children: wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille", children: "Widerstanden ✓ " + (wi2.zeiten[0] === NACHTRAG ? "nachgetragen" : wi2.zeiten[0]) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => plus("widerstanden"), children: "Widerstanden" }) });
+      if (wi2 && (!ja2 || wi2.n)) wid = /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-wid", "data-koe": "widerstanden", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Starkes Bedürfnis, nicht gemacht" }),
+        wi2.n ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pille", children: "✓ " + (wi2.zeiten[0] === NACHTRAG ? "nachgetragen" : wi2.zeiten[0]) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { onClick: () => plus("widerstanden"), children: "Widerstanden" })
+      ] });
     }
     const null0 = A$2.pktNullDrinksDa() ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { className: "jetzt mo-null", onClick: () => A$2.pktNullDrinks(), children: "0 Drinks gestern" }) : null;
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "karte mo-karte", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--v-zaehler)", name: A$2.tagIso === A$2.heute() ? "Zähler" : A$2.label(A$2.tagIso), symbol: "Nikotin & Koffein" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Bereich, { farbe: "var(--v-zaehler)", name: A$2.tagIso === A$2.heute() ? "Zähler" : A$2.label(A$2.tagIso), symbol: "Nikotin & Koffein", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "mo-hinweis", children: "tippen = +1 · halten = Uhrzeit" }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx(RauchFrei, {}),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mo-kacheln", children: [
-        k2,
-        wid
-      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mo-kacheln", children: k2 }),
       K$1.fehlt ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hinweis", children: "Zigaretten und Kaffee kommen mit dem nächsten Server." }) : null,
+      wid,
       null0,
       /* @__PURE__ */ jsxRuntimeExports.jsx(ZeitBlatt, {})
     ] });
@@ -42967,6 +42879,17 @@ img.ProseMirror-separator {
   }
   const einschlafVorabend = (f2) => f2.typ === "uhrzeit" && A$2.kleinName(f2).indexOf("einschlaf") === 0;
   const eingetragenFeld = (f2) => f2.typ === "skala" || f2.typ === "jetzt";
+  function SchlafOben() {
+    const l2 = A$2.P.felder.filter((f2) => f2.typ === "oben" && A$2.koeFeld(f2));
+    if (!l2.length) return null;
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "eg-kacheln nur", children: l2.map((o) => {
+      const w2 = A$2.anzeigeVon(o.spalte);
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "eg-kachel" + (w2 ? "" : " leer"), children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("small", { children: o.spalte }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: w2 ? dauerAus(w2) : "–" })
+      ] }, o.spalte);
+    }) });
+  }
   function koeTeile() {
     const alle2 = bereicheBilden(true), rang2 = (b) => {
       const i2 = A$2.KOE_KARTEN.findIndex((x2) => x2[0] === b.name);
@@ -42974,21 +42897,20 @@ img.ProseMirror-separator {
     };
     const karten = alle2.filter((b) => !b.bloecke && !b.unten).sort((a, b) => rang2(a) - rang2(b)).concat(alle2.filter((b) => b.unten && !b.bloecke));
     const moment = [/* @__PURE__ */ jsxRuntimeExports.jsx(Moment, {}, "moment")], koerper2 = [], eingetragen = [];
-    let nacht2 = null, beweg = null;
     karten.forEach((b) => {
       const schlaf2 = b.name === "Schlaf", bew = b.name === "Bewegung";
       const ein = b.felder.filter(eingetragenFeld), rest = b.felder.filter((f2) => !eingetragenFeld(f2) && !momentFeld(f2));
       eingetragen.push(...ein);
       if (!rest.length && !bew) return;
       const k2 = Object.assign({}, b, { felder: rest });
-      if (schlaf2) nacht2 = k2;
-      else if (bew) beweg = k2;
+      if (schlaf2) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b: k2, titel: "Letzte Nacht", vorabend: einschlafVorabend, vorne: /* @__PURE__ */ jsxRuntimeExports.jsx(SchlafOben, {}) }, b.name));
+      else if (bew) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b: k2, titel: "Bewegung", unten: /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Schritte, { abstand: true }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Sport, { abstand: true })
+      ] }) }, b.name));
       else moment.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Karte$2, { b: k2, titel: b.name, nachFeld: drinkZeiten }, b.name));
     });
-    const ohne2 = bewegungOhneFelder();
-    if (ohne2 && (schritteDa() || sportDa())) beweg = { name: "Bewegung", farbe: "var(--v-sport)", felder: [] };
-    if (nacht2 || beweg) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Koerper$1, { schlaf: nacht2, bewegung: beweg, vorabend: einschlafVorabend }, "koerper"));
-    if (ohne2 && !beweg) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {}, "bewegung"));
+    if (bewegungOhneFelder()) koerper2.push(/* @__PURE__ */ jsxRuntimeExports.jsx(Bewegung, {}, "bewegung"));
     return { moment, koerper: koerper2, eingetragen };
   }
   function Koeoe() {
@@ -43334,13 +43256,13 @@ img.ProseMirror-separator {
   };
   const SCHLUESSEL = "zentrale_ordnung";
   let bearbeiten = false;
-  const STAND = 235;
+  const STAND = 234;
   function alles$1() {
     try {
       const o = JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}") || {};
       if (o.stand !== STAND) {
+        delete o["tag-handy"];
         delete o["tag-mac3"];
-        if (!(o.stand >= 234)) delete o["tag-handy"];
       }
       return o;
     } catch (e) {
@@ -44278,7 +44200,7 @@ img.ProseMirror-separator {
   }
   function standard(n2, rest, unten) {
     if (n2 < 2) return [["jetzt", "tageszahl", "ein", "heute", "tasks", "woche", "moment", "eingetragen", "notizen", "koerper", ...rest, ...unten]];
-    if (n2 === 3) return [["jetzt", "moment", ...rest], ["tageszahl", "ein", "notizen", "eingetragen", "koerper", ...unten], ["tasks", "woche"]];
+    if (n2 === 3) return [["jetzt", ...rest, "koerper"], ["tageszahl", "ein", "moment", "eingetragen", "notizen", ...unten], ["tasks", "woche"]];
     return [["tageszahl", "ein", "jetzt", "tasks", "moment", "notizen", "woche", ...unten], ["eingetragen", "koerper", ...rest]];
   }
   function Tag() {
@@ -48911,7 +48833,7 @@ img.ProseMirror-separator {
 </script>
 <script>
 const ZENTRALE_API = "spielwelt";
-const PWA_VERSION = "202701011540";
+const PWA_VERSION = "202701020734";
 const PWA_NAME = "Test";
 const SCHLUESSEL_SPEICHER = "zentrale_k";
 (function() {
@@ -49840,9 +49762,8 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
         feld("Kopf", "Schritte", "wert", "", "#D4537E"),
         // V77: steht live nicht im Bereich Körper, muss trotzdem nach Köö
         feld("Struktur", "Mac", "mac", "", "#6D6A8A"),
-        // Wie live (1.1.2027): Kontostand oben, beide mit Liste, die Ausgaben kommen von der Bank (kein Plus und Minus)
-        feld("Geld", "Kontostand", "wert", "Kontostand", "#3B6D11", { liste: true }),
-        feld("Geld", "Ausgaben", "wert", "Ausgaben", "#3B6D11", { liste: true }),
+        feld("Geld", "Ausgaben", "zahl", "Ausgaben", "#3B6D11"),
+        feld("Geld", "Kontostand", "wert", "", "#3B6D11", { liste: true }),
         feld("Notiz", "Notiz", "notiz", "", "#8C8C8C"),
         // Tagebuch (Stichpunkte)
         feld("Notiz", "Gedanken", "notiz", "", "#8C8C8C")
@@ -49873,7 +49794,6 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
         g.forEach((x, i) => gw(a + i, x));
         ziele[n] = g;
       });
-      ziele.Kontostand = [600, 1e6, 350, 1e6];
       ziele.Migna = [7, 10, 5, 7];
       ziele.Halsi = [7, 10, 5, 7];
       gw(73, 2);
@@ -49890,14 +49810,6 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
       const zeitText = (x) => uhr(Math.round(x * 1440) % 1440);
       const z = (wert, anzeige) => ({ wert, anzeige: anzeige == null ? String(wert).replace(".", ",") : anzeige });
       const zt = (x) => z(x, zeitText(x));
-      const euro = (x) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(2).split(".").join(",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-      const geldStand = (x) => ({ wert: x, anzeige: euro(x) + " €", liste: [
-        { zeit: "", punkt: "🟢", name: "Deutsche Bank · 03:23", betrag: euro(x + 63.4) },
-        { zeit: "", punkt: "🟣", name: "Revolut · 03:24", betrag: euro(26.65) },
-        { zeit: "", punkt: "🔵", name: "PayPal · 03:23", betrag: euro(-42.05) },
-        { zeit: "", punkt: "⚡", name: "Live, Bank fehlt noch", betrag: euro(-48) }
-      ] });
-      const geldAus = (x) => ({ wert: x, anzeige: euro(x) + " €", liste: x ? [{ zeit: "", punkt: "🟢", betrag: euro(x - 5), name: "Lebensmittel" }, { zeit: "18:10", punkt: "⚡", betrag: euro(5), name: "Kaffee" }] : [] });
       const mac = (code, film, rest) => ({ wert: (code + film + rest) / 1440, anzeige: uhr(code + film + rest), mac: [{ bereich: "FW", min: film }, { bereich: "Claude", min: code }, { bereich: "Ablenkung", min: rest }] });
       const werte = {};
       tage.forEach((tag, i) => {
@@ -49912,9 +49824,9 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
           "Dauer": zt(t(7, 40 - 25 * k)),
           "HRV": z(44 + 4 * k + i),
           "Schritte": z(alt ? 6e3 + 1500 * k : 4321),
-          "Ausgaben": geldAus(alt ? [18, 42, 9, 27, 64, 15][i] : 20),
+          "Ausgaben": z(alt ? [18, 42, 9, 27, 64, 15][i] : 20),
           "Mac": mac(40 + 10 * k, 90 + 30 * k, 35),
-          "Kontostand": geldStand(1240 - 30 * i)
+          "Kontostand": { wert: 1240 - 30 * i, anzeige: String(1240 - 30 * i), liste: [{ punkt: "●", name: "Girokonto", betrag: String(1240 - 30 * i) + ",00" }, { punkt: "●", name: "Tagesgeld", betrag: "800,00" }] }
         };
         if (i < 5) r["Tag 1/10"].saeulen = [[0.8, 0.7, 0.6], [0.9, 0.8, 0.7], [0.5, 0.6, 0.6], [0.7, 0.8, 0.7], [0.6, 0.7, 0.6]][i];
         const ein = (l) => ({ wert: Math.round(l.reduce((a, e) => a + e.wert, 0) / l.length * 10) / 10, anzeige: "", eintraege: l });
@@ -50579,7 +50491,7 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
           "Knieübung": z(q !== 0),
           "X Handy Schlafen": z(q === 0),
           "X Handy Frühstück": z(q !== 1),
-          Ausgaben: Object.assign(z(geld, geld + ",00 €"), { liste: [{ zeit: "", punkt: "🟢", betrag: String(geld - 5) + ",00", name: ["Lebensmittel", "Bahn", "Kino", "Essen mit Freunden"][i % 4] }, { zeit: "18:10", punkt: "⚡", betrag: "5,00", name: "Kaffee unterwegs" }] }),
+          Ausgaben: Object.assign(z(geld), { liste: [{ zeit: "", punkt: "●", betrag: String(geld - 5) + ",00", name: ["Lebensmittel", "Bahn", "Kino", "Essen mit Freunden"][i % 4] }, { zeit: "18:10", punkt: "●", betrag: "5,00", name: "Kaffee unterwegs" }] }),
           Tasks: Object.assign(z(2), { tasks: i % 2 ? [] : [{ zeit: "10:30", titel: ["Rechnung an die Produktion", "Paket abholen", "Mail an die Hochschule", "Festplatte sichern"][i / 2], liste: "Admin", stufe: 2, bonus: 0 }] }),
           Notiz: z(l ? worte[i] : ""),
           Gedanken: z("")
@@ -58670,7 +58582,7 @@ document.addEventListener("keydown", (e) => {
   setTimeout(() => tasksVorladen(false), 1500);
 })();
 </script>
-<div id="testband">TEST 15:40</div>
+<div id="testband">TEST 07:35</div>
 <style>#testband { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 12px; z-index: 60; pointer-events: none;
   background: #C62828; color: #fff; font: 700 11px/1 -apple-system, sans-serif; letter-spacing: .08em; padding: 5px 9px; border-radius: 999px; }</style>
 <script>
